@@ -23,3 +23,13 @@ assert.equal(run('es', 2, { age: 500 }), 'Entre 12 y 100 años');
 assert.equal(run('es', 2, { age: '' }), 'Entre 12 y 100 años');
 assert.equal(run('en', 2, { age: 30 }), '');
 console.log('ok');
+/* Height/weight must be confirmed: unset values block Continue, no default is assumed. */
+assert.equal(run('en', 3, { hu: 'cm', h: '' }), 'Scroll the wheel to set your height');
+assert.equal(run('es', 3, { hu: 'cm', h: null }), 'Desplaza la rueda para elegir tu estatura');
+assert.equal(run('en', 4, { wu: 'kg', w: '' }), 'Scroll the wheel to set your weight');
+assert.equal(run('es', 4, { wu: 'lb', w: null }), 'Desplaza la rueda para elegir tu peso');
+const w = src.slice(src.indexOf('function whl(key'), src.indexOf('function whlInit'));
+const html = new Function('LANG', 'r1', 'WHL', w + ';return whl')('en', x => Math.round(x * 10) / 10, { h: { cm: [120, 230, 1, 170] } })('h', 'cm', '');
+assert.ok(!html.includes('class="on"') && !html.includes('aria-selected="true"') && html.includes('Confirm 170 cm'));
+assert.ok(new Function('LANG', 'r1', 'WHL', w + ';return whl')('en', x => x, { h: { cm: [120, 230, 1, 170] } })('h', 'cm', 175).includes('aria-selected="true"'));
+console.log('ok wheel');

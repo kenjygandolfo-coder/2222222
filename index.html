@@ -1231,7 +1231,7 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.className='on';clearTimeou
 /* ===== Build info: triple tap or long press on the Forma logo shows the last update time =====
    UPDATE BUILD_TS AND BUILD_VER ON EVERY CHANGE, together with the CACHE name in sw.js
    (BUILD_VER must equal sw.js CACHE). BUILD_TS is an ISO-8601 UTC string. */
-const BUILD_TS='2026-12-13T23:44:19Z',BUILD_VER='forma-v130';
+const BUILD_TS='2026-12-13T23:46:10Z',BUILD_VER='forma-v131';
 const buildMsg=(ts,ver,lang,lastMod)=>{const d=new Date(lastMod||ts),ok=!isNaN(d.getTime()),s=ok?d.toLocaleString(lang=='es'?'es':'en-US',{dateStyle:'medium',timeStyle:'short'}):String(ts);return(lang=='es'?'Última actualización: ':'Last updated: ')+s+' ('+ver+')'};
 function buildInfo(){const lg=typeof LANG!='undefined'?LANG:'en',show=lm=>toast(buildMsg(BUILD_TS,BUILD_VER,lg,lm));let done=0;const fin=lm=>{if(!done){done=1;show(lm)}};setTimeout(()=>fin(''),1500);try{fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>fin(r.ok?r.headers.get('Last-Modified'):'')).catch(()=>fin(''))}catch(e){fin('')}}
 (function(){const h=document.querySelector('header h1');if(!h)return;h.style.cssText+=';user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer';
@@ -4849,34 +4849,44 @@ function chk(){const c=calc(),p=S.p,M=LANG=='es'?'Elige una opción para continu
 /* ---- Vertical wheel picker: scroll-snap list + IntersectionObserver ---- */
 const WHL={h:{cm:[120,230,1,170],in:[48,92,.5,67]},w:{kg:[35,200,.5,70],lb:[77,440,1,154]}};
 function whl(key,u,val){const r=WHL[key][u];if(!r)return'';const[a,b,st,def]=r;
-const n=Math.round((b-a)/st)+1,cur=(val===''||val==null||isNaN(+val))?def:Math.min(b,Math.max(a,+val));
-const items=[...Array(n)].map((_,i)=>{const v=r1(a+i*st);
-return`<li data-v="${v}" role="option" aria-selected="${Math.abs(v-cur)<st/2?'true':'false'}" class="${Math.abs(v-cur)<st/2?'on':''}">${v}</li>`}).join('');
-return`<div class="whl-w"><span class="whl-u">${u}</span><div class="whl" data-whl="${key}" role="listbox" tabindex="0" aria-label="${key=='h'?'Height':'Weight'} in ${u}"><ul>${items}</ul></div></div>`}
+const set=!(val===''||val==null||isNaN(+val)),cur=set?Math.min(b,Math.max(a,+val)):def,n=Math.round((b-a)/st)+1;
+const items=[...Array(n)].map((_,i)=>{const v=r1(a+i*st),o=set&&Math.abs(v-cur)<st/2;
+return`<li data-v="${v}" role="option" aria-selected="${o}" class="${o?'on':''}">${v}</li>`}).join('');
+const un=u,ok=set?'':`<button class="btn s whl-pend" data-for="${key}" style="margin-top:8px">${LANG=='es'?'Confirmar':'Confirm'} ${def} ${un}</button>`;
+return`<div class="whl-w"><span class="whl-u">${u}</span><div class="whl" data-whl="${key}" data-def="${cur}" data-set="${set?1:0}" role="listbox" tabindex="0" aria-label="${key=='h'?'Height':'Weight'} in ${u}"><ul>${items}</ul></div></div>${ok}`}
+/* Height/weight are NOT prefilled: the wheel starts near a typical value but nothing is selected or saved until the user interacts (scroll, tap, Enter/Space, Confirm button, or typing). */
+function whlDone(fld){document.querySelectorAll(`.whl-pend[data-for="${fld}"]`).forEach(x=>x.remove())}
 function whlInit(){document.querySelectorAll('.whl').forEach(sc=>{
 if(sc.dataset.io)return;sc.dataset.io=1;
-const fld=sc.dataset.whl=='h'?'h':'w';
-const on=sc.querySelector('li.on')||sc.querySelector('li');
+const fld=sc.dataset.whl=='h'?'h':'w',lis=[...sc.querySelectorAll('li')];
+let touched=sc.dataset.set=='1';
+const on=sc.querySelector('li.on')||lis.find(x=>+x.dataset.v==+sc.dataset.def)||lis[0];
 if(on)sc.scrollTop=on.offsetTop-(sc.clientHeight-on.offsetHeight)/2;
+const cen=()=>lis[Math.max(0,Math.min(lis.length-1,Math.round(sc.scrollTop/(lis[0].offsetHeight||40))))];
+const mark=li=>{sc.querySelectorAll('li.on').forEach(x=>{x.classList.remove('on');x.setAttribute('aria-selected','false')});li.classList.add('on');li.setAttribute('aria-selected','true')};
+const confirm=li=>{touched=true;mark(li);const v=+li.dataset.v;if(S.p[fld]!==v){S.p[fld]=v;save();res()}whlDone(fld)};
+const touch=()=>{touched=true};
+['pointerdown','touchstart','wheel'].forEach(ev=>sc.addEventListener(ev,touch,{passive:true}));
 let t;
-const io=new IntersectionObserver(es=>{es.forEach(e=>{if(!e.isIntersecting)return;
-sc.querySelectorAll('li.on').forEach(x=>{x.classList.remove('on');x.setAttribute('aria-selected','false')});
-e.target.classList.add('on');e.target.setAttribute('aria-selected','true');
-const v=+e.target.dataset.v;
-clearTimeout(t);t=setTimeout(()=>{if(S.p[fld]!==v){S.p[fld]=v;save();res()}},90)})},
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(!e.isIntersecting||(!touched&&(S.p[fld]===''||S.p[fld]==null)))return;
+mark(e.target);const v=+e.target.dataset.v;
+clearTimeout(t);t=setTimeout(()=>{if(S.p[fld]!==v){S.p[fld]=v;save();res()}whlDone(fld)},90)})},
 {root:sc,rootMargin:'-48% 0px -48% 0px',threshold:0});
-sc.querySelectorAll('li').forEach(li=>io.observe(li));
-sc.addEventListener('click',e=>{const li=e.target.closest('li');if(li)li.scrollIntoView({block:'center',behavior:'smooth'})});
-sc.addEventListener('keydown',e=>{const d=e.key=='ArrowDown'?1:e.key=='ArrowUp'?-1:0;if(!d)return;e.preventDefault();
-const c=sc.querySelector('li.on')||sc.querySelector('li'),nx=d>0?c.nextElementSibling:c.previousElementSibling;
-if(nx)nx.scrollIntoView({block:'center',behavior:'smooth'})})})}
+lis.forEach(li=>io.observe(li));
+sc.addEventListener('click',e=>{const li=e.target.closest('li');if(li){confirm(li);li.scrollIntoView({block:'center',behavior:'smooth'})}});
+sc.addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();confirm(sc.querySelector('li.on')||cen());return}
+const d=e.key=='ArrowDown'?1:e.key=='ArrowUp'?-1:0;if(!d)return;e.preventDefault();touched=true;
+const c=sc.querySelector('li.on')||cen(),nx=d>0?c.nextElementSibling:c.previousElementSibling;
+if(nx)nx.scrollIntoView({block:'center',behavior:'smooth'})});
+const btn=document.querySelector(`button.whl-pend[data-for="${fld}"]`);
+if(btn){const un=btn.textContent.replace(/^\S+ [\d.]+ /,'');btn.addEventListener('click',()=>confirm(cen()));sc.addEventListener('scroll',()=>{if(btn.isConnected)btn.textContent=(LANG=='es'?'Confirmar ':'Confirm ')+cen().dataset.v+' '+un},{passive:true})}})}
 function obr(){const p=S.p,seg=(a,k,o)=>`<div class="seg">${o.map(([v,l])=>`<button class="btn ${p[k]==v?'on':''}" data-a="${a}" data-v="${v}">${l}</button>`).join('')}</div>`;
 const T=[LANG=='es'?'Bienvenido a Forma':'Welcome to Forma','Sex assigned at birth','How old are you?','How tall are you?','What do you weigh?','How active are you?','What is your goal?','Your plan'];
 const B=[`<p class="mut" style="margin-bottom:16px">${LANG=='es'?'Tu compañero de gym y nutrición, sin suscripciones.':'Your gym and nutrition companion, no subscriptions.'}</p><div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px"><div>🍽️ ${LANG=='es'?'Registra comidas y macros':'Log meals and macros'}</div><div>🏋️ ${LANG=='es'?'Planifica y registra entrenamientos':'Plan and log workouts'}</div><div>📈 ${LANG=='es'?'Sigue tu progreso fácilmente':'Track your progress easily'}</div></div><label class="f"><span>${LANG=='es'?'Tu nombre (opcional)':'Your name (optional)'}</span><input id="onm" placeholder="${LANG=='es'?'p. ej. Diego':'e.g. Diego'}" value="${S.p.name||''}"></label>`,
 `<p class="mut">It sets the baseline in the Harris-Benedict formula that estimates your resting calories.</p>${seg('osx','sex',[['m','Male'],['f','Female']])}`,
 inp(LANG=='es'?'Edad en años':'Age in years','p.age','number',p.age,'id="agei" min="12" max="100" aria-describedby="agecap ageerr"'+(ageBad(p.age)?' aria-invalid="true"':''))+`<p class="cap" id="agecap">${LANG=='es'?'Entre 12 y 100 años':'Between 12 and 100 years'}</p><p class="note" id="ageerr" role="alert" style="color:var(--err)">${ageBad(p.age)?(LANG=='es'?'Entre 12 y 100 años':'Between 12 and 100 years'):''}</p>`,
-seg('ohu','hu',[['cm','Centimeters'],['in','Inches']])+(p.hu?(p.h===''||p.h==null?`<p class="note" style="margin-bottom:8px">👆 ${LANG=='es'?'Desplaza la rueda hasta tu valor':'Scroll the wheel to your value'}</p>`:'')+whl('h',p.hu,p.h)+`<p class="cap">${LANG=='es'?'Desliza para elegir o escribe el valor abajo.':'Scroll to pick or type the value below.'}</p>`+`<label class="f" style="margin-top:8px"><span>${LANG=='es'?'O escribe directamente':'Or type directly'}</span><input id="whl-h" type="number" step="${p.hu=='in'?'0.5':'1'}" min="${p.hu=='in'?'48':'120'}" max="${p.hu=='in'?'92':'230'}" value="${p.h||''}"></label>`:''),
-seg('owu','wu',[['kg','Kilograms'],['lb','Pounds']])+(p.wu?(p.w===''||p.w==null?`<p class="note" style="margin-bottom:8px">👆 ${LANG=='es'?'Desplaza la rueda hasta tu valor':'Scroll the wheel to your value'}</p>`:'')+whl('w',p.wu,p.w)+`<p class="cap">${LANG=='es'?'Desliza para elegir o escribe el valor abajo.':'Scroll to pick or type the value below.'}</p>`+`<label class="f" style="margin-top:8px"><span>${LANG=='es'?'O escribe directamente':'Or type directly'}</span><input id="whl-w" type="number" step="0.5" min="${p.wu=='lb'?'77':'35'}" max="${p.wu=='lb'?'440':'200'}" value="${p.w||''}"></label>`:''),
+seg('ohu','hu',[['cm','Centimeters'],['in','Inches']])+(p.hu?(p.h===''||p.h==null?`<p class="note whl-pend" data-for="h" style="margin-bottom:8px">👆 ${LANG=='es'?'Desplaza la rueda hasta tu valor':'Scroll the wheel to your value'}</p>`:'')+whl('h',p.hu,p.h)+`<p class="cap">${LANG=='es'?'Desliza para elegir o escribe el valor abajo.':'Scroll to pick or type the value below.'}</p>`+`<label class="f" style="margin-top:8px"><span>${LANG=='es'?'O escribe directamente':'Or type directly'}</span><input id="whl-h" type="number" step="${p.hu=='in'?'0.5':'1'}" min="${p.hu=='in'?'48':'120'}" max="${p.hu=='in'?'92':'230'}" value="${p.h||''}"></label>`:''),
+seg('owu','wu',[['kg','Kilograms'],['lb','Pounds']])+(p.wu?(p.w===''||p.w==null?`<p class="note whl-pend" data-for="w" style="margin-bottom:8px">👆 ${LANG=='es'?'Desplaza la rueda hasta tu valor':'Scroll the wheel to your value'}</p>`:'')+whl('w',p.wu,p.w)+`<p class="cap">${LANG=='es'?'Desliza para elegir o escribe el valor abajo.':'Scroll to pick or type the value below.'}</p>`+`<label class="f" style="margin-top:8px"><span>${LANG=='es'?'O escribe directamente':'Or type directly'}</span><input id="whl-w" type="number" step="0.5" min="${p.wu=='lb'?'77':'35'}" max="${p.wu=='lb'?'440':'200'}" value="${p.w||''}"></label>`:''),
 ACT.map(([v,n,d])=>`<button class="opt ${p.act==v?'on':''}" data-a="oact" data-v="${v}"><b>${n}</b><span>${d}</span></button>`).join(''),
 GL.map(([v,n,d,x])=>`<button class="opt ${p.goal==v?'on':''}" data-a="ogl" data-v="${v}" data-x="${x}"><b>${n}</b><span>${d}</span></button>${v=='maint'?MI():''}`).join(''),
 `<div class="card" style="margin-bottom:0"><div id="res"></div></div><h4 style="margin-top:16px">🔔 Reminders</h4><p class="mut">Pick what you want to be reminded about.</p>${remSwitches()}<p class="mut">You can change any of this later in Settings.</p>`];
@@ -4948,7 +4958,7 @@ if(t=='week')t='stats';const hs=['today','tracking','gym','stats'];if(hs.include
 if(t=='tasks'){return goSection('planner')}
 return goSection(t)}
 document.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;if(k=='p.wu'||k=='p.hu'){const q=k=='p.wu'?'w':'h';unit(k.slice(2),e.target.value);const f=document.querySelector(`[data-k="p.${q}"]`);if(f)f.value=S.p[q];res();return}const[o,p]=k.split('.');let v=e.target.value;if(e.target.type=='number'||e.target.type=='range'||e.target.dataset.n)v=v===''?'':(parseFloat(v)||0);S[o][p]=v;save();if(k=='p.age')ageLive();if(o=='p')res();else gres()});
-document.addEventListener('input',e=>{if(e.target.id=='onm'){S.p.name=e.target.value;save();return}if(e.target.id=='whl-h'){const v=parseFloat(e.target.value);if(v>=100&&v<=250){S.p.h=v;save();const li=document.querySelector(`.whl[data-whl="h"] li[data-v="${v}"]`);if(li)li.scrollIntoView({block:'center',behavior:'smooth'});res()}return}if(e.target.id=='whl-w'){const v=parseFloat(e.target.value);if(v>=35&&v<=440){S.p.w=v;save();const li=document.querySelector(`.whl[data-whl="w"] li[data-v="${v}"]`);if(li)li.scrollIntoView({block:'center',behavior:'smooth'});res()}return}});
+document.addEventListener('input',e=>{if(e.target.id=='onm'){S.p.name=e.target.value;save();return}if(e.target.id=='whl-h'){const v=parseFloat(e.target.value);if(v>=100&&v<=250){S.p.h=v;save();whlDone('h');const li=document.querySelector(`.whl[data-whl="h"] li[data-v="${v}"]`);if(li)li.scrollIntoView({block:'center',behavior:'smooth'});res()}return}if(e.target.id=='whl-w'){const v=parseFloat(e.target.value);if(v>=35&&v<=440){S.p.w=v;save();whlDone('w');const li=document.querySelector(`.whl[data-whl="w"] li[data-v="${v}"]`);if(li)li.scrollIntoView({block:'center',behavior:'smooth'});res()}return}});
 document.addEventListener('change',e=>{if(e.target.id=='fin_type'&&finEd){const cr=e.target.value=='credit',a=document.getElementById('fin_cc'),b=document.getElementById('fin_sb');if(a){a.hidden=!cr;a.style.display=cr?'':'none'}if(b){b.hidden=cr;b.style.display=cr?'none':''}if(finEd.id!='new')return;const o=document.getElementById('fin_on');if(o)o.checked=e.target.value!='investment';return}if(e.target.id=='remme'||e.target.id=='remcf'){remMigrate(S,today());remTime(S,e.target.id=='remme'?'morningEnd':'creFrom',e.target.value);save();if(!$('#ob').hidden)obr();else render();return}if(e.target.id=='bkev'){S.bkEvery=+e.target.value;save();return}if(e.target.id=='imp'){const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);if(!o.p||!o.foods)throw 0;localStorage.setItem(K,t);location.reload()}catch(x){toast('That file is not a Forma backup')}});return}if(e.target.id=='wdt'){wdt=e.target.value||today();return go(tab)}if(e.target.id=='mdt'){mdt=e.target.value||today();return go(tab)}if(e.target.id=='tk_due'){tcap();tdraft.due=e.target.value||'';render();return}if(e.target.id=='tk_remind'){tdraft.remind=e.target.value||'';return}if(e.target.id=='jk_date'){jcap();const nk=e.target.value||today();if(nk==jdate){render();return}jdate=nk;jload(jdate);render();return}if(e.target.id=='ev_date'){evcap();evdraft.date=e.target.value||today();render();return}
 const ta=e.target.dataset&&e.target.dataset.a;
 if(ta=='ttog'){const t=S.tasks.find(x=>x.id==+e.target.dataset.id);if(t){t.done=!t.done;save();render()}return}
