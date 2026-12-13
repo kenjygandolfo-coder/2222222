@@ -15,7 +15,7 @@ function fn(name) {
 }
 const S = { bkEvery: undefined };
 const { remCfg, remMigrate, remRows, remSkipNote, bkEvery } = new Function('S',
-  ['remCfg', 'remMin', 'remMigrate', 'remRows', 'remSkipNote', 'bkEvery'].map(fn).join('\n') +
+  ['todayVis', 'remCfg', 'remMin', 'remMigrate', 'remRows', 'remSkipNote', 'bkEvery'].map(fn).join('\n') +
   '\nreturn{remCfg,remMigrate,remRows,remSkipNote,bkEvery}')(S);
 
 const T = '2026-11-20', Y = '2026-11-19', hm = (h, m = 0) => h * 60 + m;
