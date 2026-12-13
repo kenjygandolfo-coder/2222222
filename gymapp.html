@@ -19,8 +19,8 @@ input,textarea,select{caret-color:var(--olv-t)}
    mode those cards must render like a normal dark card (the surface is wine-tinted in
    FEAT-002), so reset the surface and hand every local token back to the inherited
    dark value. The two dark blocks are kept byte-for-byte in sync. */
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .card:not(.hero):not(.bt-hero):not(.phero){background:var(--card);color:var(--ink);--card:inherit;--ink:inherit;--mut:inherit;--line-ui:inherit;--line:inherit;--olv-t:inherit;--olv-tx:inherit;--data-1:inherit;--data-2:inherit;--ok-fg:inherit;--err-fg:inherit;--warn-fg:inherit;--info-fg:inherit;--pri:inherit;--pri-hov:inherit;--pri-dk:inherit;--onpri:inherit}}
-:root[data-theme="dark"] .card:not(.hero):not(.bt-hero):not(.phero){background:var(--card);color:var(--ink);--card:inherit;--ink:inherit;--mut:inherit;--line-ui:inherit;--line:inherit;--olv-t:inherit;--olv-tx:inherit;--data-1:inherit;--data-2:inherit;--ok-fg:inherit;--err-fg:inherit;--warn-fg:inherit;--info-fg:inherit;--pri:inherit;--pri-hov:inherit;--pri-dk:inherit;--onpri:inherit}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .card:not(.hero):not(.bt-hero):not(.phero){background:var(--card);color:var(--ink);--card:inherit;--ink:inherit;--mut:inherit;--line-ui:inherit;--line:inherit;--olv-t:inherit;--olv-tx:inherit;--data-1:inherit;--data-2:inherit;--ok-fg:inherit;--err-fg:inherit;--warn-fg:inherit;--info-fg:inherit;--pri:inherit;--pri-hov:inherit;--pri-dk:inherit;--onpri:inherit;--bg:inherit}}
+:root[data-theme="dark"] .card:not(.hero):not(.bt-hero):not(.phero){background:var(--card);color:var(--ink);--card:inherit;--ink:inherit;--mut:inherit;--line-ui:inherit;--line:inherit;--olv-t:inherit;--olv-tx:inherit;--data-1:inherit;--data-2:inherit;--ok-fg:inherit;--err-fg:inherit;--warn-fg:inherit;--info-fg:inherit;--pri:inherit;--pri-hov:inherit;--pri-dk:inherit;--onpri:inherit;--bg:inherit}
 /* likewise undo the wine-card button text/border flip in dark (and keep :not(.p) so the
    dark cream-fill wine-text primary button below still wins on specificity) */
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .card:not(.hero):not(.bt-hero):not(.phero) .btn:not(.p),:root:not([data-theme="light"]) .card:not(.hero):not(.bt-hero):not(.phero) .btn.s,:root:not([data-theme="light"]) .card:not(.hero):not(.bt-hero):not(.phero) .btn.a{color:var(--olv-t);border-color:var(--olv-t)}}
@@ -36,6 +36,12 @@ input,textarea,select{caret-color:var(--olv-t)}
 :root[data-theme="dark"] .tile{background:var(--card);color:var(--ink);border-color:color-mix(in srgb,var(--olv-t) 22%,transparent)}:root[data-theme="dark"] .tile b{color:var(--olv-t)}:root[data-theme="dark"] .tile span{color:var(--mut)}:root[data-theme="dark"] .tile::before{background:linear-gradient(90deg,var(--olv-t),transparent)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .card:not(.hero):not(.bt-hero):not(.phero) .chip{background:var(--line)}}
 :root[data-theme="dark"] .card:not(.hero):not(.bt-hero):not(.phero) .chip{background:var(--line)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .card:not(.hero):not(.bt-hero):not(.phero) .btn.s{background:var(--line)}}
+:root[data-theme="dark"] .card:not(.hero):not(.bt-hero):not(.phero) .btn.s{background:var(--line)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .card:not(.hero):not(.bt-hero):not(.phero) .note{background:color-mix(in srgb,var(--olv-t) 14%,var(--card))}}
+:root[data-theme="dark"] .card:not(.hero):not(.bt-hero):not(.phero) .note{background:color-mix(in srgb,var(--olv-t) 14%,var(--card))}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .card:not(.hero):not(.bt-hero):not(.phero) .hc{background:var(--line);color:var(--mut)}}
+:root[data-theme="dark"] .card:not(.hero):not(.bt-hero):not(.phero) .hc{background:var(--line);color:var(--mut)}
 /* ===== FEAT-002 dark primary button: cream fill + wine text =====
    On the new wine dark surface (#2F181B card) the old wine button (--pri #A8404F)
    is only 2.77:1 against the card, so for coherence with the light .wine cards the
