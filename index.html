@@ -1042,8 +1042,12 @@ justify-content:flex-start;align-items:stretch;align-self:stretch;gap:10px;paddi
 @media(max-width:1000px){.bt-R>:only-child{grid-column:1/-1}}
 @media(max-width:760px){.bt-pair.pn3>:last-child{grid-column:1/-1}}
 @media(max-width:640px){.bento .tile2.tlast{grid-column:1/-1;aspect-ratio:auto}}
+/* v130: Night sleep and Supplements are small half-width tiles unless they are the odd last card (.tlast, wide) */
+.tile2.tsm .hq1{width:100%;min-height:44px;margin-top:auto}
+.tile2.tsm .kpi{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;margin:0}
+.tile2.tsm .kpi .big{font-size:1.5rem;line-height:1.1}.tile2.tsm .kpi .mut{font-size:.75rem}
 /* v68: goal-met tiles reuse the completed-exercise (.glx.done) look; ring/bar via box-shadow so tile size never changes */
-.bt-pair.pn1{grid-template-columns:minmax(0,1fr)}.bt-pair.pn2{grid-template-columns:repeat(2,minmax(0,1fr))}.bento.nor .bt-L{grid-column:1/-1}.bento .bt-sup{grid-column:1/-1;order:9}
+.bt-pair.pn1{grid-template-columns:minmax(0,1fr)}.bt-pair.pn2{grid-template-columns:repeat(2,minmax(0,1fr))}.bento.nor .bt-L{grid-column:1/-1}.bento .bt-sup{order:9}
 .suplist{display:flex;flex-direction:column;gap:8px;margin-top:12px}.suprow{display:flex;gap:8px;align-items:stretch}.suprow>.btn:first-child{flex:1;min-width:0;text-align:left;white-space:normal;overflow-wrap:anywhere}.suprow small{opacity:.75;margin-left:4px}.suprow .ibtn{flex:none;width:40px;min-width:40px}
 .card.goal-done,.bento .card.goal-done{background:color-mix(in srgb,var(--olv-t) 34%,var(--card));box-shadow:inset 8px 0 0 var(--olv-t),inset 0 0 0 2px var(--olv-t),0 0 0 3px color-mix(in srgb,var(--olv-t) 25%,transparent)}
 .goal-done h3{font-weight:700}
@@ -1227,7 +1231,7 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.className='on';clearTimeou
 /* ===== Build info: triple tap or long press on the Forma logo shows the last update time =====
    UPDATE BUILD_TS AND BUILD_VER ON EVERY CHANGE, together with the CACHE name in sw.js
    (BUILD_VER must equal sw.js CACHE). BUILD_TS is an ISO-8601 UTC string. */
-const BUILD_TS='2026-12-13T23:39:41Z',BUILD_VER='forma-v129';
+const BUILD_TS='2026-12-13T23:44:19Z',BUILD_VER='forma-v130';
 const buildMsg=(ts,ver,lang,lastMod)=>{const d=new Date(lastMod||ts),ok=!isNaN(d.getTime()),s=ok?d.toLocaleString(lang=='es'?'es':'en-US',{dateStyle:'medium',timeStyle:'short'}):String(ts);return(lang=='es'?'Última actualización: ':'Last updated: ')+s+' ('+ver+')'};
 function buildInfo(){const lg=typeof LANG!='undefined'?LANG:'en',show=lm=>toast(buildMsg(BUILD_TS,BUILD_VER,lg,lm));let done=0;const fin=lm=>{if(!done){done=1;show(lm)}};setTimeout(()=>fin(''),1500);try{fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>fin(r.ok?r.headers.get('Last-Modified'):'')).catch(()=>fin(''))}catch(e){fin('')}}
 (function(){const h=document.querySelector('header h1');if(!h)return;h.style.cssText+=';user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer';
@@ -1367,20 +1371,24 @@ const stS=!st?['Not logged yet','']:st<STEP_MIN?['Keep walking','w']:st<=STEP_MA
 const slS=!sl?['Not logged yet','']:sl<6?['Under-recovered \u26a0\ufe0f','w']:sl<7?['Almost there','w']:sl<=9?['In the zone \u2705','ok']:['Long sleep','w'];
 const npS=!np?['No nap today','']:np<=.5?['Power nap ✅','ok']:np<=1.5?['Long nap','w']:['Very long nap','w'];
 return{st,sl,sr,cr,np,slCls,sa,la,na,cs,stS,slS,npS,low:(sl&&sl<6)||sr>=4}}
-function hab(d){const h=habd(d);
+function todayLast(keys){return keys.length%2?keys[keys.length-1]:''}
+function hab(d,sw){const h=habd(d);
 return[`<div class="card bt-stp tile2${h.st>=STEP_MIN?' goal-done':''}"><div class="hdr"><h3>👟 Steps</h3>${dtl('steps','Steps history and details')}</div>
 <div class="kpi"><span class="big">${n0(h.st)}</span><span class="mut">of 8,000–10,000</span></div>
 <div class="bar tg"><i style="width:${Math.min(100,h.st/STEP_MAX*100)}%"></i><b class="tk" style="left:${STEP_MIN/STEP_MAX*100}%"></b></div>
 <div><span class="hst ${h.stS[1]}">${h.stS[0]}</span></div>
 <div class="hq"><button class="btn" data-a="stadd" data-v="1000">+1,000</button><button class="btn" data-a="stadd" data-v="2000">+2,000</button><button class="btn" data-a="stadd" data-v="5000">+5,000</button></div></div>`,
-`<div class="card bt-slp tile2${h.sl>=7?' goal-done':''}"><div class="hdr"><h3>😴 Night sleep</h3>${dtl('sleep','Sleep history and details')}</div>
-<div class="kpi"><span class="big">${h.sl?r1(h.sl):'–'}</span><span class="mut">of 7–9 h</span></div>
+`<div class="card bt-slp tile2${h.sl>=7?' goal-done':''}${sw?'':' tsm'}"><div class="hdr"><h3>😴 Night sleep</h3>${dtl('sleep','Sleep history and details')}</div>
+${sw?'':`<div class="kpi"><span class="big">${h.sl?r1(h.sl):'–'}</span><span class="mut">${h.sl?'h slept':'of 7–9 h'}</span></div>
+<div><span class="hst ${h.slS[1]}">${h.slS[0]}</span></div>
+<button class="btn p hq1" data-a="sov" data-v="sleep" aria-haspopup="dialog">${h.sl?'Edit':'Log'}</button>`}
+${sw?`<div class="kpi"><span class="big">${h.sl?r1(h.sl):'–'}</span><span class="mut">of 7–9 h</span></div>
 <div class="bar tg"><i style="width:${Math.min(100,h.sl/9*100)}%"></i><b class="tk" style="left:${7/9*100}%"></b></div>
 <div><span class="hst ${h.slS[1]}">${h.slS[0]}</span></div>
 ${h.low?`<div class="note warn" style="margin-top:16px"><b>Ease off today</b><div class="mut" style="margin-top:4px">Low sleep or high stress: consider trimming volume or intensity.</div></div>`:''}
 <div class="fld"><label class="f" for="slv">Hours slept</label><div class="row" style="flex-wrap:nowrap;align-items:center"><input id="slv" class="acc" type="number" min="0" max="24" step="0.25" inputmode="decimal" value="${h.sl||''}" placeholder="e.g. 7.5"><button class="btn p" style="flex:none" data-a="slset">Save</button></div>
 <button class="btn s" style="margin-top:8px;align-self:flex-start" data-a="napo" aria-haspopup="dialog">😴 Add nap</button>
-<p class="cap">Sleep cycles run about 1 h 30 min, so totals like 6, 7.5 or 9 h usually feel better than waking mid-cycle.</p></div></div>`,
+<p class="cap">Sleep cycles run about 1 h 30 min, so totals like 6, 7.5 or 9 h usually feel better than waking mid-cycle.</p></div>`:''}</div>`,
 `<div class="card wine bt-cre tile2${h.cr?' goal-done':''}"><div class="hdr"><h3>💊 Creatine</h3>${dtl('creatine','Creatine history and details')}</div>
 <button class="btn crb ${h.cr?'':'p'}" data-a="crtog">${h.cr?'Taken today ✅':'Mark as taken'}</button>
 <div class="kpi" style="margin:16px 0 0"><span class="big">${h.cs}</span><span class="mut">day streak</span></div></div>`]}
@@ -1522,10 +1530,14 @@ ${napDetail(d)}
 <div class="row" style="margin-top:16px"><button class="btn t" data-a="napx">Close</button></div></div></div>`}
 /* Supplements panel (Today). The modal is rendered into #napsroot like the naps popup; supo is null, 'new' or an item id. */
 let supo=null;
-function supCard(d){const u=supMigrate(S).sup,sm=supSummary(S,d),l=u.log[d]||{};
+function supCard(d,sw){const u=supMigrate(S).sup,sm=supSummary(S,d);
+if(!sw)return`<div class="card bt-sup tile2 tsm${sm.all?' goal-done':''}"><div class="hdr"><h3>\u{1F48A} Supplements</h3><button class="btn s ibtn dtl" data-a="supo" data-id="new" aria-haspopup="dialog" aria-label="Add supplement" title="Add supplement">+</button></div>
+${u.items.length?`<div class="kpi"><span class="big">${sm.n}/${sm.m}</span><span class="mut">taken</span></div><button class="btn p hq1" data-a="sov" data-v="sup" aria-haspopup="dialog">Open</button>`:`<p class="mut">No supplements yet</p><button class="btn p hq1" data-a="supo" data-id="new" aria-haspopup="dialog">Add</button>`}</div>`;
 return`<div class="card bt-sup tile2${sm.all?' goal-done':''}"><div class="hdr"><h3>\u{1F48A} Supplements</h3><button class="btn s ibtn dtl" data-a="supo" data-id="new" aria-haspopup="dialog" aria-label="Add supplement" title="Add supplement">+</button></div>
-${u.items.length?`<div class="kpi"><span class="big">${sm.n}/${sm.m}</span><span class="mut">taken</span></div><div class="suplist">${u.items.map(x=>`<div class="suprow"><button class="btn ${l[x.id]?'':'p'}" data-a="suptog" data-id="${x.id}" aria-pressed="${l[x.id]?'true':'false'}">${l[x.id]?'\u2705':'\u2B1C'} ${esc((x.emoji?x.emoji+' ':'')+x.name)}${x.dose?` <small>${esc(x.dose)}</small>`:''}</button><button class="btn s ibtn" data-a="supo" data-id="${x.id}" aria-haspopup="dialog" aria-label="Edit supplement" title="Edit supplement">\u270E</button></div>`).join('')}</div>`
-:`<p class="mut">No supplements yet</p><button class="btn p" data-a="supo" data-id="new" aria-haspopup="dialog">Add supplement</button>`}</div>`}
+${supList(d)}</div>`}
+function supList(d){const u=supMigrate(S).sup,sm=supSummary(S,d),l=u.log[d]||{};
+return`${u.items.length?`<div class="kpi"><span class="big">${sm.n}/${sm.m}</span><span class="mut">taken</span></div><div class="suplist">${u.items.map(x=>`<div class="suprow"><button class="btn ${l[x.id]?'':'p'}" data-a="suptog" data-id="${x.id}" aria-pressed="${l[x.id]?'true':'false'}">${l[x.id]?'\u2705':'\u2B1C'} ${esc((x.emoji?x.emoji+' ':'')+x.name)}${x.dose?` <small>${esc(x.dose)}</small>`:''}</button><button class="btn s ibtn" data-a="supo" data-id="${x.id}" aria-haspopup="dialog" aria-label="Edit supplement" title="Edit supplement">\u270E</button></div>`).join('')}</div>`
+:`<p class="mut">No supplements yet</p><button class="btn p" data-a="supo" data-id="new" aria-haspopup="dialog">Add supplement</button>`}`}
 function supHtml(id){const it=id=='new'?null:supMigrate(S).sup.items.find(x=>x.id==id);if(id!='new'&&!it)return'';
 return`<div class="glgm" role="dialog" aria-modal="true"><div class="card glgc"><button class="gx" data-a="napx" aria-label="Close">\u2715</button><h3>\u{1F48A} ${it?'Edit supplement':'Add supplement'}</h3>
 <label class="f" for="supn">Name<input id="supn" maxlength="40" value="${esc(it?it.name:'')}" placeholder="e.g. Vitamin D"></label>
@@ -2735,7 +2747,7 @@ const by=[],CAP=120;let shown=0;for(const e of R.events){if(shown>=CAP)break;sho
 const ls=`<div class="card" style="margin-bottom:12px">${by.map(g=>`<div class="mut" style="margin:10px 0 0;font-weight:600">${finFcDl(g.d)}${g.d==now?' <span>Today</span>':''}</div>${g.l.map(e=>finFcEvRow(e,f,cur)).join('')}`).join('')}${R.events.length>CAP?`<p class="mut">${R.events.length-CAP} more not shown</p>`:''}</div>`;
 return ctl+bn+sum+ch+ls}
 const V={
-today(){const hb=hab(day),ti=[todayVis(S,'water')?wcard(day):'',todayVis(S,'creatine')?hb[2]:'',todayVis(S,'sleep')?hb[1]:'',hb[0]&&todayVis(S,'steps')?hb[0]:''];/* phone order: water, creatine, sleep, steps (2 per row); an odd count makes the last tile span the row so no cell stays empty */if(ti.filter(Boolean).length%2){let x=3;while(!ti[x])x--;ti[x]=ti[x].replace('class="card ','class="card tlast ')}const hv=[ti[3],ti[2],ti[1]].filter(Boolean),rc=ti[0]+(todayVis(S,'sup')?supCard(day):''),d=day,c=calc(),dg=dayGoal(d),t=tot(d),bud=dg.k,left=Math.round(bud-t.k),pr=bud?Math.min(1,t.k/bud):(t.k?1:0),over=left<0,goal={cut:'Losing fat',maint:'Maintaining',bulk:'Building muscle'}[S.p.goal],nb='style="min-width:48px;flex:none"';
+today(){const vis=['water','creatine','sleep','steps','sup'].filter(k=>todayVis(S,k)),lk=todayLast(vis),hb=hab(day,lk=='sleep'),ti=[todayVis(S,'water')?wcard(day):'',todayVis(S,'creatine')?hb[2]:'',todayVis(S,'sleep')?hb[1]:'',todayVis(S,'steps')?hb[0]:''];/* phone order: water, creatine, sleep, steps, supplements (2 per row, all small); with an odd count only the last visible card is wide (.tlast) so no cell stays empty */const tl=x=>x&&x.replace('class="card ','class="card tlast ');if(lk&&lk!='sup'){const x={water:0,creatine:1,sleep:2,steps:3}[lk];ti[x]=tl(ti[x])}const hv=[ti[3],ti[2],ti[1]].filter(Boolean),rc=ti[0]+(todayVis(S,'sup')?(lk=='sup'?tl:x=>x)(supCard(day,lk=='sup')):''),d=day,c=calc(),dg=dayGoal(d),t=tot(d),bud=dg.k,left=Math.round(bud-t.k),pr=bud?Math.min(1,t.k/bud):(t.k?1:0),over=left<0,goal={cut:'Losing fat',maint:'Maintaining',bulk:'Building muscle'}[S.p.goal],nb='style="min-width:48px;flex:none"';
 return`<div class="dbg"><div><span class="dbg-k">${d==today()?'Logging today':'Logging'}</span><h2 style="margin:0">${d==today()?'Today':d}</h2><div class="cap">${new Date(d+'T00:00').toLocaleDateString(LOC,{weekday:'long',month:'long',day:'numeric'})}</div></div><div class="row" style="flex:none;gap:8.0px"><button class="btn s" ${nb} data-a="dback" aria-label="Previous day">‹</button><button class="btn s" ${nb} data-a="dnext" aria-label="Next day">›</button></div></div>
 <div class="bt-alt">${galmini()}</div>${todoPendCard(d)}<div class="bento${rc?'':' nor'}">
 <div class="bt-L"><div class="card hero split bt-hero"><div><div class="ring"><svg viewBox="0 0 120 120"><defs><linearGradient id="rgf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#C9CC9A"/><stop offset="1" style="stop-color:var(--data-1)"/></linearGradient></defs><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(243,234,217,.3)" stroke-width="10"/><circle cx="60" cy="60" r="52" fill="none" stroke="${over?'var(--warn)':'url(#rgf)'}" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="${326.7*(1-pr)}" transform="rotate(-90 60 60)"/></svg><b>${Math.abs(left)}<span class="mut" style="font:13px Montserrat">${over?'kcal over':'kcal left'}</span></b></div><p class="mut" style="text-align:center;margin:8px 0 0">${goal||""}</p>${dg.on&&dg.adj?`<p class="mut cap" style="text-align:center;margin:8px 0 0">${dg.adj>0?'+':'\u2212'}${n0(Math.abs(dg.adj))} <span>kcal vs base</span> \u00b7 ${dg.rem} <span>${dg.rem>1?'days left':'day left'}</span>${dg.cap?' \u00b7 <span>safety limit applied</span>':''}</p>`:''}
@@ -4508,7 +4520,7 @@ return`<div class="sov-s"><h4>Log water</h4><div class="row" style="flex-wrap:no
 function winfo(d){const g=wgoal(d),gs=wgs(),c=calc();return`<div class="how"><div><div>Weight<small>${c.kg?r1(c.kg)+' kg × 32.5 ml'+(S.p.sex=='m'?', +10% for men':''):'Add your weight in Settings (using 2,000 ml)'}</small></div><b>${n0(g.base)}</b></div><div><div>Climate<small>Adds ${g.cl} ml</small></div><b>+${n0(g.cl)}</b></div><div><div>Total need<small>Drink about 80%, the other 20% comes from food</small></div><b>${n0(g.total)}</b></div><div><div>Your drinking goal<small>${r1(g.goal/gs)} glasses</small></div><b>${n0(g.goal)} ml</b></div></div>
 <label class="f" style="margin-top:16px">Climate<select id="wcl">${['Mild','Warm (+375 ml)','Hot or humid (+750 ml)'].map((x,i)=>`<option value="${i}" ${(S.wcl||0)==i?'selected':''}>${x}</option>`).join('')}</select></label><label class="gsz">Glass size<input id="gsz" type="number" min="50" max="2000" step="50" inputmode="numeric" value="${gs}" aria-label="Glass size in ml">ml</label>`}
 function wtick(){const w=S.wr;if(!w||!w.on||!w.wake||!todayVis(S,'water'))return;const n=new Date(),hm=n.getHours()*60+n.getMinutes(),k=today();if(!S.wn||S.wn.d!=k)S.wn={d:k,l:[]};wsched().forEach((m,i)=>{if(((m%1440)+1440)%1440==hm&&!S.wn.l.includes(i)){S.wn.l.push(i);const t='💧 Time for a glass of water';toast(t);try{if(Notification.permission=='granted')new Notification('Forma',{body:t})}catch(e){}}});save()}
-const SOVS={water:['💧 Water',waterDetail],steps:['👟 Steps',stepsDetail],sleep:['😴 Night sleep',sleepDetail],creatine:['💊 Creatine',creDetail]};
+const SOVS={water:['💧 Water',waterDetail],steps:['👟 Steps',stepsDetail],sleep:['😴 Night sleep',sleepDetail],sup:['\u{1F48A} Supplements',supList],creatine:['💊 Creatine',creDetail]};
 let sovO=null;
 function sovr(){const c=$('#sovc');if(!c)return;const s=SOVS[sovO];if(s){$('#sovt').textContent=s[0];c.innerHTML=s[1](day);dd()}$('#sov').classList.toggle('on',!!s);document.body.classList.toggle('sov-open',!!s)}
 function sov(v){if(v&&!SOVS[v])return;if(v){sovO=v;sovr();requestAnimationFrame(()=>{const f=$('#sov .sov-p');if(f&&sovO)f.focus()})}
