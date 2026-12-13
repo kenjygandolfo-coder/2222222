@@ -79,6 +79,12 @@ assert.equal(remCfg(old2).st, 0);
 const kept = remMigrate({ rem: { c: 0, w: 0 }, firstDay: '2026-02-02' }, T);
 assert.equal(remCfg(kept).w, 0);
 assert.equal(kept.firstDay, '2026-02-02');
+/* bkFirst is initialised once so the backup notice works for users who never exported */
+assert.equal(fresh.bkFirst, T);
+assert.equal(kept.bkFirst, T);
+assert.equal(remMigrate({ bkFirst: '2026-03-03' }, T).bkFirst, '2026-03-03');
+/* finishing onboarding restarts firstDay so measurement rows skip the real first day */
+assert.ok(/if\(oi==7\)\{S\.done=1;S\.firstDay=today\(\);/.test(fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8')));
 
 /* consecutive Not today: ask once at the third, never again; Done resets */
 const days = ['2026-11-18', '2026-11-19', '2026-11-20'];

@@ -12,9 +12,9 @@ function fn(name) {
   }
   throw new Error('unbalanced: ' + name);
 }
-const { remCfg, remSet, remTime, bkNotice, remTypes } = new Function(
-  ['remCfg', 'remSet', 'remTime', 'bkdue', 'bkNotice', 'remTypes'].map(fn).join('\n') +
-  '\nreturn{remCfg,remSet,remTime,bkNotice,remTypes}')();
+const { remCfg, remSet, remTime, bkNotice, remTypes, remMigrate } = new Function(
+  ['remCfg', 'remSet', 'remTime', 'bkdue', 'bkNotice', 'remTypes', 'remMigrate'].map(fn).join('\n') +
+  '\nreturn{remCfg,remSet,remTime,bkNotice,remTypes,remMigrate}')();
 
 assert.deepEqual(remTypes().map(x => x[0]), ['w', 's', 'c', 'st', 'm', 'p', 'b']);
 /* new users: creatine and steps off */
@@ -39,4 +39,8 @@ assert.equal(bkNotice(b({ bkLast: ago(14), bkSnooze: T }), T, 14, true), false);
 assert.equal(bkNotice(b({ bkLast: ago(14) }), T, 0, true), false);
 assert.equal(bkNotice(b({ bkLast: ago(14) }), T, 14, false), false);
 assert.equal(bkNotice(b({ bkLast: ago(14), rem: { b: 0 } }), T, 14, true), false);
+/* never exported: after migration sets bkFirst, the notice fires on day 3 and not before */
+const mg = remMigrate({ done: 1 }, '2026-11-17');
+assert.equal(bkNotice(mg, '2026-11-19', 14, true), false);
+assert.equal(bkNotice(mg, '2026-11-20', 14, true), true);
 console.log('reminder-settings ok');

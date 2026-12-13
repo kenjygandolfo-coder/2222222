@@ -1448,7 +1448,7 @@ function remTypes(){return[['w','⚖️','Weight'],['s','😴','Sleep'],['c','�
 function remSet(s,k,on){const r=(s.rem&&typeof s.rem=='object')?s.rem:(s.rem={});r[k]=on?1:0;if(on){if(r.asked)delete r.asked[k];if(r.skips)delete r.skips[k]}return s}
 function remTime(s,k,v){if(!/^\d{2}:\d{2}$/.test(v||''))return s;const r=(s.rem&&typeof s.rem=='object')?s.rem:(s.rem={});r[k]=v;return s}
 function bkNotice(s,t,every,has){return remCfg(s).b?!!bkdue(s.bkLast,every,s.bkFirst,t,s.bkSnooze,false,false,has):false}
-function remMigrate(s,t){const n=o=>o&&typeof o=='object'?Object.keys(o).length:0;if(!s.rem||typeof s.rem!='object')s.rem={c:n(s.cre)>0?1:0,st:n(s.stp)>0?1:0};if(!s.firstDay)s.firstDay=s.done&&n(s.ms)>0?'2000-01-01':t;return s}
+function remMigrate(s,t){const n=o=>o&&typeof o=='object'?Object.keys(o).length:0;if(!s.rem||typeof s.rem!='object')s.rem={c:n(s.cre)>0?1:0,st:n(s.stp)>0?1:0};if(!s.firstDay)s.firstDay=s.done&&n(s.ms)>0?'2000-01-01':t;if(!s.bkFirst)s.bkFirst=t;return s}
 function remRows(s,t,nowMin,ctx){ctx=ctx||{};const c=remCfg(s),td=s&&s._tod&&s._tod[t]||{},rows=[],me=remMin(c.morningEnd,660),cf=remMin(c.creFrom,480),ok=k=>!td[k];
 if(c.w&&nowMin<me&&!(s.wt&&s.wt[t])&&ok('w'))rows.push({k:'w',g:'w',ic:'⚖',lb:'Daily weigh-in'});
 if(c.s&&nowMin<me&&!(s.slp&&s.slp[t])&&ok('s'))rows.push({k:'s',g:'s',ic:'😴',lb:'Sleep log'});
@@ -4952,7 +4952,7 @@ if(a=='ohu'||a=='owu'){unit(a=='ohu'?'hu':'wu',b.dataset.v);return obr()}
 if(a=='oact'){S.p.act=+b.dataset.v;save();return obr()}
 if(a=='ogl'){S.p.goal=b.dataset.v;S.p.pct=+b.dataset.x;S.p.kcal=+b.dataset.x*30;save();return obr()}
 if(a=='obk'){oi--;const el=$('#oerr');if(el)el.textContent='';return obr()}
-if(a=='onx'){const e=chk();if(e){const el=$('#oerr');if(el){el.textContent=e}return}if(oi==7){S.done=1;save();$('#ob').hidden=true;return go('today')}oi++;return obr()}
+if(a=='onx'){const e=chk();if(e){const el=$('#oerr');if(el){el.textContent=e}return}if(oi==7){S.done=1;S.firstDay=today();save();$('#ob').hidden=true;return go('today')}oi++;return obr()}
 if(a=='pick'){fsel=+b.dataset.i;const f=S.foods.find(x=>x.id==fsel);$('#ql').textContent=f.b=='g'?'Amount (grams)':'Amount (units)';$('#qty').value=f.b=='g'?100:1;return flist()}
 if(a=='trk'){trk=b.dataset.v;return go('tracking')}
 if(a=='cat'){fcat=b.dataset.v;return flist()}
