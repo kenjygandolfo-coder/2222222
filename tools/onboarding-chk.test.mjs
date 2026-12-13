@@ -18,4 +18,8 @@ assert.equal(run('en', 6, {}), 'Pick your goal');
 assert.equal(run('es', 6, {}), 'Elige tu objetivo');
 assert.equal(run('en', 3, {}), 'Choose centimeters or inches');
 assert.equal(run('en', 1, { sex: 'm' }), '');
+assert.equal(run('en', 2, { age: 500 }), 'Between 12 and 100 years');
+assert.equal(run('es', 2, { age: 500 }), 'Entre 12 y 100 años');
+assert.equal(run('es', 2, { age: '' }), 'Entre 12 y 100 años');
+assert.equal(run('en', 2, { age: 30 }), '');
 console.log('ok');
