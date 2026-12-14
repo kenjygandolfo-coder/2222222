@@ -1,4 +1,4 @@
-/* Dev-only test of onboarding tanda 3 (forma-v170): step counter, disabled Continue, header and footer, welcome, units, summary,
+/* Dev-only test of onboarding tanda 3 (forma-v171): step counter, disabled Continue, header and footer, welcome, units, summary,
    dialog and inert, reduced motion, copy. Runs the real obr() against a fake DOM. Run: node tools/onboarding-tanda3.test.mjs */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -110,7 +110,15 @@ assert.ok(/\.obc h1\{font:500 28px\/1\.15 'Cormorant Garamond'[^}]*font-style:no
 assert.ok(/\.ob-wc h1\{font-size:32px/.test(css), 'welcome headline 32px');
 assert.ok(/\.ob-brand\{[^}]*font:400 16px\/24px Montserrat[^}]*color:var\(--mut\)/.test(css), 'subtitle Montserrat 400 16/24 muted');
 assert.ok(!/gradient|blur\(|box-shadow:0 0 \d+px/i.test(ob('.ob-pv') + ob('.ob-wm') + ob('.ob-cel')), 'no gradients or glows');
-assert.ok(/\.ob-pv\{[^}]*overflow:hidden/.test(css) && /\.ob-pv\{[^}]*margin-top:auto/.test(css), 'preview runs past the bottom edge');
+{
+  const pv = css.match(/(?<!>)\.ob-pv\{[^}]*\}/)[0], fl = css.match(/\.ob-wc>\.ob-pv\{[^}]*\}/);
+  assert.ok(/overflow:hidden/.test(pv) && !/(^|[;{])(min-|max-)?height:\s*\d/.test(pv) && !/margin-top:auto/.test(pv), 'preview box: overflow hidden, no fixed pixel height');
+  assert.ok(fl && /flex:1 1 0/.test(fl[0]) && /min-height:0/.test(fl[0]), 'preview fills the remaining height under Start');
+  assert.ok(/\.ob-pv \.card\{[^}]*min-height:\d{3,}px/.test(css), 'card taller than the area, so the viewport edge crops it');
+  assert.ok(/@media\(max-height:\d+px\)\{\.ob-pv\{display:none\}\}/.test(css), 'hidden on short screens');
+  assert.ok(/\.ob-wc:focus-within \.ob-pv\{display:none\}/.test(css), 'hidden while the name field is focused (keyboard)');
+  assert.ok(/\.ob-mid\.ob-wc\{[^}]*padding-bottom:0/.test(css) && /\.obc\{[^}]*height:100%/.test(css) && /\.ob\{position:fixed;inset:0/.test(css), 'area reaches the bottom edge');
+}
 assert.ok(!/class="ob-brand"[^>]*>[^<]*<em|<i>/.test(fn('obr')), 'no italic markup');
 
 /* (A12) modules and goal */
