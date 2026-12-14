@@ -210,6 +210,18 @@ baseRow('cream on olive hero dark',  '#F3EAD9', hslHex(64, 18, 20), AA_TEXT);
 // active .stb: light = --onpri on --pri; dark = wine text on cream fill
 baseRow('stb.on light',        '#F8F2E7', '#5C1A22', AA_TEXT);
 baseRow('stb.on dark',         '#5C1A22', '#F3EAD9', AA_TEXT);
+// unslop Alimentos pass: "ate it" rows, active ate button, unsaved-changes and over-limit text
+const mixHex = (a, b, pct) => { const A = [1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16)), B = [1, 3, 5].map(i => parseInt(b.slice(i, i + 2), 16)); return '#' + A.map((v, i) => Math.round(v * pct + B[i] * (1 - pct)).toString(16).padStart(2, '0')).join(''); };
+baseRow('li.ate ink on 14% olv-t tint, light', '#2B2C1A', mixHex('#4B4D2C', SURF.light.card, 0.14), AA_TEXT);
+baseRow('li.ate mut on 14% olv-t tint, light', MUT_LIGHT, mixHex('#4B4D2C', SURF.light.card, 0.14), AA_TEXT);
+baseRow('li.ate ink on 14% olv-t tint, dark',  '#D2CBBC', mixHex('#A6A684', SURF.dark.card, 0.14), AA_TEXT);
+baseRow('li.ate mut on 14% olv-t tint, dark',  '#B7A4A6', mixHex('#A6A684', SURF.dark.card, 0.14), AA_TEXT);
+baseRow('li.ate cream on 14% tint, wine card', '#F3EAD9', mixHex('#F3EAD9', WINE_LIGHT, 0.14), AA_TEXT);
+baseRow('ate-on card text on olv-t fill, light', SURF.light.card, '#4B4D2C', AA_TEXT);
+baseRow('ate-on card text on olv-t fill, dark',  SURF.dark.card, '#A6A684', AA_TEXT);
+baseRow('ate-on wine text on cream fill, wine card', WINE_LIGHT, '#F3EAD9', AA_TEXT);
+baseRow('cap.dirty warn-fg on card light', '#775828', SURF.light.card, AA_TEXT);
+baseRow('cap.dirty warn-fg on card dark',  '#CBA362', SURF.dark.card, AA_TEXT);
 console.log('\nUnslop base pass: focus ring, muted text, olive hero, active subtab (WCAG 2.2)\n');
 console.table(baseRows);
 
