@@ -51,7 +51,7 @@ const block = id => {
   const n = src.indexOf('<div class="mdl"', i + 10), e = src.indexOf('\n', i);
   return src.slice(i, Math.min(n > 0 ? n : e, e));
 };
-for (const id of ['cfm', 'cpy', 'mdl', 'udl']) {
+for (const id of ['cfm', 'cpy', 'mdl', 'udl', 'rsdl']) {
   const b = block(id).replaceAll('data-icx="x">\u2715</button>', '');
   assert.equal(b.match(EMOJI), null, '#' + id + ' has emoji or glyph');
   for (const g of ['\u21b6', '\u{1F317}', '\u2014']) assert.ok(!b.includes(g), '#' + id + ' contains ' + g);
@@ -71,7 +71,7 @@ assert.ok(!/#toast::before/.test(src), 'no #toast::before');
 assert.ok(!/#toast\{[^}]*padding:[^;}]*24/.test(src), '#toast padding 24');
 
 /* 5. dialogs a11y */
-for (const id of ['cfm', 'cpy', 'mdl', 'wdl', 'sdl', 'cdl', 'wadl', 'stdl', 'bkdl', 'udl']) {
+for (const id of ['cfm', 'cpy', 'mdl', 'wdl', 'sdl', 'cdl', 'wadl', 'stdl', 'bkdl', 'udl', 'rsdl']) {
   const b = block(id);
   const open = b.slice(0, b.indexOf('>') + 1);
   assert.ok(/role="dialog"/.test(open) && /aria-modal="true"/.test(open), '#' + id + ' role=dialog aria-modal');

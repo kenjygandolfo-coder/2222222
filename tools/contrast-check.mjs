@@ -253,6 +253,9 @@ baseRow('ndot vs light nav card (no ring)',  ERR,  SURF.light.card, AA_NON);
 baseRow('pf-undo mut on wine card',          '#E3D6C2', WINE_LIGHT, AA_TEXT);
 baseRow('pf-reset warn-fg on wine card',     '#CBA362', WINE_LIGHT, AA_TEXT);
 baseRow('pf-reset warn-fg on card dark',     '#CBA362', SURF.dark.card, AA_TEXT);
+// Reset-all-data dialog (#rsdl): the Erase everything button (.rs-go) uses --warn-fg for text and border on the same card surfaces
+baseRow('rs-go warn-fg on wine card',        '#CBA362', WINE_LIGHT, AA_TEXT);
+baseRow('rs-go warn-fg on card dark',        '#CBA362', SURF.dark.card, AA_TEXT);
 // unslop Onboarding (forma-v144): .ob .opt.on = 8% --pri over --card, ink title, mut description, olive check,
 // --pri border over --bg, olive progress fill over the --line track. Light --pri #5C1A22, dark --pri #A8404F.
 const OB = {
