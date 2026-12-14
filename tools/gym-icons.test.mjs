@@ -100,4 +100,39 @@ for (const k of ['Strength progress', 'Records', 'Weekly sets per muscle', 'Rece
 }
 for (const re of ['^🏆 New PR', '^📅 Workout calendar', '^🧮 Plate calculator', '^⏱ Rest', '^📝 Log workout']) assert.ok(!dict.includes(re), 'emoji regex left: ' + re);
 for (const re of ['^New PR: (.+)$', '^Workout calendar$', '^Plate calculator$', '^Log workout: (.+)$']) assert.ok(dict.includes(re), 'missing regex ' + re);
+/* pass 3-5: figures, data entry, calendar and lists */
+const css = rule => { const l = src.split('\n').find(x => x.includes(rule)); assert.ok(l, 'css rule not found: ' + rule); return l.slice(l.indexOf(rule)); };
+const gstCss = css('.gst{display:grid');
+assert.ok(/\.gst>div\{[^}]*border-radius:12px;padding:16px;text-align:left/.test(gstCss), '.gst tiles: 12px radius, 16px padding, left aligned');
+assert.ok(/\.gst b\{[^}]*Cormorant Garamond[^}]*600 28px|\.gst b\{[^}]*font:600 28px[^}]*Cormorant Garamond/.test(gstCss) && /\.gst b\{[^}]*color:var\(--olv-t\)/.test(gstCss), '.gst b is serif 600 28px in --olv-t');
+assert.ok(gstCss.includes('@media(min-width:480px){.gst{grid-template-columns:repeat(4,minmax(0,1fr))}.gst>.gstw{grid-column:span 2}'), 'Volume tile spans 2 columns from 480px');
+assert.ok(parts.gviewImpl.includes('class="gstw"') && parts.gviewImpl.includes('Volume (${GUNIT()})') && parts.gviewImpl.includes('gprD(lw)'), 'stat tiles use GUNIT and gprD');
+assert.ok(parts.gviewImpl.includes('${gprD(w.d)} \u00b7') && /volume \$\{Math\.round\(v\)[^}]*\} \$\{GUNIT\(\)\}/.test(parts.gviewImpl), 'recent workouts: short date and unit label');
+assert.ok(!/style="font-size:15px"/.test(parts.gchart1) && parts.gchart1.includes('class="mut gun"') && !/ kg</.test(parts.gchart1), 'gchart1 unit uses a class and GUNIT');
+for (const n of ['gchart1', 'gviewImpl']) assert.ok(!/ kg<\/|\(kg\)/.test(parts[n]), n + ' hardcodes kg in the markup');
+/* entry fields: classes, no inline padding, decimal/numeric keyboards, ids untouched */
+for (const id of ['lw', 'ww']) assert.ok(new RegExp('id="' + id + '\\$\\{j\\}_\\$\\{k\\}" class="gin" type="number" step="0.25" inputmode="decimal"').test(parts.gviewImpl), id + ' weight input');
+for (const id of ['lr', 'wr']) assert.ok(new RegExp('id="' + id + '\\$\\{j\\}_\\$\\{k\\}" class="gin" type="number" inputmode="numeric"').test(parts.gviewImpl), id + ' reps input');
+assert.ok(!/style="padding:8px/.test(parts.gviewImpl) && parts.gviewImpl.includes('class="gset w"') && parts.gviewImpl.includes('class="gset"') && parts.gviewImpl.includes('class="mut gsl"'), 'set cells use classes');
+assert.ok(/input\[style\*="padding"\],input\.gin\{min-height:44px\}/.test(src) && /input\[style\*="padding"\],input\.gin\{min-height:40px\}/.test(src), '.gin keeps the touch target');
+assert.ok(/\.gset\{min-width:70px\}\.gset\.w\{min-width:64px\}/.test(src), '.gset widths');
+assert.ok(parts.gviewImpl.includes('<span class="skpill ok">${ic(\'check\',\'ib\')} Saved</span>') && /"Saved":"/.test(src), 'Saved badge in markup and in the dictionary');
+assert.ok(!src.includes("content:' \u2713 Saved'") && !src.includes("content:' ✓ Saved'"), 'no CSS-generated Saved badge');
+const glx = css('.glx{border-radius');
+assert.ok(glx.includes('.glx{border-radius:12px') && /\.glx\.done\{background:color-mix\(in srgb,var\(--olv-t\) 14%,var\(--card\)\);border:1px solid color-mix\(in srgb,var\(--olv-t\) 40%,transparent\);box-shadow:none;padding:12px 16px\}/.test(glx), '.glx and .glx.done');
+assert.ok(!/font:700|font-weight:700/.test(glx), 'no 700 in the Gym log CSS block');
+assert.ok(/\.skpill\{[^}]*font:500 11px/.test(glx) && /\.glx\.done \.mt\{font-weight:600\}/.test(glx), 'skpill 500, done title 600');
+assert.ok(/\.glgm \.gx\{[^}]*box-shadow:none;border:1px solid color-mix\(in srgb,var\(--ink\) 8%,transparent\)/.test(src), 'modal close has a hairline, no shadow');
+assert.ok(/\.rt\{[^}]*border-radius:16px/.test(src) && /\.rt \.rb\{[^}]*border-radius:12px/.test(src), 'rest timer radii 16 and 12');
+assert.ok(/\.chip:disabled\{opacity:\.4\}/.test(src) && !/disabled style=/.test(parts.gequipCard), 'locked INC chips use .chip:disabled, no double style');
+/* calendar and lists */
+assert.ok(/\.gcd\{[^}]*border-radius:8px/.test(src) && /\.gcd\.sel\{outline:2px solid var\(--olv-t\);outline-offset:-2px\}/.test(src), '.gcd radius 8 and 2px inset selection');
+assert.ok(/\.dpw\{font:500 11px/.test(src), '.dpw weight 500');
+assert.ok(/\.gvx\{[^}]*border-top:1px solid/.test(src) && !/\.gvx\{[^}]*dashed/.test(src), '.gvx solid hairline');
+assert.ok(!/\.gtag\.p/.test(src), 'dead .gtag.p rules are gone');
+assert.ok(/\.gprb\{[^}]*padding:8px 12px/.test(src) && /\.gvp\{[^}]*padding:4px 8px/.test(src), 'off-scale paddings moved to the 4/8/12/16 scale');
+assert.ok(!/padding:10px/.test(parts.gMuscleSummary + parts.gvolCard), 'no 10px paddings in the volume and muscle cards');
+assert.ok((parts.gequipCard.match(/style="/g) || []).length <= 12, 'gequipCard inline styles reduced (was ~40)');
+/* Gym CSS rules carry no 700 weights */
+for (const m of src.matchAll(/(\.(?:gst|gset|gin|gsl|gcd|gvx|gprb|gvp|glx|skpill|gcm|gvw|gvr)\b[^{]*)\{([^}]*)\}/g)) assert.ok(!/font(?:-weight)?:[^;]*\b700\b/.test(m[2]), 'gym rule with 700: ' + m[1]);
 console.log('gym-icons ok');
