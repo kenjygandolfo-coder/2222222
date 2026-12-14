@@ -100,12 +100,12 @@ for (const k of ['Strength progress', 'Records', 'Weekly sets per muscle', 'Rece
   assert.ok(new RegExp('"' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"\\s*:\\s*"').test(dict), 'missing translation key ' + k);
 }
 for (const re of ['^🏆 New PR', '^📅 Workout calendar', '^🧮 Plate calculator', '^⏱ Rest', '^📝 Log workout']) assert.ok(!dict.includes(re), 'emoji regex left: ' + re);
-assert.ok(dict.includes('^([\\d.]+) to ([\\d.]+) kg$'), 'ES regex for the "A to B kg" range in galhtml');
+assert.ok(dict.includes('^([\\d.,]+) to ([\\d.,]+) kg$'), 'ES regex for the "A to B kg" range in galhtml');
 for (const re of ['^New PR: (.+)$', '^Workout calendar$', '^Plate calculator$', '^Log workout: (.+)$']) assert.ok(dict.includes(re), 'missing regex ' + re);
 /* pass 3-5: figures, data entry, calendar and lists */
 const css = rule => { const l = src.split('\n').find(x => x.includes(rule)); assert.ok(l, 'css rule not found: ' + rule); return l.slice(l.indexOf(rule)); };
 assert.ok(!/\.gst[ {>b]/.test(src.slice(0, src.indexOf('<script>'))), 'the old stat tiles CSS (.gst) is gone');
-assert.ok(parts.gviewImpl.includes('${gprD(w.d)} \u00b7') && /volume \$\{Math\.round\(v\)[^}]*\} \$\{GUNIT\(\)\}/.test(parts.gviewImpl), 'recent workouts: short date and unit label');
+assert.ok(parts.gviewImpl.includes('${gprD(w.d)} \u00b7') && /volume \$\{fmtNum\(Math\.round\(v\)\)\} \$\{GUNIT\(\)\}/.test(parts.gviewImpl), 'recent workouts: short date and unit label');
 assert.ok(!/style="font-size:15px"/.test(parts.gchart1) && parts.gchart1.includes('class="mut gun"') && !/ kg</.test(parts.gchart1), 'gchart1 unit uses a class and GUNIT');
 for (const n of ['gchart1', 'gviewImpl']) assert.ok(!/ kg<\/|\(kg\)/.test(parts[n]), n + ' hardcodes kg in the markup');
 /* entry fields: classes, no inline padding, decimal/numeric keyboards, ids untouched */

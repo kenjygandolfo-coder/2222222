@@ -12,8 +12,8 @@ const fn = (name) => {
   return src.slice(a, k + 1);
 };
 const line = (start) => { const a = src.indexOf('\n' + start); assert.ok(a >= 0, start); return src.slice(a + 1, src.indexOf('\n', a + 1)); };
-const mods = ['modOn', 'modsRemOk', 'remCfg', 'remTypes', 'obSeq', 'obAnim', 'obDays', 'obMods', 'obRemN', 'obRows', 'obStats', 'obProj', 'obProjTx', 'obChart'].map(fn).join('\n');
-const make = (LANG, S) => new Function('LANG', 'S', line('const OB_BUILD_MS=') + '\n' + mods + '\nreturn{obSeq,obAnim,obDays,obRows,obStats,obProj,obProjTx,obChart,OB_BUILD_MS}')(LANG, S);
+const mods = ['modOn', 'modsRemOk', 'remCfg', 'remTypes', 'obSeq', 'obAnim', 'obDays', 'obMods', 'obRemN', 'obRows', 'obStats', 'obProj', 'obProjTx', 'obChart', 'fmtNum'].map(fn).join('\n');
+const make = (LANG, S) => new Function('LANG', 'S', 'const NFC={};' + line('const OB_BUILD_MS=') + '\n' + mods + '\nreturn{obSeq,obAnim,obDays,obRows,obStats,obProj,obProjTx,obChart,OB_BUILD_MS}')(LANG, S);
 const O = make('en', { mods: {}, p: {} });
 
 /* (a) at most 10 screens for every non-empty module subset, exact order with everything on, welcome first, plan last */
@@ -54,7 +54,7 @@ const r = make('en', S1).obRows(S1, c1, false);
 const flat = JSON.stringify(r);
 assert.ok(flat.includes('Health, Finance, Planner') && flat.includes('2,150 kcal') && flat.includes('3\u20135 days a week') && flat.includes('COP') && flat.includes('Reminders'), flat);
 const st = make('es', S1).obStats(S1, c1, true);
-assert.deepEqual(st.map(x => x[1]), ['Salud, Finanzas, Planner', (2150).toLocaleString('es'), '3\u20135']);
+assert.deepEqual(st.map(x => x[1]), ['Salud, Finanzas, Planner', '2.150', '3\u20135']);
 const S2 = { mods: { planner: true }, p: {} };
 assert.equal(make('en', S2).obStats(S2, null, false).length, 1, 'planner only: modules card only');
 assert.ok(!JSON.stringify(make('en', S2).obRows(S2, null, false)).includes('kcal'), 'no calories without Health');
@@ -99,7 +99,7 @@ for (const L of ['en', 'es']) for (const mm of [{ health: true, finance: true, p
   const es = L == 'es', out = { v: '' }, el = { get innerHTML() { return out.v }, set innerHTML(v) { out.v = v }, hidden: false, classList: { add() {} } };
   const S = { mods: mm, p: { name: 'Ana', sex: 'f', age: 30, hu: 'cm', h: 165, wu: 'kg', w: 60, act: 1.55, goal: 'cut' }, curSet: 1, fin: { cur: 'USD' } };
   const f = new Function('LANG', 'S', 'oi0', 'obPh0', '$', 'esc', 'ic', 'hlp', 'hlpn', 'inp', 'bodyStep', 'ageBad', 'MI', 'whlInit', 'thSync', 'calc', 'rtRed', 'obFocus', 'ACT', 'GL', 'obCases',
-    line('const OB_BUILD_MS=') + '\n' + mods + '\n' + [fn('obSq'), fn('obStop'), fn('obRun'), fn('obSkip'), fn('obSum'), fn('obr')].join('\n') +
+    'const NFC={};' + line('const OB_BUILD_MS=') + '\n' + mods + '\n' + [fn('obSq'), fn('obStop'), fn('obRun'), fn('obSkip'), fn('obSum'), fn('obr')].join('\n') +
     '\nlet obq=null,obPh=obPh0,obN=0,obTm=null,oi=oi0;return{go:(n)=>{oi=n;obr()},stop:()=>obStop()}')(L, S, 11, ph, () => el, x => String(x), () => '<svg/>', () => '', () => '', () => '<input>', () => '', () => false, () => '', () => {}, () => {},
     () => ({ kg: 60, target: 1900, tdee: 2300, P: 120, F: 60, C: 200 }), () => true, () => {}, JSON.parse(JSON.stringify([[1.2, 'a', 'b'], [1.55, 'c', 'd']])), [['cut', 'Lose', 'x', -10]], null);
   for (const n of [11, 9, 1, 2, 3, 4, 5, 6, 10, 7]) { f.go(n); assert.ok(!/undefined|NaN/.test(out.v), `${L} screen ${n} phase ${ph}: ${out.v.slice(0, 200)}`); assert.ok(out.v.includes('role="progressbar"')); }

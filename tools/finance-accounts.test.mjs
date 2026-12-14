@@ -3,15 +3,15 @@
    Run: node tools/finance-accounts.test.mjs */
 import assert from 'node:assert/strict';
 import {loadFin} from './fin-extract.mjs';
-const {FIN_TYPES,finCur,parseAmount,fmtMoney,accountBalance,finTotals,finNorm}=loadFin();
+const {setLang,FIN_TYPES,finCur,parseAmount,fmtMoney,accountBalance,finTotals,finNorm}=loadFin();
 let passed=0;const t=(n,f)=>{f();passed++;console.log('ok  '+n)};
-t('COP format',()=>{assert.equal(fmtMoney(125000000,'COP'),'$ 1.250.000');assert.equal(fmtMoney(0,'COP'),'$ 0');assert.equal(fmtMoney(99900,'COP'),'$ 999');assert.equal(fmtMoney(-125000000,'COP'),'-$ 1.250.000')});
-t('USD format 2 decimals',()=>{assert.equal(fmtMoney(125050,'USD'),'US$ 1,250.50');assert.equal(fmtMoney(5,'USD'),'US$ 0.05');assert.equal(fmtMoney(-125000,'USD'),'-US$ 1,250.00');assert.equal(fmtMoney(0,'USD'),'US$ 0.00')});
+t('COP format',()=>{assert.equal(fmtMoney(125000000,'COP'),'COP 1,250,000');assert.equal(fmtMoney(0,'COP'),'COP 0');assert.equal(fmtMoney(99900,'COP'),'COP 999');assert.equal(fmtMoney(-125000000,'COP'),'-COP 1,250,000');setLang('es');try{assert.equal(fmtMoney(125000000,'COP'),'$ 1.250.000');assert.equal(fmtMoney(-125000000,'COP'),'-$ 1.250.000')}finally{setLang('en')}});
+t('USD format 2 decimals',()=>{assert.equal(fmtMoney(125050,'USD'),'USD 1,250.50');assert.equal(fmtMoney(5,'USD'),'USD 0.05');assert.equal(fmtMoney(-125000,'USD'),'-USD 1,250.00');assert.equal(fmtMoney(0,'USD'),'USD 0.00');setLang('es');try{assert.equal(fmtMoney(125050,'USD'),'US$ 1.250,50');assert.equal(fmtMoney(-125000,'USD'),'-US$ 1.250,00')}finally{setLang('en')}});
 t('format never prints NaN/undefined',()=>{for(const v of [NaN,undefined,null,'x',Infinity])for(const c of ['COP','USD',undefined]){const s=fmtMoney(v,c);assert.ok(!/NaN|undefined|Infinity/.test(s),s)}});
 t('parse COP',()=>{assert.equal(parseAmount('1.250.000','COP'),125000000);assert.equal(parseAmount('1250000','COP'),125000000);assert.equal(parseAmount('$ 1.250.000','COP'),125000000);assert.equal(parseAmount('1,250,000','COP'),125000000);assert.equal(parseAmount('-50.000','COP'),-5000000);assert.equal(parseAmount('1.250.000,50','COP'),125000100)});
 t('parse USD',()=>{assert.equal(parseAmount('1,250.50','USD'),125050);assert.equal(parseAmount('1250','USD'),125000);assert.equal(parseAmount('1.250,50','USD'),125050);assert.equal(parseAmount('12.5','USD'),1250);assert.equal(parseAmount('US$ 3.07','USD'),307);assert.equal(parseAmount('1,250','USD'),125000)});
 t('parse rejects junk',()=>{for(const x of ['','  ','abc','1.2.x','--5','$',null,undefined])assert.equal(parseAmount(x,'COP'),null,String(x));assert.equal(parseAmount('9'.repeat(30),'USD'),null)});
-t('parse round trip',()=>{for(const c of ['COP','USD'])for(const n of [0,100,12345600,-99900,125050*(c=='USD'?1:100)])assert.equal(parseAmount(fmtMoney(n,c).replace(/^(-?)(?:US)?\$ /,'$1'),c),n,c+n)});
+t('parse round trip',()=>{for(const c of ['COP','USD'])for(const n of [0,100,12345600,-99900,125050*(c=='USD'?1:100)])assert.equal(parseAmount(fmtMoney(n,c).replace(/^(-?)(?:US\$|\$|COP|USD) /,'$1'),c),n,c+n)});
 t('balance is start, tolerant',()=>{assert.equal(accountBalance({start:500}),500);assert.equal(accountBalance({}),0);assert.equal(accountBalance(null),0);assert.equal(accountBalance({start:'x'}),0)});
 t('totals: on/off split, closed excluded, credit is debt',()=>{const l=[{onBudget:true,start:100000},{onBudget:true,start:-30000,type:'credit'},{onBudget:false,start:500000},{onBudget:true,start:999,closed:true}];const T=finTotals(l);assert.deepEqual(T,{on:70000,off:500000,nOn:2,nOff:1,net:570000})});
 t('totals empty',()=>assert.deepEqual(finTotals([]),{on:0,off:0,nOn:0,nOff:0,net:0}));

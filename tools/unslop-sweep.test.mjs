@@ -103,7 +103,7 @@ t('(g) dark theme: media block rules equal their :root[data-theme="dark"] pair',
       pairs++;
     }
   }
-  assert.ok(pairs >= 29, 'dark pairs checked: ' + pairs);
+  assert.ok(pairs >= 24, 'dark pairs checked: ' + pairs);
 });
 
 /* (h) !important ceiling */

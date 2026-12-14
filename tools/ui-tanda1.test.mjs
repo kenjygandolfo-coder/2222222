@@ -1,4 +1,4 @@
-/* Dev-only test of the 390x844 audit fixes (forma-v168): fixed layers, lining figures, Today spacing, type scale,
+/* Dev-only test of the 390x844 audit fixes (forma-v169): fixed layers, lining figures, Today spacing, type scale,
    primary button shadow, Logged button gap. Static checks on index.html and gymapp.html. */
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
@@ -49,7 +49,7 @@ t('A4: Today tiles have a single 12px gap (cards inside .tdg carry no margin)', 
 });
 
 t('A16: UI font sizes are on the 12/14/16/20/28/40 scale plus documented display sizes, none below 12px', () => {
-  const ok = new Set([12, 14, 16, 20, 28, 40, 48, 64, 80]); /* 48 calorie ring + onboarding, 64 rest timer, 80 portion amount and Projection */
+  const ok = new Set([12, 14, 16, 20, 28, 32, 40, 48, 64, 80]); /* 32 Today calorie ring figure, 48 onboarding + onboarding, 64 rest timer, 80 portion amount and Projection */
   const px = [];
   for (const m of src.matchAll(/(?<![\w-])font(?:-size)?:([^;{}"'`]*)/g)) {
     const v = m[0].startsWith('font-size') ? m[1] : (m[1].match(/(?:^|\s)(\d+(?:\.\d+)?)px/) || [])[0];
@@ -76,8 +76,8 @@ t('P6: the Logged button has an 8px gap between icon and label', () => {
   assert.ok(/\.poract \.btn\{display:inline-flex;align-items:center;justify-content:center;gap:8px\}/.test(css));
 });
 
-t('version: forma-v168 in sw.js, index.html and gymapp.html', () => {
+t('version: forma-v169 in sw.js, index.html and gymapp.html', () => {
   const sw = fs.readFileSync(dir + 'sw.js', 'utf8');
-  assert.ok(sw.includes("const CACHE = 'forma-v168'") && src.includes("BUILD_VER='forma-v168'") && gym.includes("BUILD_VER='forma-v168'"));
+  assert.ok(sw.includes("const CACHE = 'forma-v169'") && src.includes("BUILD_VER='forma-v169'") && gym.includes("BUILD_VER='forma-v169'"));
 });
 console.log(n + ' passed');

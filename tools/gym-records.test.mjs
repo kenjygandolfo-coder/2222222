@@ -23,7 +23,8 @@ function load(file) {
   };
   const fmt = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
   const code = [
-    "let UNIT='lb';const GUNIT=()=>UNIT;",
+    "let UNIT='lb';const GUNIT=()=>UNIT;let LANG='en';const NFC={};",
+    fn('fmtNum'),
     ...['GPR', 'ge1', 'gPRGain', 'gPRn', 'gPRTxt'].map(konst),
     ...['gPRSess', 'gPRs', 'gPRNew', 'gPRRecent', 'gPRParts'].map(fn),
     'return{GPR,gPRSess,gPRs,gPRNew,gPRGain,gPRRecent,gPRParts,gPRTxt,setUnit:u=>{UNIT=u}}',

@@ -184,7 +184,7 @@ t('cut target text matches cutTarget and no longer presents x 24 as the only rul
 t('numbers in the cut note match cutTarget and calc for 70 kg and maintenance 2609', () => {
   const fn = name => { const i = js.indexOf('\nfunction ' + name + '('); let d = 0; for (let k = js.indexOf('{', i); k < js.length; k++) { if (js[k] === '{') d++; else if (js[k] === '}' && --d === 0) return js.slice(i + 1, k + 1) } };
   const r1 = v => Math.round(v * 10) / 10;
-  const api = new Function('r1', 'let S;' + fn('cutTarget') + fn('cutNote') + fn('calc') + 'return {cutTarget,cutNote,calc,set:o=>{S=o}};')(r1);
+  const api = new Function('r1', 'let S,LANG=\'en\';const NFC={};' + fn('fmtNum') + fn('cutTarget') + fn('cutNote') + fn('calc') + 'return {cutTarget,cutNote,calc,set:o=>{S=o}};')(r1);
   const ct = api.cutTarget(70, 70, 2609, 'm', false);
   assert.equal(ct.target, 1839);
   const note = api.cutNote({ target: ct.target, kg: 70, mini: false });
