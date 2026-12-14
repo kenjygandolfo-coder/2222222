@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { loadFin } from './fin-extract.mjs';
 
 const F = loadFin();
-const { setLang, fmtNum, fmtMoney, parseAmount, finPh } = F;
+const { setLang, fmtNum, fmtMoney, parseAmount, finPh, finBare } = F;
 let n = 0;
 const t = (name, fn) => { try { fn(); n++; } catch (e) { console.error('FAIL', name); throw e; } finally { setLang('en'); } };
 
@@ -48,7 +48,7 @@ t('parseAmount reads both separator styles and round trips fmtMoney', () => {
   for (const lang of ['en', 'es']) for (const [m, c] of [[4254600, 'COP'], [123450, 'USD'], [-99900, 'COP'], [5, 'USD'], [0, 'USD']]) {
     setLang(lang);
     assert.equal(parseAmount(fmtMoney(m, c), c), m, lang + ' ' + c + ' ' + m);
-    assert.equal(parseAmount(fmtMoney(m, c).replace(/^(-?)(?:US\$|\$|COP|USD) /, '$1'), c), m, lang + ' bare ' + c + ' ' + m);
+    assert.equal(parseAmount(finBare(m, c), c), m, lang + ' bare ' + c + ' ' + m);
   }
 });
 t('placeholders come from the formatter', () => {
@@ -75,5 +75,30 @@ t('no bare en-US toLocaleString number formatting', () => {
     const src = fs.readFileSync(new URL('../' + file, import.meta.url), 'utf8');
     assert.ok(!/\.toLocaleString\('en-US'\)/.test(src), file + ' formats numbers with toLocaleString(en-US)');
   }
+});
+t('finBare strips the currency prefix in both languages and keeps the sign', () => {
+  for (const lang of ['en', 'es']) {
+    setLang(lang);
+    for (const c of ['COP', 'USD']) for (const m of [4254600, -99900, 5, 0]) {
+      const b = finBare(m, c);
+      assert.ok(/^-?[\d.,]+$/.test(b), lang + ' ' + c + ' ' + m + ' left a prefix: ' + b);
+    }
+  }
+  setLang('en');
+  assert.equal(finBare(4254600, 'COP'), '42,546');
+  assert.equal(finBare(123450, 'USD'), '1,234.50');
+  assert.equal(finBare(-99900, 'COP'), '-999');
+  setLang('es');
+  assert.equal(finBare(123450, 'USD'), '1.234,50');
+});
+t('every prefill site in index.html goes through finBare (no private prefix regex)', () => {
+  const src = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const hits = src.match(/\.replace\(\/\^[^\n]{0,20}\(\?:(?:US\)\?\\\$|US\\\$\|)[^\n]{0,30}/g) || [];
+  assert.equal(hits.length, 1, 'only finBare may strip the currency prefix, found: ' + hits);
+  for (const fnName of ['finPh', 'finAmtStr', 'finBFmt']) {
+    const m = src.match(new RegExp('function ' + fnName + '\\([^)]*\\)\\{[^\\n]*'));
+    assert.ok(m && m[0].includes('finBare('), fnName + ' must use finBare');
+  }
+  assert.ok((src.match(/finBare\(/g) || []).length >= 9, 'edit prefill sites must call finBare');
 });
 console.log('number-format: ' + n + ' passed');
