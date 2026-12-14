@@ -474,6 +474,57 @@ t('log (d): Spanish for the new log texts', () => {
   for (const v of Object.values(E)) assert.equal(T.ts(v), v, 'idempotent ' + v);
 });
 
+/* ---------- review fixes: draft on teardown, overwrite, plan change, lb rule, copy ---------- */
+t('draft (review): saved before the DOM is replaced on a tab change', () => {
+  const r = js.indexOf('const gTear='), w = js.indexOf('m.innerHTML=body.replace');
+  assert.ok(r > 0 && r < w && js.slice(r, w).includes('gDraftSave()'), 'gDraftSave runs before innerHTML is replaced');
+  assert.ok(!/m\.innerHTML=body[^;]*;if\(!\$\('#gout'\)&&glgHtml\)\{gDraftSave/.test(js), 'no save after the replace');
+  const { g, si } = logState(true, false), b = boot(base(g));
+  b.click('glog', { i: String(si), d: TD }); b.click('glgn'); typeIn(b);
+  b.T.goSection('finance');
+  assert.ok(b.T.S().gym.draft && b.T.S().gym.draft.x == 1 && b.T.glg == null, 'draft kept and log closed');
+  assert.deepEqual(b.errs, []);
+});
+
+t('draft (review): another session cannot start while a draft exists; the same one can', () => {
+  const { g, si, nm } = logState(true, false), b = boot(base(g));
+  b.click('glog', { i: String(si), d: TD }); b.click('glgn'); typeIn(b); b.click('gcancel');
+  const before = JSON.stringify(b.T.S().gym.draft), other = (si + 1) % b.T.gPlan().length;
+  b.click('glog', { i: String(other), d: TD });
+  assert.equal(b.T.glg, null, 'other session blocked');
+  b.click('glog', { i: String(si), d: ymd(new Date(now.getTime() - 864e5)) });
+  assert.equal(b.T.glg, null, 'same session on another date blocked');
+  assert.equal(JSON.stringify(b.T.S().gym.draft), before, 'draft untouched');
+  b.click('glog', { i: String(si), d: TD });
+  assert.equal(b.T.glg, si, 'same session opens');
+  assert.ok(js.includes("Resume or discard your workout in progress first") && b.T.ts('Resume or discard your workout in progress first').startsWith('Contin'));
+  assert.deepEqual(b.errs, []);
+});
+
+t('draft (review): follows the session title when the plan changes, and is dropped when it is gone', () => {
+  const { g, si } = logState(true, false), b = boot(base(g));
+  b.click('glog', { i: String(si), d: TD }); typeIn(b); b.click('gcancel');
+  const d = b.T.S().gym.draft, P = b.T.gPlan();
+  assert.equal(d.n, P[si][1], 'title stored');
+  assert.equal(b.T.gout.includes(P[si][1]), true);
+  d.i = (si + 1) % P.length;
+  b.T.render();
+  assert.ok(b.T.gout.includes('data-a="gresume"') && b.T.gout.includes(P[si][1]), 'resolved by title, not index');
+  b.T.S().gym.draft.n = 'No such session';
+  b.T.render();
+  assert.ok(!b.T.gout.includes('data-a="gresume"') && b.T.gout.includes('>Start workout<'), 'dropped');
+  assert.deepEqual(b.errs, []);
+});
+
+t('Spanish (review): 1RM text in lb, and the empty state names only days', () => {
+  const T = b0.T;
+  T.setLang('es');
+  assert.equal(T.ts('Bench: 60 x 8 to 90 kg'), 'Bench: 60 x 8, 1RM est. 90 kg');
+  assert.equal(T.ts('Bench: 60 x 8 to 200 lb'), 'Bench: 60 x 8, 1RM est. 200 lb');
+  assert.ok(!js.includes('the time per session') && T.ts('No routine yet. Pick your days per week.') === 'Aún no tienes rutina. Elige tus días por semana');
+  T.setLang('en');
+});
+
 /* ---------- (g) simplified wizard ---------- */
 const jeq = (a, b, m) => assert.equal(JSON.stringify(a), JSON.stringify(b), m);
 const wizParts = h => { const i = h.indexOf('<details class="wd" data-more="gadv"'); return { vis: h.slice(0, i), adv: h.slice(i) } };
