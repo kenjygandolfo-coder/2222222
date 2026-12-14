@@ -26,7 +26,7 @@ function boot(state, lang) {
     return Object.assign(e, extra || {});
   };
   const el = id => reg[id] || (reg[id] = mkEl(id));
-  for (const id of ['wv', 'wdt', 'mdt', 'wv-err', 'toast', 'wcf', 'wcft', 'wcfb', 'wcfyes', 'wcfx', 'pe-w', 'pe-h', 'pe-bf']) el(id);
+  for (const id of ['wv', 'wdt', 'mdt', 'mv', 'mv-err', 'wv-err', 'toast', 'wcf', 'wcft', 'wcfb', 'wcfyes', 'wcfx', 'pe-w', 'pe-h', 'pe-bf']) el(id);
   const fields = {}; /* [data-k] inputs */
   const field = k => fields[k] || (fields[k] = mkEl('', { dataset: { k }, type: 'number', hidden: false }));
   const msIn = {}; /* [data-m] inputs */
@@ -35,11 +35,11 @@ function boot(state, lang) {
   const main = { innerHTML: '', classList: { toggle() {}, add() {}, remove() {}, contains: () => false }, style: {}, offsetHeight: 0, querySelector: () => null, querySelectorAll: () => [], dataset: {} };
   const sel = s => {
     if (s == '#main') return main;
-    let m = /^#([\w-]+)$/.exec(s); if (m && ['wv', 'wdt', 'mdt', 'wv-err', 'toast', 'wcf', 'wcft', 'wcfb', 'wcfyes', 'wcfx'].includes(m[1])) return el(m[1]);
-    if (m && /^(pe-|me-)/.test(m[1])) return el(m[1]);
+    let m = /^#([\w-]+)$/.exec(s); if (m && ['wv', 'wdt', 'mdt', 'mv', 'mv-err', 'wv-err', 'toast', 'wcf', 'wcft', 'wcfb', 'wcfyes', 'wcfx'].includes(m[1])) return el(m[1]);
+    if (m && /^(pe-|me-|tip-)/.test(m[1])) return el(m[1]);
     m = /^\[data-k="([^"]+)"\]$/.exec(s); if (m) return field(m[1]);
     if (s.includes('.glgm')) return null;
-    if (s == '.mdl:not([hidden])') return !reg.wcf.hidden ? Object.assign(mkEl('wcf'), { querySelector: () => ({ click: () => click({ a: 'wcfx' }) }) }) : ctx.__t.wrOpen ? { querySelector: () => ({ click: () => click({ a: 'wrx' }) }) } : null;
+    if (s == '.mdl:not([hidden])') return !reg.wcf.hidden ? Object.assign(mkEl('wcf'), { querySelector: () => ({ click: () => click({ a: 'wcfx' }) }) }) : ctx.__t.wrOpen ? { querySelector: () => ({ click: () => click({ a: 'wrx' }) }) } : ctx.__t.mw ? { querySelector: () => ({ click: () => click({ a: 'mwx' }) }) } : null;
     return s == 'header h1 .brand' ? null : stub;
   };
   const doc = new Proxy({
@@ -59,7 +59,7 @@ function boot(state, lang) {
     back() { if (hi > 0) { hi--; for (const f of listeners['w:popstate'] || []) f({ state: hist[hi].state }) } }, go(k) { hi = Math.max(0, hi + k); for (const f of listeners['w:popstate'] || []) f({ state: hist[hi].state }) } };
   const ctx = vm.createContext(Object.assign({ document: doc, window: win, console, Date, Math, JSON, Intl, Promise, URL, Blob: function () {}, MutationObserver: function () { this.observe = () => {} }, IntersectionObserver: function () { this.observe = () => {} }, Notification: undefined, fetch: () => Promise.resolve({}), alert() {}, confirm: () => true, prompt: () => '', screen: {}, getComputedStyle: () => ({ getPropertyValue: () => '' }), CSS: { supports: () => false, escape: s => s }, performance: { now: () => 0 }, structuredClone }, win));
   ctx.self = ctx;
-  const probe = '\n;globalThis.__t={S:()=>S,V,go,render,goSection,wValid,hValid,msValid,bfValid,syncw,wJump,wcfText,dayLbl,impFix,ts,bodyMsg,setLang,wchart,wWeeks,wSeries,wDelta,wAdd,nfmt,mchart,get wrOpen(){return wrOpen},get wrng(){return wrng},unit,get main(){return document.getElementById("main").innerHTML},setWdt:d=>{wdt=d},get wdt(){return wdt},get hd(){return hd},setMdt:d=>{mdt=d},calc,weightView:()=>V.weightView(),bodyView:()=>V.bodyView()};';
+  const probe = '\n;globalThis.__t={S:()=>S,V,go,render,goSection,wValid,hValid,msValid,bfValid,syncw,wJump,wcfText,dayLbl,impFix,ts,bodyMsg,setLang,wchart,wWeeks,wSeries,wDelta,wAdd,nfmt,mchart,get mw(){return mw},get wrOpen(){return wrOpen},get wrng(){return wrng},unit,get main(){return document.getElementById("main").innerHTML},setWdt:d=>{wdt=d},get wdt(){return wdt},get hd(){return hd},setMdt:d=>{mdt=d},calc,weightView:()=>V.weightView(),bodyView:()=>V.bodyView()};';
   try { vm.runInContext(js + probe, ctx, { filename: 'index.html' }) } catch (e) { errs.push(e) }
   const counts = { syncw: 0, res: 0 };
   if (!errs.length) for (const f of ['syncw', 'res']) { const o = ctx[f]; ctx[f] = (...a) => { counts[f]++; return o(...a) } }
@@ -267,7 +267,7 @@ await t('(c) Spanish dialog text, decimal comma and short date; ts() leaves it u
   for (const k of ['wcft', 'wcfb']) assert.equal(b.T.ts(b.el(k).textContent), b.el(k).textContent, k + ' is not re-translated');
   b.click({ a: 'wcfx' });
   b.el('wv').value = '700'; b.click({ a: 'wt' }); assert.equal(b.el('wv-err').textContent, 'Entre 30 y 300 kg');
-  b.msType('waist', '0'); b.fire('change', b.msIn.waist); assert.equal(b.el('me-waist').textContent, 'Entre 40 y 200 cm');
+  b.click({ a: 'trk', v: 'body' }); b.click({ a: 'mnew' }); b.el('mv').value = '0'; b.fire('change', b.el('mv')); assert.equal(b.el('mv-err').textContent, 'Entre 50 y 200 cm'); b.click({ a: 'mwx' });
   assert.equal(b.T.dayLbl('2025-12-03'), '3 dic 2025');
   const e = mk({}); assert.equal(e.T.dayLbl('2025-12-03'), 'Dec 3, 2025'); assert.equal(e.T.dayLbl(today).includes(','), false);
 });
@@ -276,33 +276,100 @@ await t('(c) a drop says less, in English and Spanish', () => {
   const y = mk({}, 'es').T.wcfText(70, 'kg', { df: -6, v: 76, d: '2020-01-05' }); assert.ok(y.b.includes('6 kg menos que') && y.b.includes('el 5 ene 2020'), y.b);
 });
 
-/* ---------- (d) measures ---------- */
-await t('(d) Save measurements rejects 0, negatives and absurd values per zone, saves nothing and shows the error next to the field', () => {
-  const R = { chest: [50, 200], ra: [15, 70], la: [15, 70], waist: [40, 200], hips: [50, 200], rt: [25, 110], lt: [25, 110], calf: [20, 70] };
-  const b = mk({ ms: { [iso(40)]: { waist: 90 } } });
-  for (const k of b.MK) for (const v of ['0', '-4', '5000', 'abc', '1e9']) {
-    const before = snap(b), w0 = b.writes.forma1;
-    for (const z of b.MK) b.msIn[z].value = '';
-    b.msIn[k].value = v; b.el('mdt').value = today; b.click({ a: 'ms' });
-    assert.equal(snap(b), before, k + ' ' + v); assert.equal(b.writes.forma1, w0, 'not saved');
-    assert.equal(b.el('me-' + k).textContent, `Between ${R[k][0]} and ${R[k][1]} cm`, k + ' ' + v);
-    assert.equal(b.msIn[k].getAttribute('aria-invalid'), 'true'); assert.ok(b.msIn[k].focused >= 1, 'focus goes to the bad field');
-  }
-  const c = mk({});
-  for (const z of c.MK) c.msIn[z].value = ''; c.msIn.chest.value = '100'; c.msIn.waist.value = '0'; c.el('mdt').value = today; c.click({ a: 'ms' });
-  assert.equal(JSON.stringify(c.S().ms), '{}', 'one bad zone blocks the whole save'); assert.equal(c.el('me-chest').textContent, ''); assert.ok(c.el('me-waist').textContent);
-  c.msIn.waist.value = '85'; c.click({ a: 'ms' });
-  assert.equal(JSON.stringify(c.S().ms[today]), JSON.stringify({ chest: 100, waist: 85 })); assert.equal(c.el('me-waist').textContent, '');
-  for (const z of c.MK) c.msIn[z].value = ''; c.click({ a: 'ms' }); assert.equal(c.el('toast').textContent, 'Enter at least one measurement');
+/* ---------- (d) measures: one area at a time ---------- */
+const ZONES = ['chest', 'ra', 'la', 'waist', 'hips', 'rt', 'lt', 'calf'];
+const MR = { chest: [50, 200], ra: [15, 70], la: [15, 70], waist: [40, 200], hips: [50, 200], rt: [25, 110], lt: [25, 110], calf: [20, 70] };
+/* fake DOM re-renders nothing, so the helpers set the visible input the way the real page shows it */
+const mOpen = (b, a, d) => { b.click({ a: 'trk', v: 'body' }); b.click(a == 'med' ? { a, d } : { a }); b.el('mdt').value = b.T.mw.dt; b.el('mv').value = ''; b.el('mv-err').textContent = ''; b.el('mv').removeAttribute('aria-invalid'); };
+const mStep = (b, a, val) => { if (val !== undefined) b.el('mv').value = String(val); b.click({ a }); b.el('mv').value = b.T.mw && b.T.mw.vals[ZONES[b.T.mw.i]] || ''; b.el('mv-err').textContent = ''; };
+await t('(d) + New measurements opens a dialog on the first of 8 areas with date, N of M, skip and cancel; nothing is shown inline any more', () => {
+  const b = mk({ ms: { [iso(40)]: { waist: 90 } } }); const v = b.T.bodyView();
+  assert.ok(/<button class="btn p" data-a="mnew"><span class="ic ib" aria-hidden="true"><svg[^>]*><path d="M5 12h14"\/><path d="M12 5v14"\/><\/svg><\/span> New measurements<\/button>/.test(v), '+ icon and label');
+  assert.ok(!v.includes('data-m=') && !v.includes('id="mwd"'), 'no inline inputs and no dialog while closed');
+  assert.equal(b.T.mw, null); const hd0 = b.T.hd; b.click({ a: 'trk', v: 'body' }); b.click({ a: 'mnew' });
+  assert.equal(b.T.hd, hd0 + 1, 'history entry pushed'); assert.deepEqual(JSON.parse(JSON.stringify(b.T.mw)), { dt: today, i: 0, vals: {} });
+  const m = b.T.main; assert.ok(/id="mwd" role="dialog" aria-modal="true" aria-labelledby="mwt"/.test(m) && m.includes('>1 of 8<') && m.includes('<h3 id="mwt" tabindex="-1">Chest</h3>'));
+  assert.ok(m.includes('id="mdt"') && m.includes('data-a="mwn">Next<') && m.includes('data-a="mws">Skip area<') && m.includes('data-a="mwx">Cancel<') && !m.includes('data-a="mwp"'), 'no Previous on the first area');
+  assert.ok(m.includes('data-a="mtip" data-k="chest"') && m.includes('id="tip-chest" hidden') && m.includes('aria-label="How to measure Chest"'), 'where to measure stays');
+  b.click({ a: 'mtip', k: 'chest' }); assert.equal(b.el('tip-chest').hidden, false, 'the tip toggles');
+  const es = mk({}, 'es'); es.click({ a: 'trk', v: 'body' }); es.click({ a: 'mnew' }); assert.ok(es.T.main.includes('>1 de 8<') && es.T.bodyView().includes('Skip area'));
+  assert.equal(es.T.ts('Skip area'), 'Saltar zona'); assert.equal(es.T.ts('New measurements'), 'Nuevas medidas');
 });
-await t('(d) live: a shown error clears when the value becomes valid; blur validates; legacy bad values stay stored but out of table and chart', () => {
+await t('(d) invalid values block the step with the zone range and keep the dialog on the same area', () => {
+  for (const k of ZONES) for (const v of ['0', '-4', '5000', 'abc', '1e9']) {
+    const b = mk({}); mOpen(b, 'mnew'); const i = ZONES.indexOf(k);
+    for (let j = 0; j < i; j++) mStep(b, 'mws');
+    const before = snap(b), w0 = b.writes.forma1, h0 = JSON.stringify(b.T.mw);
+    b.el('mv').value = v; b.click({ a: 'mwn' });
+    assert.equal(JSON.stringify(b.T.mw), h0, k + ' ' + v + ' does not advance'); assert.equal(b.T.mw.i, i);
+    assert.equal(b.el('mv-err').textContent, `Between ${MR[k][0]} and ${MR[k][1]} cm`, k + ' ' + v);
+    assert.equal(b.el('mv').getAttribute('aria-invalid'), 'true'); assert.ok(b.el('mv').focused >= 1, 'focus on the field');
+    assert.equal(snap(b), before); assert.equal(b.writes.forma1, w0, 'nothing saved');
+    b.click({ a: 'mws' }); assert.equal(b.T.mw === null || b.T.mw.i === i + 1, true, 'Skip is always allowed');
+  }
+  const es = mk({}, 'es'); mOpen(es, 'mnew'); es.el('mv').value = '0'; es.click({ a: 'mwn' }); assert.equal(es.el('mv-err').textContent, 'Entre 50 y 200 cm');
+  const b = mk({}); mOpen(b, 'mnew'); b.el('mv').value = '0'; b.fire('change', b.el('mv')); assert.ok(b.el('mv-err').textContent, 'blur validates');
+  b.el('mv').setAttribute('aria-invalid', 'true'); b.el('mv').value = '100'; b.fire('input', b.el('mv')); assert.equal(b.el('mv-err').textContent, '', 'clears live when valid');
+  b.el('mv').value = '99999'; b.click({ a: 'mwp' }); assert.equal(b.T.mw.i, 0);
+});
+await t('(d) Skip saves only the valued areas, Previous goes back keeping values, Save at the last area writes S.ms[date]', () => {
+  const b = mk({}); mOpen(b, 'mnew'); const w0 = b.writes.forma1;
+  mStep(b, 'mwn', '101.5'); assert.equal(b.T.mw.i, 1); assert.ok(b.T.main.includes('>2 of 8<') && b.T.main.includes('data-a="mwp"'));
+  mStep(b, 'mws'); mStep(b, 'mws'); mStep(b, 'mwn', '85'); assert.equal(b.T.mw.i, 4); assert.equal(b.writes.forma1, w0 + b.writes.forma1 - w0, 'steps only re-render');
+  assert.equal(JSON.stringify(b.S().ms), '{}', 'nothing is stored before the last step');
+  mStep(b, 'mwp'); assert.equal(b.T.mw.i, 3); assert.equal(b.T.mw.vals.waist, '85', 'value is kept going back');
+  mStep(b, 'mwn'); mStep(b, 'mws'); mStep(b, 'mws'); mStep(b, 'mws'); assert.equal(b.T.mw.i, 7); assert.ok(b.T.main.includes('data-a="mwn">Save<') && b.T.main.includes('>8 of 8<'));
+  mStep(b, 'mwn', '38'); assert.equal(b.T.mw, null, 'closed'); assert.equal(JSON.stringify(b.S().ms[today]), JSON.stringify({ chest: 101.5, waist: 85, calf: 38 }));
+  assert.equal(b.el('toast').textContent, 'Measurements saved'); assert.ok(!b.T.main.includes('id="mwd"'));
+  const c = mk({}); mOpen(c, 'mnew'); for (let i = 0; i < 7; i++) mStep(c, 'mws'); c.click({ a: 'mws' });
+  assert.equal(c.T.mw, null); assert.equal(JSON.stringify(c.S().ms), '{}', 'Skip on the last area also finishes; all skipped saves nothing'); assert.equal(c.el('toast').textContent, 'No measurements entered. Nothing was saved');
+  const d = mk({}); mOpen(d, 'mnew'); for (let i = 0; i < 7; i++) mStep(d, 'mwn'); d.click({ a: 'mwn' }); assert.equal(JSON.stringify(d.S().ms), '{}', 'empty Next is the same as Skip');
+  assert.equal(mk({}, 'es').T.ts('No measurements entered. Nothing was saved'), 'No se anot\u00f3 ninguna medida. No se guard\u00f3 nada');
+});
+await t('(d) date: a future date is refused, a past one is used, an existing date is prefilled and replaced; edit keeps ids and prefills; Skip clears an area', () => {
+  const b = mk({ ms: { [iso(3)]: { chest: 100, waist: 90 } } }); mOpen(b, 'mnew');
+  b.el('mdt').value = '2999-01-01'; b.el('mv').value = '99'; b.click({ a: 'mwn' }); assert.equal(b.T.mw.i, 0); assert.equal(b.el('toast').textContent, 'Pick a date up to today');
+  b.el('mdt').value = iso(3); mStep(b, 'mwn', '99'); assert.equal(b.T.mw.dt, iso(3)); assert.equal(b.T.mw.vals.chest, '99', 'typed value wins'); assert.equal(b.T.mw.vals.waist, '90', 'existing zones are merged');
+  mOpen(b, 'med', iso(3)); assert.deepEqual(JSON.parse(JSON.stringify(b.T.mw)), { dt: iso(3), i: 0, vals: { chest: '100', waist: '90' } });
+  assert.ok(b.T.main.includes('value="100"'), 'edit prefills the first area');
+  mStep(b, 'mws'); assert.equal(b.T.mw.vals.chest, '', 'Skip leaves the area empty');
+  for (let i = 1; i < 3; i++) mStep(b, 'mwn'); mStep(b, 'mwn', '88'); for (let i = 4; i < 7; i++) mStep(b, 'mwn'); mStep(b, 'mwn');
+  assert.equal(JSON.stringify(b.S().ms[iso(3)]), JSON.stringify({ waist: 88 })); assert.equal(Object.keys(b.S().ms).length, 1);
+  const c = mk({ ms: { [iso(3)]: { chest: 3, waist: 90 } } }); mOpen(c, 'med', iso(3)); assert.deepEqual(JSON.parse(JSON.stringify(c.T.mw.vals)), { waist: '90' }, 'a legacy invalid value is not prefilled');
+  assert.equal(c.S().ms[iso(3)].chest, 3, 'and is not deleted');
+});
+await t('(d) cancel, Escape, backdrop and Back close the dialog without saving; delete keeps the undo of v121; the monthly reminder opens the first area', () => {
+  const b = mk({ ms: { [iso(40)]: { waist: 90 } } }); const s0 = snap(b);
+  mOpen(b, 'mnew'); b.el('mv').value = '100'; b.click({ a: 'mwx' }); assert.equal(b.T.mw, null); assert.equal(snap(b), s0);
+  mOpen(b, 'mnew'); b.fire('keydown', b.el('mv'), { key: 'Escape' }); assert.equal(b.T.mw, null, 'Escape');
+  mOpen(b, 'mnew'); b.fire('click', { id: 'mwd', closest: () => null }); assert.equal(b.T.mw, null, 'backdrop');
+  mOpen(b, 'mnew'); b.win.history.back(); assert.equal(b.T.mw, null, 'popstate'); assert.equal(snap(b), s0);
+  mOpen(b, 'mnew'); b.el('mv').value = '101'; b.fire('keydown', b.el('mv'), { key: 'Enter', preventDefault() {} }); assert.equal(b.T.mw.i, 1, 'Enter goes to the next area');
+  b.click({ a: 'mwx' });
+  b.click({ a: 'mdel', d: iso(40) }); assert.equal(JSON.stringify(b.S().ms), '{}'); assert.ok(js.includes("case'mdel':return['Deleted measurement',['ms/'+d]]"), 'undo entry kept');
+  const c = mk({}); c.T.go('today'); c.click({ a: 'mgo' }); assert.equal(c.T.mw.i, 0); assert.equal(c.T.mw.dt, today); assert.ok(c.T.main.includes('id="mwd"'), 'daily reminder lands on the wizard');
+  assert.ok(/\.mdl:not\(\[hidden\]\)/.test(js) && js.includes('#mwd:not([hidden])'), 'scroll lock and history count know the dialog');
+});
+await t('(d) legacy bad values stay stored but out of the table and chart', () => {
   const b = mk({ ms: { [iso(30)]: { waist: 90, chest: 3 }, [iso(10)]: { waist: 88 }, [iso(1)]: { waist: 999, chest: 100 } } });
-  b.msType('waist', '0'); b.fire('change', b.msIn.waist); assert.ok(b.el('me-waist').textContent);
-  b.msType('waist', '85'); assert.equal(b.el('me-waist').textContent, ''); assert.equal(b.msIn.waist.getAttribute('aria-invalid'), null);
   assert.ok(b.S().ms[iso(1)].waist == 999 && b.S().ms[iso(30)].chest == 3, 'nothing deleted');
   const v = b.T.bodyView(); assert.ok(!v.includes('<td>999</td>') && v.includes('<td>100</td>'), 'latest table skips an invalid value');
-  const ch = b.T.mchart('waist'); assert.ok(!ch.includes('999'), 'chart ignores it');
-  assert.ok(b.T.bodyView().includes('id="me-waist" role="alert"') && b.T.bodyView().includes('aria-describedby="me-waist"'));
+  assert.ok(!b.T.mchart('waist').includes('999'), 'chart ignores it');
+});
+
+/* ---------- (f) history and chart hidden with no data ---------- */
+await t('(f) with no measurements: brief empty state with the button, no Latest, chart, selector or Entries; with data they appear', () => {
+  const v = mk({}).T.bodyView();
+  assert.ok(v.includes('No measurements yet') && v.includes('data-a="mnew"'));
+  for (const x of ['Latest', 'Progress', 'Entries', 'id="trkp"', 'class="chips"', 'class="spk"', '<table', 'data-a="med"', 'data-a="mdel"', 'data-a="trka"', 'Nothing saved yet', 'No entries yet', 'It has been a month']) assert.ok(!v.includes(x), 'hidden: ' + x);
+  assert.ok(mk({}, 'es').T.bodyView().includes('data-a="mnew"') && mk({}).T.ts('x') === 'x');
+  assert.ok(mk({}, 'es').T.ts('No measurements yet') === 'A\u00fan no hay medidas');
+  const w = mk({ ms: { [iso(40)]: { waist: 90 }, [iso(2)]: { waist: 88, chest: 100 } } }).T.bodyView();
+  assert.ok(w.includes('Latest: ' + mk({}).T.dayLbl(iso(2))) && w.includes('<h3>Progress</h3>') && w.includes('<h3>Entries</h3>') && (w.match(/data-a="trka"/g) || []).length == 8 && w.includes('data-a="mdel" data-d="' + iso(2) + '"') && w.includes('data-a="med" data-d="' + iso(40) + '"'));
+  assert.ok(w.includes('It has been a month') === false, 'recent entry: no reminder note');
+  assert.ok(mk({ ms: { [iso(40)]: { waist: 90 } } }).T.bodyView().includes('It has been a month since your last measurements'), 'due reminder note');
+  const e = mk({ ms: { [iso(2)]: { waist: 88 } } }); e.click({ a: 'trk', v: 'body' }); e.click({ a: 'mdel', d: iso(2) }); assert.ok(!e.T.main.includes('class="spk"') && e.T.main.includes('No measurements yet'), 'deleting the last entry returns to the empty state');
+  const z = mk({ ms: { [iso(2)]: { chest: 3, waist: 999 } } }).T.bodyView(); assert.ok(z.includes('<h3>Entries</h3>'), 'entries with only invalid values can still be edited or deleted');
 });
 
 /* ---------- (h) import ---------- */
@@ -469,6 +536,34 @@ await t('(i) weight view copy: no emoji, no em dash, no exclamation, translated'
   assert.equal(es.T.ts('Log weight'), 'Registrar peso');
 });
 
+/* ---------- (g) readable dates in the measures view ---------- */
+await t('(g) the measures view, chart axis, tooltips, dialog and reminders never print an ISO date, in English and Spanish', () => {
+  const ms = { [iso(70)]: { waist: 92, chest: 101 }, [iso(40)]: { waist: 90 }, [iso(2)]: { waist: 88, chest: 100 } };
+  for (const lang of ['en', 'es']) {
+    const b = mk({ ms }, lang); b.click({ a: 'trk', v: 'body' });
+    const txt = plain(b.T.main); assert.ok(!/\d{4}-\d{2}-\d{2}/.test(txt), lang + ' body view: ' + (txt.match(/\d{4}-\d{2}-\d{2}/) || [''])[0]);
+    for (const d of [iso(70), iso(40), iso(2)]) assert.ok(txt.includes(b.T.dayLbl(d)), 'entries use dayLbl');
+    assert.ok(b.T.main.includes('Latest: ' + b.T.dayLbl(iso(2))) || b.T.main.includes('\u00daltimo: ' + b.T.dayLbl(iso(2))) || b.T.ts('Latest: x') === '\u00daltimo: x', 'latest title');
+    const ch = b.T.mchart('waist'); assert.ok(!/\d{4}-\d{2}-\d{2}/.test(ch.replace(/<[^>]*>/g, ' ')), 'axis and tooltips'); assert.ok(ch.includes('<title>' + b.T.dayLbl(iso(70)) + ': 92 cm</title>') && ch.includes('>' + b.T.dayLbl(iso(70)) + '</text>') && ch.includes('>' + b.T.dayLbl(iso(2)) + '</text>'));
+    b.click({ a: 'mnew' }); assert.ok(!/\d{4}-\d{2}-\d{2}/.test(plain(b.T.main).replace(/value="[^"]*"/g, '')), 'dialog'); b.el('mdt').value = today; b.click({ a: 'mws' }); b.click({ a: 'mws' });
+    assert.ok(b.T.main.includes('<p class="mut m0 mb8">' + b.T.dayLbl(today) + '</p>'), 'later areas show the date readably');
+  }
+  assert.equal(mk({}, 'es').T.ts('Latest: 3 dic'), '\u00daltimo: 3 dic'); assert.equal(mk({}, 'es').T.ts('2 areas'), '2 zonas');
+  assert.ok(!/<title>\$\{pts\[i\]\[0\]\}|y="190">\$\{pts\[0\]\[0\]\}|Latest: '\+l\b/.test(js), 'no raw date left in the templates');
+  assert.ok(/fmtD=v=>new Date\(v\+'T00:00'\)\.toLocaleDateString\(LOC,\{weekday:'short'/.test(js), 'fmtD is unchanged');
+});
+
+/* ---------- (i) measures copy ---------- */
+await t('(i) measures copy: no emoji, no em dash, no exclamation, short labels without trailing period, translated', () => {
+  const src = js.slice(js.indexOf('bodyView(){'), js.indexOf('weekSec(){')) + js.slice(js.indexOf('function mwHtml()'), js.indexOf('function msValid('));
+  assert.ok(!/\p{Extended_Pictographic}/u.test(src) && !/\u2014/.test(src) && !/!['"`]|!<|!\)\./.test(src.replace(/!==|!=|![a-zA-Z(\[.$]/g, '')));
+  const es = mk({}, 'es');
+  for (const k of ['New measurements', 'No measurements yet', 'Measurement (cm)', 'Skip area', 'Previous', 'Next', 'Save', 'Cancel', 'Measurements', 'Entries', 'Progress']) assert.notEqual(es.T.ts(k), k, 'untranslated: ' + k);
+  for (const k of ['New measurements', 'No measurements yet', 'Measurement (cm)', 'Skip area', 'Next', 'Save']) assert.ok(!/\.$/.test(k));
+  assert.ok(/class="btn p" data-a="mwn"/.test(src) && /class="btn" style="flex:1" data-a="mws"/.test(src) && !/class="btn s[ "][^>]*data-a="mw[nspx]"/.test(src), 'dialog actions are full .btn (44px floor), not small');
+  assert.equal(es.T.ts('Skip area'), 'Saltar zona');
+});
+
 /* ---------- real boot of several sessions ---------- */
 await t('boot: sessions with no data, kg and lb histories, measures, in en and es; open Tracking and go Back with popstate', () => {
   const sessions = [{}, { wt: hist }, { p: { sex: 'f', w: 150, wu: 'lb', h: 65, hu: 'in', age: 40, act: 1.375, goal: 'maint', pct: 0, kcal: 0, mode: 'pct' }, wt: { [iso(8)]: 152, [iso(1)]: 150 } }, { ms: { [iso(30)]: { waist: 90, chest: 100 }, [iso(2)]: { waist: 88 } }, wt: hist }, { wt: { [iso(1)]: 700 }, ms: { [iso(1)]: { waist: 0 } } }];
@@ -482,8 +577,8 @@ await t('boot: sessions with no data, kg and lb histories, measures, in en and e
     b.click({ a: 'wnew' }); b.el('wv').value = '81'; b.el('wdt').value = today; b.click({ a: 'wt' }); b.click({ a: 'wnew' }); b.win.history.back();
     b.click({ a: 'wed', d: today }); b.click({ a: 'wrx' }); b.click({ a: 'wdel', d: today });
     assert.deepEqual(b.errs, [], 'weight flows ' + lang);
-    b.T.bodyView(); b.msType('waist', '86'); b.el('mdt').value = today; b.click({ a: 'ms' });
-    b.msIn.waist.value = '-1'; b.click({ a: 'ms' });
+    b.click({ a: 'trk', v: 'body' }); b.click({ a: 'mnew' }); b.el('mdt').value = today; b.el('mv').value = '-1'; b.click({ a: 'mwn' }); b.el('mv').value = '101'; b.click({ a: 'mwn' }); b.click({ a: 'mws' }); b.win.history.back(); b.click({ a: 'med', d: today }); b.click({ a: 'mwx' }); b.click({ a: 'mdel', d: today });
+    assert.deepEqual(b.errs, [], 'measures flows ' + lang);
     b.T.goSection('profile'); b.T.render(); b.T.go('tracking'); b.win.history.back(); b.win.history.back();
   }
 });

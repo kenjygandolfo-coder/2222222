@@ -62,7 +62,7 @@ for (const [n, code] of Object.entries(parts)) for (const m of code.matchAll(/\b
 }
 for (const k of ['info', 'minus', 'check', 'circle', 'water', 'plan']) assert.ok(have.has(k), 'missing icon ' + k);
 assert.ok(parts.dpk.includes("ic('plan'"), 'date picker uses the plan icon');
-assert.ok(parts['V.bodyView'].includes("ic('info'"), 'measurement tip button uses the info icon');
+assert.ok(src.slice(src.indexOf('function mwHtml()'), src.indexOf('function mwStart(')).includes("ic('info'"), 'measurement tip button uses the info icon');
 assert.ok(parts['V.weekSec'].includes("ic('minus'") || parts['V.weekSec'].includes("'minus'"), 'missed days use the minus icon');
 
 /* design decisions */
@@ -81,7 +81,7 @@ const D0 = src.indexOf('const D={');
 assert.ok(D0 > 0);
 const dict = src.slice(D0, src.indexOf('function ts(', D0));
 for (const k of ['Weight', 'Measurements']) assert.ok(!new RegExp('"[^"]*[\\u2190-\\u2bff\\u{1F000}-\\u{1FFFF}]\\ufe0f? ' + k + '"', 'u').test(dict), 'emoji key left for ' + k);
-for (const k of ['Log weight', 'Weekly average', 'New entry (cm)', 'Edit entry (cm)', 'Entries', 'Totals and averages', 'Weekly goal reached?', 'Calories per day', 'Macro split', 'How each day went', 'Catch-up plan', 'Weekly plan', 'Daily goal heatmap', 'Avg kcal per day', 'Weight change', 'Tap the info button for where to measure.']) {
+for (const k of ['Log weight', 'Weekly average', 'Entries', 'Totals and averages', 'Weekly goal reached?', 'Calories per day', 'Macro split', 'How each day went', 'Catch-up plan', 'Weekly plan', 'Daily goal heatmap', 'Avg kcal per day', 'Weight change', 'Tap the info button for where to measure.']) {
   assert.ok(dict.includes('"' + k) || dict.includes(k + '":"'), 'missing translation key ' + k);
 }
 for (const k of ['Log weight', 'Weekly average', 'Entries', 'Totals and averages', 'Weekly goal reached?', 'Calories per day', 'Macro split', 'How each day went', 'Catch-up plan', 'Weekly plan', 'Daily goal heatmap']) {
