@@ -209,7 +209,7 @@ for (const file of ['index.html', 'gymapp.html']) {
   t(P('wiring: save handler, badge, card, ES strings and no stale toast'), () => {
     assert.ok(src.includes('gPRNew(W,glgKey,n)') || src.includes('gPRNew('), 'save wiring');
     assert.ok(/gPRGain\(/.test(src));
-    assert.ok(live ? src.includes("<h3>${ic('trophy')}Records</h3>") && src.includes('"Records":"Récords"') : src.includes('🏆 Records') && src.includes('Récords'));
+    assert.ok(live ? src.includes("<h3>${ic('trophy')}Recent records ") && src.includes('"Records":"Récords"') : src.includes('🏆 Records') && src.includes('Récords'));
     assert.ok(src.includes('Nuevo récord') && src.includes('Récords recientes') && src.includes('Peso máximo'));
     assert.ok(src.includes('Mejor 1RM estimado') && src.includes('Mejor volumen') && src.includes('Récords por repeticiones'));
     assert.ok(src.includes('vs. mejor'));

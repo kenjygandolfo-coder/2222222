@@ -1,6 +1,7 @@
-/* Dev-only test for Gym > Progress, muscle volume (forma-v159, delivery 1): one criterion for done / planned / in range.
+/* Dev-only test for Gym > Progress and records (forma-v159): delivery 1 one muscle criterion, delivery 2 summary, tabs, Strength select, Records.
    Real boot of the page script in a vm with a small DOM stub (no browser needed). Run: node tools/gym-progress.test.mjs
-   (d) gMuscleWeek is the single source: coherent numbers, ordering, "Ver todos", no second card with other numbers. */
+   (d) gMuscleWeek is the single source: coherent numbers, ordering, "Ver todos", no second card with other numbers.
+   (a) empty state, (b) summary line and tabs, (c) Strength select with Best and Last, (e) Records recent and All, (h) Spanish and short visible text. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -68,7 +69,7 @@ function boot(state, lang) {
   };
   const ctx = vm.createContext(Object.assign({ document: doc, window: win, console, Date, Math, JSON, Intl, Promise, URL, Blob: function () {}, MutationObserver: function () { this.observe = () => {} }, IntersectionObserver: function () { this.observe = () => {} }, Notification: undefined, fetch: () => Promise.resolve({}), alert() {}, confirm: () => true, prompt: () => '', screen: {}, getComputedStyle: () => ({ getPropertyValue: () => '' }), CSS: { supports: () => false }, performance: { now: () => 0 }, structuredClone }, win));
   ctx.self = ctx;
-  const probe = '\n;globalThis.__t={gPlan,gSnapDay,gday,save,gdl,galert,gLogRir,S:()=>S,goSection,go,render,navCur,get gSub(){return gSub},get glg(){return glg},get hd(){return hd},setLang:l=>{LANG=l;applyLang()},get LANG(){return LANG},ts,D,DK,R,gMuscleCard,gMuscleWeek,gvPlanItems,gvSort,gvDay,today,GVUP,GVLO,GLOSS,gview,gHomeToday,gHomeHtml,gsetup,gequipCard,gwcal,gprCard,grecCard,gcharts,galhtml,glgHtmlGet:()=>glgHtml,get glgX(){return glgX},get gdr(){return gdr},gDraftGet,get glgKey(){return glgKey},get main(){return document.getElementById("main").innerHTML},get gout(){return document.querySelector("#gout").innerHTML},hist:()=>history};';
+  const probe = '\n;globalThis.__t={gPlan,gSnapDay,gday,save,gdl,galert,gLogRir,S:()=>S,goSection,go,render,navCur,get gSub(){return gSub},get glg(){return glg},get hd(){return hd},setLang:l=>{LANG=l;applyLang()},get LANG(){return LANG},ts,D,DK,R,gMuscleCard,gMuscleWeek,gvPlanItems,gvSort,gvDay,today,GVUP,GVLO,GLOSS,gview,gHomeToday,gHomeHtml,gsetup,gequipCard,gwcal,gprCard,grecCard,gcharts,gchView,gpts,gchartList,galhtml,get gchSel(){return gchSel},get gpTab(){return gpTab},glgHtmlGet:()=>glgHtml,get glgX(){return glgX},get gdr(){return gdr},gDraftGet,get glgKey(){return glgKey},get main(){return document.getElementById("main").innerHTML},get gout(){return document.querySelector("#gout").innerHTML},hist:()=>history};';
   try { vm.runInContext(js + probe, ctx, { filename: 'index.html' }) } catch (e) { errs.push(e) }
   try { ctx.__t.go('gym') } catch (e) { errs.push(e) }
   const click = (a, o = {}) => {
@@ -202,6 +203,200 @@ t('help: hlp(sets) explains effective sets and the range', () => {
   const b = boot(base(ROUT())), s = b.T.GLOSS.sets.join(' ');
   assert.ok(/Hard sets/.test(s) && /4 reps of failure/.test(s) && /10-18/.test(s) && /8-16/.test(s), s);
   assert.ok(b.T.gMuscleCard().includes('data-a="hlp"'));
+});
+
+
+/* ---- delivery 2: Progress and records screen ---- */
+const dAgo = k => { const d = new Date(now); d.setDate(d.getDate() - k); return ymd(d) };
+/* six weekly sessions with rising bench weight (a PR each time) and a flat pulldown */
+const hist6 = g => { g.wl = {}; for (let w = 5; w >= 0; w--) g.wl[dAgo(w * 7) + '#' + w] = { d: dAgo(w * 7), t: 'Upper A', ex: { 'Flat bench press (barbell or machine)': [[50 + 5 * (5 - w), 8, 2], [50 + 5 * (5 - w), 7, 2]], 'Lat pulldown': [[40, 10, 2]] }, sn: { t: 'Upper A', items: [] } }; return g };
+const prog = (g, lang) => { const b = boot(base(g), lang); if (lang) b.T.setLang(lang); b.click('ggo', { k: 'prog' }); return b };
+const plain = h => h.replace(/<p class="note info hlpn"[^>]*>.*?<\/p>/g, '').replace(/<svg.*?<\/svg>/g, '').replace(/<option[^>]*>/g, '').replace(/<[^>]+>/g, '\n').split('\n').map(x => x.trim()).filter(Boolean);
+const tabsOf = h => [...h.matchAll(/<button[^>]*role="tab"[^>]*>/g)].map(m => m[0]);
+
+t('(a) no sessions at all: only the empty state, no tabs, no cards', () => {
+  const b = prog(ROUT()), h = b.T.gout;
+  assert.deepEqual(b.errs, []);
+  assert.equal(b.T.gSub, 'prog');
+  assert.ok(h.includes('No workouts yet') && h.includes('Log your first session and your progress shows up here.'));
+  assert.ok(/<button class="btn p gtb" data-a="glog" data-i="\d" data-d="[\d-]+">Start<\/button>/.test(h), 'Start opens the same workout as the home button');
+  for (const k of ['role="tablist"', 'role="tab"', 'id="gch"', 'id="gpsel"', 'Weekly sets per muscle', 'Recovery', 'data-a="gcalc"', 'data-a="gcal"', 'data-a="gptab"', 'this month']) assert.ok(!h.includes(k), 'empty state hides ' + k);
+  assert.ok(/class="card gem"/.test(h) && h.includes('data-a="gback"'));
+  const es = prog(ROUT(), 'es');
+  assert.deepEqual(es.errs, []);
+  assert.ok(es.T.gout.includes('>Empezar<'), 'Spanish button label');
+  assert.equal(es.T.ts('No workouts yet'), 'Aún no hay entrenamientos');
+  assert.equal(es.T.ts('Log your first session and your progress shows up here.'), 'Registra tu primera sesión y tu progreso aparecerá aquí.');
+  const nr = prog({ yrs: .5, days: 4, min: 65 });
+  assert.deepEqual(nr.errs, []);
+  assert.ok(nr.T.gout.includes('data-a="greconf">Create your routine</button>') && !nr.T.gout.includes('role="tablist"'), 'no routine: Create your routine');
+});
+
+t('(a) the empty-state button starts the workout (draft resumes, log opens)', () => {
+  const b = prog(ROUT());
+  b.click('glog', { i: '0', d: TD });
+  assert.deepEqual(b.errs, []);
+  assert.ok(b.T.glg != null, 'a workout log opened from the empty state button');
+});
+
+t('(b) one-line summary and three tabs (tablist, aria-selected, 44px, Strength first)', () => {
+  const b = prog(hist6(ROUT())), h = b.T.gout;
+  assert.deepEqual(b.errs, []);
+  const line = plain(h).find(x => /sessions? · \d+ this month · last: /.test(x));
+  assert.ok(line && /^6 sessions · [1-6] this month · last: /.test(line), line);
+  assert.ok(h.includes('role="tablist"') && h.includes('aria-label="Progress and records"'));
+  const tb = tabsOf(h);
+  assert.equal(tb.length, 3);
+  assert.deepEqual(tb.map(x => /data-k="(\w+)"/.exec(x)[1]), ['str', 'mus', 'rec']);
+  assert.deepEqual(tb.map(x => /aria-selected="(\w+)"/.exec(x)[1]), ['true', 'false', 'false']);
+  assert.deepEqual([...h.matchAll(/role="tab"[^>]*>([^<]+)</g)].map(m => m[1]), ['Strength', 'Muscles', 'Records']);
+  assert.ok(/role="tabpanel" aria-labelledby="gpt-str"/.test(h) && /id="gpt-str"[^>]*aria-controls="gpp"/.test(h));
+  assert.ok(/\.subtabs \.stb\{[^}]*min-height:44px/.test(html), 'tabs are at least 44px tall');
+  assert.ok(!h.includes('Gym stats') && !h.includes('class="gst"') && !html.includes('.gst{'), 'old stat tiles are gone');
+  const one = prog((() => { const g = ROUT(); g.wl = { [TD + '#1']: { d: TD, t: 'U', ex: { 'Flat bench press (barbell or machine)': [[60, 8, 2]] }, sn: { t: 'U', items: [] } } }; return g })());
+  assert.ok(plain(one.T.gout).some(x => /^1 session · 1 this month · last: /.test(x)), 'singular');
+});
+
+t('(b) tabs switch the panel, add no history entry, keep the tab on re-render, Back returns to Gym home', () => {
+  const b = prog(hist6(ROUT()));
+  const h0 = b.hist();
+  b.click('gptab', { k: 'mus' });
+  assert.deepEqual(b.errs, []);
+  assert.equal(b.T.gpTab, 'mus');
+  let h = b.T.gout;
+  assert.ok(h.includes('Weekly sets per muscle') && !h.includes('id="gch"') && !h.includes('Recent records'));
+  assert.deepEqual(tabsOf(h).map(x => /aria-selected="(\w+)"/.exec(x)[1]), ['false', 'true', 'false']);
+  b.click('gptab', { k: 'rec' });
+  h = b.T.gout;
+  assert.ok(h.includes('Recent records') && !h.includes('Weekly sets per muscle') && !h.includes('id="gpsel"'));
+  assert.deepEqual(b.hist(), h0, 'no history entry per tab');
+  b.T.gview();
+  assert.deepEqual(tabsOf(b.T.gout).map(x => /aria-selected="(\w+)"/.exec(x)[1]), ['false', 'false', 'true'], 'tab kept on re-render');
+  b.click('gptab', { k: 'bogus' });
+  assert.equal(b.T.gpTab, 'str', 'unknown tab falls back to Strength');
+  b.click('gptab', { k: 'mus' });
+  b.back();
+  assert.equal(b.T.gSub, '', 'Back returns to Gym home');
+  assert.ok(b.T.gout.includes('data-a="ggo"') && !b.T.gout.includes('role="tablist"'));
+  b.click('ggo', { k: 'prog' });
+  assert.ok(b.T.gout.includes('id="gpsel"'), 'entering Progress again opens Strength');
+});
+
+t('(c) Strength: select of exercises with data (progress lifts first), chart, Best and Last in the gym unit', () => {
+  const g = hist6(ROUT()), b = prog(g), h = b.T.gout;
+  assert.deepEqual(b.errs, []);
+  assert.ok(!h.includes('data-a="gchs"') && !h.includes('class="chips') && !h.includes('Stimulus lifts'), 'button list is gone');
+  assert.ok(/<label class="f gm08"><span>Progress by exercise<\/span><select id="gpsel">/.test(h));
+  const opts = [...h.matchAll(/<option value="([^"]*)"( selected)?>/g)].map(m => [m[1], !!m[2]]);
+  const withData = b.T.gchartList(); const names = [...withData.pr, ...withData.st].map(x => x.n).filter(n => b.T.gpts(n).length);
+  assert.deepEqual(opts.map(o => o[0]), names, 'only exercises with data, progress lifts first');
+  assert.deepEqual(opts.map(o => o[0]).sort(), ['Flat bench press (barbell or machine)', 'Lat pulldown']);
+  assert.equal(opts[0][0], 'Flat bench press (barbell or machine)', 'progress lift before the other');
+  const pr = withData.pr.map(x => x.n);
+  const prData = pr.filter(n => names.includes(n));
+  if (prData.length) assert.ok(prData.includes(opts[0][0]), 'first option is a progress lift'); else console.log('note: no progress lift with data', pr.join());
+  assert.equal(opts.filter(o => o[1]).length, 1);
+  const sel = opts.find(o => o[1])[0];
+  assert.ok(h.includes('<div id="gch">') && h.includes('<svg class="gsv'), 'chart');
+  assert.equal(sel, opts[0][0], 'default is the first with data');
+  const chart = b.T.gchView('Flat bench press (barbell or machine)');
+  assert.ok(/Best: 75 kg × 8 \(est\. 1RM \d+(\.\d)? kg\)/.test(chart), 'best: ' + plain(chart).join('|'));
+  assert.ok(new RegExp('Last: 75 kg × 8, ').test(chart) && chart.includes(b.T.gMuscleCard && '') , 'last');
+  assert.ok(/Last: 75 kg × 8, [A-Za-z]{3}/.test(chart) || /Last: 75 kg × 8, \d/.test(chart), 'readable date');
+  const lb = ROUT(); lb.unit = 'lb';
+  const c2 = boot(base(hist6(lb))).T.gchView('Flat bench press (barbell or machine)');
+  assert.ok(/Best: 75 lb × 8 \(est\. 1RM [\d.]+ lb\)/.test(c2) && /Last: 75 lb/.test(c2) && !/ kg/.test(c2.replace(/<svg.*?<\/svg>/g, '')), 'unit lb');
+});
+
+t('(c) choosing an exercise sets gchSel (view state), shows its chart and pushes no history', () => {
+  const b = prog(hist6(ROUT()));
+  const h0 = b.hist();
+  const other = ['Flat bench press (barbell or machine)', 'Lat pulldown'].find(n => !b.T.gcharts().includes('value="' + n + '" selected'));
+  for (const f of b.listeners.change || []) f({ target: { id: 'gpsel', value: other } });
+  assert.deepEqual(b.errs, []);
+  assert.equal(b.T.gchSel, other);
+  assert.ok(b.T.gcharts().includes('value="' + other + '" selected'));
+  assert.ok(b.T.gchView(other).includes('<b>' + other + '</b>'));
+  b.T.gview();
+  assert.ok(b.T.gout.includes('value="' + other + '" selected'), 'choice kept on re-render');
+  assert.deepEqual(b.hist(), h0);
+});
+
+t('(c) an exercise with one session shows the chart point and the hint, none with data shows a hint', () => {
+  const g = ROUT(); g.wl = { [TD + '#1']: { d: TD, t: 'U', ex: { 'Flat bench press (barbell or machine)': [[60, 8, 2]] }, sn: { t: 'U', items: [] } } };
+  const b = prog(g);
+  assert.ok(b.T.gout.includes('Log one more session to see the trend.') && /Best: 60 kg × 8/.test(b.T.gout));
+  const g2 = ROUT(); g2.wl = { [TD + '#1']: { d: TD, t: 'U', ex: { 'Flat bench press (barbell or machine)': [[0, 0, 2]] }, sn: { t: 'U', items: [] } } };
+  const b2 = prog(g2);
+  assert.deepEqual(b2.errs, []);
+  assert.ok(b2.T.gout.includes('Log a lift with weight to see its chart.') && !b2.T.gout.includes('id="gpsel"'));
+});
+
+t('(e) Records: recent records with readable dates and "All (n)" behind a details', () => {
+  const b = prog(hist6(ROUT())); b.click('gptab', { k: 'rec' });
+  const h = b.T.gout;
+  assert.deepEqual(b.errs, []);
+  assert.ok(/<h3><span class="ic[^>]*>.*?<\/span>Recent records /.test(h) && h.includes('data-a="hlp"'), 'heading with ?');
+  const i = h.indexOf('<details class="wd" data-more="grall"');
+  assert.ok(i > 0 && /<summary>All \(2\)<\/summary>/.test(h), 'All (n) details');
+  const recent = (h.slice(0, i).match(/<div class="it">/g) || []).length;
+  assert.ok(recent >= 1 && recent <= 5, 'recent: ' + recent);
+  assert.ok(/<div class="it"><b>[^<]+<\/b> · <span class="mut">([A-Za-z]{3,}\.? \d{1,2}|\d{1,2} [A-Za-z]{3,})/.test(h.slice(0, i)), 'readable date next to the name');
+  assert.ok(h.slice(i).includes('class="grx"') && h.slice(i).includes('Best estimated 1RM'));
+  assert.ok(!/class="grx"/.test(h.slice(0, i)), 'full detail only inside All');
+  assert.ok(!plain(h).join(' ').includes('Warm-ups, skipped exercises') && h.includes('hlp-prs-pr'), 'long note is behind the ?');
+  assert.ok(b.T.GLOSS.prs[1].includes('Warm-ups, skipped exercises'));
+});
+
+t('(e) Records with no counted data: one message and Start, no All, no cards', () => {
+  const g = ROUT(); g.wl = { [dAgo(10) + '#1']: { d: dAgo(10), t: 'U', ex: { 'Flat bench press (barbell or machine)': [[0, 0, 2]] }, sn: { t: 'U', items: [] } } };
+  const b = prog(g); b.click('gptab', { k: 'rec' });
+  const h = b.T.gout;
+  assert.deepEqual(b.errs, []);
+  assert.deepEqual(plain(b.T.gprCard()).filter(x => !/^Start$/.test(x)), ['No records yet']);
+  assert.ok(/data-a="glog" data-i="\d" data-d="[\d-]+">Start<\/button>/.test(h) && !h.includes('All (') && !h.includes('Recent records'));
+  const nr = boot(base({ yrs: .5, days: 4, min: 65, wl: g.wl }));
+  assert.ok(nr.T.gprCard().includes('data-a="greconf">Create your routine'), 'no routine: Create your routine');
+});
+
+t('(h) Spanish: tabs, select label, empty states, summary, Best/Last, All, rename of the exercise progress label', () => {
+  const b = boot(base(ROUT()), 'es'); b.T.setLang('es');
+  const T = x => b.T.ts(x);
+  assert.equal(T('Strength'), 'Fuerza'); assert.equal(T('Muscles'), 'Músculos'); assert.equal(T('Records'), 'Récords');
+  assert.equal(T('Progress by exercise'), 'Progreso por ejercicio');
+  assert.equal(T('No sessions yet for this exercise.'), 'Aún no hay sesiones de este ejercicio.');
+  assert.equal(T('No records yet'), 'Aún no hay récords');
+  assert.equal(T('Recent records'), 'Récords recientes');
+  assert.equal(T('All (7)'), 'Todos (7)');
+  assert.equal(T('12 sessions · 3 this month · last: 3 Dec'), '12 sesiones · 3 este mes · último: 3 Dec');
+  assert.equal(T('1 session · 1 this month · last: 3 Dec'), '1 sesión · 1 este mes · último: 3 Dec');
+  assert.equal(T('Best: 75 kg × 8 (est. 1RM 95 kg)'), 'Mejor: 75 kg × 8 (1RM est. 95 kg)');
+  assert.equal(T('Last: 75 kg × 8, 3 Dec'), 'Último: 75 kg × 8, 3 Dec');
+  assert.equal(T('Log a lift with weight to see its chart.'), 'Registra un ejercicio con peso para ver su gráfica.');
+  assert.ok(!html.includes('Ejercicio de progresos'), 'the old label is not in the app');
+  assert.ok(b.T.GLOSS.e1 && b.T.GLOSS.prs && b.T.D[b.T.GLOSS.e1[1]] && b.T.D[b.T.GLOSS.prs[1]], 'new help entries have es');
+});
+
+t('(h) visible blocks in every tab are short, long explanations sit behind ? and no em dash or emoji', () => {
+  for (const lang of [undefined, 'es']) for (const tab of ['str', 'mus', 'rec']) {
+    const b = prog(hist6(ROUT()), lang); b.click('gptab', { k: tab });
+    assert.deepEqual(b.errs, []);
+    const h = b.T.gout;
+    for (const x of plain(h)) {
+      assert.ok(x.length <= 110, tab + ' ' + (lang || 'en') + ': ' + x.length + ' ' + x);
+      assert.ok(!/—|\p{Extended_Pictographic}/u.test(x), 'dash or emoji: ' + x);
+    }
+    assert.ok(h.includes('data-a="hlp"'), tab + ' has a ? help');
+  }
+});
+
+t('(h) Spanish real boot: every Progress state renders without errors and with Spanish tab names', () => {
+  const b = prog(hist6(ROUT()), 'es');
+  for (const k of ['mus', 'rec', 'str']) { b.click('gptab', { k }); assert.deepEqual(b.errs, [], k); }
+  assert.equal(b.T.ts('Strength'), 'Fuerza');
+  b.back();
+  assert.equal(b.T.gSub, '');
+  assert.deepEqual(b.errs, []);
 });
 
 console.log('\n' + n + ' tests passed');

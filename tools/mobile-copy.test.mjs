@@ -137,4 +137,28 @@ t('(d) no long visible .mut/.cap paragraph in Profile and Stats (text inside Lea
   assert.ok(/<p class="mut/.test(old) && old.replace(/<[^>]+>/g, '').length > 120, 'sanity');
 });
 
+t('(d) Progress and records subscreen: no long visible paragraph, explanations behind ? (hlp)', () => {
+  const view = between('\ncProg=()=>', '\ncTools=()=>'), parts = [['cProg', view], ['gprCard', fn('gprCard')], ['gcharts', fn('gcharts')], ['gchart1', fn('gchart1')], ['gchBL', fn('gchBL')], ['gMuscleCard', fn('gMuscleCard')]];
+  for (const [name, code] of parts) {
+    const vis = stripMore(code);
+    const re = /<p class="(?:mut|cap)[^"]*"[^>]*>([^<]*(?:<(?:b|span)[^>]*>[^<]*<\/(?:b|span)>[^<]*)*)<\/p>/g;
+    let m;
+    while ((m = re.exec(vis))) {
+      const txt = m[1].replace(/<[^>]+>/g, '').replace(/\$\{[^}]*\}/g, '');
+      assert.ok(txt.length <= 100, name + ' has a visible paragraph of ' + txt.length + ' chars: ' + txt.slice(0, 60));
+    }
+  }
+  assert.ok(fn('gprCard').includes("hlp('prs'") && fn('gchart1').includes("hlp('e1'"), 'Records and the chart explain themselves behind ?');
+  assert.ok(!fn('gprCard').includes('Warm-ups, skipped exercises') && !fn('gcharts').includes('adjusted for the reps you had left'), 'long notes are not inline');
+  assert.ok(/prs:\['Records','Warm-ups, skipped/.test(src) && /e1:\['Estimated 1RM','Estimated 1RM per session/.test(src), 'GLOSS entries');
+  assert.ok(!/<p class="(?:mut|cap)[^"]*"[^>]*>[^<]{101,}<\/p>/.test(view), 'sanity: the checker input is the subscreen');
+  const old = '<p class="mut gm160">' + 'x'.repeat(110) + '</p>';
+  assert.ok(old.replace(/<[^>]+>/g, '').length > 100, 'sanity');
+});
+
+t('(d) Progress and records subscreen: touch targets and no desktop wording', () => {
+  assert.ok(/\.subtabs \.stb\{[^}]*min-height:44px/.test(src), 'tabs are 44px');
+  assert.ok(between('\ncProg=()=>', '\ncTools=()=>').includes('role="tablist"'), 'tablist');
+});
+
 console.log('mobile-copy ok (' + n + ')');

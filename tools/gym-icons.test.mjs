@@ -58,7 +58,7 @@ for (const [n, code] of Object.entries(parts)) {
   }
 }
 for (const k of ['dumbbell', 'trophy', 'battery', 'chart', 'copy', 'timer', 'grip', 'chevron-up']) assert.ok(have.has(k), 'missing icon ' + k);
-for (const [n, k] of [['gsetup', 'dumbbell'], ['gprCard', 'trophy'], ['gprBadge', 'trophy'], ['gcharts', 'trend'], ['grecCard', 'battery'], ['gMuscleCard', 'chart'],
+for (const [n, k] of [['gsetup', 'dumbbell'], ['gprCard', 'trophy'], ['gprBadge', 'trophy'], ['grecCard', 'battery'], ['gMuscleCard', 'chart'],
   ['gequipCard', 'list'], ['gequipCard', 'copy'], ['gequipCard', 'grip'], ['gequipCard', 'chevron-up'], ['gequipCard', 'chevron-down'], ['gviewImpl', 'timer'], ['gviewImpl', 'pencil'],
   ['gviewImpl', 'plan'], ['gviewImpl', 'calc'], ['gviewImpl', 'info'], ['gcalView', 'chevron-left'], ['gcalcView', 'chevron-left'], ['galhtml', 'battery'], ['galhtml', 'alert'], ['gpcBtn', 'calc'], ['myoLogBox', 'dumbbell']]) {
   const code = parts[n] == null ? '' : (parts[n].includes("ic('" + k + "'") ? parts[n] : '');
@@ -69,14 +69,14 @@ assert.ok(parts.gPRTxt.includes("'New PR: '"), 'PR text starts with New PR');
 assert.ok(parts.galhtml.includes("' to '"), 'galhtml joins values with "to"');
 assert.ok(parts.gequipCard.includes('aria-label="Move up"') && parts.gequipCard.includes('aria-label="Move down"') && parts.gequipCard.includes('data-a="gmv"'), 'reorder buttons keep aria-label and data-a');
 
-/* charts: one main chart with an exercise selector, view-state only */
-assert.ok(parts.gcharts.includes('data-a="gchs"') && parts.gcharts.includes('gchSel') && parts.gcharts.includes('class="chips'), 'exercise selector chips');
-assert.ok(parts.gcharts.includes('gchart1(sel)') && !/\.map\(\(?x,i\)?=>gchart1/.test(parts.gcharts), 'one chart, not one per exercise');
-assert.ok(parts.gcharts.includes('data-a="gstim"'), 'stimulus lifts stay behind the toggle');
+/* charts: one main chart with an exercise select, view-state only */
+assert.ok(parts.gcharts.includes('id="gpsel"') && parts.gcharts.includes('gchSel') && !parts.gcharts.includes('data-a="gchs"') && !parts.gcharts.includes('class="chips'), 'exercise select, no chip list');
+assert.ok(parts.gcharts.includes('gchView(sel)') && /gchart1\(n\)/.test(src) && !/\.map\(\(?x,i\)?=>gchart1/.test(parts.gcharts), 'one chart, not one per exercise');
+assert.ok(!src.includes('gstimOpen') && !src.includes('data-a="gstim"'), 'no Stimulus toggle, the select lists every exercise with data');
 assert.ok(!parts.gchart1.includes('gcc') && !parts.gchart1.includes('class="card'), 'main chart is not a nested card');
-const gchs = src.split('\n').find(l => l.startsWith("if(a=='gchs')"));
-assert.ok(gchs && !/histPush|navPush|go\(/.test(gchs), 'gchs handler does not push history');
-assert.ok(/let gstimOpen=false,gchSel=null;/.test(src), 'gchSel is view state');
+const gchg = src.split('\n').find(l => l.includes("t.id=='gpsel'"));
+assert.ok(gchg && !/histPush|navPush|go\(/.test(gchg), 'gpsel change handler does not push history');
+assert.ok(/let gchSel=null,gpTab='str';/.test(src), 'gchSel and gpTab are view state');
 
 /* weekly volume bars are all one colour, the state lives in the pill */
 assert.ok(!parts.gMuscleCard.includes('${fc}') && parts.gMuscleCard.includes('<span class="hst ${cls}">'), 'bars have no state class, the pill carries it');
@@ -103,11 +103,7 @@ assert.ok(dict.includes('^([\\d.]+) to ([\\d.]+) kg$'), 'ES regex for the "A to 
 for (const re of ['^New PR: (.+)$', '^Workout calendar$', '^Plate calculator$', '^Log workout: (.+)$']) assert.ok(dict.includes(re), 'missing regex ' + re);
 /* pass 3-5: figures, data entry, calendar and lists */
 const css = rule => { const l = src.split('\n').find(x => x.includes(rule)); assert.ok(l, 'css rule not found: ' + rule); return l.slice(l.indexOf(rule)); };
-const gstCss = css('.gst{display:grid');
-assert.ok(/\.gst>div\{[^}]*border-radius:12px;padding:16px;text-align:left/.test(gstCss), '.gst tiles: 12px radius, 16px padding, left aligned');
-assert.ok(/\.gst b\{[^}]*Cormorant Garamond[^}]*600 28px|\.gst b\{[^}]*font:600 28px[^}]*Cormorant Garamond/.test(gstCss) && /\.gst b\{[^}]*color:var\(--olv-t\)/.test(gstCss), '.gst b is serif 600 28px in --olv-t');
-assert.ok(gstCss.includes('@media(min-width:480px){.gst{grid-template-columns:repeat(4,minmax(0,1fr))}.gst>.gstw{grid-column:span 2}'), 'Volume tile spans 2 columns from 480px');
-assert.ok(parts.gviewImpl.includes('class="gstw"') && parts.gviewImpl.includes('Volume (${GUNIT()})') && parts.gviewImpl.includes('gprD(lw)'), 'stat tiles use GUNIT and gprD');
+assert.ok(!/\.gst[ {>b]/.test(src.slice(0, src.indexOf('<script>'))), 'the old stat tiles CSS (.gst) is gone');
 assert.ok(parts.gviewImpl.includes('${gprD(w.d)} \u00b7') && /volume \$\{Math\.round\(v\)[^}]*\} \$\{GUNIT\(\)\}/.test(parts.gviewImpl), 'recent workouts: short date and unit label');
 assert.ok(!/style="font-size:15px"/.test(parts.gchart1) && parts.gchart1.includes('class="mut gun"') && !/ kg</.test(parts.gchart1), 'gchart1 unit uses a class and GUNIT');
 for (const n of ['gchart1', 'gviewImpl']) assert.ok(!/ kg<\/|\(kg\)/.test(parts[n]), n + ' hardcodes kg in the markup');

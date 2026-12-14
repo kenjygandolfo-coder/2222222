@@ -101,8 +101,9 @@ t('state is declared before `let S=` and joins navCur and popstate', () => {
 t('every moved handler and id is still rendered somewhere in the Gym views', () => {
   const view = js.slice(js.indexOf('function gviewImpl('), js.indexOf('function gres('));
   const all = view + js.slice(js.indexOf('function gHomeHtml('), js.indexOf('function gview('));
-  for (const k of ['gwcal()', 'gcharts()', 'gprCard()', 'gMuscleCard()', 'grecCard()', 'gequipCard()', 'galhtml(', 'data-a="gcalc"', 'data-a="gcal"', 'data-a="greconf"', 'data-a="gdel"', 'id="gch"', 'Method guide', 'Recent workouts', 'Gym stats', 'class="gst"'])
+  for (const k of ['gwcal()', 'gcharts()', 'gprCard()', 'gMuscleCard()', 'grecCard()', 'gequipCard()', 'galhtml(', 'data-a="gcalc"', 'data-a="gcal"', 'data-a="greconf"', 'data-a="gdel"', 'Method guide', 'Recent workouts', 'role="tablist"', 'data-a="gptab"'])
     assert.ok(all.includes(k), k);
+  assert.ok(js.includes('<div id="gch">'), 'chart container is rendered by gcharts');
   assert.ok(js.includes('data-a="gcpy"') && js.includes('data-restk=') && js.includes('data-a="gdlon"') && js.includes('data-a="gdloff"') && js.includes('data-a="gadis"'));
 });
 
@@ -181,7 +182,7 @@ t('weekly strip: seven days with trained check, planned dot, rest dimmed and tod
   assert.ok(/class="gwd pl[^"]*"[^>]*data-i="\d"/.test(st) || /class="gwd rs[^"]*"[^>]*data-d/.test(st));
 });
 
-const rowsOf = k => ({ cal: ['Calendar', ['id="gst"', 'Workout calendar', 'data-a="gwcp"', 'Recent workouts', 'data-a="glog"']], prog: ['Progress and records', ['Gym stats', 'id="gch"', 'Recovery', 'Weekly sets per muscle', 'data-a="gcalc"', 'data-a="gcal"']], rout: ['My routine', ['Your week', 'Reconfigure', 'data-a="greconf"', 'Your sessions', 'data-a="gcpy"', 'data-restk=', 'Method guide']] }[k]);
+const rowsOf = k => ({ cal: ['Calendar', ['id="gst"', 'Workout calendar', 'data-a="gwcp"', 'Recent workouts', 'data-a="glog"']], prog: ['Progress and records', ['role="tablist"', 'id="gch"', 'Recovery', 'data-a="gcalc"', 'data-a="gcal"']], rout: ['My routine', ['Your week', 'Reconfigure', 'data-a="greconf"', 'Your sessions', 'data-a="gcpy"', 'data-restk=', 'Method guide']] }[k]);
 const wlSet = () => { const g = ROUT(true); g.wl = { [TD + '#1']: sess(TD, 'Upper A', items, { Bench: [[60, 8, 2]], Row: [[50, 8, 2]], Squat: [[80, 8, 2]], Curl: [[20, 10, 1]] }) }; return g };
 for (const k of ['cal', 'prog', 'rout']) {
   t('row ' + k + ' opens a sub-screen with title and Back, Back button and system Back return to the home', () => {
@@ -291,7 +292,7 @@ const push = (lbl) => { outs.push([lbl, b.T.gout, b.T.glgHtmlGet()]) };
 b.T.go('gym'); push('home');
 for (const k of ['cal', 'prog', 'rout']) { b.click('ggo', { k }); push(k);
  if (k == 'cal') { b.click('glog', { i: '0', d: TD }); push('log-new'); b.click('gcancel'); b.click('glog', { k: keys[keys.length - 1] }); push('log-saved'); b.click('gedx',{j:'0'}); push('log-edit'); b.click('gcancel'); b.click('glog', { k: keys[2] }); push('log-old'); b.click('gsw',{j:'0'}); push('log-swap'); b.click('gcancel'); b.click('gwcp'); push('cal-prev'); b.click('gwcx'); }
- if (k == 'prog') { b.click('gcal'); push('cal'); b.click('gcalclose'); b.click('gcalc'); push('calc'); b.click('gcalcclose'); b.click('gvm', { m: 'chest' }); push('prog-open'); b.click('gvmu',{n:P[0][2][0].n}); push('prog-pick'); b.click('gvw',{v:'-1'}); push('prog-prev'); b.click('gvw',{v:'0'}); b.click('gstim'); }
+ if (k == 'prog') { b.click('gcal'); push('cal'); b.click('gcalclose'); b.click('gcalc'); push('calc'); b.click('gcalcclose'); b.click('gvm', { m: 'chest' }); push('prog-open'); b.click('gvmu',{n:P[0][2][0].n}); push('prog-pick'); b.click('gvw',{v:'-1'}); push('prog-prev'); b.click('gvw',{v:'0'}); b.click('gptab',{k:'mus'}); push('prog-mus'); b.click('gptab',{k:'rec'}); push('prog-rec'); b.click('gptab',{k:'str'}); }
  if (k == 'rout') { b.click('gsw', { k: '0:0' }); push('rout-swap'); b.click('gadd', { i: '0' }); push('rout-add'); }
  b.click('gback') }
 b.click('ggo', { k: 'rout' }); b.click('greconf'); push('setup'); b.click('sgcancel'); b.click('gback');
