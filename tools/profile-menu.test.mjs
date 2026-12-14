@@ -37,13 +37,13 @@ t('menu has the six rows in order and gates Health rows', () => {
 t('advanced and how-is-it-calculated are closed details', () => {
   assert.ok(/<details class="wd" data-more="adv"\$\{moreOpen\.adv\?' open':''\}><summary>Advanced<\/summary>/.test(plan));
   assert.ok(/<details class="wd" data-more="how"\$\{moreOpen\.how\?' open':''\}><summary>How is it calculated\?<\/summary>/.test(js));
-  const adv = plan.slice(plan.indexOf('data-more="adv"'), plan.indexOf('${wkcard(day)}'));
+  const adv = plan.slice(plan.indexOf('data-more="adv"'), plan.indexOf('</div></section>`;', plan.indexOf('data-more="adv"')));
   for (const k of ['p.bf', 'data-a="mini"', 'id="kadj"', 'data-a="wauto"']) assert.ok(adv.includes(k), 'Advanced holds ' + k);
   assert.ok(js.slice(js.indexOf('<summary>How is it calculated?'), js.indexOf('</details>', js.indexOf('<summary>How is it calculated?'))).includes("hlp('bmr'"), 'How block holds the glossary buttons');
 });
 
 t('every moved handler and id is still in plan()', () => {
-  for (const k of ['data-a="sex"', 'data-a="goal"', 'data-a="mini"', 'data-a="adjsave"', 'data-a="wauto"', "'p.w'", "'p.h'", "'p.age'", "'p.bf'", "sel('act'", 'data-k="p.wu"', 'data-k="p.hu"', 'id="kadj"', 'id="res"', 'id="bkev"', 'id="bkpl"', 'id="imp"', 'data-a="exp"', 'data-a="bksh"', 'data-a="reset"', 'data-a="udo"', 'data-a="supgo"', 'data-lg=', 'data-a="theme"', '${modSwitches()}', '${fsProfile()}', '${tvSwitches()}', '${remSwitches()}', '${bkBanner()}', '${wkcard(day)}', '${mpCard()}'])
+  for (const k of ['data-a="sex"', 'data-a="goal"', 'data-a="mini"', 'data-a="adjsave"', 'data-a="wauto"', "'p.w'", "'p.h'", "'p.age'", "'p.bf'", "sel('act'", 'data-k="p.wu"', 'data-k="p.hu"', 'id="kadj"', 'id="res"', 'id="bkev"', 'id="bkpl"', 'id="imp"', 'data-a="exp"', 'data-a="bksh"', 'data-a="reset"', 'data-a="udo"', 'data-a="supgo"', 'data-lg=', 'data-a="theme"', '${modSwitches()}', '${fsProfile()}', '${tvSwitches()}', '${remSwitches()}', '${bkBanner()}'])
     assert.ok(plan.includes(k), k);
 });
 
@@ -166,3 +166,18 @@ t('Spanish menu labels exist', () => {
     assert.ok(js.includes('"' + k + '":"' + v + '"') || js.includes('"' + k + '": "' + v + '"'), k);
 });
 console.log('PASS profile-menu (' + n + ' checks)');
+
+t('weekly plan card is in Stats and the meal plan editor is in the Plan popup, not in Profile', () => {
+  const stats = js.slice(js.indexOf('\nstats(){'), js.indexOf('\n', js.indexOf('\nstats(){') + 2));
+  assert.ok(stats.includes('${wkcard(day)}'), 'stats() renders wkcard');
+  assert.ok(!plan.includes('wkcard(') && !plan.includes('mpCard') && !js.includes('function mpCard'), 'plan() has neither card');
+  const mpp = js.slice(js.indexOf('function mppHtml('), js.indexOf('function mppRender('));
+  assert.ok(mpp.includes('${mpAutoUi()}') && js.slice(js.indexOf('function mpAutoUi('), js.indexOf('let day=today()')).includes('data-a="mpday"'), 'Plan popup holds the auto-add UI');
+});
+
+t('cut target text matches cutTarget and no longer presents x 24 as the only rule', () => {
+  const note = js.slice(js.indexOf('function cutNote('), js.indexOf('function calc('));
+  for (const k of ['1% of your body weight per week', 'never above maintenance', 'For you:', '1,500', '1,200', '0.01*7700/7']) assert.ok(note.includes(k), k);
+  assert.ok(!js.includes("'Fat loss: body weight \u00d7 24 kcal, protein 2 g/kg.'") && !js.includes('Fat loss: body weight × 24 kcal'), 'old sentence is gone');
+});
+

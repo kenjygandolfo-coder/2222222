@@ -114,7 +114,7 @@ t('(c) Profile and Stats use it for the long texts', () => {
 t('(c) every new line and detail has a Spanish translation', () => {
   const keys = ['Choose the weekdays your meal plan is added to the day automatically.', 'Keeps the weekly total fixed by spreading extra or missing calories over the days left.',
     'Adds or removes calories from your plan, applied to carbs only.', 'Choose which cards appear on your Today page.', 'At 22%+ body fat the plan uses a calculation weight based on your height.',
-    'Fat loss: body weight × 24 kcal, protein 2 g/kg.', 'Aggressive minicut: maintenance minus 1,000 kcal, protein 2.5 g/kg.', 'Clean bulk: maintenance + 300 kcal, protein 1.6 g/kg.'];
+    'Fat loss: lose at most 1% of your body weight per week, protein 2 g/kg.', 'Aggressive minicut: maintenance minus 1,000 kcal, protein 2.5 g/kg.', 'Clean bulk: maintenance + 300 kcal, protein 1.6 g/kg.'];
   for (const k of keys) { assert.ok(DXM[k], 'DXM has ' + k); assert.ok(plan.includes(k) || mpAuto.includes(k), 'source has ' + k); }
   for (const k of Object.keys(DXM)) assert.ok(!/[—]/.test(DXM[k]) && !/!/.test(DXM[k]), 'no em dash or exclamation in ' + k);
   assert.ok(dxm.length && src.indexOf('const DXM=') < src.indexOf('const DK=Object.keys(D)'), 'DXM merged before DK is computed');

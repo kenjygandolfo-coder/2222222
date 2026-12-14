@@ -22,7 +22,7 @@ function line(startsWith) {
 }
 const parts = {
   lgmHtml: fn('lgmHtml'), skpHtml: fn('skpHtml'), supCard: fn('supCard'), supList: fn('supList'), supHtml: fn('supHtml'),
-  mpCard: fn('mpCard'), mppHtml: fn('mppHtml'), mpAutoUi: fn('mpAutoUi'), res: fn('res'),
+  mppOpen: fn('mppOpen'), mppHtml: fn('mppHtml'), mpAutoUi: fn('mpAutoUi'), res: fn('res'),
   meter: line('const meter='), ffm: line('const ffm='), flist: fn('flist'),
 };
 /* foods() and the Perfil plan card are object methods, grab their lines */
@@ -31,7 +31,7 @@ assert.ok(foodsLine.length > 200, 'foods() found');
 parts.foods = foodsLine;
 const planFrom = src.indexOf("<h3>${ic('target')}Goal</h3>");
 assert.ok(planFrom > 0, 'Goal card has no emoji heading');
-parts.planCard = src.slice(planFrom, src.indexOf('${wkcard(day)}', planFrom)); /* Goal card, #res and the Advanced block (minicut) of the My data and goal subscreen */
+parts.planCard = src.slice(planFrom, src.indexOf('</div></section>`;', planFrom)); /* Goal card, #res and the Advanced block (minicut) of the My data and goal subscreen */
 
 for (const [n, code] of Object.entries(parts)) {
   const m = code.match(EMOJI);
@@ -50,7 +50,7 @@ for (const k of ['plus', 'x', 'check', 'alert', 'pencil', 'food', 'list', 'plan'
 for (const [n, code] of Object.entries(parts)) {
   for (const m of code.matchAll(/\bic\(([^)]*)\)/g)) for (const q of m[1].matchAll(/'([\w-]+)'/g)) if (q[1] != 'ib' && q[1] != 'ok') assert.ok(have.has(q[1]), n + ': missing icon ' + q[1]);
 }
-for (const [n, k] of [['lgmHtml', 'x'], ['skpHtml', 'x'], ['supHtml', 'x'], ['supCard', 'plus'], ['mpCard', 'plan'], ['res', 'alert'], ['planCard', 'alert'], ['foods', 'pencil'], ['foods', 'food'], ['foods', 'list'], ['foods', 'chevron-left']]) {
+for (const [n, k] of [['lgmHtml', 'x'], ['skpHtml', 'x'], ['supHtml', 'x'], ['supCard', 'plus'], ['mppOpen', 'plan'], ['res', 'alert'], ['planCard', 'alert'], ['foods', 'pencil'], ['foods', 'food'], ['foods', 'list'], ['foods', 'chevron-left']]) {
   assert.ok(parts[n].includes("ic('" + k + "'"), n + ' uses the ' + k + ' icon');
 }
 assert.ok((parts.supCard.match(/ic\('plus'/g) || []).length == 1, 'the supplement add button uses the plus icon (compact tile, v151)');
@@ -71,7 +71,7 @@ for (const id of ['n', 'b', 'c', 'nc', 'k', 'p', 'ch', 'f']) assert.ok(parts.ffm
 /* inline styles became classes */
 for (const n of ['lgmHtml', 'skpHtml']) assert.ok(!parts[n].includes('style="min-height:44px"') && !/style="min-height:44px"/.test(parts[n]), n + ' has inline min-height:44px');
 assert.ok(parts.lgmHtml.includes('id="lgq" class="fh44"') && parts.skpHtml.includes('id="skpk" class="fh44"'), 'qty inputs use .fh44');
-for (const n of ['mpCard', 'mppHtml']) assert.ok(parts[n].includes('class="mq84"') && !parts[n].includes('width:84px'), n + ' amount input uses .mq84');
+assert.ok(parts.mppHtml.includes('class="mq84"') && !parts.mppHtml.includes('width:84px'), 'mppHtml amount input uses .mq84');
 assert.ok(/\.mq84\{width:84px;flex:none\}/.test(src) && /\.fh44\{min-height:44px\}/.test(src), '.mq84 and .fh44 rules exist');
 assert.ok(parts.mpAutoUi.includes('class="cap dirty" id="mpdirty"') && !/id="mpdirty"[^>]*font-weight/.test(parts.mpAutoUi), '#mpdirty uses .cap.dirty');
 assert.ok(parts.res.includes("as.classList.toggle('dirty',d)") && !parts.res.includes('fontWeight'), '#adjs toggles .dirty');
