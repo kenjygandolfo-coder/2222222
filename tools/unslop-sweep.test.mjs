@@ -105,7 +105,7 @@ t('(g) dark theme: media block rules equal their :root[data-theme="dark"] pair',
 
 /* (h) !important ceiling */
 t('(h) !important in CSS stays under the ceiling', () => {
-  const c = (css.match(/!important/g) || []).length, CEIL = 63;
+  const c = (css.match(/!important/g) || []).length, CEIL = 62;
   assert.ok(c <= CEIL, '!important count ' + c + ' > ' + CEIL);
   assert.ok(!/\.gvpl\{[^}]*!important/.test(css), '.gvpl needs no !important (.bar.tg .tk.gvpl)');
 });

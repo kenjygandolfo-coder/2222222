@@ -84,11 +84,11 @@ assert.ok(!/\.fo\{[^}]*transition:[^}]*padding/.test(fo) && /\.fo\{[^}]*border-r
 assert.ok(!/\.fo:hover\{[^}]*padding-left/.test(src), '.fo:hover has no padding-left');
 assert.ok(/\.ftog\{[^}]*border-radius:12px/.test(src) && !/\.ftog:hover\{[^}]*box-shadow/.test(src), '.ftog radius 12, no hover shadow');
 assert.ok(/\.ftog::after\{[^}]*right:16px;top:50%;width:8px;height:8px/.test(src), '.ftog arrow is 8px at right 16px');
-assert.ok(/\.fl\{max-height:190px;overflow:auto;border-radius:12px/.test(src), '.fl radius 12');
-const mac = css('.mac3>div{background:var(--bg)');
+assert.ok(/\.fl\{overflow:auto;border-radius:12px/.test(src) && /\.fl\{max-height:192px\}/.test(src), '.fl radius 12 (forma-v147: 190px loser pruned, 192px wins)');
+const mac = css('.mac3>div{border-radius:12px;background:color-mix'); /* forma-v147: the earlier .mac3>div{background:var(--bg)} loser was pruned */
 assert.ok(!/transition/.test(mac.split('\n')[0]) && !/\.mac3>div:hover\{box-shadow:var\(--sh\)\}/.test(src), '.mac3 tiles have no hover shadow or transition');
 assert.ok(/\.mac3 b\{display:block;font:600 26px/.test(src), '.mac3 b is 600');
-assert.ok(/\.phero\{[^}]*border-radius:12px;padding:24px 24px/.test(src) && !/\.phero\{[^}]*24\.0px/.test(src), '.phero radius 12, padding 24px');
+assert.ok(/\.phero\{border-radius:12px;position:relative/.test(src) && /\.hero,\.phero\{padding:20px\}/.test(src) && !/\.phero\{[^}]*24\.0px/.test(src), '.phero radius 12, padding 20px (forma-v147: the padding:24px 24px loser was pruned)');
 assert.ok(!/\.phero\{[^}]*border-radius:16px/.test(src), 'no .phero radius 16 left');
 assert.ok(/\.pbar\{gap:2px;height:12px;padding:0;border-radius:6px;border:0;/.test(src) && /\.pbar i\{border-radius:6px;box-shadow:none\}/.test(src), '.pbar is a flat 12px bar with 2px gaps');
 assert.ok(/\.chips>button\.chip\{border-radius:10px\}/.test(src), '.chips>button.chip radius 10');
