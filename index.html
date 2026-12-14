@@ -193,23 +193,20 @@ input[type=range]{accent-color:var(--olv-t);padding:0;border:0;background:none;b
    rectangle. Restore a real, visibly-tickable checkbox (only #cfmx uses it). */
 input[type=checkbox]{-webkit-appearance:checkbox;appearance:checkbox;accent-color:var(--pri);width:18px;height:18px;min-width:18px;min-height:18px;max-width:18px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;flex:none;cursor:pointer}
 .f,.dd{min-width:0;max-width:100%}
-.ob{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px));overflow:auto}.ob[hidden]{display:none}
-.obc{width:min(520px,100%);margin:auto;animation:rise var(--d3) var(--ease) backwards}
+.ob{position:fixed;inset:0;z-index:60;display:flex;justify-content:center;padding:0 20px;overflow:hidden}.ob[hidden]{display:none}
+.obc{width:min(520px,100%);height:100%;display:flex;flex-direction:column;min-height:0}
 .pg{background:var(--line);overflow:hidden;}.pg i{display:block;height:100%;transition:width var(--d3)}
 .err{color:var(--err-fg);font-size:14px;margin:8px 0 0;min-height:1.2em}
-#ogrp.inv{outline:2px solid var(--err);outline-offset:4px;border-radius:12px}
 .opt{display:flex;flex-direction:column;align-items:flex-start;gap:0;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--card);margin-bottom:8px;cursor:pointer;box-shadow:var(--sh);}
 .opt:hover{box-shadow:var(--shh)}.opt b{font-weight:600}.opt span{font-size:14px;color:var(--mut)}
 .ob .seg .btn.on{background:var(--pri-l,#5C1A22)!important;color:var(--onpri)!important}
 /* forma-v144: onboarding selected option = wine border + 1px ring + faint wine tint + olive check (no wine fill). Winning rule over .opt.on at L248, L319 and the v17 fill (.opt.on, 0,2,0); .ob adds a class so !important is no longer needed. --pri is wine in light and #A8404F in dark, so no dark pair is required. */
 .ob .opt{position:relative;padding:16px 48px 16px 16px}
-.ob .opt.on{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri);background:color-mix(in srgb,var(--pri) 8%,var(--card));color:var(--ink)}
+.ob .opt.on{border-color:var(--pri);border-width:1.5px;box-shadow:none;background:color-mix(in srgb,var(--pri) 8%,var(--card));color:var(--ink)}
 .ob .opt.on b{color:var(--ink)}
 .ob .opt.on>span:not(.ic){color:var(--mut)}
 .ob .opt.on svg{fill:none;stroke:currentColor}
-.ob .opt.soon{cursor:default;border-style:dashed;background:transparent;box-shadow:none}
-.ob .opt.soon b{color:var(--mut)}
-.ob .opt .opt-ck{position:absolute;top:16px;right:16px;margin:0;width:20px;justify-content:center;color:var(--olv-t)}
+.ob .opt .opt-ck{position:absolute;top:18px;right:16px;margin:0;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--pri);color:var(--onpri)}.ob .opt .opt-ck svg{width:14px;height:14px;margin:0;stroke:var(--onpri)}
 .ob .seg .btn .ic{width:auto;margin-right:6px}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .ob .seg .btn.on{background:#F3EAD9!important;color:#5C1A22!important}}
 :root[data-theme="dark"] .ob .seg .btn.on{background:#F3EAD9!important;color:#5C1A22!important}
@@ -267,28 +264,38 @@ input,.ddb{border-radius:12px;background:color-mix(in srgb,var(--bg) 65%,var(--c
 .ob{background:var(--bg)}
 /* forma-v144: this line wins over .pg at L244 (same specificity, later). Bar 8px, radius 6, 24px below, olive fill (--olv-t is #4B4D2C light, #A6A684 dark, both >=3:1 on the --line track). */
 .pg{height:8px;border-radius:6px;margin-bottom:24px}.pg i{background:var(--olv-t);border-radius:6px}
-.ob-hd{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:24px}.ob-hd .btn{flex:none}
+.ob-hd{flex:none;box-sizing:content-box;height:56px;padding-top:env(safe-area-inset-top,0px);display:flex;justify-content:space-between;align-items:center;gap:8px}.ob-hd .btn{flex:none}.ob-hd .thb{width:44px;padding:0}
+.ob-hr{display:flex;align-items:center;gap:4px;margin-left:auto}.ob-lgs{display:flex;align-items:center;gap:0;color:var(--mut);font:400 14px/20px Montserrat,system-ui,sans-serif}
+.ob-lg{background:none;border:0;box-shadow:none;margin:0;padding:0 8px;min-height:44px;font:500 14px/20px Montserrat,system-ui,sans-serif;color:var(--mut);cursor:pointer;text-decoration:none}.ob-lg.on{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--line-ui);text-underline-offset:6px}
+.ob-wm{display:inline-flex;align-items:center;gap:8px;font:500 20px/1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums tabular-nums;font-style:normal;letter-spacing:.02em;color:var(--olv-t)}.ob-wm::before{content:"";width:18px;height:18px;border-radius:50% 50% 50% 4px;transform:rotate(-18deg);background:var(--pri)}
+.ob-mid{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 0 16px}
+.ob-pr{min-height:40px;margin-bottom:16px}.ob-pr .pg{margin:0}.ob-pr .ob-st{min-height:20px}
+.ob-sub{margin:0 0 16px;font-size:16px;line-height:24px;color:var(--mut)}.ob-b{margin-top:16px}
 .ob-st{margin:0 0 8px}
 #oh1:focus{outline:none}
-.ob-brand{margin:0 0 16px;font:italic 500 1.25rem/1.3 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums tabular-nums;color:var(--olv-t)}
+.ob-brand{margin:0 0 24px;font:400 16px/24px Montserrat,system-ui,sans-serif;font-style:normal;color:var(--mut)}
 .ob-pts{list-style:none;margin:0 0 24px;padding:0;display:flex;flex-direction:column;gap:12px}
 .ob-pts li{display:flex;align-items:center;gap:12px;font-size:1rem;font-weight:500;color:var(--ink)}
 .ob-pts .ic{width:20px;height:20px;margin:0;color:var(--olv-t)}.ob-pts .ic svg{width:20px;height:20px}
 .ob h4{margin-top:16px}.ob h4 .ic{color:var(--olv-t)}
 .ob .ob-bf{margin-top:16px}.ob .whd,.ob .whl-pend{margin-top:8px}
-.ob .note.err{color:var(--err-fg)}.note.err:empty,.ob .note.err:empty{margin:0;padding:0;border:0;background:none;min-height:0}
-.ob-nav{display:flex;flex-wrap:wrap-reverse;gap:8px;margin-top:24px}.ob-nav .btn{flex:1 1 auto;min-width:0}
-.ob .opt{min-height:64px;justify-content:center}.ob .opt b{font-size:1rem}
+.ob .seg.ob-un{gap:0;margin:0 0 8px;padding:2px;border:1px solid var(--line);border-radius:12px;background:transparent;width:fit-content}.ob .seg.ob-un .btn{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:10px;font-size:14px;font-weight:500;background:transparent;color:var(--mut);box-shadow:none}
+.ob .seg.ob-un.ob-un .btn.on.on{background:color-mix(in srgb,var(--ink) 8%,var(--card))!important;color:var(--ink)!important;box-shadow:none}
+.ob .ob-wh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 4px;font-size:14px;font-weight:500;color:var(--mut);cursor:pointer;list-style:none;line-height:20px}.ob .ob-wh::-webkit-details-marker{display:none}.ob .ob-wh .ic,.ob .ob-wh svg{width:20px;height:20px;margin:0;transition:transform var(--t-micro,150ms) var(--ease)}.ob .whd[open] .ob-wh svg{transform:rotate(180deg)}
+.ob-mid.ob-wc{display:flex;flex-direction:column;padding-bottom:0}.ob-wc>*{flex:none}.ob-wc .ob-go{width:100%;margin-top:16px}.ob-pv{margin-top:auto;padding-top:32px;height:232px;overflow:hidden;flex:none;pointer-events:none;animation:obrise 600ms var(--ease) 1 backwards}.ob-pv .card{margin:0}
+.ob .note.err{color:var(--mut);font-size:14px;line-height:20px;text-align:left}.note.err:empty,.ob .note.err:empty{margin:0;padding:0;border:0;background:none;min-height:0}.ob .note.err[role]:empty{min-height:20px;margin:8px 0 0}.ob .note.err[role]{min-height:20px;margin:8px 0 0;padding:0;border:0;background:none}.ob input[aria-invalid="true"]{outline:none;box-shadow:none}
+.ob-nav{flex:none;display:flex;gap:8px;padding:12px 0 calc(16px + env(safe-area-inset-bottom,0px));min-height:72px;box-sizing:content-box;background:var(--bg)}.ob-nav .btn{flex:1 1 0;min-width:0}
+.ob .ob-nav .btn.p[aria-disabled="true"],.ob .ob-go.btn.p[aria-disabled="true"]{background:var(--line);color:var(--mut);box-shadow:none;cursor:default;transform:none}
+.ob .opt{min-height:64px;justify-content:center}.ob .opt b{font-size:1rem;line-height:24px}
 .ob-rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .ob-rw{display:flex;align-items:center;gap:12px;min-height:56px;padding:12px 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);opacity:.5;transition:opacity .3s var(--ease)}
 .ob-rw.on{opacity:1}.ob-rw .ob-tk{width:20px;height:20px;flex:none;color:var(--olv-t);opacity:0;transition:opacity .3s var(--ease)}.ob-rw.on .ob-tk{opacity:1}.ob-rw .ob-tk .ic,.ob-rw .ob-tk svg{width:20px;height:20px;margin:0}
 .ob-rk{color:var(--mut);font-size:14px;flex:1}.ob-rw b{font-weight:600;text-align:right}
-.ob-cel{position:relative;width:56px;height:56px;margin:0 0 16px;border-radius:50%;background:color-mix(in srgb,var(--olv-t) 14%,var(--card));color:var(--olv-t);display:flex;align-items:center;justify-content:center;animation:obpulse 1s var(--ease) 1}
-.ob-cel .ic,.ob-cel svg{width:28px;height:28px;margin:0}
-.ob-cel i{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:var(--olv-t);opacity:0;animation:obburst 1s var(--ease) 1}
-.ob-cel i:nth-child(odd){background:var(--pri)}
-@keyframes obpulse{0%{transform:scale(.6)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
-@keyframes obburst{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(1)}100%{opacity:0;transform:rotate(var(--a)) translateY(-52px) scale(.4)}}
+.ob-cel{position:relative;width:56px;height:56px;margin:0 0 16px;border-radius:50%;background:var(--pri);color:var(--onpri);display:flex;align-items:center;justify-content:center;animation:obpop 320ms var(--ease) 1 backwards}
+.ob-cel .ic,.ob-cel svg{width:28px;height:28px;margin:0;stroke:var(--onpri)}
+@keyframes obpop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+@keyframes obrise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes obfade{from{opacity:0}to{opacity:1}}
 .ob-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
 .ob-stat{display:flex;flex-direction:column;gap:2px;padding:16px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}.ob-stat.wide{grid-column:1/-1}
 .ob-stat b{font:600 1.75rem/1.1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums tabular-nums;color:var(--ink)}.ob-stat.wide b{font-size:1.75rem}.ob-stat span{font-size:14px;color:var(--mut)}.ob-stat .cap{margin:0}
@@ -296,7 +303,7 @@ input,.ddb{border-radius:12px;background:color-mix(in srgb,var(--bg) 65%,var(--c
 .ob-gr{stroke:var(--line);stroke-width:1}.ob-ln{fill:none;stroke:var(--olv-t);stroke-width:3;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;animation:obdraw .9s var(--ease) 1}.ob-dt{fill:var(--pri)}
 .ob-tx{fill:var(--ink);font:600 12px Montserrat,system-ui,sans-serif}.ob-ax{fill:var(--mut);font:12px Montserrat,system-ui,sans-serif}
 @keyframes obdraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-@media(prefers-reduced-motion:reduce){.ob-cel,.ob-cel i,.ob-ln{animation:none!important}.ob-cel i{display:none}.ob-rw,.ob-rw .ob-tk{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.ob-cel,.ob-ln{animation:none!important}.ob-pv{animation-name:obfade!important;transform:none}.ob-rw,.ob-rw .ob-tk,.ob-wh .ic{transition:none!important}}
 .opt{border:1.5px solid var(--line);border-radius:12px;padding:16px 24px}.gsz{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--mut);text-transform:none;letter-spacing:0}.gsz input{width:78px;text-align:center;padding:8px 8px;border-radius:12px}
 .g2{align-items:start}
 .wd summary{cursor:pointer;font-weight:600;list-style:none;padding:8px 0}.wd summary::-webkit-details-marker{display:none}.wd summary::before{content:"";display:inline-block;width:6px;height:6px;margin:0 10px 2px 2px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform var(--d1) var(--ease)}.wd[open] summary::before{transform:rotate(45deg)}
@@ -518,7 +525,7 @@ input,.ddb,.dpb,.gsz input{font-size:var(--fs-body);line-height:var(--lh-body)}
 h1{font-size:var(--fs-h1);line-height:1.1}
 h2{font-size:var(--fs-h2);line-height:1.1}
 h3{font-size:var(--fs-h3);line-height:1.2}
-.obc h1{font-size:2.5rem;line-height:1.1}
+.obc h1{font:500 28px/1.15 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums tabular-nums;font-style:normal;letter-spacing:0;margin:0 0 8px}.ob-wc h1{font-size:32px;margin:8px 0 12px}
 .big{font-size:var(--fs-num)}
 .pbig{font-size:4rem}
 .tile b{font-size:1.75rem}
@@ -687,6 +694,7 @@ body.sov-open{overflow:hidden}
    same .on hook applyLang() already sets. */
 .lgb{transition:background-color var(--t-micro) var(--ease),color var(--t-micro) var(--ease),border-color var(--t-micro) var(--ease)}
 /* unselected: transparent with the baseline capsule border, exactly like .seg .btn */
+/* onboarding language links are .ob-lg (text links); .lgb rules below still serve Profile */
 .obc .lgb{background:transparent;
 border:1.5px solid color-mix(in srgb,var(--olv-t) 30%,transparent);color:var(--olv-t)}
 .lgb.on,.obc .lgb.on{border-color:transparent;color:var(--onpri)}
@@ -1115,7 +1123,7 @@ html.glgo .rt{z-index:210}html.glgo #mpp{z-index:210}html.glgo #toast{z-index:23
 <div class="mdl" id="mpp" hidden><div class="card" style="text-align:left;max-height:90vh;overflow-y:auto" role="dialog" aria-modal="true" aria-labelledby="mppt"><h3 id="mppt" style="margin-top:0">Meal plan</h3><div id="mppb"></div></div></div>
 <div class="mdl" id="cpy" hidden role="dialog" aria-modal="true" aria-labelledby="cpyt"><div class="card"><div class="dic" data-ic="pending"></div><h3 id="cpyt">Copy session</h3><p class="mut" id="cpyb"></p><div class="f" style="text-align:left"><span>Copy to</span><div class="chips" id="cpysel" style="margin:4px 0 0"></div></div><p class="cap" style="margin:0 0 8px">This overwrites the chosen session completely. Same exercises, order, equipment and tags. It affects your routine; experts only.</p><div style="display:flex;flex-direction:column;gap:8px"><button class="btn p" data-a="cpyyes">Copy</button><button class="btn t" data-a="cpyno">Cancel</button></div></div></div>
 <div class="sov" id="sov"><button class="sov-b" data-a="sclose" aria-label="Close" tabindex="-1"></button><aside class="sov-p" role="dialog" aria-modal="true" aria-labelledby="sovt" tabindex="-1"><div class="sov-h"><h3 id="sovt">How your goal is calculated</h3><button class="btn s" data-a="sclose" aria-label="Close" data-icx="x">✕</button></div><div id="sovc"></div></aside></div>
-<div class="ob" id="ob" hidden><div class="obc" id="obc"></div></div>
+<div class="ob" id="ob" hidden role="dialog" aria-modal="true" aria-labelledby="oh1"><div class="obc" id="obc"></div></div>
 <button class="rt" id="rt" data-a="rto" hidden><span data-icx="timer"></span><span>Rest</span><span class="rtct" id="rtct">0:00</span></button>
 <script>
 const K='forma1',$=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1275,7 +1283,7 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.className='on';clearTimeou
 /* ===== Build info: triple tap or long press on the Forma logo shows the last update time =====
    UPDATE BUILD_TS AND BUILD_VER ON EVERY CHANGE, together with the CACHE name in sw.js
    (BUILD_VER must equal sw.js CACHE). BUILD_TS is an ISO-8601 UTC string. */
-const BUILD_TS='2026-12-14T22:50:00Z',BUILD_VER='forma-v169';
+const BUILD_TS='2026-12-14T23:19:00Z',BUILD_VER='forma-v170';
 const buildMsg=(ts,ver,lang,lastMod)=>{const d=new Date(lastMod||ts),ok=!isNaN(d.getTime()),s=ok?d.toLocaleString(lang=='es'?'es':'en-US',{dateStyle:'medium',timeStyle:'short'}):String(ts);return(lang=='es'?'Última actualización: ':'Last updated: ')+s+' ('+ver+')'};
 function buildInfo(){const lg=typeof LANG!='undefined'?LANG:'en',show=lm=>toast(buildMsg(BUILD_TS,BUILD_VER,lg,lm));let done=0;const fin=lm=>{if(!done){done=1;show(lm)}};setTimeout(()=>fin(''),1500);try{fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>fin(r.ok?r.headers.get('Last-Modified'):'')).catch(()=>fin(''))}catch(e){fin('')}}
 (function(){const h=document.querySelector('header h1 .brand');if(!h)return;h.style.cssText+=';user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer';
@@ -1621,6 +1629,10 @@ const o={};MODS.forEach(k=>o[k]=typeof m[k]=='boolean'?m[k]:true);s.mods=o;if(s.
 /* Onboarding step ids. 0 name, 8 intro, 9 modules, 1..6 the Health questions (ids kept from the old flow so chk() stays as it was), 7 plan, 10 currency. */
 /* Onboarding screens (ids): 11 welcome, 9 modules, 1 sex, 2 age, 3 height, 4 weight, 5 activity, 6 goal, 10 currency, 7 plan (build animation, then summary). At most 10 with every module on. */
 const OB_BUILD_MS=1800;
+/* Step counter: no counter on welcome (11) or the plan screen (7); the modules screen (9) shows a bar only, at a fixed 8%. Every screen between them is "Step n of N" with N fixed by the chosen modules, so the bar only grows. */
+function obStep(sq,o){const st=sq.filter(k=>k!=11&&k!=9&&k!=7),i=st.indexOf(o);if(o==9)return{show:'bar',n:0,N:st.length,pct:8};if(i<0)return{show:'',n:0,N:st.length,pct:0};return{show:'step',n:i+1,N:st.length,pct:Math.max(8,Math.round((i+1)/st.length*100))}}
+/* Unit shown first on the height and weight screens: what the profile already has, else cm and kg (Spanish and the app defaults). */
+function obUnit(k,lang,p){p=p||{};return k=='h'?(p.hu||'cm'):(p.wu||'kg')}
 function obSeq(m){m=m||{};return[11,9].concat(m.health?[1,2,3,4,5,6]:[],m.finance?[10]:[],[7])}
 /* Build animation length: none under reduced motion, else the fixed budget (always under 2 s). */
 function obAnim(red){return red?0:OB_BUILD_MS}
@@ -5512,7 +5524,7 @@ const ACT=[[1.2,'Sedentary','Desk job, little to no exercise'],[1.375,'Lightly a
 const GL=[['cut','Lose fat','Eat a little less than you burn so your body uses its stored fat. Steady, not extreme.',-10],['maint','Maintain','Keep your weight where it is and your energy up.',0],['bulk','Build muscle','Eat a little more than you burn to give your body the fuel to grow muscle.',10]];
 let mi=0;
 const MI=()=>`<button class="ftog ${mi?'open':''}" id="mib" data-a="minfo" style="margin-top:0;margin-bottom:16px"><span><b class="chip" style="margin-right:8px">?</b>What does maintain do?</span><span></span></button><div class="fw ${mi?'open':''}" id="mif"><div><p class="mut" style="margin:0 0 16px;padding:0 4px">You eat about what your body burns, so your weight stays steady. If you lift weights and get enough protein, you can slowly lose a little fat and gain a little muscle at the same time. It is called body recomposition. It is gradual, so expect to see changes over months, not weeks.</p></div></div>`;
-let oi=0,obq=null,obPh=0,obN=0,obTm=null;
+let oi=0,obq=null,obPh=0,obN=0,obTm=null,obLast=-1;
 const BODY={h:{cm:[100,250],in:[39.4,98.4]},w:{kg:[30,300],lb:[66.14,661.38]}};
 function bodyBad(k,u,v){const r=(BODY[k]||{})[u];return !!r&&v!==''&&v!=null&&!(v>=r[0]&&v<=r[1])}
 function bodyMsg(k,u){const r=BODY[k][u];return LANG=='es'?`Entre ${r[0]} y ${r[1]} ${u}`:`Between ${r[0]} and ${r[1]} ${u}`}
@@ -5538,14 +5550,14 @@ function mwClose(){mw=null;go('tracking');lockSync()}
 function msValid(k,v){const r=MSR[k],n=numIn(v),ok=!!r&&Number.isFinite(n)&&n>=r[0]&&n<=r[1];return{ok,v:ok?n:NaN,err:ok||!r?'':LANG=='es'?`Entre ${r[0]} y ${r[1]} cm`:`Between ${r[0]} and ${r[1]} cm`}}
 function bfValid(v){const n=numIn(v),ok=Number.isFinite(n)&&n>=3&&n<=60;return{ok,v:ok?n:NaN,err:ok?'':LANG=='es'?'Entre 3 y 60 %':'Between 3 and 60 %'}}
 function fldErr(i,e,m){if(e)e.textContent=m||'';if(!i)return;if(m){i.setAttribute('aria-invalid','true');i.style.outline='2px solid var(--err)'}else{i.removeAttribute('aria-invalid');i.style.outline=''}}
-function bodyLive(k){const i=document.getElementById('whl-'+k),e=document.getElementById('whl-'+k+'-err');if(!i||!e)return;const u=S.p[k=='h'?'hu':'wu'],b=bodyBad(k,u,i.value===''?'':parseFloat(i.value));e.textContent=b?bodyMsg(k,u):'';if(b){i.setAttribute('aria-invalid','true');i.style.outline='2px solid var(--err)'}else{i.removeAttribute('aria-invalid');i.style.outline=''}}
+function bodyLive(k){const i=document.getElementById('whl-'+k),e=document.getElementById('whl-'+k+'-err');if(!i||!e)return;const u=S.p[k=='h'?'hu':'wu'],b=bodyBad(k,u,i.value===''?'':parseFloat(i.value));e.textContent=b?bodyMsg(k,u):'';if(b)i.setAttribute('aria-invalid','true');else i.removeAttribute('aria-invalid');obGate()}
 const whOpen={h:0,w:0};
 function whInner(k){const p=S.p;return`<p class="cap">${LANG=='es'?'Desliza para elegir':'Scroll to pick'}</p>`+whl(k,k=='h'?p.hu:p.wu,p[k])}
-function bodyStep(k){const p=S.p,u=k=='h'?p.hu:p.wu,es=LANG=='es',o=whOpen[k],f=k=='h'?(es?'Tu estatura en ':'Your height in '):(es?'Tu peso en ':'Your weight in '),v=p[k],bad=bodyBad(k,u,v),r=BODY[k][u];
-return`<label class="f ob-bf"><span>${f}${u}</span><input id="whl-${k}" type="number" inputmode="decimal" autocomplete="off" enterkeyhint="done" step="any" min="${r[0]}" max="${r[1]}" placeholder="${k=='h'?(u=='in'?67:170):(u=='lb'?154:70)}" aria-describedby="whl-${k}-cap whl-${k}-err"${bad?' aria-invalid="true"':''} value="${v===''||v==null?'':v}"></label><p class="cap" id="whl-${k}-cap">${bodyMsg(k,u)}</p><p class="note err" id="whl-${k}-err" role="alert">${bad?bodyMsg(k,u):''}</p>`+
-`<details class="whd" data-wh="${k}"${o?' open':''}><summary class="btn s">${es?'Usar la rueda':'Use the wheel'}</summary><div class="whb">${o?whInner(k):''}</div></details>`}
+function bodyStep(k){const p=S.p,u=(k=='h'?p.hu:p.wu)||(k=='h'?'cm':'kg'),es=LANG=='es',o=whOpen[k],f=k=='h'?(es?'Tu estatura en ':'Your height in '):(es?'Tu peso en ':'Your weight in '),v=p[k],bad=bodyBad(k,u,v),r=BODY[k][u];
+return`<label class="f ob-bf"><span>${f}${u}</span><input id="whl-${k}" type="number" inputmode="decimal" autocomplete="off" enterkeyhint="done" step="any" min="${r[0]}" max="${r[1]}" placeholder="${k=='h'?(u=='in'?67:170):(u=='lb'?154:70)}" aria-describedby="whl-${k}-err"${bad?' aria-invalid="true"':''} value="${v===''||v==null?'':v}"></label><p class="note err" id="whl-${k}-err" role="alert">${bad?bodyMsg(k,u):''}</p>`+
+`<details class="whd" data-wh="${k}"${o?' open':''}><summary class="ob-wh"><span>${es?'Usar la rueda':'Use the wheel'}</span>${ic('chevron-down','ib')}</summary><div class="whb">${o?whInner(k):''}</div></details>`}
 function ageBad(v){return v!==''&&v!=null&&!(v>=12&&v<=100)}
-function ageLive(){const i=$('#agei'),e=$('#ageerr');if(!i||!e)return;const b=ageBad(S.p.age);e.textContent=b?(LANG=='es'?'Entre 12 y 100 años':'Between 12 and 100 years'):'';if(b){i.setAttribute('aria-invalid','true');i.style.outline='2px solid var(--err)'}else{i.removeAttribute('aria-invalid');i.style.outline=''}}
+function ageLive(){const i=$('#agei'),e=$('#ageerr');if(!i||!e)return;const b=ageBad(S.p.age);e.textContent=b?(LANG=='es'?'Entre 12 y 100 años':'Between 12 and 100 years'):'';if(b)i.setAttribute('aria-invalid','true');else i.removeAttribute('aria-invalid');obGate()}
 function unit(k,v){const p=S.p;if(k=='wu'&&p.wu&&v!=p.wu&&Number.isFinite(p.w))p.w=r1(v=='lb'?p.w*2.20462:p.w/2.20462);if(k=='hu'&&p.hu&&v!=p.hu&&Number.isFinite(p.h))p.h=r1(v=='in'?p.h/2.54:p.h*2.54);if(k=='wu'&&p.wu&&v!=p.wu)for(const d in S.wt)if(Number.isFinite(S.wt[d]))S.wt[d]=r1(v=='lb'?S.wt[d]*2.20462:S.wt[d]/2.20462);p[k]=v;save()}
 /* Weight jumps and the confirmation dialog (#wcf). prev = newest valid entry dated before dt; a change over 5 kg (converted from lb) asks first. */
 function wPrev(dt){const u=S.p.wu,ks=Object.keys(S.wt).sort().filter(k=>k<dt&&wValid(S.wt[k],u).ok),k=ks[ks.length-1];return k?{d:k,v:S.wt[k],kg:wValid(S.wt[k],u).kg}:null}
@@ -5606,37 +5618,50 @@ const btn=document.querySelector(`button.whl-pend[data-for="${fld}"]`);
 if(btn){const un=btn.textContent.replace(/^\S+ [\d.]+ /,'');btn.addEventListener('click',()=>confirm(cen()));sc.addEventListener('scroll',()=>{if(btn.isConnected)btn.textContent=(LANG=='es'?'Confirmar ':'Confirm ')+cen().dataset.v+' '+un},{passive:true})}})}
 /* Moves focus to the step heading after Continue/Back only (obr() also runs on every selection, where focus must stay on the control). */
 function obFocus(){const h=$('#oh1');if(h)h.focus({preventScroll:true})}
+/* Continue is aria-disabled until the screen is valid. Called after every render and while typing. */
+function obGate(){const b=document.querySelector('.ob-nav [data-a="onx"]');if(!b)return;if(chk())b.setAttribute('aria-disabled','true');else b.removeAttribute('aria-disabled')}
+/* While #ob is open the app behind it is inert (aria-hidden as a fallback for old browsers); closing restores each element's own aria-hidden. */
+function obLock(on){const ob=$('#ob');if(!ob)return;if(!on)obLast=-1;Array.from(document.body.children||[]).forEach(el=>{if(el===ob||el.tagName=='SCRIPT'||el.id=='toast')return;if(on){if(el.dataset.obl===undefined)el.dataset.obl=el.getAttribute('aria-hidden')===null?'-':el.getAttribute('aria-hidden');el.inert=true;el.setAttribute('inert','');el.setAttribute('aria-hidden','true')}else if(el.dataset.obl!==undefined){const v=el.dataset.obl;delete el.dataset.obl;el.inert=false;el.removeAttribute('inert');if(v=='-')el.removeAttribute('aria-hidden');else el.setAttribute('aria-hidden',v)}})}
 function obStop(){if(obTm){clearInterval(obTm);obTm=null}obPh=0;obN=0}
 /* Plan screen, build phase: rows tick one by one in OB_BUILD_MS at most, then the summary shows. Reduced motion skips straight to the summary. */
 function obRun(n){if(obq||obPh||obTm)return;const ms=obAnim(rtRed());if(!ms){obPh=1;return}
 obTm=setInterval(()=>{if($('#ob').hidden||oi!=7)return obStop();obN++;if(obN>n){clearInterval(obTm);obTm=null;obPh=1;obr();return obFocus()}const r=document.querySelectorAll('.ob-rw')[obN-1];if(r)r.classList.add('on')},Math.floor(ms/(n+1)))}
 function obSkip(){if(obTm){clearInterval(obTm);obTm=null}obPh=1;obr();obFocus()}
 /* Plan screen, summary phase: a short celebration, the cards from real state, the 3-month estimate and where reminders are changed. */
-function obSum(c,j,nm,es){const st=obStats(S,c,es),cel=`<div class="ob-cel" aria-hidden="true">${ic('check')}${rtRed()?'':[...Array(8)].map((_,i)=>`<i style="--a:${i*45}deg"></i>`).join('')}</div>`;
+function obSum(c,j,nm,es){const st=obStats(S,c,es),cel=`<div class="ob-cel" aria-hidden="true">${ic('check')}</div>`;
 return cel+`<div class="ob-stats">${st.map(([k,v,u],i)=>`<div class="ob-stat${i?'':' wide'}"><span class="cap">${k}</span><b>${esc(v)}</b>${u?`<span>${u}</span>`:''}</div>`).join('')}</div>`+
 (j?`<div class="card ob-pj"><h4>${es?'En 3 meses, estimado':'In 3 months, estimated'}</h4>${obChart(j,es)}<p class="mut">${obProjTx(j,es)}</p><p class="cap">${es?'Estimación, no una promesa. Los resultados varían.':'Estimate, not a promise. Real results vary.'}</p></div>`:'')+
 `<p class="mut">${es?'Los recordatorios ya vienen con valores base. Ajústalos cuando quieras en Ajustes.':'Reminders start with default values. Adjust them any time in Settings.'}</p>`}
-function obr(){const p=S.p,es=LANG=='es',seg=(a,k,o)=>`<div class="seg">${o.map(([v,l])=>`<button class="btn ${p[k]==v?'on':''}" data-a="${a}" data-v="${v}" aria-pressed="${p[k]==v}">${p[k]==v?ic('check'):''}${l}</button>`).join('')}</div>`;
-const sq=obSq();if(!sq.includes(oi))oi=sq[0];const op=sq.indexOf(oi),tot=sq.length,last=op==sq.length-1,nm=(p.name||'').trim(),mo=S.mods||{};
+function obr(){const p=S.p,es=LANG=='es',seg=(a,k,o,l)=>`<div class="seg ob-un" role="group" aria-label="${l}">${o.map(([v,t])=>`<button class="btn ${p[k]==v?'on':''}" data-a="${a}" data-v="${v}" aria-pressed="${p[k]==v}">${t}</button>`).join('')}</div>`;
+const sq=obSq();if(!sq.includes(oi))oi=sq[0];if(oi==3&&!p.hu)p.hu=obUnit('h',LANG,p);if(oi==4&&!p.wu)p.wu=obUnit('w',LANG,p);
+const st=obStep(sq,oi),op=sq.indexOf(oi),last=op==sq.length-1,nm=(p.name||'').trim(),mo=S.mods||{};
 const c=mo.health&&!obq?calc():null,j=c&&p.goal?obProj(c,p):null;if(oi==7&&!obq)obRun(obRows(S,c,es).length);
-const T={11:es?'Impulsa tu vida, desde hoy':'Move your life forward, starting today',9:es?'¿Qué quieres mejorar?':'What do you want to improve?',1:'Sex assigned at birth',2:'How old are you?',3:'How tall are you?',4:'What do you weigh?',5:'How active are you?',6:'What is your goal?',7:obPh?es?`¡Listo${nm?', '+esc(nm):''}!`:`All set${nm?', '+esc(nm):''}!`:es?'Armando tu plan':'Building your plan',10:es?'¿Qué moneda usas?':'Which currency do you use?'};
+const T={11:es?'Impulsa tu vida, desde hoy':'Move your life forward, starting today',9:es?'¿Qué quieres mejorar?':'What do you want to improve?',1:es?'Para estimar tus calorías':'For your calorie estimate',2:'How old are you?',3:'How tall are you?',4:'What do you weigh?',5:'How active are you?',6:'What is your goal?',7:obPh?es?'Tu plan está listo':'Your plan is ready':es?'Armando tu plan':'Building your plan',10:es?'¿Qué moneda usas?':'Which currency do you use?'};
 const MO=[['health','Salud','comidas, peso, sueño y gimnasio','Health','meals, weight, sleep and gym'],['finance','Finanzas','cuentas, gastos y presupuesto','Finance','accounts, spending and budget'],['planner','Planner','tareas, hábitos y notas','Planner','tasks, habits and notes']];
-const B={11:`<p class="ob-brand">${es?'Salud, finanzas y días organizados en un solo lugar.':'Health, money and your days organized in one place.'}</p><label class="f"><span>${es?'Tu nombre (opcional)':'Your name (optional)'}</span><input id="onm" autocomplete="given-name" placeholder="${es?'p. ej. Diego':'e.g. Diego'}" value="${esc(p.name||'')}"></label>`,
-9:`<p class="mut">${es?'Elige uno o varios. Puedes cambiarlo cuando quieras.':'Choose one or more. You can change this whenever you want.'}</p>`+MO.map(([k,n,d,ne,de])=>`<button class="opt ${mo[k]?'on':''}" data-a="omod" data-k="${k}" aria-pressed="${!!mo[k]}">${mo[k]?ic('check','opt-ck'):''}<b>${es?n:ne}</b><span>${es?d:de}</span></button>`).join('')+`<div class="opt soon" aria-disabled="true"><b>${es?'Estudios':'Studies'}</b><span>${es?'pronto':'coming soon'}</span></div>`,
-1:`<p class="mut">We use a standard formula that estimates your resting calories. ${hlp('hb','ob')}</p>${hlpn('hb','ob')}`+[['m',es?'Hombre':'Male'],['f',es?'Mujer':'Female']].map(([v,l])=>`<button class="opt ${p.sex==v?'on':''}" data-a="osx" data-v="${v}" aria-pressed="${p.sex==v}">${p.sex==v?ic('check','opt-ck'):''}<b>${l}</b></button>`).join(''),
-2:inp(LANG=='es'?'Edad en años':'Age in years','p.age','number',p.age,'id="agei" min="12" max="100" aria-describedby="agecap ageerr"'+(ageBad(p.age)?' aria-invalid="true"':''))+`<p class="cap" id="agecap">${LANG=='es'?'Entre 12 y 100 años':'Between 12 and 100 years'}</p><p class="note err" id="ageerr" role="alert">${ageBad(p.age)?(LANG=='es'?'Entre 12 y 100 años':'Between 12 and 100 years'):''}</p>`,
-3:seg('ohu','hu',[['cm','Centimeters'],['in','Inches']])+(p.hu?bodyStep('h'):''),
-4:seg('owu','wu',[['kg','Kilograms'],['lb','Pounds']])+(p.wu?bodyStep('w'):''),
+const pv=`<div class="ob-pv" aria-hidden="true"><div class="card hero bt-hero tdc"><div class="tdr"><div class="ring"><svg viewBox="0 0 120 120"><circle class="rgt" cx="60" cy="60" r="52" fill="none" stroke-width="10"/><circle class="rga" cx="60" cy="60" r="52" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="${326.7*(1-.58)}" transform="rotate(-90 60 60)"/></svg><b>${fmtNum(1140,0,es)}<span class="mut">${es?'kcal restantes':'kcal left'}</span></b></div><div class="tdmac">${meter(es?'Proteína':'Protein',92,150,'g','')}${meter(es?'Carbohidratos':'Carbs',148,240,'g','c')}${meter(es?'Grasa':'Fat',41,70,'g','f')}</div></div><div class="tdk"><span><span class="mut">${es?'Presupuesto':'Budget'}</span> <b>${fmtNum(2720,0,es)}</b></span><span><span class="mut">${es?'Consumidas':'Eaten'}</span> <b>${fmtNum(1580,0,es)}</b></span></div></div></div>`;
+const B={11:`<p class="ob-brand">${es?'Salud, finanzas y días organizados en un solo lugar.':'Health, money and your days organized in one place.'}</p><label class="f"><span>${es?'Tu nombre (opcional)':'Your name (optional)'}</span><input id="onm" autocomplete="given-name" value="${esc(p.name||'')}"></label><button class="btn p ob-go" data-a="onx">${es?'Empezar':'Start'}</button>`+pv,
+9:MO.map(([k,n,d,ne,de])=>`<button class="opt ${mo[k]?'on':''}" data-a="omod" data-k="${k}" aria-pressed="${!!mo[k]}">${mo[k]?ic('check','opt-ck'):''}<b>${es?n:ne}</b><span>${es?d:de}</span></button>`).join(''),
+1:`<p class="ob-sub">${es?'Usamos una fórmula estándar':'We use a standard formula'} ${hlp('hb','ob')}</p>${hlpn('hb','ob')}`+[['m',es?'Hombre':'Male'],['f',es?'Mujer':'Female']].map(([v,l])=>`<button class="opt ${p.sex==v?'on':''}" data-a="osx" data-v="${v}" aria-pressed="${p.sex==v}">${p.sex==v?ic('check','opt-ck'):''}<b>${l}</b></button>`).join(''),
+2:inp(LANG=='es'?'Edad en años':'Age in years','p.age','number',p.age,'id="agei" min="12" max="100" aria-describedby="ageerr"'+(ageBad(p.age)?' aria-invalid="true"':''))+`<p class="note err" id="ageerr" role="alert">${ageBad(p.age)?(LANG=='es'?'Entre 12 y 100 años':'Between 12 and 100 years'):''}</p>`,
+3:seg('ohu','hu',[['cm',es?'Centímetros':'Centimeters'],['in',es?'Pulgadas':'Inches']],es?'Unidad de estatura':'Height unit')+bodyStep('h'),
+4:seg('owu','wu',[['kg',es?'Kilogramos':'Kilograms'],['lb',es?'Libras':'Pounds']],es?'Unidad de peso':'Weight unit')+bodyStep('w'),
 5:ACT.map(([v,n,d])=>`<button class="opt ${p.act==v?'on':''}" data-a="oact" data-v="${v}" aria-pressed="${p.act==v}">${p.act==v?ic('check','opt-ck'):''}<b>${n}</b><span>${d}</span></button>`).join(''),
-6:GL.map(([v,n,d,x])=>`<button class="opt ${p.goal==v?'on':''}" data-a="ogl" data-v="${v}" data-x="${x}" aria-pressed="${p.goal==v}">${p.goal==v?ic('check','opt-ck'):''}<b>${n}</b><span>${d}</span></button>${v=='maint'?MI():''}`).join(''),
+6:GL.map(([v,n,d,x])=>`<button class="opt ${p.goal==v?'on':''}" data-a="ogl" data-v="${v}" data-x="${x}" aria-pressed="${p.goal==v}">${p.goal==v?ic('check','opt-ck'):''}<b>${n}</b><span>${d}</span></button>`).join('')+MI(),
 7:obPh?obSum(c,j,nm,es):`<ul class="ob-rows">${obRows(S,c,es).map(([k,v],i)=>`<li class="ob-rw${i<obN?' on':''}"><span class="ob-tk" aria-hidden="true">${ic('check')}</span><span class="ob-rk">${k}</span><b>${esc(v)}</b></li>`).join('')}</ul>`,
-10:`<p class="mut">${es?'Los importes se muestran en esta moneda. Puedes cambiarla después en Finanzas.':'Amounts are shown in this currency. You can change it later in Finance.'}</p>`+[['COP',es?'Peso colombiano':'Colombian peso'],['USD',es?'Dólar estadounidense':'US dollar']].map(([v,l])=>{const on=S.curSet&&S.fin.cur==v;return`<button class="opt ${on?'on':''}" data-a="ocur" data-v="${v}" aria-pressed="${!!on}">${on?ic('check','opt-ck'):''}<b>${v}</b><span>${l}</span></button>`}).join('')};
-const ST=es?`Paso ${op+1} de ${tot}`:`Step ${op+1} of ${tot}`;
-$('#obc').innerHTML=`<div class="ob-hd"><button class="btn s lgb ${LANG=='en'?'on':''}" data-lg="en">English</button><button class="btn s lgb ${LANG=='es'?'on':''}" data-lg="es">Español</button><button class="btn s thb" data-a="theme" aria-label="Toggle light or dark"></button></div><p class="cap ob-st" aria-hidden="true">${ST}</p><div class="pg" role="progressbar" aria-valuemin="1" aria-valuemax="${tot}" aria-valuenow="${op+1}" aria-label="${ST}"><i style="width:${(op+1)/tot*100}%"></i></div><h1 id="oh1" tabindex="-1">${T[oi]}</h1><p class="err" id="oerr" role="alert"></p><div style="margin-top:16px"${oi!=11&&oi!=2&&oi!=7?` role="group" aria-labelledby="oh1"${[1,5,6,9,10].includes(oi)?' id="ogrp"':''}`:''}>${B[oi]}</div><div class="ob-nav">${op||obq?`<button class="btn" data-a="obk">${op?es?'Atrás':'Back':es?'Cancelar':'Cancel'}</button>`:''}<button class="btn p" data-a="onx">${oi==11||oi==7&&obPh?es?'Empezar':'Start':last&&obq?es?'Listo':'Done':es?'Continuar':'Continue'}</button></div>`;whlInit();thSync()}
+10:`<p class="ob-sub">${es?'Los importes se muestran en esta moneda. Puedes cambiarla después en Finanzas.':'Amounts are shown in this currency. You can change it later in Finance.'}</p>`+[['COP',es?'Peso colombiano':'Colombian peso'],['USD',es?'Dólar estadounidense':'US dollar']].map(([v,l])=>{const on=S.curSet&&S.fin.cur==v;return`<button class="opt ${on?'on':''}" data-a="ocur" data-v="${v}" aria-pressed="${!!on}">${on?ic('check','opt-ck'):''}<b>${v}</b><span>${l}</span></button>`}).join('')};
+const SUB={9:es?'Elige uno o más. Puedes cambiarlo después.':'Choose one or more. You can change it later.'};
+const ST=es?`Paso ${st.n} de ${st.N}`:`Step ${st.n} of ${st.N}`;
+const pr=st.show=='step'?`<div class="ob-pr"><p class="cap ob-st" aria-hidden="true">${ST}</p><div class="pg" role="progressbar" aria-valuemin="1" aria-valuemax="${st.N}" aria-valuenow="${st.n}" aria-label="${ST}"><i style="width:${st.pct}%"></i></div></div>`:st.show=='bar'?`<div class="ob-pr"><p class="cap ob-st" aria-hidden="true"></p><div class="pg" aria-hidden="true"><i style="width:${st.pct}%"></i></div></div>`:'';
+const lg=`<div class="ob-lgs" role="group" aria-label="${es?'Idioma':'Language'}">${[['en','English'],['es','Español']].map(([k,l])=>`<button type="button" class="ob-lg${LANG==k?' on':''}" data-lg="${k}" lang="${k}" aria-pressed="${LANG==k}">${l}</button>`).join('<span aria-hidden="true">·</span>')}</div>`;
+const nav=oi==11?'':`<div class="ob-nav">${op||obq?`<button class="btn" data-a="obk">${op?es?'Atrás':'Back':es?'Cancelar':'Cancel'}</button>`:''}<button class="btn p" data-a="onx"${chk()?' aria-disabled="true"':''}>${oi==7&&obPh?es?'Empezar':'Start':last&&obq?es?'Listo':'Done':es?'Continuar':'Continue'}</button></div>`;
+const root=$('#obc'),mid0=root.querySelector?root.querySelector('.ob-mid'):null,sc0=mid0&&obLast==oi?mid0.scrollTop:0;
+root.innerHTML=`<div class="ob-hd">${oi==11?'<span class="ob-wm">Forma</span>':'<span></span>'}<div class="ob-hr">${lg}<button class="btn s thb" data-a="theme" aria-label="Toggle light or dark"></button></div></div><div class="ob-mid${oi==11?' ob-wc':''}">${pr}<h1 id="oh1" tabindex="-1">${T[oi]}</h1>${SUB[oi]?`<p class="ob-sub">${SUB[oi]}</p>`:''}<div class="ob-b"${oi!=11&&oi!=2&&oi!=7?` role="group" aria-labelledby="oh1"${[1,5,6,9,10].includes(oi)?' id="ogrp"':''}`:''}>${B[oi]}</div></div>${nav}`;
+obLast=oi;if(sc0&&root.querySelector){const m=root.querySelector('.ob-mid');if(m)m.scrollTop=sc0}
+obLock(true);whlInit();thSync()}
 /* Finishing onboarding opens the first active module. In obq mode (a module turned on later from Profile) only the questions it still needs are asked, then the module is switched on. */
-function obEnd(){obStop();if(obq){const k=obq.k;S.mods=Object.assign({health:true,finance:true,planner:true},S.mods,{[k]:true});obq=null;oi=0;save();$('#ob').hidden=true;navBar();return render()}
-if(!['health','finance','planner'].some(k=>S.mods&&S.mods[k]))S.mods={health:true,finance:true,planner:true};S.done=1;S.firstDay=today();save();$('#ob').hidden=true;oi=0;navBar();return modOn('health')?go('today'):goSection(modsFirst(S))}
-function obCancel(){obStop();obq=null;oi=0;$('#ob').hidden=true;render()}
+function obEnd(){obStop();if(obq){const k=obq.k;S.mods=Object.assign({health:true,finance:true,planner:true},S.mods,{[k]:true});obq=null;oi=0;save();obLock(false);$('#ob').hidden=true;navBar();return render()}
+if(!['health','finance','planner'].some(k=>S.mods&&S.mods[k]))S.mods={health:true,finance:true,planner:true};S.done=1;S.firstDay=today();save();obLock(false);$('#ob').hidden=true;oi=0;navBar();return modOn('health')?go('today'):goSection(modsFirst(S))}
+function obCancel(){obStop();obq=null;oi=0;obLock(false);$('#ob').hidden=true;render()}
 function obFix(k){const need=modsNeed(S,k);if(!need.length)return false;obq={k,seq:need};oi=need[0];$('#ob').hidden=false;obr();obFocus();return true}
 function obSq(){return obq?obq.seq:obSeq(S.mods)}
 /* Profile > My modules: off keeps every byte of data; the last active module cannot be turned off. */
@@ -5783,7 +5808,7 @@ if(a=='ggo'){gSub=b.dataset.k;gDay=gEx=-1;if(gSub=='prog')gpTab='str';gFoc=true;
 if(a=='gback'){if(gaddOpen!=null){gaddOpen=null;const y=scrollY;gview();scrollTo(0,y);return}const n=history.state&&history.state.nav;if(n&&n.gs&&hd==0){history.back();return}if(gSub=='rout'&&gEx>=0)gEx=-1;else if(gSub=='rout'&&gDay>=0)gDay=-1;else gSub='';gFoc=true;gLand();navPush();render();return}
 if(a=='pfback'){const n=history.state&&history.state.nav;if(n&&n.pf&&hd==0){history.back();return}pfSub='';pfFoc=true;navPush();render();return}
 if(a=='modtog')return modTog(b.dataset.k);
-if(a=='onx'){const e=chk();if(e){const el=$('#oerr'),g=$('#ogrp');if(el){el.textContent=e}if(g){g.classList.add('inv');g.setAttribute('aria-invalid','true');g.setAttribute('aria-describedby','oerr')}const t=g||el;if(t&&t.scrollIntoView)t.scrollIntoView({block:'center',behavior:'smooth'});return}if(oi==7&&!obq&&!obPh)return obSkip();const sq=obSq();if(oi==sq[sq.length-1])return obEnd();oi=sq[sq.indexOf(oi)+1];obr();return obFocus()}
+if(a=='onx'){if(chk())return;if(oi==7&&!obq&&!obPh)return obSkip();const sq=obSq();if(oi==sq[sq.length-1])return obEnd();oi=sq[sq.indexOf(oi)+1];obr();return obFocus()}
 if(a=='pick'){const pv={fsel,qty:($('#qty')||{}).value,ml:($('#ml')||{}).value,ql:($('#ql')||{}).textContent};fsel=+b.dataset.i;const f=S.foods.find(x=>x.id==fsel);$('#ql').textContent=f.b=='g'?'Amount (grams)':'Amount (units)';$('#qty').value=f.b=='g'?100:1;flist();portOpen(f,pv);return}
 if(a=='trk'){trk=b.dataset.v;return go('tracking')}
 if(a=='trka'){trkArea=b.dataset.k;const e=$('#trkp');if(e){e.innerHTML=trkp();const c=e.querySelector('.chip.on');if(c)c.focus()}return}
@@ -6429,7 +6454,7 @@ document.addEventListener('change',e=>{const id=e.target.id||'';if(!finRl||!/^rl
 document.addEventListener('change',e=>{const id=e.target.id||'';if(!finSc||!/^sc_/.test(id))return;if(id=='sc_freq'||id=='sc_end'||id=='sc_dyn'||(id=='sc_acct'&&finSc.sk!='tx')){finScRead();finSc.err='';finMount(true,true);return}if(id=='sc_payee'){const k=e.target.value.trim().toLowerCase(),c=document.getElementById('sc_cat');if(k&&c&&c.value===''){const t=finSortTx(S.fin.tx.filter(x=>x.cat!=null&&(x.payee||'').toLowerCase()==k),true)[0];if(t)c.value=String(t.cat)}}finScLive()});
 document.addEventListener('focusout',e=>{if(e.target.id!='fin_be'||finBE==null)return;const id=finBE;finBE=null;const raw=e.target.value.trim(),n=raw===''?0:parseAmount(raw,S.fin.cur);if(n===null||n<0)toast('Enter a valid amount');else finBSet(id,n);if(!e.relatedTarget)render()});
 document.addEventListener('keydown',e=>{if(e.target.id=='fin_be'){if(e.key=='Enter'){e.preventDefault();e.target.blur()}else if(e.key=='Escape'){finBE=null;render()}return}if(e.key!='Enter')return;const m={stv:'stset',slv:'slset',npv:'npset',fin_name:'finsave',fin_start:'finsave',fin_tam:'txsave',fin_mgn:'fgsave',sc_name:'scsave',sc_amt:'scsave'}[e.target.id];if(m){e.preventDefault();const b=document.querySelector('[data-a="'+m+'"]');if(b)b.click()}});
-setInterval(wtick,20000);subOf.health='today';if(modOn('finance'))finSchedRun(true);goSection(modsFirst(S));if(!S.done){$('#ob').hidden=false;obr()}else{mprompt();wprompt()}
+setInterval(wtick,20000);subOf.health='today';if(modOn('finance'))finSchedRun(true);goSection(modsFirst(S));if(!S.done){$('#ob').hidden=false;obr();obFocus()}else{mprompt();wprompt()}
 
 /* ---- PWA: installable, offline-first ------------------------------------
    Registers the companion service worker (sw.js, which must sit next to this

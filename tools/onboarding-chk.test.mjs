@@ -46,7 +46,7 @@ assert.equal(run('es', 3, { hu: 'cm', h: 99 }), 'Escribe una estatura realista')
 /* Typed field is primary; wheel is a collapsed, lazily-initialised alternative. */
 const fn = (name) => { const a = src.indexOf('function ' + name + '('); let d = 0, k = src.indexOf('{', a); for (; k < src.length; k++) { if (src[k] === '{') d++; else if (src[k] === '}' && --d === 0) break; } return src.slice(a, k + 1); };
 const bs = src.slice(src.indexOf('const BODY='), src.indexOf('function ageBad')).replace(/function bodyLive[^\n]*\n/, '');
-const mk = (LANG, p) => new Function('LANG', 'S', 'r1', 'WHL', bs + fn('whl') + ';return {bodyStep,bodyMsg,bodyBad}')(LANG, { p }, x => Math.round(x * 10) / 10, { h: { cm: [120, 230, 1, 170], in: [48, 92, .5, 67] }, w: { kg: [35, 200, .5, 70], lb: [77, 440, 1, 154] } });
+const mk = (LANG, p) => new Function('LANG', 'S', 'r1', 'WHL', 'ic', bs + fn('whl') + ';return {bodyStep,bodyMsg,bodyBad}')(LANG, { p }, x => Math.round(x * 10) / 10, { h: { cm: [120, 230, 1, 170], in: [48, 92, .5, 67] }, w: { kg: [35, 200, .5, 70], lb: [77, 440, 1, 154] } }, () => '<svg/>');
 let m = mk('en', { hu: 'cm', h: '', wu: 'kg', w: '' });
 assert.equal(m.bodyMsg('h', 'cm'), 'Between 100 and 250 cm');
 assert.equal(m.bodyMsg('w', 'kg'), 'Between 30 and 300 kg');

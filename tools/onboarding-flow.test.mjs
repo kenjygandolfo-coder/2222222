@@ -12,7 +12,7 @@ const fn = (name) => {
   return src.slice(a, k + 1);
 };
 const line = (start) => { const a = src.indexOf('\n' + start); assert.ok(a >= 0, start); return src.slice(a + 1, src.indexOf('\n', a + 1)); };
-const mods = ['modOn', 'modsRemOk', 'remCfg', 'remTypes', 'obSeq', 'obAnim', 'obDays', 'obMods', 'obRemN', 'obRows', 'obStats', 'obProj', 'obProjTx', 'obChart', 'fmtNum'].map(fn).join('\n');
+const mods = ['modOn', 'modsRemOk', 'remCfg', 'remTypes', 'obSeq', 'obStep', 'obUnit', 'obAnim', 'obDays', 'obMods', 'obRemN', 'obRows', 'obStats', 'obProj', 'obProjTx', 'obChart', 'fmtNum'].map(fn).join('\n');
 const make = (LANG, S) => new Function('LANG', 'S', 'const NFC={};' + line('const OB_BUILD_MS=') + '\n' + mods + '\nreturn{obSeq,obAnim,obDays,obRows,obStats,obProj,obProjTx,obChart,OB_BUILD_MS}')(LANG, S);
 const O = make('en', { mods: {}, p: {} });
 
@@ -44,7 +44,7 @@ assert.ok(stop.includes('clearInterval(obTm)') && sk.includes('clearInterval(obT
 const nx = src.slice(src.indexOf("if(a=='onx')"), src.indexOf("if(a=='pick')"));
 assert.ok(nx.includes('if(oi==7&&!obq&&!obPh)return obSkip()'), 'Continue during the build skips to the summary');
 assert.ok(fn('obEnd').includes('obStop()') && fn('obCancel').includes('obStop()') && src.includes("if(a=='obk'){obStop();"), 'timers cleared on end, cancel and Back');
-assert.ok(/@media\(prefers-reduced-motion:reduce\)\{\.ob-cel,\.ob-cel i,\.ob-ln\{animation:none!important\}/.test(html), 'CSS disables the new animations');
+assert.ok(/@media\(prefers-reduced-motion:reduce\)\{\.ob-cel,\.ob-ln\{animation:none!important\}\.ob-pv\{animation-name:obfade!important/.test(html), 'CSS disables the celebration and line animations, the welcome preview keeps only a fade');
 assert.ok(!/ob(pulse|burst|draw)[^;]*infinite/.test(html), 'new keyframes do not loop');
 
 /* (c) rows and cards come from real state */
@@ -89,6 +89,7 @@ assert.ok(obr.includes("'Impulsa tu vida, desde hoy'") && obr.includes('Move you
 assert.ok(obr.includes("es?'Empezar':'Start'"), 'Empezar / Start button');
 assert.ok(osum.includes('Estimación, no una promesa. Los resultados varían.') && osum.includes('Estimate, not a promise. Real results vary.'), 'estimate label es + en');
 assert.ok(obr.includes("es?'Armando tu plan':'Building your plan'"), 'plan heading');
+assert.ok(obr.includes("es?'Tu plan está listo':'Your plan is ready'"), 'summary heading, no exclamation');
 const all = [obr, osum, run, fn('obRows'), fn('obStats'), fn('obProjTx'), fn('obChart')].join('\n');
 assert.ok(!/e-?mail|correo|password|contraseña|avatar|survey|encuesta|payment|suscrip|subscribe/i.test(all.replace(/(?:Mail|mail)ing/g, '')), 'no email, password, avatar, survey or payment in onboarding');
 assert.ok(!all.includes('\u2014'), 'no em dash');
@@ -98,11 +99,11 @@ assert.ok(!/gradient|confetti/i.test(html.slice(html.indexOf('.ob-rows{'), html.
 for (const L of ['en', 'es']) for (const mm of [{ health: true, finance: true, planner: true }, { planner: true }, { finance: true }]) for (const ph of [0, 1]) {
   const es = L == 'es', out = { v: '' }, el = { get innerHTML() { return out.v }, set innerHTML(v) { out.v = v }, hidden: false, classList: { add() {} } };
   const S = { mods: mm, p: { name: 'Ana', sex: 'f', age: 30, hu: 'cm', h: 165, wu: 'kg', w: 60, act: 1.55, goal: 'cut' }, curSet: 1, fin: { cur: 'USD' } };
-  const f = new Function('LANG', 'S', 'oi0', 'obPh0', '$', 'esc', 'ic', 'hlp', 'hlpn', 'inp', 'bodyStep', 'ageBad', 'MI', 'whlInit', 'thSync', 'calc', 'rtRed', 'obFocus', 'ACT', 'GL', 'obCases',
-    'const NFC={};' + line('const OB_BUILD_MS=') + '\n' + mods + '\n' + [fn('obSq'), fn('obStop'), fn('obRun'), fn('obSkip'), fn('obSum'), fn('obr')].join('\n') +
+  const f = new Function('LANG', 'S', 'oi0', 'obPh0', '$', 'esc', 'ic', 'hlp', 'hlpn', 'inp', 'bodyStep', 'ageBad', 'MI', 'whlInit', 'thSync', 'calc', 'rtRed', 'obFocus', 'ACT', 'GL', 'obCases', 'chk', 'meter', 'obLock',
+    'const NFC={};' + line('const OB_BUILD_MS=') + '\n' + mods + '\n' + [fn('obSq'), fn('obStep'), fn('obUnit'), fn('obStop'), fn('obRun'), fn('obSkip'), fn('obSum'), fn('obr')].join('\n') +
     '\nlet obq=null,obPh=obPh0,obN=0,obTm=null,oi=oi0;return{go:(n)=>{oi=n;obr()},stop:()=>obStop()}')(L, S, 11, ph, () => el, x => String(x), () => '<svg/>', () => '', () => '', () => '<input>', () => '', () => false, () => '', () => {}, () => {},
-    () => ({ kg: 60, target: 1900, tdee: 2300, P: 120, F: 60, C: 200 }), () => true, () => {}, JSON.parse(JSON.stringify([[1.2, 'a', 'b'], [1.55, 'c', 'd']])), [['cut', 'Lose', 'x', -10]], null);
-  for (const n of [11, 9, 1, 2, 3, 4, 5, 6, 10, 7]) { f.go(n); assert.ok(!/undefined|NaN/.test(out.v), `${L} screen ${n} phase ${ph}: ${out.v.slice(0, 200)}`); assert.ok(out.v.includes('role="progressbar"')); }
+    () => ({ kg: 60, target: 1900, tdee: 2300, P: 120, F: 60, C: 200 }), () => true, () => {}, JSON.parse(JSON.stringify([[1.2, 'a', 'b'], [1.55, 'c', 'd']])), [['cut', 'Lose', 'x', -10]], null, () => '', () => '<div/>', () => {});
+  for (const n of [11, 9, 1, 2, 3, 4, 5, 6, 10, 7]) { f.go(n); assert.ok(!/undefined|NaN/.test(out.v), `${L} screen ${n} phase ${ph}: ${out.v.slice(0, 200)}`); assert.ok(out.v.includes('<h1 id="oh1" tabindex="-1">')); }
   f.stop();
 }
 console.log('onboarding-flow: OK');

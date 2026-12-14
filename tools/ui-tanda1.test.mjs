@@ -1,4 +1,4 @@
-/* Dev-only test of the 390x844 audit fixes (forma-v169): fixed layers, lining figures, Today spacing, type scale,
+/* Dev-only test of the 390x844 audit fixes (forma-v170): fixed layers, lining figures, Today spacing, type scale,
    primary button shadow, Logged button gap. Static checks on index.html and gymapp.html. */
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
@@ -76,8 +76,8 @@ t('P6: the Logged button has an 8px gap between icon and label', () => {
   assert.ok(/\.poract \.btn\{display:inline-flex;align-items:center;justify-content:center;gap:8px\}/.test(css));
 });
 
-t('version: forma-v169 in sw.js, index.html and gymapp.html', () => {
+t('version: forma-v170 in sw.js, index.html and gymapp.html', () => {
   const sw = fs.readFileSync(dir + 'sw.js', 'utf8');
-  assert.ok(sw.includes("const CACHE = 'forma-v169'") && src.includes("BUILD_VER='forma-v169'") && gym.includes("BUILD_VER='forma-v169'"));
+  assert.ok(sw.includes("const CACHE = 'forma-v170'") && src.includes("BUILD_VER='forma-v170'") && gym.includes("BUILD_VER='forma-v170'"));
 });
 console.log(n + ' passed');

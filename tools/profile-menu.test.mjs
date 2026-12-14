@@ -21,8 +21,8 @@ t('header has no language or theme, onboarding keeps them, Appearance has them',
   const hd = html.slice(html.indexOf('<header>'), html.indexOf('</header>'));
   assert.ok(!/lgb|thb|data-lg|data-a="theme"|class="hd"/.test(hd), 'no controls in header');
   assert.ok(!/\.hd\b|\.lgw/.test(html.slice(html.indexOf('<style'), html.indexOf('</style>'))), 'no .hd or .lgw CSS left');
-  const ob = js.slice(js.indexOf('<div class="ob-hd">'), js.indexOf('</div>', js.indexOf('<div class="ob-hd">')));
-  assert.ok(/data-lg="en"/.test(ob) && /data-lg="es"/.test(ob) && /data-a="theme"/.test(ob), 'ob-hd keeps both');
+  const ob = js.slice(js.indexOf('const lg=`<div class="ob-lgs"'), js.indexOf('<div class="ob-mid', js.indexOf('<div class="ob-hd">')));
+  assert.ok(/\['en','English'\],\['es','Español'\]/.test(ob) && /data-lg="\$\{k\}"/.test(ob) && /data-a="theme"/.test(ob), 'ob-hd keeps both');
   assert.ok(js.includes("if(pfSub=='app')thSync()"), 'render paints the theme button');
   assert.ok(/data-lg="\$\{k\}"/.test(plan) && /data-a="theme"/.test(plan), 'Appearance renders language and theme');
 });

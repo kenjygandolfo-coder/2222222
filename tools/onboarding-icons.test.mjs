@@ -36,8 +36,8 @@ assert.ok(obr.includes('class="ob-brand"') && obr.includes('Salud, finanzas y d√
 assert.ok(obr.includes('autocomplete="given-name"'), '#onm has autocomplete=given-name');
 
 /* progress bar */
-assert.ok(/class="pg" role="progressbar" aria-valuemin="1" aria-valuemax="\$\{tot\}" aria-valuenow="\$\{op\+1\}" aria-label="/.test(obr), '.pg is a progressbar with aria-valuenow (total depends on the chosen modules)');
-assert.ok(obr.includes('Step ${op+1} of ${tot}') && obr.includes('Paso ${op+1} de ${tot}'), 'step text en + es');
+assert.ok(/class="pg" role="progressbar" aria-valuemin="1" aria-valuemax="\$\{st\.N\}" aria-valuenow="\$\{st\.n\}" aria-label="/.test(obr), '.pg is a progressbar with aria-valuenow (total fixed by the chosen modules)');
+assert.ok(obr.includes('Step ${st.n} of ${st.N}') && obr.includes('Paso ${st.n} de ${st.N}'), 'step text en + es');
 
 /* pressed state on choices and the olive check */
 assert.ok(/class="btn \$\{p\[k\]==v\?'on':''\}"[^`]*aria-pressed="\$\{p\[k\]==v\}"/.test(obr), 'seg buttons have aria-pressed');
@@ -58,7 +58,7 @@ for (const [n, code] of [['age', obr], ['height/weight', bodyStep]]) {
   assert.ok(/<p class="note err" id="(ageerr|whl-\$\{k\}-err)" role="alert">/.test(code), n + ' error is a note err with role=alert');
   assert.ok(!/style="color/.test(code), n + ' error has no inline colour');
 }
-assert.ok(ageLive.includes("i.style.outline='2px solid var(--err)'"), 'ageLive logic untouched');
+assert.ok(!ageLive.includes('outline') && ageLive.includes("setAttribute('aria-invalid','true')") && ageLive.includes('obGate()'), 'ageLive: aria-invalid only (no red frame), refreshes Continue');
 
 /* header and nav use classes, no inline style left in the shell */
 assert.ok(obr.includes('class="ob-hd"') && obr.includes('class="ob-nav"'), 'header and nav classes');

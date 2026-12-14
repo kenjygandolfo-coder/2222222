@@ -74,7 +74,7 @@ t('click handler toggles hidden and aria-expanded (second tap closes)', () => {
 t('onboarding step 1 has no bare Harris-Benedict and offers help', () => {
   const ob = fn('obr');
   assert.ok(!/Harris-Benedict/.test(ob), 'no Harris-Benedict in obr()');
-  assert.ok(/resting calories/.test(ob) && ob.includes("hlp('hb','ob')") && ob.includes("hlpn('hb','ob')"));
+  assert.ok(/standard formula/.test(ob) && /resting calories/.test(GLOSS.hb[1]) && ob.includes("hlp('hb','ob')") && ob.includes("hlpn('hb','ob')"));
   assert.ok(/Harris-Benedict/.test(GLOSS.hb[1]), 'the technical name lives in the help text');
 });
 

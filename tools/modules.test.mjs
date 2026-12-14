@@ -113,7 +113,7 @@ assert.equal(ck('es', 10, { p: {}, curSet: 1 }), '');
 assert.equal(ck('en', 11, { p: {} }), '');
 assert.equal(ck('en', 7, { p: {} }), '');
 const obr = fn('obr');
-for (const t of ['Impulsa tu vida, desde hoy', 'Move your life forward, starting today', '¿Qué quieres mejorar?', 'Elige uno o varios. Puedes cambiarlo cuando quieras.', 'comidas, peso, sueño y gimnasio', 'cuentas, gastos y presupuesto', 'tareas, hábitos y notas', 'Estudios', 'pronto', 'aria-pressed="${!!mo[k]}"', 'class="opt soon" aria-disabled="true"', 'autocomplete="given-name"'])
+for (const t of ['Impulsa tu vida, desde hoy', 'Move your life forward, starting today', '¿Qué quieres mejorar?', 'Elige uno o más. Puedes cambiarlo después.', 'comidas, peso, sueño y gimnasio', 'cuentas, gastos y presupuesto', 'tareas, hábitos y notas', 'aria-pressed="${!!mo[k]}"', 'autocomplete="given-name"'])
   assert.ok(obr.includes(t), 'obr() has ' + t);
 assert.ok(src.includes("if(oi==sq[sq.length-1])return obEnd()"), 'last step ends onboarding');
 
