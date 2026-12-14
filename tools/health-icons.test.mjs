@@ -35,9 +35,9 @@ const parts = {
   'V.weekSec': meth('weekSec', '\n\nstats(){'),
   'V.stats': meth('stats', '\n\ngym(){'),
   rs: fn('rs'), mchart: fn('mchart'), wbars: fn('wbars'), wdon: fn('wdon'), wkcard: fn('wkcard'),
-  trkp: fn('trkp'), spark: line('spark'), cgrid: line('cgrid'), meter: line('meter'), dpk: line('fmtD').slice(0, 2000),
+  trkp: fn('trkp'), wchart: line('wchart'), cgrid: line('cgrid'), meter: line('meter'), dpk: line('fmtD').slice(0, 2000),
 };
-const svgs = ['spark', 'cgrid', 'mchart', 'wbars', 'wdon'];
+const svgs = ['wchart', 'cgrid', 'mchart', 'wbars', 'wdon'];
 
 for (const [n, code] of Object.entries(parts)) {
   const m = code.replace(ALLOWED, '').match(EMOJI);
@@ -68,7 +68,7 @@ assert.ok(parts['V.weekSec'].includes("ic('minus'") || parts['V.weekSec'].includ
 /* design decisions */
 assert.ok(!/IC\[M\]|Breakfast:'/.test(parts['V.weekSec']), 'meal emoji map removed');
 assert.ok(parts.wdon.includes('class="pbar"') && !parts.wdon.includes('<circle'), 'macro split is a stacked bar');
-assert.ok(parts['V.weightView'].includes('spark(ks)') && !parts['V.weightView'].includes('${spark(ks)}${ws'), 'weight chart is its own main card');
+assert.ok(parts['V.weightView'].includes('wchart(pts)') && /<div class="card"><h3>Weekly average<\/h3>/.test(parts['V.weightView']), 'weight chart is its own main card');
 assert.ok(parts['V.bodyView'].includes('trkp()') && !parts['V.bodyView'].includes('mchart('), 'one progress chart with an area selector');
 assert.ok(!parts.trkp.includes('histPush'), 'area selector is view-state only');
 const trka = src.split('\n').find(l => l.startsWith("if(a=='trka')"));

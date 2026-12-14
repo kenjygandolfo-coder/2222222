@@ -39,7 +39,7 @@ function boot(state, lang) {
     if (m && /^(pe-|me-)/.test(m[1])) return el(m[1]);
     m = /^\[data-k="([^"]+)"\]$/.exec(s); if (m) return field(m[1]);
     if (s.includes('.glgm')) return null;
-    if (s == '.mdl:not([hidden])') return reg.wcf.hidden ? null : Object.assign(mkEl('wcf'), { querySelector: () => ({ click: () => click({ a: 'wcfx' }) }) });
+    if (s == '.mdl:not([hidden])') return !reg.wcf.hidden ? Object.assign(mkEl('wcf'), { querySelector: () => ({ click: () => click({ a: 'wcfx' }) }) }) : ctx.__t.wrOpen ? { querySelector: () => ({ click: () => click({ a: 'wrx' }) }) } : null;
     return s == 'header h1 .brand' ? null : stub;
   };
   const doc = new Proxy({
@@ -59,7 +59,7 @@ function boot(state, lang) {
     back() { if (hi > 0) { hi--; for (const f of listeners['w:popstate'] || []) f({ state: hist[hi].state }) } }, go(k) { hi = Math.max(0, hi + k); for (const f of listeners['w:popstate'] || []) f({ state: hist[hi].state }) } };
   const ctx = vm.createContext(Object.assign({ document: doc, window: win, console, Date, Math, JSON, Intl, Promise, URL, Blob: function () {}, MutationObserver: function () { this.observe = () => {} }, IntersectionObserver: function () { this.observe = () => {} }, Notification: undefined, fetch: () => Promise.resolve({}), alert() {}, confirm: () => true, prompt: () => '', screen: {}, getComputedStyle: () => ({ getPropertyValue: () => '' }), CSS: { supports: () => false, escape: s => s }, performance: { now: () => 0 }, structuredClone }, win));
   ctx.self = ctx;
-  const probe = '\n;globalThis.__t={S:()=>S,V,go,render,goSection,wValid,hValid,msValid,bfValid,syncw,wJump,wcfText,dayLbl,impFix,ts,bodyMsg,setLang,spark,mchart,unit,get main(){return document.getElementById("main").innerHTML},setWdt:d=>{wdt=d},get wdt(){return wdt},get hd(){return hd},setMdt:d=>{mdt=d},calc,weightView:()=>V.weightView(),bodyView:()=>V.bodyView()};';
+  const probe = '\n;globalThis.__t={S:()=>S,V,go,render,goSection,wValid,hValid,msValid,bfValid,syncw,wJump,wcfText,dayLbl,impFix,ts,bodyMsg,setLang,wchart,wWeeks,wSeries,wDelta,wAdd,nfmt,mchart,get wrOpen(){return wrOpen},get wrng(){return wrng},unit,get main(){return document.getElementById("main").innerHTML},setWdt:d=>{wdt=d},get wdt(){return wdt},get hd(){return hd},setMdt:d=>{mdt=d},calc,weightView:()=>V.weightView(),bodyView:()=>V.bodyView()};';
   try { vm.runInContext(js + probe, ctx, { filename: 'index.html' }) } catch (e) { errs.push(e) }
   const counts = { syncw: 0, res: 0 };
   if (!errs.length) for (const f of ['syncw', 'res']) { const o = ctx[f]; ctx[f] = (...a) => { counts[f]++; return o(...a) } }
@@ -150,10 +150,10 @@ await t('(b2) history edit: Edit then Save with an absurd value keeps the old en
 });
 await t('(b3) #wdl daily weigh-in and the Primeros pasos weight step only open the weight field, they write nothing', () => {
   const b = mk({ wt: { ...hist } }); const before = snap(b);
-  b.click({ a: 'todoww' }); b.click({ a: 'wgo' }); b.click({ a: 'wskip' });
+  b.click({ a: 'todoww' }); b.click({ a: 'wgo' }); assert.equal(b.T.wrOpen, true, 'Log opens the register dialog'); assert.ok(!/id="wrg" hidden/.test(b.T.main) && b.T.main.includes('id="wv"')); b.click({ a: 'wskip' });
   const noW = JSON.stringify(b.S().wt) == JSON.stringify(hist);
   assert.ok(noW && JSON.stringify(b.S().p) == JSON.stringify(JSON.parse(before).p), 'no weight write');
-  assert.ok(/if\(a=='wgo'\)\{wclose\(\);rqhold=true;trk='weight';wdt=today\(\);go\('tracking'\)/.test(js), 'Log now goes to the validated weight field');
+  assert.ok(/if\(a=='wgo'\)\{wclose\(\);rqhold=true;trk='weight';wdt=today\(\);wrOpen=true;histPush\(\);go\('tracking'\)/.test(js), 'Log now goes to the validated weight field');
   assert.ok(/if\(k=='weight'\)return click0\('todoww'\)/.test(js), 'Primeros pasos weight step opens the same popup');
   assert.ok(!/id="wdl"[^]*?<input/.test(html.slice(html.indexOf('id="wdl"'), html.indexOf('id="sdl"'))), 'the popup has no field of its own');
   assert.ok(b.T.main.includes('id="wv"'));
@@ -316,8 +316,7 @@ await t('(h) backup import keeps every entry, never feeds the plan or the chart 
   const c = boot(out); assert.deepEqual(c.errs, []); c.T.go('tracking');
   assert.equal(c.T.calc().kg, 79); assert.equal(JSON.stringify(c.S().wt), JSON.stringify(backup.wt));
   const v = c.T.weightView(); assert.ok(v.includes('2 weigh-ins are outside 30 to 300 kg. They are kept, but not used for your plan or the chart.'), 'notice');
-  assert.equal(c.T.spark(Object.keys(c.S().wt).sort()).includes('NaN'), false);
-  const t0 = c.T.spark(Object.keys(c.S().wt).sort()); assert.ok(t0 === '' || !/\b700\b/.test(t0), 'chart has no 700');
+  const t0 = c.T.wchart(c.T.wSeries('all')); assert.equal(t0.includes('NaN'), false); assert.ok(t0 === '' || !/\b700\b/.test(t0), 'chart has no 700');
   const d = { ...backup, p: { ...backup.p, w: 700 }, wt: { [iso(1)]: 700 } };
   assert.equal(b.T.impFix(d).p.w, '', 'nothing valid: blank, original kept'); assert.equal(d.p.wBad, 700); assert.equal(d.wt[iso(1)], 700);
   const e = { p: { w: 80, wu: 'kg' }, wt: { a: 1 } }; assert.equal(b.T.impFix(e).p.w, 80, 'a valid profile weight is never touched'); assert.ok(!('wBad' in e.p));
@@ -326,10 +325,10 @@ await t('(h) backup import keeps every entry, never feeds the plan or the chart 
 });
 await t('(h) chart, weekly average and weekly summary read only valid weights', () => {
   const b = mk({ wt: { [iso(9)]: 81, [iso(5)]: 79, [iso(1)]: 700 } });
-  const v = b.T.weightView(); assert.ok(!/<b>700<\/b><span|Week of[^<]*<\/span><span><b>7[0-9]{2}/.test(v.split('Weekly average')[1] || ''), 'no 700 in the weekly average');
-  assert.ok(v.includes('<b>700</b>'), 'the entry itself stays listed so it can be edited or deleted');
+  const v = b.T.weightView(); assert.ok(!/\b700\b/.test(b.T.wchart(b.T.wSeries('all'))) && b.T.wWeeks().every(w => w[1] < 100), 'no 700 in the weekly average');
+  assert.ok(v.includes('<b>700 kg</b>'), 'the entry itself stays listed so it can be edited or deleted');
   assert.ok(/const w=days\.filter\(d=>S\.wt\[d\]&&wValid\(S\.wt\[d\],S\.p\.wu\)\.ok\)/.test(js));
-  assert.ok(/const spark=ks=>\{ks=ks\.filter\(k=>wValid\(S\.wt\[k\],S\.p\.wu\)\.ok\)/.test(js));
+  assert.ok(/function wWeeks\(\)\{const u=S\.p\.wu,g=\{\};Object\.keys\(S\.wt\)\.sort\(\)\.forEach\(d=>\{if\(wValid\(S\.wt\[d\],u\)\.ok\)/.test(js));
 });
 
 /* ---------- (i) source hygiene ---------- */
@@ -353,6 +352,123 @@ await t('(i) every new visible English string has its Spanish form or is built p
   for (const s of ['Entre 30 y 300 kg', '¿Guardar 85 kg?', 'Revisar']) assert.equal(es.T.ts(s), s);
 });
 
+
+/* ---------- (e) weight view: last value, weekly change, range selector, history, dialog ---------- */
+const plain = h => h.replace(/<title>/g, ' ').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
+const wk4 = { [iso(0)]: 80.2, [iso(3)]: 80.6, [iso(8)]: 81, [iso(12)]: 81.4 };
+await t('(e) last value is the newest valid entry in the user unit with a readable date', () => {
+  const b = mk({ wt: { ...wk4 } }); const v = b.T.weightView();
+  assert.ok(v.includes('<span class="big">80.2</span><span class="mut">kg</span>'), 'big value and unit');
+  assert.ok(v.includes('<p class="mut m0">' + b.T.dayLbl(today) + '</p>'));
+  const lb = mk({ p: { sex: 'm', w: 176, wu: 'lb', h: 70, hu: 'in', age: 30, act: 1.55, goal: 'cut', pct: -10, kcal: 0, mode: 'pct' }, wt: { [iso(2)]: 180, [iso(1)]: 700 } }).T.weightView();
+  assert.ok(lb.includes('<span class="big">180</span><span class="mut">lb</span>'), 'lb user, 700 lb is out of range and never the last value');
+  const none = mk({}).T.weightView(); assert.ok(!none.includes('class="big"') && none.includes('No weigh-ins yet'));
+  assert.ok(/\.big\{[^}]*\}/.test(html) && /\.big,\.stats b[^{]*\{font-variant-numeric:tabular-nums\}/.test(html), 'tabular numbers on .big');
+});
+await t('(e) weekly change = average of the last 7 days minus the average of the 7 days before, signed with the unit', () => {
+  const b = mk({ wt: { ...wk4 } });
+  assert.equal(Math.round(b.T.wDelta() * 100) / 100, -0.8, '80.4 minus 81.2');
+  let v = b.T.weightView(); assert.ok(v.includes('<span class="chip wch ok">\u22120.8 kg this week <span aria-hidden="true">\u25BC</span></span>'), 'cut goal: a drop is ok');
+  b.S().p.goal = 'bulk'; v = b.T.weightView(); assert.ok(v.includes('chip wch warn">\u22120.8 kg this week'), 'bulk goal: a drop is a warning');
+  b.S().p.goal = 'maint'; v = b.T.weightView(); assert.ok(v.includes('chip wch">\u22120.8 kg this week'), 'maintenance is neutral');
+  const up = mk({ wt: { [iso(1)]: 82, [iso(9)]: 81 } }).T.weightView(); assert.ok(up.includes('+1 kg this week'), 'positive sign, trailing zero dropped');
+  const same = mk({ wt: { [iso(1)]: 81, [iso(9)]: 81 } }).T.weightView(); assert.ok(same.includes('chip wch">0 kg this week'), 'no sign for zero');
+  const es = mk({ wt: { ...wk4 } }, 'es').T.weightView(); assert.ok(es.includes('\u22120,8 kg esta semana'), 'Spanish decimal comma');
+  assert.equal(mk({ wt: { ...wk4 } }).T.wAdd(today, -6) < today, true);
+  for (const wt of [{ [iso(1)]: 80 }, { [iso(9)]: 80 }, { [iso(1)]: 80, [iso(20)]: 85 }, { [iso(1)]: 700, [iso(9)]: 80 }]) {
+    const x = mk({ wt }); assert.equal(x.T.wDelta(), null, JSON.stringify(wt)); assert.ok(x.T.weightView().includes('Not enough data') && !x.T.weightView().includes('this week'));
+  }
+  const lbv = mk({ p: { sex: 'm', w: 176, wu: 'lb', h: 70, hu: 'in', age: 30, act: 1.55, goal: 'cut', pct: -10, kcal: 0, mode: 'pct' }, wt: { [iso(1)]: 178, [iso(9)]: 180 } }).T.weightView();
+  assert.ok(lbv.includes('\u22122 lb this week'), 'the unit follows the user');
+  assert.equal(mk({}, 'es').T.ts('Not enough data'), 'Sin datos suficientes'); assert.equal(mk({}, 'es').T.ts('Weekly change'), 'Cambio semanal');
+});
+const long = { [iso(0)]: 80, [iso(20)]: 81, [iso(60)]: 82, [iso(120)]: 83, [iso(200)]: 84, [iso(210)]: 700 };
+const pc = h => (h.match(/<circle /g) || []).length;
+await t('(e) range selector 1 month / 3 months / All filters the chart points; chips with aria-pressed; no history entry', () => {
+  const b = mk({ wt: { ...long } });
+  assert.deepEqual([b.T.wSeries('1m').length, b.T.wSeries('3m').length, b.T.wSeries('all').length], [2, 3, 5]);
+  assert.equal(b.T.wrng, '3m', 'default is 3 months');
+  const h0 = b.hist().len, hd0 = b.T.hd;
+  b.click({ a: 'wrng', v: '1m' }); assert.equal(b.T.wrng, '1m'); assert.equal(pc(b.T.main), 2);
+  assert.ok(b.T.main.includes('data-v="1m" aria-pressed="true"') && b.T.main.includes('data-v="3m" aria-pressed="false"') && b.T.main.includes('data-v="all" aria-pressed="false"'));
+  b.click({ a: 'wrng', v: '3m' }); assert.equal(pc(b.T.main), 3);
+  b.click({ a: 'wrng', v: 'all' }); assert.equal(pc(b.T.main), 5, 'the 700 entry is not a point');
+  b.click({ a: 'wrng', v: 'bogus' }); assert.equal(b.T.wrng, 'all', 'unknown range ignored');
+  assert.equal(b.hist().len, h0); assert.equal(b.T.hd, hd0, 'selector pushes no history');
+  b.click({ a: 'wrng', v: '1m' });
+  const cut = mk({ wt: { [iso(0)]: 80, [iso(100)]: 82 } }); cut.click({ a: 'wrng', v: '1m' });
+  assert.ok(cut.T.main.includes('Log weight in at least two different weeks to see the chart') && pc(cut.T.main) == 0, 'one point is not a chart');
+  const es = mk({ wt: { ...long } }, 'es').T.weightView(); assert.ok(es.includes('>Todo</button>') && es.includes('>1 month</button>'));
+  assert.equal(mk({}, 'es').T.ts('1 month'), '1 mes'); assert.equal(mk({}, 'es').T.ts('3 months'), '3 meses');
+});
+await t('(e) weekly chart averages valid weeks (Monday to Sunday) and keeps the v135 style', () => {
+  const b = mk({ wt: { [iso(0)]: 80, [iso(14)]: 82, [iso(15)]: 84, [iso(16)]: 700 } });
+  const wks = b.T.wWeeks(); assert.ok(wks.every(w => new Date(w[0] + 'T00:00').getDay() == 1), 'weeks start on Monday'); assert.ok(wks.every(w => w[1] < 100));
+  const c = b.T.wchart(b.T.wSeries('all'));
+  assert.ok(c.includes('class="spk"') && c.includes('stroke="var(--data-1)"') && c.includes('class="gl"') && c.includes('class="ax"') && !/gradient/i.test(c) && !c.includes('NaN'));
+  assert.equal(b.T.wchart([[iso(0), 80]]), '');
+  assert.ok(/\.ax,\.axv\{font:500 11px/.test(html));
+});
+await t('(e) history shows the last 10 with readable dates, View all for the rest, edit and delete; hidden with no data', () => {
+  const many = {}; for (let i = 0; i < 14; i++) many[iso(i)] = 80 + i / 10;
+  const b = mk({ wt: many }); const v = b.T.weightView();
+  assert.ok(v.includes('<h3>History</h3>') && (v.match(/data-a="wed"/g) || []).length == 14 && (v.match(/data-a="wdel"/g) || []).length == 14);
+  const open = v.split('<details')[0], rest = v.split('<details')[1];
+  assert.equal((open.match(/data-a="wed"/g) || []).length, 10, 'last 10 before the details'); assert.equal((rest.match(/data-a="wed"/g) || []).length, 4);
+  assert.ok(rest.includes('data-more="whist"') && rest.includes('View all (14)'));
+  assert.ok(open.includes('<b>80 kg</b>') && open.indexOf(b.T.dayLbl(iso(0))) < open.indexOf(b.T.dayLbl(iso(1))), 'newest first');
+  assert.ok(!mk({ wt: { [iso(0)]: 80 } }).T.weightView().includes('<details'), 'no View all for few entries');
+  assert.equal(mk({ wt: many }, 'es').T.weightView().includes('Ver todo (14)'), true);
+  const e = mk({}).T.weightView();
+  assert.ok(!e.includes('<h3>History</h3>') && !e.includes('Weekly average') && !e.includes('class="chips"') && !e.includes('class="spk"') && !e.includes('<details'), 'history and chart hidden');
+  assert.ok(e.includes('No weigh-ins yet') && e.includes('data-a="wnew"'), 'empty state with the register button');
+});
+await t('(e) register button, dialog markup and flow: open, invalid stays open, valid saves and closes, back closes, edit, delete', () => {
+  const b = mk({ wt: { ...hist } }); const v = b.T.weightView();
+  assert.ok(/<button class="btn p" data-a="wnew"><span class="ic ib" aria-hidden="true"><svg[^>]*><path d="M5 12h14"\/><path d="M12 5v14"\/><\/svg><\/span> Log weight<\/button>/.test(v), '+ icon and label');
+  assert.ok(/id="wrg" hidden role="dialog" aria-modal="true" aria-labelledby="wrgt"/.test(v) && v.includes('id="wrgt"') && v.includes('id="wv"') && v.includes('id="wdt"') && v.includes('data-a="wt"') && v.includes('data-a="wrx"'));
+  assert.equal(b.T.wrOpen, false);
+  const hd0 = b.T.hd; b.click({ a: 'wnew' }); assert.equal(b.T.wrOpen, true); assert.equal(b.T.hd, hd0 + 1, 'history entry pushed'); assert.ok(!/id="wrg" hidden/.test(b.T.main));
+  const before = snap(b); b.el('wv').value = '700'; b.click({ a: 'wt' });
+  assert.equal(snap(b), before); assert.equal(b.T.wrOpen, true, 'invalid keeps the dialog open'); assert.equal(b.el('wv-err').textContent, 'Between 30 and 300 kg');
+  b.el('wv').value = '77'; b.el('wdt').value = today; b.click({ a: 'wt' });
+  assert.equal(b.S().wt[today], 77); assert.equal(b.S().p.w, 77); assert.equal(b.T.wrOpen, false); assert.ok(/id="wrg" hidden/.test(b.T.main)); assert.ok(b.T.main.includes('<b>77 kg</b>'));
+  b.click({ a: 'wnew' }); b.el('wv').value = '95'; b.el('wdt').value = today; b.click({ a: 'wt' });
+  assert.equal(b.el('wcf').hidden, false, 'a jump over 5 kg still asks'); assert.equal(b.S().wt[today], 77);
+  b.click({ a: 'wcfyes' }); assert.equal(b.S().wt[today], 95); assert.equal(b.T.wrOpen, false);
+  b.click({ a: 'wnew' }); assert.equal(b.T.wrOpen, true); b.win.history.back(); assert.equal(b.T.wrOpen, false, 'popstate closes the dialog');
+  b.click({ a: 'wnew' }); b.click({ a: 'wrx' }); assert.equal(b.T.wrOpen, false); assert.equal(b.S().wt[today], 95, 'cancel writes nothing');
+  b.click({ a: 'wnew' }); b.fire('keydown', b.el('wv'), { key: 'Escape' }); assert.equal(b.T.wrOpen, false, 'Escape closes');
+  b.click({ a: 'wed', d: iso(5) }); assert.equal(b.T.wrOpen, true); assert.equal(b.T.wdt, iso(5)); assert.ok(b.T.main.includes('id="wv" type="number" step="0.1" inputmode="decimal" aria-describedby="wv-err" value="79"'), 'edit prefills the entry');
+  b.click({ a: 'wrx' });
+  const n0 = Object.keys(b.S().wt).length; b.click({ a: 'wdel', d: iso(5) }); assert.equal(Object.keys(b.S().wt).length, n0 - 1);
+  b.click({ a: 'wgo' }); assert.equal(b.T.wrOpen, true, 'the daily weigh-in lands on the weight field'); assert.equal(b.T.wdt, today);
+});
+
+/* ---------- (g) readable dates in the weight view ---------- */
+await t('(g) the weight view never prints an ISO date, in English and Spanish', () => {
+  const many = {}; for (let i = 0; i < 14; i++) many[iso(i * 9)] = 80 + i / 10;
+  for (const lang of ['en', 'es']) {
+    const b = mk({ wt: { ...many, [iso(2)]: 700 } }, lang); const txt = plain(b.T.weightView());
+    assert.ok(!/\d{4}-\d{2}-\d{2}/.test(txt), lang + ' shows an ISO date: ' + (txt.match(/\d{4}-\d{2}-\d{2}/) || [''])[0]);
+    assert.ok(txt.includes(b.T.dayLbl(iso(0))) && txt.includes(b.T.dayLbl(iso(9))), 'history and last value use dayLbl');
+    assert.ok(/[A-Za-z]{3,}/.test(b.T.dayLbl(iso(1))));
+    assert.ok(!/\d{4}-\d{2}-\d{2}/.test(plain(b.T.main)), lang + ' main');
+  }
+  assert.notEqual(mk({}, 'es').T.dayLbl('2020-03-05'), mk({}, 'en').T.dayLbl('2020-03-05'));
+  assert.ok(/fmtD=v=>new Date\(v\+'T00:00'\)\.toLocaleDateString\(LOC,\{weekday:'short',month:'short',day:'numeric',year:'numeric'\}\)/.test(js), 'fmtD is unchanged');
+});
+
+/* ---------- (i) weight view copy ---------- */
+await t('(i) weight view copy: no emoji, no em dash, no exclamation, translated', () => {
+  const src = js.slice(js.indexOf('weightView(){'), js.indexOf('bodyView(){')) + js.slice(js.indexOf('const wchart='), js.indexOf('const wchart=') + 1400) + js.slice(js.indexOf('function wAdd('), js.indexOf('function wDelta()'));
+  assert.ok(!/\p{Extended_Pictographic}/u.test(src.replace(/[\u25B2\u25BC]/g, '')) && !/\u2014/.test(src) && !/!['"`]|!<|!\)\./.test(src.replace(/!==|!=|![a-zA-Z(\[.$]/g, '')));
+  const es = mk({}, 'es');
+  for (const k of ['Weekly change', 'Not enough data', 'No weigh-ins yet', '1 month', '3 months', 'Log weight in at least two different weeks to see the chart', 'Log weight', 'Weekly average', 'History', 'Cancel', 'Save weight', 'Edit', 'Delete']) assert.notEqual(es.T.ts(k), k, 'untranslated: ' + k);
+  assert.ok(!/\.$/.test('Not enough data') && es.T.ts('No weigh-ins yet') === 'A\u00fan no hay registros de peso');
+  assert.equal(es.T.ts('Log weight'), 'Registrar peso');
+});
+
 /* ---------- real boot of several sessions ---------- */
 await t('boot: sessions with no data, kg and lb histories, measures, in en and es; open Tracking and go Back with popstate', () => {
   const sessions = [{}, { wt: hist }, { p: { sex: 'f', w: 150, wu: 'lb', h: 65, hu: 'in', age: 40, act: 1.375, goal: 'maint', pct: 0, kcal: 0, mode: 'pct' }, wt: { [iso(8)]: 152, [iso(1)]: 150 } }, { ms: { [iso(30)]: { waist: 90, chest: 100 }, [iso(2)]: { waist: 88 } }, wt: hist }, { wt: { [iso(1)]: 700 }, ms: { [iso(1)]: { waist: 0 } } }];
@@ -362,6 +478,10 @@ await t('boot: sessions with no data, kg and lb histories, measures, in en and e
     b.el('wv').value = '75'; b.el('wdt').value = today; b.click({ a: 'wt' });
     b.el('wv').value = '900'; b.click({ a: 'wt' });
     b.el('wv').value = '140'; b.click({ a: 'wt' }); if (!b.el('wcf').hidden) { b.win.history.back(); assert.equal(b.el('wcf').hidden, true) }
+    for (const r of ['1m', 'all', '3m']) b.click({ a: 'wrng', v: r });
+    b.click({ a: 'wnew' }); b.el('wv').value = '81'; b.el('wdt').value = today; b.click({ a: 'wt' }); b.click({ a: 'wnew' }); b.win.history.back();
+    b.click({ a: 'wed', d: today }); b.click({ a: 'wrx' }); b.click({ a: 'wdel', d: today });
+    assert.deepEqual(b.errs, [], 'weight flows ' + lang);
     b.T.bodyView(); b.msType('waist', '86'); b.el('mdt').value = today; b.click({ a: 'ms' });
     b.msIn.waist.value = '-1'; b.click({ a: 'ms' });
     b.T.goSection('profile'); b.T.render(); b.T.go('tracking'); b.win.history.back(); b.win.history.back();
