@@ -1,0 +1,22 @@
+{
+ "id": "FEAT-002",
+ "type": "refactor",
+ "description": "Move wkcard to Health > Stats and mpCard/mpAutoUi into the Plan popup (#mpp) of Log meal; fix the cut-target text to match cutTarget. Depends on FEAT-001.",
+ "status": "completed",
+ "steps": [
+  "Remove wkcard(day) from plan(); render it in V.stats() (index.html ~L1493 wkcard, V.stats) with logic unchanged; Health off hides it naturally.",
+  "Remove mpCard() from plan(); make mpCard content and mpAutoUi (auto-apply days, 14-day sync, edit foods, amounts, apply to today/other days) reachable from #mpp popup (mppOpen/mppHtml) opened by the Plan button (mpload) in #logroot; keep ids/data-a (mpday, mpauto, etc.) and meal-plan tests green.",
+  "Read cutTarget(kg,base,tdee,sex,mini) L1311 and calc L1323. Replace every 'body weight × 24 kcal' wording (V.plan goal text L2918, GL onboarding, D/DX translation at ~L5770, any other) with accurate plain text: standard cut = the higher of base×24 and TDEE minus cap, cap = kg×0.01×7700/7 kcal/day (about 1% of weight per week), never above TDEE; minicut = TDEE minus 1,000 with floor 1,500 men / 1,200 women. Show user's numbers where possible (e.g. 'For you: 1,839 kcal, at most -770 kcal/day'). Place in summary or 'How is it calculated?'. en/es, calm, no em dash. No mention of x24 as the sole rule.",
+  "Do not change calc/cutTarget logic."
+ ],
+ "acceptance_criteria": [
+  "wkcard in V.stats and not in plan(); mpCard/mpAutoUi in Plan popup and not in plan()",
+  "No remaining text presenting '× 24' as the only rule; text mentions 1% per week and numbers derive from cutTarget",
+  "meal-plan-*, health-icons, food-icons, cut-target tests green"
+ ],
+ "verification": [
+  "full suite command from context.json"
+ ],
+ "blocked_reason": null,
+ "findings": "wkcard(day) now renders in V.stats() after weekSec. mpCard removed; mppHtml includes mpAutoUi() (mpauto/mpday/mpsave handlers save, then mppCommit+mppRender when popup is open; mpsave runs mppSave first). Removed unused mpadd/mpdel handlers and mpCard; kept case'mpdel' in undo labels (test requires, old history entries). mpDirty now compares popup draft. Added cutNote(c) before calc() (cutTarget/calc untouched): standard text states higher of base x 24 and TDEE minus 1%/week cap, never above TDEE, plus 'For you: T kcal, at most -N kcal/day'; minicut shows floor. The res() formula label 'N kg x 24 kcal' comes from cutTarget output (when that branch wins) and was left. es translations added in the D block next to the old key. Tests adapted: food-icons (mppOpen/mppHtml), mobile-copy key, profile-menu (+2 tests). Version kept forma-v155 (same release), BUILD_TS refreshed in index.html and gymapp.html. All tests, contrast, cascade green."
+}

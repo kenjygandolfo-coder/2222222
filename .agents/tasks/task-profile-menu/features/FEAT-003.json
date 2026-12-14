@@ -1,0 +1,22 @@
+{
+ "id": "FEAT-003",
+ "type": "feat",
+ "description": "New tools/profile-menu.test.mjs, real-boot verification with vm fake DOM, version bump to forma-v155.",
+ "status": "pending",
+ "steps": [
+  "Create tools/profile-menu.test.mjs covering: (a) summary + 6 rows in order en/es; (b) Health off; (c) each row opens subscreen with expected ids/data-a, Back button and popstate return to menu (vm boot if possible); (d) Advanced and How is it calculated are closed <details> containing bf, minicut, kadj, weekly adjustment, .how; (e) wkcard in V.stats not plan(), mpCard/mpAutoUi reachable from Plan popup not plan(); (f) header has no .lgb/.thb, Appearance has, onboarding keeps; (g) cut text mentions 1% per week, not x24 alone, numbers match cutTarget/calc for 70 kg TDEE 2609 -> 1839; (h) no emoji, no em dash, es translations; (i) explicit list of moved data-a/ids still present. Must fail if reverted.",
+  "Real boot check via vm + fake DOM (technique of first-steps/reset-confirm) for sessions: new user, existing with everything, Health off, only Finance, only Planner; open each Profile subscreen and go back via simulated popstate; no errors. No temp files/servers left in repo.",
+  "Bump sw.js CACHE to forma-v155; BUILD_VER/BUILD_TS in index.html and gymapp.html with real UTC time; do not touch const buildMsg line.",
+  "Run full suite, contrast, cascade verify, node --check. Optionally commit locally (no push, no PR). Write report of final structure, moves, back behaviour, text es/en, tests, boot verification, residual risks, mobile checks (360/390px light/dark) to .agents/tasks/task-profile-menu/report.md."
+ ],
+ "acceptance_criteria": [
+  "node tools/profile-menu.test.mjs passes and fails when changes reverted",
+  "Full suite, contrast, cascade green; sw.js forma-v155"
+ ],
+ "verification": [
+  "full suite command from context.json",
+  "node --check index.html scripts and sw.js"
+ ],
+ "blocked_reason": null,
+ "findings": ""
+}

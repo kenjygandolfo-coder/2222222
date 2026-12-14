@@ -1,0 +1,28 @@
+{
+ "id": "FEAT-001",
+ "type": "refactor",
+ "description": "Baseline, then turn Profile into a summary + 6 rows menu with subscreens, Back via navPush/popstate, and remove lang/theme from the app header.",
+ "status": "completed",
+ "steps": [
+  "Run baseline suite and record 66 green.",
+  "Rewrite V.plan() (keep marker `\\nplan(){`) as summary (name S.p.name or tu/you, goal words, calc().target kcal with tabular-nums only if Health on) plus bkBanner() and 6 rows (>=48px, ic() line icon, label, ic('chevron-right')): My data and goal / Modules / Reminders / Customize Today / Backup and data / Appearance and language. Health off: hide kcal summary, 'My data and goal' and 'Customize Today'. Backup row shows a due dot/text from bkNotice.",
+  "Subscreen state (e.g. pfSub declared before `let S=`) integrated with navPush()/navCur()/popstate: opening pushes nav including pfSub; popstate restores; Back button (ic('chevron-left') + Profile/Perfil, >=44px) and system back return to menu; modals (#rsdl,#cfm,#udl,#logroot) still close first via hd/histPush. Changing bottom tab and returning to Profile shows the menu (document). Focus the subscreen title on open, aria-labelledby.",
+  "Subscreens: My data and goal (sex, age, height, weight, activity, goal cut/maint/bulk, res() summary with daily target + macros, closed `<details>` 'Advanced' via more()/moreOpen with bf, minicut toggle + warning, kadj, Weekly adjustment; closed `<details>` 'How is it calculated?' with .how and hlp('bmr')/hlp('tdee')); Modules (My modules switches + Show getting started); Reminders (remSwitches + #remme/#remcf); Customize Today (tvSwitches + supgo); Backup and data (Export/Import/Share, #bkev, bkpl, Reset data-a=reset -> #rsdl, Undo history udo, optional BUILD_VER small text); Appearance and language (.lgb data-lg EN/ES with same handler, .thb data-a=theme; keep install chip as is and document).",
+  "Remove .lgb and .thb from the app header `.hd` only; keep them in onboarding .ob-hd. Ensure thSync() works without the header button and paints the Appearance one.",
+  "Remove now-unused .pf-* CSS (no dead declarations); add only needed CSS following design system; add new ICN icons one per line only if needed; add en/es translations (rg each key).",
+  "Adapt existing tests (profile-icons, customize-today, reminder-settings, today-icons, food-icons, mobile-copy, glossary, modules, first-steps, reset-confirm, alerts-icons, unslop-sweep, etc.) without weakening them."
+ ],
+ "acceptance_criteria": [
+  "Profile menu shows summary and exactly 6 rows in order; Health off hides kcal summary, data and Customize Today rows",
+  "Each row opens its subscreen; Back button and popstate return to menu; modals opened from a subscreen close first",
+  "Header .hd has no .lgb/.thb; onboarding keeps them; Appearance has them",
+  "All data-a/ids moved are preserved",
+  "Existing suite, contrast and cascade verify green"
+ ],
+ "verification": [
+  "for f in tools/*.test.mjs; do node $f || echo FAIL $f; done; node tools/contrast-check.mjs; node tools/css-cascade-report.mjs --verify",
+  "node --check on extracted index.html scripts and sw.js"
+ ],
+ "blocked_reason": null,
+ "findings": "Baseline 66 green; now 67 with tools/profile-menu.test.mjs (real boot in vm with Proxy DOM stub, history stub). pfSub/pfFoc declared before `let S=`; navCur has pf; popstate restores it; goSection resets to menu; handlers pfgo/pfback. Subscreen code lives inside plan() so existing tests slicing \\nplan(){..\\nfoods(){ keep working. wkcard/mpCard kept temporarily at the end of 'My data and goal' (FEAT-002 moves them); cut text 'body weight x 24 kcal' untouched (FEAT-002). res() now wraps .how in closed details 'How is it calculated?' (moreOpen.how). Header .hd/.lgw and their CSS removed; thSync is called in render when pfSub=='app'. No install chip exists in index.html, nothing to move. Tests adapted: food-icons (planCard slice ends at wkcard), modules (gating assertion), alerts-icons (theme button now in Appearance). Version forma-v155 in sw.js, index.html and gymapp.html (BUILD_TS copied from index.html: update both if retimed). DXP dictionary block added before DK."
+}

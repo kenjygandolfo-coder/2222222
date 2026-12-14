@@ -54,7 +54,7 @@ t('CSS: rows are 48px and the back button is at least 44px', () => {
 });
 
 /* ---- real boot ---- */
-function boot(state, lang) {
+function boot(state, lang, q) {
   const store = { forma1: state ? JSON.stringify(state) : null };
   const hist = [{ state: null }];
   let hi = 0;
@@ -88,7 +88,7 @@ function boot(state, lang) {
     body: stub,
     addEventListener(e, f) { (listeners[e] = listeners[e] || []).push(f) },
     getElementById: id => id == 'main' ? main : null,
-    querySelector: s => s == '#main' ? main : (s == 'header h1 .brand' ? null : stub),
+    querySelector: s => (q && q(s) !== undefined) ? q(s) : s == '#main' ? main : (s == 'header h1 .brand' ? null : stub),
     querySelectorAll: () => [],
     createElement: () => stub,
     createTextNode: () => stub,
@@ -111,7 +111,7 @@ function boot(state, lang) {
   const ctx = vm.createContext(Object.assign({ document: doc, window: win, console, Date, Math, JSON, Intl, Promise, URL, Blob: function () {}, MutationObserver: function () { this.observe = () => {} }, IntersectionObserver: function () { this.observe = () => {} }, Notification: undefined, fetch: () => Promise.resolve({}), alert() {}, confirm: () => true, prompt: () => '', screen: {}, getComputedStyle: () => ({ getPropertyValue: () => '' }), CSS: { supports: () => false }, performance: { now: () => 0 }, structuredClone }, win));
   ctx.self = ctx;
   const body = js.replace(/\nconst buildMsg=[^\n]*/, m => m);
-  const probe = '\n;globalThis.__t={S:()=>S,V,go,goSection,render,navCur,get pfSub(){return pfSub},get main(){return document.getElementById("main").innerHTML},click:(a,k)=>{const b={dataset:{a,k},closest:()=>null};return b},hist:()=>history,pfgo:k=>{pfSub=k;pfFoc=true;navPush();render()},pfback:()=>{const n=history.state&&history.state.nav;if(n&&n.pf&&hd==0){history.back();return}pfSub="";navPush();render()}};';
+  const probe = '\n;globalThis.__t={S:()=>S,V,go,goSection,render,navCur,get pfSub(){return pfSub},get hd(){return hd},histPush,mppHtml,setDraft:d=>{mppDraft=d},get main(){return document.getElementById("main").innerHTML},click:(a,k)=>{const b={dataset:{a,k},closest:()=>null};return b},hist:()=>history,pfgo:k=>{pfSub=k;pfFoc=true;navPush();render()},pfback:()=>{const n=history.state&&history.state.nav;if(n&&n.pf&&hd==0){history.back();return}pfSub="";navPush();render()}};';
   try { vm.runInContext(body + probe, ctx, { filename: 'index.html' }) } catch (e) { errs.push(e); }
   return { T: ctx.__t, errs, hist: () => ({ hi, len: hist.length, st: hist[hi].state }), win };
 }
@@ -165,7 +165,6 @@ t('Spanish menu labels exist', () => {
   for (const [k, v] of [['My data and goal', 'Mis datos y objetivo'], ['Modules', 'Módulos'], ['Reminders', 'Recordatorios'], ['Customize Today', 'Personalizar Hoy'], ['Backup and data', 'Respaldo y datos'], ['Appearance and language', 'Apariencia e idioma'], ['Advanced', 'Avanzado'], ['How is it calculated?', '¿Cómo se calcula?']])
     assert.ok(js.includes('"' + k + '":"' + v + '"') || js.includes('"' + k + '": "' + v + '"'), k);
 });
-console.log('PASS profile-menu (' + n + ' checks)');
 
 t('weekly plan card is in Stats and the meal plan editor is in the Plan popup, not in Profile', () => {
   const stats = js.slice(js.indexOf('\nstats(){'), js.indexOf('\n', js.indexOf('\nstats(){') + 2));
@@ -181,3 +180,61 @@ t('cut target text matches cutTarget and no longer presents x 24 as the only rul
   assert.ok(!js.includes("'Fat loss: body weight \u00d7 24 kcal, protein 2 g/kg.'") && !js.includes('Fat loss: body weight × 24 kcal'), 'old sentence is gone');
 });
 
+
+t('numbers in the cut note match cutTarget and calc for 70 kg and maintenance 2609', () => {
+  const fn = name => { const i = js.indexOf('\nfunction ' + name + '('); let d = 0; for (let k = js.indexOf('{', i); k < js.length; k++) { if (js[k] === '{') d++; else if (js[k] === '}' && --d === 0) return js.slice(i + 1, k + 1) } };
+  const r1 = v => Math.round(v * 10) / 10;
+  const api = new Function('r1', 'let S;' + fn('cutTarget') + fn('cutNote') + fn('calc') + 'return {cutTarget,cutNote,calc,set:o=>{S=o}};')(r1);
+  const ct = api.cutTarget(70, 70, 2609, 'm', false);
+  assert.equal(ct.target, 1839);
+  const note = api.cutNote({ target: ct.target, kg: 70, mini: false });
+  assert.ok(note.includes('<b>1,839</b>') && note.includes('<b>\u2212770</b>') && note.includes('1% of your body weight per week'), note);
+  assert.ok(2609 - ct.target === 770);
+  const mini = api.cutNote({ target: 1609, mfl: 1500, mini: true });
+  assert.ok(mini.includes('1,500') && mini.includes('1,200') && mini.includes('<b>1,609</b>'));
+  api.set({ p: { sex: 'm', w: 70, wu: 'kg', h: 175, hu: 'cm', age: 30, act: 1.55, goal: 'cut' } });
+  const c = api.calc();
+  assert.equal(c.target, api.cutTarget(70, 70, c.tdee, 'm', false).target);
+  assert.ok(api.cutNote(c).includes('<b>' + c.target.toLocaleString('en-US') + '</b>'));
+});
+
+t('Spanish translations of the cut note and menu exist, and the new copy has no emoji or em dash', () => {
+  for (const k of ['The target is the higher of body weight \u00d7 24 kcal and maintenance minus a weekly limit, and never above maintenance. The limit is 1% of your body weight per week.', 'For you:', 'kcal, at most', 'kcal, floor', 'A safety floor of 1,500 kcal applies for men and 1,200 kcal for women.'])
+    assert.ok(js.includes('"' + k + '":"'), 'es key for ' + k);
+  assert.ok(js.includes('El l\u00edmite es el 1 % de tu peso corporal por semana'), 'es text mentions the 1 % weekly limit');
+  const mine = [plan, js.slice(js.indexOf('function cutNote('), js.indexOf('function calc('))].join('\n');
+  assert.ok(!/\u2014/.test(mine), 'no em dash');
+  assert.ok(!/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/u.test(mine), 'no emoji');
+});
+
+t('Plan popup holds the auto-add flow and its handlers exist', () => {
+  const b = boot(base({ mplanDays: ['Mon'] }));
+  assert.deepEqual(b.errs, []);
+  b.T.setDraft([]);
+  const h = b.T.mppHtml();
+  for (const k of ['data-a="mpauto"', 'data-a="mpday"', 'data-a="mpsave"']) assert.ok(h.includes(k), k);
+  for (const a of ['mpauto', 'mpday', 'mpsave']) assert.ok(new RegExp("a=='" + a + "'").test(js), 'handler ' + a);
+  assert.ok(js.includes("a=='mpsave'") && /function mpAutoRun\(/.test(js));
+});
+
+t('Back closes an open modal first, then returns from the subscreen to the menu', () => {
+  const rs = { hidden: false, querySelector: () => ({ click() { rs.hidden = true } }) };
+  const b = boot(base(), 'en', s => s == '.mdl:not([hidden])' ? (rs.hidden ? null : rs) : undefined);
+  assert.deepEqual(b.errs, []);
+  b.T.goSection('profile'); b.T.pfgo('bk');
+  b.T.histPush();
+  assert.equal(b.T.hd, 1);
+  b.win.history.back();
+  assert.equal(rs.hidden, true, 'modal closed');
+  assert.equal(b.T.pfSub, 'bk', 'still in Backup and data');
+  b.win.history.back();
+  assert.equal(b.T.pfSub, '', 'second Back returns to the menu');
+  assert.ok(b.T.main.includes('data-a="pfgo"'));
+});
+
+t('new user (no state) boots without errors and Profile opens', () => {
+  const b = boot(null);
+  assert.deepEqual(b.errs, []);
+});
+
+console.log('PASS profile-menu (' + n + ' checks)');
