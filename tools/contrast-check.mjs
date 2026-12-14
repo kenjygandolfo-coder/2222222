@@ -244,6 +244,20 @@ baseRow('ndot vs light nav card (no ring)',  ERR,  SURF.light.card, AA_NON);
 baseRow('pf-undo mut on wine card',          '#E3D6C2', WINE_LIGHT, AA_TEXT);
 baseRow('pf-reset warn-fg on wine card',     '#CBA362', WINE_LIGHT, AA_TEXT);
 baseRow('pf-reset warn-fg on card dark',     '#CBA362', SURF.dark.card, AA_TEXT);
+// unslop Onboarding (forma-v144): .ob .opt.on = 8% --pri over --card, ink title, mut description, olive check,
+// --pri border over --bg, olive progress fill over the --line track. Light --pri #5C1A22, dark --pri #A8404F.
+const OB = {
+  light: { pri: '#5C1A22', ink: '#2B2C1A', mut: hslHex(63, 26, 26), olv: '#4B4D2C', line: '#D6CDB6' },
+  dark:  { pri: '#A8404F', ink: '#D2CBBC', mut: hslHex(353, 12, 68), olv: '#A6A684', line: hslHex(64, 6, 15) },
+};
+for (const sch of ['light', 'dark']) {
+  const o = OB[sch], tint = mixHex(o.pri, SURF[sch].card, 0.08);
+  baseRow(`ob opt.on title ink on tint (${sch})`,   o.ink, tint, AA_TEXT);
+  baseRow(`ob opt.on description mut on tint (${sch})`, o.mut, tint, AA_TEXT);
+  baseRow(`ob opt.on check olive on tint (${sch})`, o.olv, tint, AA_NON);
+  baseRow(`ob opt.on border vs page bg (${sch})`,   o.pri, SURF[sch].bg, AA_NON);
+  baseRow(`ob progress fill vs track (${sch})`,     o.olv, o.line, AA_NON);
+}
 console.log('\nUnslop base pass: focus ring, muted text, olive hero, active subtab (WCAG 2.2)\n');
 console.table(baseRows);
 
