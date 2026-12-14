@@ -24,7 +24,7 @@ function line(name) { /* one-line const arrow helpers */
 const parts = {
   gsetup: fn('gsetup'), myoLogBox: fn('myoLogBox'), gprCard: fn('gprCard'), gchart1: fn('gchart1'), gcharts: fn('gcharts'),
   gsvg: fn('gsvg'), galhtml: fn('galhtml'), gMuscleCard: fn('gMuscleCard'), grecCard: fn('grecCard'),
-  gequipCard: fn('gequipCard'), gaddSearch: fn('gaddSearch'), gcalcPanel: fn('gcalcPanel'), gcalPanel: fn('gcalPanel'), gwcal: fn('gwcal'),
+  gequipCard: fn('gequipCard'), gRtL2: fn('gRtL2'), gRtL1: fn('gRtL1'), gaddSearch: fn('gaddSearch'), gcalcPanel: fn('gcalcPanel'), gcalPanel: fn('gcalPanel'), gwcal: fn('gwcal'),
   gviewImpl: fn('gviewImpl'), rtDraw: fn('rtDraw'),
   gpcBtn: line('gpcBtn'), gprBadge: line('gprBadge'), gPRTxt: line('gPRTxt'),
 };
@@ -59,15 +59,15 @@ for (const [n, code] of Object.entries(parts)) {
 }
 for (const k of ['dumbbell', 'trophy', 'battery', 'chart', 'copy', 'timer', 'grip', 'chevron-up']) assert.ok(have.has(k), 'missing icon ' + k);
 for (const [n, k] of [['gsetup', 'dumbbell'], ['gprCard', 'trophy'], ['gprBadge', 'trophy'], ['grecCard', 'battery'], ['gMuscleCard', 'chart'],
-  ['gequipCard', 'list'], ['gequipCard', 'copy'], ['gequipCard', 'grip'], ['gequipCard', 'chevron-up'], ['gequipCard', 'chevron-down'], ['gviewImpl', 'timer'], ['gviewImpl', 'pencil'],
-  ['gviewImpl', 'plan'], ['gviewImpl', 'calc'], ['gviewImpl', 'info'], ['gcalPanel', 'dumbbell'], ['gcalcPanel', 'calc'], ['galhtml', 'battery'], ['galhtml', 'alert'], ['gpcBtn', 'calc'], ['myoLogBox', 'dumbbell']]) {
+  ['gRtL1', 'chevron-right'], ['gRtL2', 'copy'], ['gRtL2', 'grip'], ['gRtL2', 'chevron-up'], ['gRtL2', 'chevron-down'], ['gRtL2', 'alert'], ['gviewImpl', 'timer'], ['gviewImpl', 'pencil'],
+  ['gviewImpl', 'plan'], ['gviewImpl', 'calc'], ['gcalPanel', 'dumbbell'], ['gcalcPanel', 'calc'], ['galhtml', 'battery'], ['galhtml', 'alert'], ['gpcBtn', 'calc'], ['myoLogBox', 'dumbbell']]) {
   const code = parts[n] == null ? '' : (parts[n].includes("ic('" + k + "'") ? parts[n] : '');
   assert.ok(code, n + ' uses the ' + k + ' icon');
 }
 assert.ok(!parts.gPRTxt.includes('ic('), 'PR text (toast) has no svg');
 assert.ok(parts.gPRTxt.includes("'New PR: '"), 'PR text starts with New PR');
 assert.ok(parts.galhtml.includes("' to '"), 'galhtml joins values with "to"');
-assert.ok(parts.gequipCard.includes('aria-label="Move up"') && parts.gequipCard.includes('aria-label="Move down"') && parts.gequipCard.includes('data-a="gmv"'), 'reorder buttons keep aria-label and data-a');
+assert.ok(parts.gRtL2.includes('aria-label="Move up"') && parts.gRtL2.includes('aria-label="Move down"') && parts.gRtL2.includes('data-a="gmv"'), 'reorder buttons keep aria-label and data-a');
 
 /* charts: one main chart with an exercise select, view-state only */
 assert.ok(parts.gcharts.includes('id="gpsel"') && parts.gcharts.includes('gchSel') && !parts.gcharts.includes('data-a="gchs"') && !parts.gcharts.includes('class="chips'), 'exercise select, no chip list');

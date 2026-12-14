@@ -189,15 +189,15 @@ t('single source: no gvolCard / gMuscleSummary / gMuscleState, views and refresh
   assert.ok(refresh.includes('gMuscleCard()'), 'refresh re-renders the one card');
   const view = js.slice(js.indexOf('function gviewImpl('), js.indexOf('function gres('));
   assert.equal((view.match(/gMuscleCard\(\)/g) || []).length, 1, 'progress screen has one muscle card');
-  const eq = js.slice(js.indexOf('function gequipCard()'), js.indexOf('function gequipCard()') + 600);
-  assert.ok(eq.includes('gMuscleCard()'));
+  const rt = js.slice(js.indexOf('function gRtL1('), js.indexOf('function gMvFocus('));
+  assert.ok(!rt.includes('gMuscleCard') && !js.slice(js.indexOf('function gequipCard('), js.indexOf('let gaddOpen=')).includes('gMuscleCard'), 'My routine has no weekly sets card (it lives in Progress > Muscles)');
   assert.ok(!/MBAND\[/.test(js.replace(/const gvBand=[^\n]*/, '')), 'MBAND is read only by gvBand');
 });
 
 t('routine screen and progress screen show the same numbers', () => {
   const b = boot(base(logged(ROUT(), ['Barbell bench press'], 12)));
-  const card = b.T.gMuscleCard(), eq = b.T.gequipCard();
-  assert.ok(eq.includes(card), 'routine screen embeds the same card');
+  const card = b.T.gMuscleCard(), eq = b.T.gequipCard(0, 0);
+  assert.ok(!eq.includes(card) && !/Weekly sets by muscle/.test(eq), 'routine screen does not repeat the card');
 });
 
 t('help: hlp(sets) explains effective sets and the range', () => {

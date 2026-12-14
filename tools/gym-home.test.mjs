@@ -101,7 +101,7 @@ t('state is declared before `let S=` and joins navCur and popstate', () => {
 t('every moved handler and id is still rendered somewhere in the Gym views', () => {
   const view = js.slice(js.indexOf('function gviewImpl('), js.indexOf('function gres('));
   const all = view + js.slice(js.indexOf('function gHomeHtml('), js.indexOf('function gview('));
-  for (const k of ['gwcal()', 'gcharts()', 'gprCard()', 'gMuscleCard()', 'grecCard()', 'gequipCard()', 'galhtml(', 'data-a="glgtool"', 'data-a="greconf"', 'data-a="gdel"', 'Method guide', 'Recent workouts', 'role="tablist"', 'data-a="gptab"'])
+  for (const k of ['gwcal()', 'gcharts()', 'gprCard()', 'gMuscleCard()', 'grecCard()', 'gequipCard(', 'galhtml(', 'data-a="glgtool"', 'data-a="greconf"', 'data-a="gdel"', 'Method guide', 'Recent workouts', 'role="tablist"', 'data-a="gptab"'])
     assert.ok(all.includes(k), k);
   assert.ok(js.includes('<div id="gch">'), 'chart container is rendered by gcharts');
   assert.ok(js.includes('data-a="gcpy"') && js.includes('data-restk=') && js.includes('data-a="gdlon"') && js.includes('data-a="gdloff"') && js.includes('data-a="gcalcgo"') && js.includes('data-a="gcset"') && js.includes('data-a="gadis"'));
@@ -182,7 +182,7 @@ t('weekly strip: seven days with trained check, planned dot, rest dimmed and tod
   assert.ok(/class="gwd pl[^"]*"[^>]*data-i="\d"/.test(st) || /class="gwd rs[^"]*"[^>]*data-d/.test(st));
 });
 
-const rowsOf = k => ({ cal: ['Calendar', ['id="gst"', 'Workout calendar', 'data-a="gwcp"', 'Recent workouts', 'data-a="glog"']], prog: ['Progress and records', ['role="tablist"', 'id="gch"']], rout: ['My routine', ['Your week', 'Reconfigure', 'data-a="greconf"', 'Your sessions', 'data-a="gcpy"', 'data-restk=', 'Method guide']] }[k]);
+const rowsOf = k => ({ cal: ['Calendar', ['id="gst"', 'Workout calendar', 'data-a="gwcp"', 'Recent workouts', 'data-a="glog"']], prog: ['Progress and records', ['role="tablist"', 'id="gch"']], rout: ['My routine', ['Change plan', 'data-a="greconf"', 'data-a="gdayo"', 'Method guide']] }[k]);
 const wlSet = () => { const g = ROUT(true); g.wl = { [TD + '#1']: sess(TD, 'Upper A', items, { Bench: [[60, 8, 2]], Row: [[50, 8, 2]], Squat: [[80, 8, 2]], Curl: [[20, 10, 1]] }) }; return g };
 for (const k of ['cal', 'prog', 'rout']) {
   t('row ' + k + ' opens a sub-screen with title and Back, Back button and system Back return to the home', () => {
@@ -465,7 +465,7 @@ t('log (f): a lift without equipment is chosen inside the exercise and saved whe
   h = b.T.glgHtmlGet();
   assert.ok(h.includes('id="lw0_0"') && h.includes('id="lr0_0"'), 'inputs appear');
   assert.ok(b.T.glg == si, 'log stays open on the same exercise');
-  assert.equal(b.T.gequipCard().includes('can also be set inside the log'), true);
+  assert.equal(b.T.gequipCard(0, 0).includes('can also be set inside the log'), true);
   assert.deepEqual(b.errs, []);
 });
 
