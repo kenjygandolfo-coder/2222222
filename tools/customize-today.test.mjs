@@ -13,7 +13,7 @@ function fn(name) {
   }
   throw new Error('unbalanced: ' + name);
 }
-const names = ['todayVis', 'todayVisSet', 'supMigrate', 'supSummary', 'supToggle', 'supSave', 'supDel', 'remCfg', 'remMin', 'remRows'];
+const names = ['modOn', 'todayVis', 'todayVisSet', 'supMigrate', 'supSummary', 'supToggle', 'supSave', 'supDel', 'remCfg', 'remMin', 'remRows'];
 const tvk = src.match(/const TV_KEYS=[^;]+;/)[0];
 const api = new Function(tvk + names.map(fn).join('\n') + '\nreturn{' + names.join(',') + '}')();
 const { todayVis, todayVisSet, supMigrate, supSummary, supToggle, supSave, supDel, remRows } = api;

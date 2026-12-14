@@ -15,7 +15,7 @@ function fn(name) {
 }
 const S = { bkEvery: undefined };
 const { remCfg, remMigrate, remRows, remSkipNote, bkEvery } = new Function('S',
-  ['todayVis', 'remCfg', 'remMin', 'remMigrate', 'remRows', 'remSkipNote', 'bkEvery'].map(fn).join('\n') +
+  ['modOn', 'todayVis', 'remCfg', 'remMin', 'remMigrate', 'remRows', 'remSkipNote', 'bkEvery'].map(fn).join('\n') +
   '\nreturn{remCfg,remMigrate,remRows,remSkipNote,bkEvery}')(S);
 
 const T = '2026-11-20', Y = '2026-11-19', hm = (h, m = 0) => h * 60 + m;
@@ -84,7 +84,9 @@ assert.equal(fresh.bkFirst, T);
 assert.equal(kept.bkFirst, T);
 assert.equal(remMigrate({ bkFirst: '2026-03-03' }, T).bkFirst, '2026-03-03');
 /* finishing onboarding restarts firstDay so measurement rows skip the real first day */
-assert.ok(/if\(oi==7\)\{S\.done=1;S\.firstDay=today\(\);/.test(fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8')));
+/* The last onboarding step calls obEnd(), which is what restarts firstDay (forma-v150 replaced the old `if(oi==7)` anchor: the last step now depends on the chosen modules). */
+const srcI = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+assert.ok(/function obEnd\(\)\{[^]*?S\.done=1;S\.firstDay=today\(\);/.test(srcI) && srcI.includes('if(oi==sq[sq.length-1])return obEnd()'));
 
 /* consecutive Not today: ask once at the third, never again; Done resets */
 const days = ['2026-11-18', '2026-11-19', '2026-11-20'];
