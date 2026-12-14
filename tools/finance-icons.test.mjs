@@ -1,4 +1,4 @@
-/* Dev-only test: Finanzas 5a (accounts, transactions, reconcile, rules, category manager) use ic(name) line icons, no emoji or glyph escapes, no hex, no 700 weights.
+/* Dev-only test: Finanzas 5a and 5b (accounts, transactions, reconcile, rules, category manager) use ic(name) line icons, no emoji or glyph escapes, no hex, no 700 weights.
    Run: node tools/finance-icons.test.mjs */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -100,4 +100,62 @@ const dict = src.slice(D0, src.indexOf('function ts(', D0));
 for (const k of ['⚙ Categories', '+ Add group', '+ Add category']) assert.ok(!dict.includes('"' + k + '"'), 'orphan key ' + k);
 for (const k of ['Categories', 'Add group', 'Add category']) assert.ok(new RegExp('"' + k + '"\\s*:\\s*"').test(dict), 'missing key ' + k);
 assert.ok(src.includes("[/^Transfer: (.*)$/,'Transferencia: $1']"), 'transfer regex has no glyph');
+
+/* ---- Finanzas 5b: budget, reports, forecast, schedules, debts, importer, payment dialogs ---- */
+const b5 = ['finBudgetView', 'finBGHead', 'finRepView', 'finRepBars', 'finRepLine', 'finRepRows', 'finForecastView', 'finFcChart', 'finFcEvRow', 'finScRow', 'finScView', 'finDbHtml', 'finDdHtml', 'finImHtml', 'finImRev', 'srHtml', 'srHtmlX', 'srHtmlD'];
+parts.finImRev = fn('finImRev');
+for (const n of b5) {
+  const code = parts[n] || (parts[n] = fn(n)), m = code.match(EMOJI);
+  assert.equal(m, null, n + ' still contains an emoji or glyph: ' + (m && m[0]));
+  assert.ok(!/\\u(?:25b8|25be|2039|203a|2699|25a0|2713|21c4)|\\u\{?1F|\\ud83/i.test(code), n + ' has a glyph escape');
+  assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(code), n + ' has a hex colour');
+  assert.ok(!/linearGradient/.test(code), n + ' has a gradient');
+  assert.ok(!/font:[^"']*\b[78]px/.test(code) && !/font-weight:\s*700/.test(code), n + ' has a tiny font or 700 weight');
+  assert.ok(!/var\(--bd,/.test(code), n + ' uses the --bd fallback');
+  for (const m2 of code.matchAll(/<text\b[^>]*>/g)) assert.ok(/class="ax"/.test(m2[0]), n + ': SVG text without .ax');
+  for (const m2 of code.matchAll(/<div class="([^"]*)" role="alert"/g)) assert.ok(/^note (err|warn)( fc)?$/.test(m2[1]), n + ' alert is not note err/warn: ' + m2[1]);
+  assert.ok(!/<div id="sr_err" role="alert">/.test(code), n + ' has an empty role=alert container');
+  assert.ok(!/class="note" role="alert"/.test(code), n + ' has a plain note alert');
+  for (const m2 of code.matchAll(/role="alert"[^>]*>(<span class="sxt">)?(\$\{ic\('alert'\)\})?/g)) assert.ok(m2[1] && m2[2], n + ' alert note lacks the alert icon');
+  for (const m2 of code.matchAll(/margin(?:-[a-z]+)?:[^;"`]*\b(?:6|10|14|22)px|gap:(?:6|10|14)px|padding(?:-[a-z]+)?:[^;"`]*\b(?:6|10|14)px/g)) assert.fail(n + ' has an off-scale spacing: ' + m2[0]);
+}
+for (const [n, k] of [['finBGHead', 'chevron-right'], ['finBGHead', 'chevron-down'], ['finBGHead', 'plus'], ['finBudgetView', 'chevron-left'], ['finBudgetView', 'chevron-right'], ['finBudgetView', 'plus'],
+  ['finFcEvRow', 'card'], ['finFcEvRow', 'bank'], ['finFcEvRow', 'handshake'], ['finFcEvRow', 'swap'], ['finFcEvRow', 'plan'], ['finScRow', 'card'], ['finScRow', 'swap'], ['finScRow', 'bank'], ['finScRow', 'handshake'],
+  ['finDdHtml', 'check'], ['finForecastView', 'alert'], ['finForecastView', 'circle-check']]) assert.ok(parts[n].includes("'" + k + "'"), n + ' uses the ' + k + ' icon');
+assert.ok(parts.finBGHead.includes('aria-label="Add category"') && parts.finBGHead.includes('data-a="fgaddb"') && parts.finBGHead.includes('data-a="fingtog"'), 'finBGHead keeps data-a and aria-label');
+assert.ok(parts.finBudgetView.includes('data-a="finbm" data-v="-1" aria-label="Previous month"') && parts.finBudgetView.includes('data-a="finbm" data-v="1" aria-label="Next month"'), 'month arrows keep data-a and aria-label');
+assert.ok(/"Previous month"\s*:\s*"/.test(dict0()) && /"Next month"\s*:\s*"/.test(dict0()), 'month arrow labels are translated');
+/* budget */
+assert.ok(!/class="big"[^>]*style="color:\$\{neg/.test(parts.finBudgetView) && !/ok-fg/.test(parts.finBudgetView.slice(parts.finBudgetView.indexOf('To budget'), parts.finBudgetView.indexOf('Available funds'))), 'To budget is neutral unless negative');
+assert.ok(!/font-weight:\s*600/.test(parts.finBudgetView), 'Overbudgeted weight is a class');
+assert.ok(/\.fgb\{[^}]*height:8px;border-radius:4px;background:color-mix\(in srgb,var\(--ink\) 12%,transparent\)/.test(src), 'goal bars are 8px on an ink 12% track');
+assert.ok(/\.fbh\{[^}]*font-weight:500;color:var\(--mut\)\}/.test(src), 'budget header row is lighter than the body');
+assert.ok(/\.fbb:hover\{background:color-mix\(in srgb,var\(--ink\) 8%,transparent\)\}/.test(src), 'budget buttons show a hover tint');
+assert.ok(/data-a="fgaddb"[^>]*>\$\{ic\('plus','ib'\)\}<\/button>/.test(parts.finBGHead) && /class="fbb fba ibtn"/.test(parts.finBGHead), 'add category is a plus icon button');
+/* reports: one main bar chart, compact net worth line, single accent, no donut */
+assert.ok(!src.includes('function finRepDonut') && !src.includes('FIN_RPC') && !src.includes('finRepCol') && !src.includes('finRepDonut('), 'donut and rainbow palette removed');
+assert.ok(!parts.finRepBars.includes('stroke-dasharray') && /class="gl"/.test(parts.finRepBars), 'bar chart grid is a muted solid .gl');
+assert.ok(parts.finRepBars.includes('viewBox="0 0 320 180"') && parts.finRepLine.includes('viewBox="0 0 320 96"'), 'bars are the main chart, net worth is compact');
+assert.ok(parts.finRepBars.includes('fill="var(--data-1)"') && parts.finRepBars.includes('fill="var(--data-2)"') && !/ok-fg|err-fg/.test(parts.finRepBars), 'bars use data-1 and data-2');
+assert.ok(parts.finRepBars.includes('Math.ceil(n/6)') && !/n<=4/.test(parts.finRepBars), 'bar values are not printed on the bars');
+assert.ok(parts.finRepLine.includes('stroke="var(--data-1)"') && !/<polygon|<defs>/.test(parts.finRepLine), 'net worth line is one accent with no area');
+assert.ok(!/ok-fg|err-fg|<circle[^>]*style|border-radius:50%/.test(parts.finRepRows) && !/pal|col\(/.test(parts.finRepRows) && parts.finRepRows.includes('class="rpb"'), 'spend rows have no colour dot and share one bar');
+assert.ok(/\.rpb i\{[^}]*background:var\(--data-1\)/.test(src), 'list bars use data-1');
+assert.ok(parts.finRepView.includes('class="dot d1"') && parts.finRepView.includes('class="dot d2"'), 'legend uses .dot');
+assert.ok(!/Income<\/div><b style|Expenses<\/div><b style/.test(parts.finRepView), 'Income and Expenses KPIs are neutral');
+assert.ok(!parts.finRepView.includes('Donut') && !/finRepRows\([^)]*var\(/.test(parts.finRepView), 'report view has no donut or palette');
+/* forecast */
+assert.ok(parts.finFcChart.includes('stroke="var(--data-1)"') && !parts.finFcChart.includes('--olv-t') && parts.finFcChart.includes('class="gl"') && !/font:/.test(parts.finFcChart), 'forecast chart uses data-1, .gl and .ax');
+assert.ok(/note err fc/.test(parts.finForecastView) && /note warn fc/.test(parts.finForecastView) && !/border-color:var\(--(err|warn)-fg\)/.test(parts.finForecastView), 'forecast banners are note err and note warn');
+assert.ok(!/var\(--line\)/.test(parts.finFcEvRow), 'forecast rows use --div');
+/* schedules, debts, importer, dialogs */
+assert.ok(!parts.finDdHtml.includes('font-size:12px') && parts.finDdHtml.includes('var(--div)'), 'debt detail uses the scale and --div');
+assert.ok(!/style="[^"]*var\(--line\)/.test(parts.finImHtml + parts.finImRev), 'importer rows use classes with --div');
+assert.ok(/\.fir:focus-within\{background/.test(src) && /\.fir:has\(input:checked\)\{background/.test(src) && /\.fim \.fh td\{font-weight:600/.test(src), 'importer rows and header have states');
+for (const n of ['srHtml', 'srHtmlX', 'srHtmlD']) assert.ok(!/style="margin:0 0 (4|8|12)px"/.test(parts[n]), n + ' has repeated inline margins');
+assert.ok(/<b class="fwn">Past due<\/b>/.test(parts.srHtmlD), 'Past due uses the warn class');
+assert.equal((parts.srHtmlX.match(/class="fstk"/g) || []).length + (parts.srHtml.match(/class="fstk"/g) || []).length + (parts.srHtmlD.match(/class="fstk"/g) || []).length, 3, 'button stacks keep the vertical layout');
+/* copy: the removed chart label is not left in the dictionary */
+assert.ok(!/"Spending breakdown chart"/.test(dict0()), 'orphan key Spending breakdown chart');
+function dict0() { const D1 = src.indexOf('const D={'); return src.slice(D1, src.indexOf('function ts(', D1)); }
 console.log('finance-icons ok');
