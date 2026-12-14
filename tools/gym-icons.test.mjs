@@ -79,7 +79,7 @@ assert.ok(gchs && !/histPush|navPush|go\(/.test(gchs), 'gchs handler does not pu
 assert.ok(/let gstimOpen=false,gchSel=null;/.test(src), 'gchSel is view state');
 
 /* weekly volume bars are all one colour, the state lives in the pill */
-assert.ok(!parts.gvolCard.includes('${fc}') && parts.gvolCard.includes('<span class="hst ${s.cls}">'), 'bars have no state class, the pill carries it');
+assert.ok(!parts.gvolCard.includes('${fc}') && parts.gvolCard.includes('<span class="hst ${idle?\'\':s.cls}">'), 'bars have no state class, the pill carries it');
 assert.ok(!/\.gvr \.bar i\.[wr]\{/.test(src), 'no amber or red bar fills');
 const hstr = src.split('\n').find(l => l.startsWith('.hst.r{'));
 assert.ok(hstr && !hstr.includes('box-shadow'), '.hst.r uses a border instead of an inset shadow');

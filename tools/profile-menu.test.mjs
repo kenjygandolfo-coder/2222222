@@ -12,7 +12,7 @@ const t = (name, f) => { f(); n++; };
 
 t('state is declared before `let S=` and joins navCur and popstate', () => {
   assert.ok(js.indexOf("let pfSub=''") > 0 && js.indexOf("let pfSub=''") < js.indexOf('\nlet S={'), 'pfSub declared before let S=');
-  assert.ok(js.includes('foodsMode:foodsMode,pf:pfSub}}'), 'navCur carries pfSub');
+  assert.ok(js.includes('foodsMode:foodsMode,pf:pfSub,gs:gSub}}'), 'navCur carries pfSub');
   assert.ok(/pfSub=n\.pf\|\|''/.test(js), 'popstate restores pfSub');
   assert.ok(/function goSection\([^)]*\)\{[^}]*pfSub=''/.test(js), 'changing section resets Profile to the menu');
 });
