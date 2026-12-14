@@ -222,6 +222,17 @@ baseRow('ate-on card text on olv-t fill, dark',  SURF.dark.card, '#A6A684', AA_T
 baseRow('ate-on wine text on cream fill, wine card', WINE_LIGHT, '#F3EAD9', AA_TEXT);
 baseRow('cap.dirty warn-fg on card light', '#775828', SURF.light.card, AA_TEXT);
 baseRow('cap.dirty warn-fg on card dark',  '#CBA362', SURF.dark.card, AA_TEXT);
+// Planner 6b: own checkbox in .pl. Border is --line-ui over --card, the checked fill is --olv-t
+// with a tick in the card colour (light: wine card remaps olv-t to cream, tick #5C1A22).
+baseRow('pl checkbox border on wine card',  '#B88A92', WINE_LIGHT, AA_NON);
+baseRow('pl checkbox border on card dark',  '#91787B', SURF.dark.card, AA_NON);
+baseRow('pl checkbox tick on cream fill, wine card', WINE_LIGHT, '#F3EAD9', AA_TEXT);
+baseRow('pl checkbox tick on olv-t fill, dark',      SURF.dark.card, '#A6A684', AA_TEXT);
+baseRow('pl checked fill on wine card',     '#F3EAD9', WINE_LIGHT, AA_NON);
+baseRow('pl checked fill on card dark',     '#A6A684', SURF.dark.card, AA_NON);
+// routine "now" line uses --err-fg with --card text
+baseRow('now label on wine card',  WINE_LIGHT, '#EB8C7E', AA_TEXT);
+baseRow('now label on card dark',  SURF.dark.card, '#EB8C7E', AA_TEXT);
 console.log('\nUnslop base pass: focus ring, muted text, olive hero, active subtab (WCAG 2.2)\n');
 console.table(baseRows);
 
