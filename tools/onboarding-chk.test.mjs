@@ -9,7 +9,9 @@ for (let k = src.indexOf('{', i); k < src.length; k++) {
   else if (src[k] === '}' && --d === 0) { end = k + 1; break; }
 }
 const code = src.slice(i + 1, end);
-const run = (LANG, oi, p) => new Function('LANG', 'oi', 'S', 'calc', code + ';return chk()')(LANG, oi, { p }, () => ({ cm: 0, kg: 0 }));
+/* chk() now judges height and weight with bodyBad() and BODY (one range shared with the tracking views), so the BODY block is loaded with it. */
+const body0 = src.slice(src.indexOf('const BODY='), src.indexOf('function ageBad')).replace(/function bodyLive[^\n]*\n/, '');
+const run = (LANG, oi, p) => new Function('LANG', 'oi', 'S', 'calc', body0 + code + ';return chk()')(LANG, oi, { p }, () => ({ cm: 0, kg: 0 }));
 assert.equal(run('en', 1, {}), 'Pick your sex');
 assert.equal(run('es', 1, {}), 'Elige tu sexo');
 assert.equal(run('en', 5, {}), 'Pick how active you are');
@@ -33,6 +35,13 @@ const html = new Function('LANG', 'r1', 'WHL', w + ';return whl')('en', x => Mat
 assert.ok(!html.includes('class="on"') && !html.includes('aria-selected="true"') && html.includes('Confirm 170 cm'));
 assert.ok(new Function('LANG', 'r1', 'WHL', w + ';return whl')('en', x => x, { h: { cm: [120, 230, 1, 170] } })('h', 'cm', 175).includes('aria-selected="true"'));
 console.log('ok wheel');
+/* lb endpoints are the 30 and 300 kg equivalents (66.1 and 661.4), the same as wValid in the tracking views */
+assert.equal(run('en', 4, { wu: 'lb', w: 66.1 }), '');
+assert.equal(run('en', 4, { wu: 'lb', w: 661.4 }), '');
+assert.equal(run('en', 4, { wu: 'lb', w: 66 }), 'Enter a realistic weight');
+assert.equal(run('en', 4, { wu: 'kg', w: 301 }), 'Enter a realistic weight');
+assert.equal(run('es', 3, { hu: 'in', h: 39.4, w: '' }), '');
+assert.equal(run('es', 3, { hu: 'cm', h: 99 }), 'Escribe una estatura realista');
 
 /* Typed field is primary; wheel is a collapsed, lazily-initialised alternative. */
 const fn = (name) => { const a = src.indexOf('function ' + name + '('); let d = 0, k = src.indexOf('{', a); for (; k < src.length; k++) { if (src[k] === '{') d++; else if (src[k] === '}' && --d === 0) break; } return src.slice(a, k + 1); };
@@ -44,7 +53,7 @@ assert.equal(m.bodyMsg('w', 'kg'), 'Between 30 and 300 kg');
 assert.equal(mk('es', {}).bodyMsg('h', 'cm'), 'Entre 100 y 250 cm');
 assert.equal(mk('es', {}).bodyMsg('w', 'kg'), 'Entre 30 y 300 kg');
 assert.equal(m.bodyMsg('h', 'in'), 'Between 39.4 and 98.4 in');
-assert.equal(m.bodyMsg('w', 'lb'), 'Between 66.2 and 661.3 lb');
+assert.equal(m.bodyMsg('w', 'lb'), 'Between 66.1 and 661.4 lb');
 assert.ok(m.bodyBad('h', 'cm', 99) && m.bodyBad('h', 'cm', 251) && !m.bodyBad('h', 'cm', 170) && !m.bodyBad('h', 'cm', ''));
 assert.ok(m.bodyBad('w', 'kg', 29) && !m.bodyBad('w', 'kg', 300) && m.bodyBad('w', 'lb', 66));
 const h = m.bodyStep('h');

@@ -1,0 +1,370 @@
+/* Dev-only test for Health > Tracking validation (forma-v157): weight 30-300 kg (66.1-661.4 lb) at every entry point,
+   confirmation of jumps over 5 kg, tape measures per zone, backup import. Pure functions are extracted from index.html and
+   the real page script is booted in a vm with a small fake DOM (no browser needed). Run: node tools/tracking.test.mjs */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const js = html.split('<script>').pop().split('</script>')[0];
+let n = 0;
+const t = async (name, f) => { try { await f(); n++; console.log('ok - ' + name); } catch (e) { console.log('FAIL - ' + name); throw e; } };
+const iso = (back) => { const d = new Date(); d.setDate(d.getDate() - back); const z = x => String(x).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); };
+const today = iso(0);
+
+/* ---------- fake DOM + real boot ---------- */
+function boot(state, lang) {
+  const store = { forma1: state ? JSON.stringify(state) : null };
+  const writes = { forma1: 0 };
+  const hist = [{ state: null }]; let hi = 0;
+  const errs = [], listeners = {}, reg = {};
+  const stub = (() => { const p = new Proxy(function () {}, { get(_, k) { if (k === Symbol.toPrimitive) return () => ''; if (k === 'then') return undefined; if (k === 'length') return 0; if (['innerHTML', 'textContent', 'value', 'className', 'id', 'nodeValue'].includes(k)) return ''; if (k === 'hidden') return true; if (k === 'dataset' || k === 'style') return {}; if (k === 'matches') return false; if (k === 'forEach') return () => {}; return p }, set() { return true }, apply() { return p }, construct() { return p } }); return p })();
+  const mkEl = (id, extra) => {
+    const attrs = {}, e = { id, value: '', textContent: '', innerHTML: '', hidden: true, dataset: {}, style: {}, focused: 0, selected: 0,
+      classList: { toggle() {}, add() {}, remove() {}, contains: () => false },
+      setAttribute(k, v) { attrs[k] = String(v) }, removeAttribute(k) { delete attrs[k] }, getAttribute: k => attrs[k] ?? null, hasAttribute: k => k in attrs,
+      focus() { e.focused++ }, select() { e.selected++ }, closest: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, nodeType: 1, attrs };
+    return Object.assign(e, extra || {});
+  };
+  const el = id => reg[id] || (reg[id] = mkEl(id));
+  for (const id of ['wv', 'wdt', 'mdt', 'wv-err', 'toast', 'wcf', 'wcft', 'wcfb', 'wcfyes', 'wcfx', 'pe-w', 'pe-h', 'pe-bf']) el(id);
+  const fields = {}; /* [data-k] inputs */
+  const field = k => fields[k] || (fields[k] = mkEl('', { dataset: { k }, type: 'number', hidden: false }));
+  const msIn = {}; /* [data-m] inputs */
+  const MK = ['chest', 'ra', 'la', 'waist', 'hips', 'rt', 'lt', 'calf'];
+  MK.forEach(k => { msIn[k] = mkEl('', { dataset: { m: k }, type: 'number', hidden: false }); el('me-' + k) });
+  const main = { innerHTML: '', classList: { toggle() {}, add() {}, remove() {}, contains: () => false }, style: {}, offsetHeight: 0, querySelector: () => null, querySelectorAll: () => [], dataset: {} };
+  const sel = s => {
+    if (s == '#main') return main;
+    let m = /^#([\w-]+)$/.exec(s); if (m && ['wv', 'wdt', 'mdt', 'wv-err', 'toast', 'wcf', 'wcft', 'wcfb', 'wcfyes', 'wcfx'].includes(m[1])) return el(m[1]);
+    if (m && /^(pe-|me-)/.test(m[1])) return el(m[1]);
+    m = /^\[data-k="([^"]+)"\]$/.exec(s); if (m) return field(m[1]);
+    if (s.includes('.glgm')) return null;
+    if (s == '.mdl:not([hidden])') return reg.wcf.hidden ? null : Object.assign(mkEl('wcf'), { querySelector: () => ({ click: () => click({ a: 'wcfx' }) }) });
+    return s == 'header h1 .brand' ? null : stub;
+  };
+  const doc = new Proxy({
+    documentElement: { dataset: {}, classList: { toggle() {}, add() {}, remove() {}, contains: () => false }, style: {}, lang: 'en' }, body: stub,
+    addEventListener(e, f) { (listeners[e] = listeners[e] || []).push(f) },
+    getElementById: id => id == 'main' ? main : (/^(pe-|me-|wv-err)/.test(id) ? el(id) : null),
+    querySelector: sel, querySelectorAll: s => s == '[data-m]' ? MK.map(k => msIn[k]) : [],
+    createElement: () => stub, createTextNode: () => stub, createTreeWalker: () => ({ nextNode: () => null }), activeElement: null,
+  }, { get: (o, k) => k in o ? o[k] : stub });
+  const win = {
+    addEventListener(e, f) { (listeners['w:' + e] = listeners['w:' + e] || []).push(f) }, scrollTo() {}, matchMedia: () => ({ matches: false, addEventListener() {}, addListener() {} }),
+    history: null, location: { reload() {}, search: '', hash: '', href: '' }, navigator: { language: lang || 'en', serviceWorker: undefined },
+    localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; if (k in writes) writes[k]++ }, removeItem: k => { delete store[k] } },
+    innerWidth: 400, innerHeight: 800, setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {}, requestAnimationFrame: () => 0,
+  };
+  win.history = { get state() { return hist[hi].state }, pushState(s) { hist.length = hi + 1; hist.push({ state: JSON.parse(JSON.stringify(s)) }); hi++ }, replaceState(s) { hist[hi] = { state: JSON.parse(JSON.stringify(s)) } },
+    back() { if (hi > 0) { hi--; for (const f of listeners['w:popstate'] || []) f({ state: hist[hi].state }) } }, go(k) { hi = Math.max(0, hi + k); for (const f of listeners['w:popstate'] || []) f({ state: hist[hi].state }) } };
+  const ctx = vm.createContext(Object.assign({ document: doc, window: win, console, Date, Math, JSON, Intl, Promise, URL, Blob: function () {}, MutationObserver: function () { this.observe = () => {} }, IntersectionObserver: function () { this.observe = () => {} }, Notification: undefined, fetch: () => Promise.resolve({}), alert() {}, confirm: () => true, prompt: () => '', screen: {}, getComputedStyle: () => ({ getPropertyValue: () => '' }), CSS: { supports: () => false, escape: s => s }, performance: { now: () => 0 }, structuredClone }, win));
+  ctx.self = ctx;
+  const probe = '\n;globalThis.__t={S:()=>S,V,go,render,goSection,wValid,hValid,msValid,bfValid,syncw,wJump,wcfText,dayLbl,impFix,ts,bodyMsg,setLang,spark,mchart,unit,get main(){return document.getElementById("main").innerHTML},setWdt:d=>{wdt=d},get wdt(){return wdt},get hd(){return hd},setMdt:d=>{mdt=d},calc,weightView:()=>V.weightView(),bodyView:()=>V.bodyView()};';
+  try { vm.runInContext(js + probe, ctx, { filename: 'index.html' }) } catch (e) { errs.push(e) }
+  const counts = { syncw: 0, res: 0 };
+  if (!errs.length) for (const f of ['syncw', 'res']) { const o = ctx[f]; ctx[f] = (...a) => { counts[f]++; return o(...a) } }
+  const fire = (type, target, extra) => { for (const f of listeners[type] || []) f(Object.assign({ target, composedPath: () => [], key: '' }, extra)) };
+  const click = (d) => { const b = { dataset: d, classList: { contains: () => false }, id: '', closest: () => b }; fire('click', b) };
+  const typed = (k, v) => { const f = field(k); f.value = String(v); fire('input', f); return f };
+  const change = (k, v) => { const f = field(k); f.value = String(v); fire('change', f); return f };
+  const msType = (k, v) => { msIn[k].value = String(v); fire('input', msIn[k]) };
+  const flush = () => new Promise(r => setImmediate(r));
+  return { T: ctx.__t, S: () => ctx.__t.S(), errs, listeners, el, field, msIn, click, typed, change, msType, fire, store, writes, counts, hist: () => ({ hi, len: hist.length, st: hist[hi].state }), win, flush, MK, ctx };
+}
+const prof = (o = {}) => Object.assign({ p: { sex: 'm', w: 80, wu: 'kg', h: 180, hu: 'cm', age: 30, act: 1.55, goal: 'cut', pct: -10, kcal: 0, mode: 'pct', name: 'Ana' }, mods: { health: true, finance: true, planner: true }, sec: 'health', done: true }, o);
+const mk = (o, lang) => { const b = boot(prof(o), lang); if (b.errs.length) { console.log(b.errs[0].stack); process.exit(1) } b.T.go('tracking'); return b };
+const snap = b => JSON.stringify({ wt: b.S().wt, p: b.S().p, ms: b.S().ms });
+const calc0 = b => JSON.stringify(b.T.calc());
+
+/* ---------- (a) wValid ---------- */
+const B = boot(prof());
+if (B.errs.length) { console.log(B.errs[0].stack); process.exit(1) }
+const { wValid, hValid, msValid, bfValid } = B.T;
+await t('(a) wValid kg limits 29.9 / 30 / 300 / 300.1', () => {
+  assert.equal(wValid(29.9, 'kg').ok, false); assert.equal(wValid(30, 'kg').ok, true);
+  assert.equal(wValid(300, 'kg').ok, true); assert.equal(wValid(300.1, 'kg').ok, false);
+  assert.equal(wValid('85.5', 'kg').kg, 85.5); assert.equal(wValid('85,5', 'kg').kg, 85.5);
+  assert.equal(wValid(7, 'kg').ok, false); assert.equal(wValid(700, 'kg').ok, false);
+});
+await t('(a) wValid lb limits are the 30 and 300 kg equivalents (66.1 / 661.4) and kg is converted', () => {
+  assert.equal(wValid(66, 'lb').ok, false); assert.equal(wValid(66.1, 'lb').ok, true);
+  assert.equal(wValid(661.4, 'lb').ok, true); assert.equal(wValid(661.5, 'lb').ok, false);
+  assert.ok(Math.abs(wValid(176.4, 'lb').kg - 80.0) < 0.05);
+  assert.ok(Math.abs(30 * 2.20462 - 66.1) < 0.05 && Math.abs(300 * 2.20462 - 661.4) < 0.05);
+  assert.equal(wValid(80, 'lb').ok, true);
+});
+await t('(a) wValid rejects empty, text, NaN, negatives, zero, Infinity and objects, with the range message', () => {
+  for (const v of ['', '   ', 'abc', NaN, -80, '-80', 0, '0', Infinity, null, undefined, {}, [], true]) { const r = wValid(v, 'kg'); assert.equal(r.ok, false, String(v)); assert.equal(r.err, 'Between 30 and 300 kg'); assert.ok(Number.isNaN(r.kg)) }
+  assert.equal(wValid('', 'lb').err, 'Between 66.1 and 661.4 lb');
+  assert.equal(wValid('x', undefined).err, 'Between 30 and 300 kg', 'unknown unit falls back to kg');
+});
+await t('(a) hValid 100-250 cm and 39.4-98.4 in; body fat 3-60; same range object as onboarding', () => {
+  assert.equal(hValid(99.9, 'cm').ok, false); assert.equal(hValid(100, 'cm').ok, true); assert.equal(hValid(250, 'cm').ok, true); assert.equal(hValid(250.1, 'cm').ok, false);
+  assert.equal(hValid(39.3, 'in').ok, false); assert.equal(hValid(39.4, 'in').ok, true); assert.equal(hValid(98.4, 'in').ok, true); assert.equal(hValid(98.5, 'in').ok, false);
+  assert.equal(bfValid(2.9).ok, false); assert.equal(bfValid(3).ok, true); assert.equal(bfValid(60).ok, true); assert.equal(bfValid(60.1).ok, false); assert.equal(bfValid('').ok, false);
+  assert.equal(B.T.bodyMsg('w', 'lb'), 'Between 66.1 and 661.4 lb');
+  assert.ok(js.includes('w:{kg:[30,300],lb:[66.1,661.4]}'));
+});
+await t('(a) msValid per zone: edges pass, 0, negative, NaN and absurd values fail', () => {
+  const R = { chest: [50, 200], ra: [15, 70], la: [15, 70], waist: [40, 200], hips: [50, 200], rt: [25, 110], lt: [25, 110], calf: [20, 70] };
+  for (const [k, [lo, hi]] of Object.entries(R)) {
+    assert.equal(msValid(k, lo).ok, true, k + ' lo'); assert.equal(msValid(k, hi).ok, true, k + ' hi');
+    assert.equal(msValid(k, lo - 0.1).ok, false, k + ' below'); assert.equal(msValid(k, hi + 0.1).ok, false, k + ' above');
+    for (const v of [0, '0', -5, NaN, 'abc', '', 9999]) assert.equal(msValid(k, v).ok, false, k + ' ' + v);
+    assert.equal(msValid(k, 0).err, `Between ${lo} and ${hi} cm`);
+  }
+  assert.equal(msValid('neck', 40).ok, false, 'unknown zone is rejected');
+});
+
+/* ---------- (b) every weight entry point ---------- */
+const hist = { [iso(10)]: 80, [iso(5)]: 79, [iso(1)]: 78.5 };
+const BAD = ['7', '700', '29.9', '300.1', '0', '-80', 'abc', ''];
+await t('(b1) weight view Save weight: out of range leaves S.wt and S.p.w alone, no sync, no save, shows the error', () => {
+  const b = mk({ wt: { ...hist } });
+  b.S().p.w = 78.5;
+  for (const v of BAD) {
+    const before = snap(b), c0 = calc0(b), w0 = b.writes.forma1, s0 = b.counts.syncw;
+    b.el('wv').value = v; b.el('wdt').value = today; b.click({ a: 'wt' });
+    assert.equal(snap(b), before, 'state changed for ' + JSON.stringify(v));
+    assert.equal(calc0(b), c0, 'plan recalculated');
+    assert.equal(b.writes.forma1, w0, 'saved'); assert.equal(b.counts.syncw, s0, 'syncw called');
+    assert.equal(b.el('wv-err').textContent, 'Between 30 and 300 kg');
+    assert.equal(b.el('wv').getAttribute('aria-invalid'), 'true');
+    assert.equal(b.el('wcf').hidden, true, 'no dialog for an invalid value');
+  }
+  assert.ok(b.T.weightView().includes('id="wv-err" role="alert"') && b.T.weightView().includes('aria-describedby="wv-err"'));
+});
+await t('(b1) valid weight within 5 kg saves directly, updates S.p.w and clears the error', () => {
+  const b = mk({ wt: { ...hist } });
+  b.el('wv').value = '77'; b.el('wdt').value = today; b.click({ a: 'wt' });
+  assert.equal(b.S().wt[today], 77); assert.equal(b.S().p.w, 77); assert.equal(b.el('wv-err').textContent, ''); assert.equal(b.el('wcf').hidden, true);
+  assert.equal(b.el('toast').textContent, 'Weight saved. Plan updated');
+});
+await t('(b2) history edit: Edit then Save with an absurd value keeps the old entry', () => {
+  const b = mk({ wt: { ...hist } }); const d = iso(5);
+  b.click({ a: 'wed', d }); assert.equal(b.T.wdt, d);
+  const before = snap(b);
+  b.el('wv').value = '790'; b.el('wdt').value = d; b.click({ a: 'wt' });
+  assert.equal(snap(b), before); assert.ok(b.el('wv-err').textContent);
+  b.el('wv').value = '78'; b.click({ a: 'wt' }); assert.equal(b.S().wt[d], 78);
+});
+await t('(b3) #wdl daily weigh-in and the Primeros pasos weight step only open the weight field, they write nothing', () => {
+  const b = mk({ wt: { ...hist } }); const before = snap(b);
+  b.click({ a: 'todoww' }); b.click({ a: 'wgo' }); b.click({ a: 'wskip' });
+  const noW = JSON.stringify(b.S().wt) == JSON.stringify(hist);
+  assert.ok(noW && JSON.stringify(b.S().p) == JSON.stringify(JSON.parse(before).p), 'no weight write');
+  assert.ok(/if\(a=='wgo'\)\{wclose\(\);rqhold=true;trk='weight';wdt=today\(\);go\('tracking'\)/.test(js), 'Log now goes to the validated weight field');
+  assert.ok(/if\(k=='weight'\)return click0\('todoww'\)/.test(js), 'Primeros pasos weight step opens the same popup');
+  assert.ok(!/id="wdl"[^]*?<input/.test(html.slice(html.indexOf('id="wdl"'), html.indexOf('id="sdl"'))), 'the popup has no field of its own');
+  assert.ok(b.T.main.includes('id="wv"'));
+});
+await t('(b4) onboarding body step: an out-of-range typed weight or height is never stored (field cleared), a valid one is', () => {
+  const b = mk({ done: false }); Object.assign(b.S().p, { wu: 'kg', hu: 'cm' }); /* units are chosen first in the real flow */
+  const ev = (id, v) => { const f = b.el(id); f.value = String(v); b.fire('input', f) };
+  for (const v of ['7', '700', '0', '-3']) { ev('whl-w', v); assert.equal(b.S().p.w, '', 'weight ' + v) }
+  for (const v of ['50', '2500', '-1']) { ev('whl-h', v); assert.equal(b.S().p.h, '', 'height ' + v) }
+  ev('whl-w', '80'); assert.equal(b.S().p.w, 80); ev('whl-h', '180'); assert.equal(b.S().p.h, 180);
+  assert.ok(/if\(oi==4&&bodyBad\('w',p\.wu,p\.w\)\)/.test(js) && /if\(oi==3&&bodyBad\('h',p\.hu,p\.h\)\)/.test(js), 'Continue is blocked by the same ranges');
+  assert.ok(/S\.p\[fld\]!==v&&!bodyBad\(fld,/.test(js), 'the wheel is range checked too');
+});
+await t('(b5) Perfil weight, height and body fat: invalid typing is not stored, shows the error, does not recalc', () => {
+  const b = mk({ wt: { ...hist } }); const S = b.S();
+  for (const [k, q, bads, msg] of [['p.w', 'w', ['7', '700', '', 'abc', '-80', '0'], 'Between 30 and 300 kg'], ['p.h', 'h', ['50', '2500', '', '0', '-170'], 'Between 100 and 250 cm'], ['p.bf', 'bf', ['2', '90', '-5', '0'], 'Between 3 and 60 %']]) {
+    for (const v of bads) {
+      const before = snap(b), r0 = b.counts.res, w0 = b.writes.forma1;
+      b.typed(k, v);
+      assert.equal(snap(b), before, k + ' ' + v); assert.equal(b.counts.res, r0, 'no recalculation'); assert.equal(b.writes.forma1, w0, 'no save');
+      assert.equal(b.el('pe-' + q).textContent, msg, k + ' ' + v);
+      assert.equal(b.field(k).getAttribute('aria-invalid'), 'true'); assert.equal(b.field(k).focused, 0, 'no focus is moved while typing');
+    }
+  }
+  b.typed('p.w', '81'); assert.equal(S.p.w, 81); assert.equal(b.el('pe-w').textContent, ''); assert.equal(b.field('p.w').getAttribute('aria-invalid'), null);
+  b.typed('p.h', '181'); assert.equal(S.p.h, 181); b.typed('p.bf', '20'); assert.equal(S.p.bf, 20);
+  b.typed('p.bf', ''); assert.equal(S.p.bf, '', 'body fat is optional: empty clears it');
+  b.pf = 1; b.T.goSection('profile');
+});
+await t('(b6) Perfil unit switch converts finite values only and never writes NaN', () => {
+  const b = mk({ wt: { [iso(2)]: 80, [iso(1)]: 'abc' } }); b.S().p.w = 80;
+  b.change('p.wu', 'lb'); b.typed('p.wu', 'lb');
+  assert.ok(Math.abs(b.S().p.w - 176.4) < 0.11); assert.ok(Number.isFinite(b.S().wt[iso(2)])); assert.equal(b.S().wt[iso(1)], 'abc', 'junk is kept as it was');
+  const c = mk({}); c.S().p.w = ''; c.typed('p.wu', 'lb'); assert.equal(c.S().p.w, '');
+});
+await t('(b7) syncw skips invalid entries; a new valid entry then deleting it never lands on an absurd value', () => {
+  const b = mk({ wt: { [iso(3)]: 80, [iso(1)]: 700, [iso(0)]: 7 } });
+  b.T.syncw(); assert.equal(b.S().p.w, 80);
+  b.S().wt[iso(2)] = 81; b.T.syncw(); assert.equal(b.S().p.w, 81);
+  const c = mk({ wt: { [iso(1)]: 700 } }); c.S().p.w = 75; c.T.syncw(); assert.equal(c.S().p.w, 75, 'nothing valid: p.w untouched');
+  const d = mk({ wt: { [iso(3)]: 80, [iso(1)]: 79 } }); d.click({ a: 'wdel', d: iso(1) }); assert.equal(d.S().p.w, 80); assert.ok(!(iso(1) in d.S().wt));
+});
+
+/* ---------- (c) jump confirmation ---------- */
+await t('(c) over 5 kg from the previous entry asks first; Review keeps the data and returns to the field', () => {
+  const b = mk({ wt: { [iso(10)]: 77.8 } }); const before = snap(b), w0 = b.writes.forma1;
+  b.el('wv').value = '85'; b.el('wdt').value = today; b.click({ a: 'wt' });
+  assert.equal(b.el('wcf').hidden, false); assert.equal(snap(b), before); assert.equal(b.writes.forma1, w0);
+  assert.equal(b.el('wcft').textContent, 'Save 85 kg?');
+  assert.ok(/^That’s 7\.2 kg more than your last entry \(77\.8 kg on [A-Z][a-z]{2} \d{1,2}(, \d{4})?\)\.$/.test(b.el('wcfb').textContent), b.el('wcfb').textContent);
+  assert.equal(b.el('wcfyes').textContent, 'Save'); assert.equal(b.el('wcfx').textContent, 'Review');
+  assert.equal(b.T.hd, 1, 'history entry pushed'); assert.equal(b.el('wcft').focused, 1, 'focus moves into the dialog');
+  b.click({ a: 'wcfx' });
+  assert.equal(b.el('wcf').hidden, true); assert.equal(snap(b), before); assert.equal(b.el('wv').focused, 1);
+});
+await t('(c) Save in the dialog stores it, syncs the plan and closes', () => {
+  const b = mk({ wt: { [iso(10)]: 77.8 } });
+  b.el('wv').value = '85'; b.el('wdt').value = today; b.click({ a: 'wt' }); b.click({ a: 'wcfyes' });
+  assert.equal(b.S().wt[today], 85); assert.equal(b.S().p.w, 85); assert.equal(b.el('wcf').hidden, true); assert.equal(b.el('toast').textContent, 'Weight saved. Plan updated');
+});
+await t('(c) system Back and Escape on the dialog act as Review and save nothing', () => {
+  const b = mk({ wt: { [iso(10)]: 77.8 } }); const before = snap(b);
+  b.el('wv').value = '90'; b.el('wdt').value = today; b.click({ a: 'wt' }); assert.equal(b.el('wcf').hidden, false);
+  b.win.history.back(); assert.equal(b.el('wcf').hidden, true); assert.equal(snap(b), before);
+  b.click({ a: 'wt' }); assert.equal(b.el('wcf').hidden, false);
+  b.fire('keydown', b.el('wv'), { key: 'Escape' }); assert.equal(b.el('wcf').hidden, true); assert.equal(snap(b), before);
+});
+await t('(c) 5 kg or less, a first entry and a date with no earlier entry save without asking', () => {
+  const b = mk({ wt: { [iso(10)]: 80 } });
+  b.el('wv').value = '85'; b.el('wdt').value = today; b.click({ a: 'wt' }); assert.equal(b.el('wcf').hidden, true); assert.equal(b.S().wt[today], 85, 'exactly 5 kg is not a jump');
+  b.el('wv').value = '60'; b.el('wdt').value = iso(20); b.click({ a: 'wt' }); assert.equal(b.el('wcf').hidden, true); assert.equal(b.S().wt[iso(20)], 60, 'nothing before that date');
+  const c = mk({}); c.el('wv').value = '120'; c.el('wdt').value = today; c.click({ a: 'wt' }); assert.equal(c.el('wcf').hidden, true); assert.equal(c.S().wt[today], 120, 'first entry');
+});
+await t('(c) the comparison uses the entry before the new date, skips invalid ones and replaces a same-day entry silently', () => {
+  const b = mk({ wt: { [iso(10)]: 80, [iso(6)]: 700, [iso(2)]: 90 } });
+  const j = b.T.wJump(iso(5), 83); assert.equal(j, null, 'only the 80 kg entry precedes it');
+  const k = b.T.wJump(iso(5), 86.5); assert.ok(k && k.d == iso(10) && Math.abs(k.df - 6.5) < 1e-9);
+  const same = b.T.wJump(iso(2), 90.5); assert.ok(same && same.d == iso(10), 'the entry of the same day is not the reference: the one before it is');
+  assert.ok(b.T.wJump(today, 80), '10 kg lower than the latest valid one (90)');
+});
+await t('(c) pounds: the jump is measured in kg and shown in lb', () => {
+  const b = mk({ p: { sex: 'm', w: 170, wu: 'lb', h: 180, hu: 'cm', age: 30, act: 1.55, goal: 'cut', pct: -10, kcal: 0, mode: 'pct' }, wt: { [iso(4)]: 170 } });
+  b.el('wv').value = '172'; b.el('wdt').value = today; b.click({ a: 'wt' }); assert.equal(b.el('wcf').hidden, true, '2 lb is not a jump');
+  b.el('wv').value = '181'; b.click({ a: 'wt' }); assert.equal(b.el('wcf').hidden, true, '170 -> 181 lb is 5.0 kg, not a jump');
+  b.el('wv').value = '190'; b.click({ a: 'wt' }); assert.equal(b.el('wcf').hidden, false, 'the reference is the 170 lb entry of 4 days ago: 20 lb is 9.1 kg');
+  assert.equal(b.el('wcft').textContent, 'Save 190 lb?'); assert.ok(b.el('wcfb').textContent.includes('20 lb more than your last entry (170 lb on'), b.el('wcfb').textContent);
+  b.click({ a: 'wcfx' });
+  b.el('wv').value = '700'; b.click({ a: 'wt' }); assert.equal(b.el('wv-err').textContent, 'Between 66.1 and 661.4 lb');
+  b.el('wv').value = '66'; b.click({ a: 'wt' }); assert.equal(b.el('wv-err').textContent, 'Between 66.1 and 661.4 lb');
+});
+await t('(c) Perfil weight: valid change within 5 kg saves on typing; over 5 kg waits for change, then asks', () => {
+  const b = mk({ wt: { [iso(2)]: 80 } }); b.S().p.w = 80;
+  b.typed('p.w', '8'); assert.equal(b.S().p.w, 80, 'transient 8 is invalid'); b.typed('p.w', '83'); assert.equal(b.S().p.w, 83);
+  const w0 = b.writes.forma1;
+  b.typed('p.w', '9'); b.typed('p.w', '90'); assert.equal(b.S().p.w, 83, 'not stored on each key'); assert.equal(b.writes.forma1, w0); assert.equal(b.el('wcf').hidden, true);
+  b.change('p.w', '90'); assert.equal(b.el('wcf').hidden, false); assert.equal(b.S().p.w, 83); assert.equal(b.el('wcft').textContent, 'Save 90 kg?');
+  b.click({ a: 'wcfx' }); assert.equal(b.S().p.w, 83); assert.equal(b.field('p.w').focused, 1); assert.equal(b.field('p.w').value, '90', 'typed text stays for review');
+  b.change('p.w', '90'); b.click({ a: 'wcfyes' }); assert.equal(b.S().p.w, 90); assert.equal(b.el('wcf').hidden, true);
+  b.change('p.w', '700'); assert.equal(b.el('wcf').hidden, true);
+  const c = mk({}); c.typed('p.w', '150'); assert.equal(c.S().p.w, 150, 'no weigh-ins: no reference, no prompt');
+});
+
+/* ---------- Spanish and wording ---------- */
+await t('(c) Spanish dialog text, decimal comma and short date; ts() leaves it untouched', () => {
+  const b = mk({ wt: { [iso(10)]: 77.8 } }, 'es');
+  assert.equal(b.T.bodyMsg('w', 'kg'), 'Entre 30 y 300 kg');
+  b.el('wv').value = '85'; b.el('wdt').value = today; b.click({ a: 'wt' });
+  assert.equal(b.el('wcft').textContent, '¿Guardar 85 kg?');
+  assert.ok(/^Es 7,2 kg más que tu último registro \(77,8 kg el \d{1,2} [a-z]{3}\.?( \d{4})?\)\.$/.test(b.el('wcfb').textContent), b.el('wcfb').textContent);
+  assert.equal(b.el('wcfyes').textContent, 'Guardar'); assert.equal(b.el('wcfx').textContent, 'Revisar');
+  for (const k of ['wcft', 'wcfb']) assert.equal(b.T.ts(b.el(k).textContent), b.el(k).textContent, k + ' is not re-translated');
+  b.click({ a: 'wcfx' });
+  b.el('wv').value = '700'; b.click({ a: 'wt' }); assert.equal(b.el('wv-err').textContent, 'Entre 30 y 300 kg');
+  b.msType('waist', '0'); b.fire('change', b.msIn.waist); assert.equal(b.el('me-waist').textContent, 'Entre 40 y 200 cm');
+  assert.equal(b.T.dayLbl('2025-12-03'), '3 dic 2025');
+  const e = mk({}); assert.equal(e.T.dayLbl('2025-12-03'), 'Dec 3, 2025'); assert.equal(e.T.dayLbl(today).includes(','), false);
+});
+await t('(c) a drop says less, in English and Spanish', () => {
+  const x = mk({}).T.wcfText(70, 'kg', { df: -6, v: 76, d: '2020-01-05' }); assert.ok(x.b.includes('6 kg less than') && x.b.includes('76 kg on Jan 5, 2020'), x.b);
+  const y = mk({}, 'es').T.wcfText(70, 'kg', { df: -6, v: 76, d: '2020-01-05' }); assert.ok(y.b.includes('6 kg menos que') && y.b.includes('el 5 ene 2020'), y.b);
+});
+
+/* ---------- (d) measures ---------- */
+await t('(d) Save measurements rejects 0, negatives and absurd values per zone, saves nothing and shows the error next to the field', () => {
+  const R = { chest: [50, 200], ra: [15, 70], la: [15, 70], waist: [40, 200], hips: [50, 200], rt: [25, 110], lt: [25, 110], calf: [20, 70] };
+  const b = mk({ ms: { [iso(40)]: { waist: 90 } } });
+  for (const k of b.MK) for (const v of ['0', '-4', '5000', 'abc', '1e9']) {
+    const before = snap(b), w0 = b.writes.forma1;
+    for (const z of b.MK) b.msIn[z].value = '';
+    b.msIn[k].value = v; b.el('mdt').value = today; b.click({ a: 'ms' });
+    assert.equal(snap(b), before, k + ' ' + v); assert.equal(b.writes.forma1, w0, 'not saved');
+    assert.equal(b.el('me-' + k).textContent, `Between ${R[k][0]} and ${R[k][1]} cm`, k + ' ' + v);
+    assert.equal(b.msIn[k].getAttribute('aria-invalid'), 'true'); assert.ok(b.msIn[k].focused >= 1, 'focus goes to the bad field');
+  }
+  const c = mk({});
+  for (const z of c.MK) c.msIn[z].value = ''; c.msIn.chest.value = '100'; c.msIn.waist.value = '0'; c.el('mdt').value = today; c.click({ a: 'ms' });
+  assert.equal(JSON.stringify(c.S().ms), '{}', 'one bad zone blocks the whole save'); assert.equal(c.el('me-chest').textContent, ''); assert.ok(c.el('me-waist').textContent);
+  c.msIn.waist.value = '85'; c.click({ a: 'ms' });
+  assert.equal(JSON.stringify(c.S().ms[today]), JSON.stringify({ chest: 100, waist: 85 })); assert.equal(c.el('me-waist').textContent, '');
+  for (const z of c.MK) c.msIn[z].value = ''; c.click({ a: 'ms' }); assert.equal(c.el('toast').textContent, 'Enter at least one measurement');
+});
+await t('(d) live: a shown error clears when the value becomes valid; blur validates; legacy bad values stay stored but out of table and chart', () => {
+  const b = mk({ ms: { [iso(30)]: { waist: 90, chest: 3 }, [iso(10)]: { waist: 88 }, [iso(1)]: { waist: 999, chest: 100 } } });
+  b.msType('waist', '0'); b.fire('change', b.msIn.waist); assert.ok(b.el('me-waist').textContent);
+  b.msType('waist', '85'); assert.equal(b.el('me-waist').textContent, ''); assert.equal(b.msIn.waist.getAttribute('aria-invalid'), null);
+  assert.ok(b.S().ms[iso(1)].waist == 999 && b.S().ms[iso(30)].chest == 3, 'nothing deleted');
+  const v = b.T.bodyView(); assert.ok(!v.includes('<td>999</td>') && v.includes('<td>100</td>'), 'latest table skips an invalid value');
+  const ch = b.T.mchart('waist'); assert.ok(!ch.includes('999'), 'chart ignores it');
+  assert.ok(b.T.bodyView().includes('id="me-waist" role="alert"') && b.T.bodyView().includes('aria-describedby="me-waist"'));
+});
+
+/* ---------- (h) import ---------- */
+await t('(h) backup import keeps every entry, never feeds the plan or the chart with out-of-range weights', async () => {
+  const backup = prof({ foods: [], p: { sex: 'm', w: 700, wu: 'kg', h: 180, hu: 'cm', age: 30, act: 1.55, goal: 'cut', pct: -10, kcal: 0, mode: 'pct', name: 'Ana' }, wt: { [iso(9)]: 81, [iso(5)]: 79, [iso(2)]: 7, [iso(1)]: 700 } });
+  const b = mk({});
+  b.fire('change', { id: 'imp', files: [{ text: () => Promise.resolve(JSON.stringify(backup)) }] }); await b.flush(); await b.flush();
+  const out = JSON.parse(b.store.forma1);
+  assert.deepEqual(out.wt, backup.wt, 'every weigh-in is kept');
+  assert.equal(out.p.w, 79, 'the plan weight is the newest valid entry'); assert.equal(out.p.wBad, 700, 'the original value is kept');
+  const c = boot(out); assert.deepEqual(c.errs, []); c.T.go('tracking');
+  assert.equal(c.T.calc().kg, 79); assert.equal(JSON.stringify(c.S().wt), JSON.stringify(backup.wt));
+  const v = c.T.weightView(); assert.ok(v.includes('2 weigh-ins are outside 30 to 300 kg. They are kept, but not used for your plan or the chart.'), 'notice');
+  assert.equal(c.T.spark(Object.keys(c.S().wt).sort()).includes('NaN'), false);
+  const t0 = c.T.spark(Object.keys(c.S().wt).sort()); assert.ok(t0 === '' || !/\b700\b/.test(t0), 'chart has no 700');
+  const d = { ...backup, p: { ...backup.p, w: 700 }, wt: { [iso(1)]: 700 } };
+  assert.equal(b.T.impFix(d).p.w, '', 'nothing valid: blank, original kept'); assert.equal(d.p.wBad, 700); assert.equal(d.wt[iso(1)], 700);
+  const e = { p: { w: 80, wu: 'kg' }, wt: { a: 1 } }; assert.equal(b.T.impFix(e).p.w, 80, 'a valid profile weight is never touched'); assert.ok(!('wBad' in e.p));
+  assert.ok(/impFix\(o\);localStorage\.setItem\(K,JSON\.stringify\(fsMigrate\(modsMigrate\(o\)\)\)\)/.test(js));
+  const f = { p: { w: 700, wu: 'lb' } }; assert.equal(b.T.impFix(f).p.w, '', '700 lb is out of range'); const g = { p: { w: 400, wu: 'lb' } }; assert.equal(b.T.impFix(g).p.w, 400, '400 lb is valid');
+});
+await t('(h) chart, weekly average and weekly summary read only valid weights', () => {
+  const b = mk({ wt: { [iso(9)]: 81, [iso(5)]: 79, [iso(1)]: 700 } });
+  const v = b.T.weightView(); assert.ok(!/<b>700<\/b><span|Week of[^<]*<\/span><span><b>7[0-9]{2}/.test(v.split('Weekly average')[1] || ''), 'no 700 in the weekly average');
+  assert.ok(v.includes('<b>700</b>'), 'the entry itself stays listed so it can be edited or deleted');
+  assert.ok(/const w=days\.filter\(d=>S\.wt\[d\]&&wValid\(S\.wt\[d\],S\.p\.wu\)\.ok\)/.test(js));
+  assert.ok(/const spark=ks=>\{ks=ks\.filter\(k=>wValid\(S\.wt\[k\],S\.p\.wu\)\.ok\)/.test(js));
+});
+
+/* ---------- (i) source hygiene ---------- */
+await t('(i) new strings: no emoji, no em dash, no exclamation; dialog markup and 44px buttons', () => {
+  const dlg = html.slice(html.indexOf('id="wcf"'), html.indexOf('id="rsdl"'));
+  assert.ok(/role="dialog" aria-modal="true" aria-labelledby="wcft"/.test(dlg) && dlg.includes('data-a="wcfyes"') && dlg.includes('data-a="wcfx"'));
+  assert.ok(/flex-direction:column/.test(dlg) && !/class="btn s/.test(dlg), 'stacked full buttons (.btn has a 44px floor)');
+  const mine = [dlg, js.slice(js.indexOf('function numIn('), js.indexOf('function bodyLive(')), js.slice(js.indexOf('function wPrev('), js.indexOf('function chk(')), js.slice(js.indexOf('weightView(){'), js.indexOf('bodyView(){'))].join('\n');
+  assert.ok(!/\p{Extended_Pictographic}/u.test(mine.replace(/[\u25B2\u25BC]/g, '')), 'no emoji');
+  assert.ok(!/\u2014/.test(mine), 'no em dash');
+  assert.ok(!/!['"`]|!<|!\)\./.test(mine.replace(/!==|!=|![a-zA-Z(\[.$]/g, '')), 'no exclamation in copy');
+  assert.ok(/\.btn\{[^}]*min-height:44px/.test(html.replace(/\n/g, '')) || /\.btn[^{]*\{[^}]*min-height:44px/.test(html.replace(/\n/g, '')), '.btn keeps its 44px floor');
+  assert.ok(/\.note\.err:empty,\.ob \.note\.err:empty\{[^}]*min-height:0/.test(html), 'empty error paragraphs take no space');
+});
+await t('(i) every new visible English string has its Spanish form or is built per language', () => {
+  const es = mk({}, 'es');
+  assert.equal(es.T.wValid('x', 'lb').err, 'Between 66.1 and 661.4 lb'.replace('Between', 'Entre').replace(' and ', ' y '));
+  assert.equal(es.T.bfValid('').err, 'Entre 3 y 60 %'); assert.equal(es.T.msValid('chest', 0).err, 'Entre 50 y 200 cm');
+  const nb = mk({ wt: { [iso(1)]: 700 } }, 'es').T.weightView();
+  assert.ok(nb.includes('1 registro está fuera de 30 a 300 kg. Se conserva, pero no se usa en tu plan ni en la gráfica.'), 'notice in Spanish');
+  for (const s of ['Entre 30 y 300 kg', '¿Guardar 85 kg?', 'Revisar']) assert.equal(es.T.ts(s), s);
+});
+
+/* ---------- real boot of several sessions ---------- */
+await t('boot: sessions with no data, kg and lb histories, measures, in en and es; open Tracking and go Back with popstate', () => {
+  const sessions = [{}, { wt: hist }, { p: { sex: 'f', w: 150, wu: 'lb', h: 65, hu: 'in', age: 40, act: 1.375, goal: 'maint', pct: 0, kcal: 0, mode: 'pct' }, wt: { [iso(8)]: 152, [iso(1)]: 150 } }, { ms: { [iso(30)]: { waist: 90, chest: 100 }, [iso(2)]: { waist: 88 } }, wt: hist }, { wt: { [iso(1)]: 700 }, ms: { [iso(1)]: { waist: 0 } } }];
+  for (const lang of ['en', 'es']) for (const s of sessions) {
+    const b = boot(prof(s), lang); assert.deepEqual(b.errs, [], 'boot ' + lang);
+    b.T.go('tracking'); assert.ok(b.T.main.includes('id="wv"'));
+    b.el('wv').value = '75'; b.el('wdt').value = today; b.click({ a: 'wt' });
+    b.el('wv').value = '900'; b.click({ a: 'wt' });
+    b.el('wv').value = '140'; b.click({ a: 'wt' }); if (!b.el('wcf').hidden) { b.win.history.back(); assert.equal(b.el('wcf').hidden, true) }
+    b.T.bodyView(); b.msType('waist', '86'); b.el('mdt').value = today; b.click({ a: 'ms' });
+    b.msIn.waist.value = '-1'; b.click({ a: 'ms' });
+    b.T.goSection('profile'); b.T.render(); b.T.go('tracking'); b.win.history.back(); b.win.history.back();
+  }
+});
+console.log('PASS tracking (' + n + ' tests)');
