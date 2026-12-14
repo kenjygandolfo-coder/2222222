@@ -25,7 +25,9 @@ const ctx = { steps: 0, stepMin: 8000, mdue: false, pay: [] };
 
 /* morning window */
 assert.deepEqual(keys(remRows(base, T, hm(8), ctx)), ['w', 's']);
-assert.deepEqual(keys(remRows(base, T, hm(11), ctx)), []);
+/* weigh-in and sleep stay pending all day until done */
+assert.deepEqual(keys(remRows(base, T, hm(11), ctx)), ['w', 's']);
+assert.deepEqual(keys(remRows({ ...base, rem: { ...base.rem, c: 1 } }, T, hm(15), ctx)), ['w', 's', 'c']);
 assert.deepEqual(keys(remRows({ ...base, wt: { [T]: 70 } }, T, hm(8), ctx)), ['s']);
 assert.deepEqual(keys(remRows({ ...base, slp: { [T]: 7 } }, T, hm(8), ctx)), ['w']);
 assert.deepEqual(keys(remRows({ ...base, rem: { ...base.rem, morningEnd: '13:00' } }, T, hm(12), ctx)), ['w', 's']);
@@ -39,29 +41,29 @@ assert.deepEqual(keys(remRows({ ...base, rem: { c: 1, w: 0, s: 0 }, cre: { [T]: 
 assert.deepEqual(keys(remRows({ ...base, rem: { c: 1, w: 0, s: 0, creFrom: '20:00' } }, T, hm(15), ctx)), []);
 
 /* steps off by default, on shows until goal */
-assert.deepEqual(keys(remRows({ ...base, rem: {} }, T, hm(15), ctx)), []);
+assert.deepEqual(keys(remRows({ ...base, rem: { w: 0, s: 0 } }, T, hm(15), ctx)), []);
 assert.deepEqual(keys(remRows({ ...base, rem: { st: 1, w: 0, s: 0 } }, T, hm(15), ctx)), ['st']);
 assert.deepEqual(keys(remRows({ ...base, rem: { st: 1, w: 0, s: 0 } }, T, hm(15), { ...ctx, steps: 8000 })), []);
 
 /* measurements: never the first day */
 const mc = { ...ctx, mdue: true };
-assert.deepEqual(keys(remRows(base, T, hm(15), mc)), ['m']);
-assert.deepEqual(keys(remRows({ ...base, firstDay: T }, T, hm(15), mc)), []);
-assert.deepEqual(keys(remRows({ ...base, firstDay: Y }, T, hm(15), mc)), ['m']);
+assert.deepEqual(keys(remRows({ ...base, rem: { ...base.rem, w: 0, s: 0 } }, T, hm(15), mc)), ['m']);
+assert.deepEqual(keys(remRows({ ...base, rem: { ...base.rem, w: 0, s: 0 }, firstDay: T }, T, hm(15), mc)), []);
+assert.deepEqual(keys(remRows({ ...base, rem: { ...base.rem, w: 0, s: 0 }, firstDay: Y }, T, hm(15), mc)), ['m']);
 
 /* payments carry date and amount */
 const pc = { ...ctx, pay: [{ id: 3, date: '2026-11-22', name: 'Visa', dlb: 'Sun, 22 Nov', amt: '$120.00' }] };
-const pr = remRows(base, T, hm(15), pc);
+const pr = remRows({ ...base, rem: { ...base.rem, w: 0, s: 0 } }, T, hm(15), pc);
 assert.equal(pr.length, 1);
 assert.equal(pr[0].g, 'p');
 assert.ok(pr[0].detail.includes('Sun, 22 Nov') && pr[0].detail.includes('$120.00'));
-assert.deepEqual(keys(remRows({ ...base, rem: { ...base.rem, p: 0 } }, T, hm(15), pc)), []);
+assert.deepEqual(keys(remRows({ ...base, rem: { ...base.rem, p: 0, w: 0, s: 0 } }, T, hm(15), pc)), []);
 
 /* Not today hides a row for that day only */
 const hid = { ...base, _tod: { [T]: { w: true } } };
 assert.deepEqual(keys(remRows(hid, T, hm(8), ctx)), ['s']);
 assert.deepEqual(keys(remRows({ ...hid, _tod: { [Y]: { w: true } } }, T, hm(8), ctx)), ['w', 's']);
-assert.deepEqual(keys(remRows({ ...base, _tod: { [T]: { [pr[0].k]: true } } }, T, hm(15), pc)), []);
+assert.deepEqual(keys(remRows({ ...base, rem: { ...base.rem, w: 0, s: 0 }, _tod: { [T]: { [pr[0].k]: true } } }, T, hm(15), pc)), []);
 
 /* migration */
 const fresh = remMigrate({}, T);

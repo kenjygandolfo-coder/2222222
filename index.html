@@ -1325,7 +1325,7 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.className='on';clearTimeou
 /* ===== Build info: triple tap or long press on the Forma logo shows the last update time =====
    UPDATE BUILD_TS AND BUILD_VER ON EVERY CHANGE, together with the CACHE name in sw.js
    (BUILD_VER must equal sw.js CACHE). BUILD_TS is an ISO-8601 UTC string. */
-const BUILD_TS='2026-12-14T16:20:52Z',BUILD_VER='forma-v164';
+const BUILD_TS='2026-12-14T17:30:00Z',BUILD_VER='forma-v165';
 const buildMsg=(ts,ver,lang,lastMod)=>{const d=new Date(lastMod||ts),ok=!isNaN(d.getTime()),s=ok?d.toLocaleString(lang=='es'?'es':'en-US',{dateStyle:'medium',timeStyle:'short'}):String(ts);return(lang=='es'?'Última actualización: ':'Last updated: ')+s+' ('+ver+')'};
 function buildInfo(){const lg=typeof LANG!='undefined'?LANG:'en',show=lm=>toast(buildMsg(BUILD_TS,BUILD_VER,lg,lm));let done=0;const fin=lm=>{if(!done){done=1;show(lm)}};setTimeout(()=>fin(''),1500);try{fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>fin(r.ok?r.headers.get('Last-Modified'):'')).catch(()=>fin(''))}catch(e){fin('')}}
 (function(){const h=document.querySelector('header h1 .brand');if(!h)return;h.style.cssText+=';user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer';
@@ -1691,8 +1691,8 @@ function supToggle(s,d,id){supMigrate(s);if(!s.sup.items.some(x=>x.id==id))retur
 function supSave(s,id,name,dose,emoji){supMigrate(s);name=String(name||'').trim().slice(0,40);if(!name)return null;dose=String(dose||'').trim().slice(0,30);emoji=String(emoji||'').trim().slice(0,4);const u=s.sup;let it=id!=null&&id!=='new'?u.items.find(x=>x.id==id):null;if(it){it.name=name;it.dose=dose;it.emoji=emoji}else{it={id:u.nid++,name,dose,emoji};u.items.push(it)}return it}
 function supDel(s,id){supMigrate(s);const u=s.sup,n=u.items.length;u.items=u.items.filter(x=>x.id!=id);for(const d of Object.keys(u.log)){delete u.log[d][id];if(!Object.keys(u.log[d]).length)delete u.log[d]}return u.items.length<n}
 function remRows(s,t,nowMin,ctx){ctx=ctx||{};const c=remCfg(s),td=s&&s._tod&&s._tod[t]||{},rows=[],me=remMin(c.morningEnd,660),cf=remMin(c.creFrom,480),ok=k=>!td[k],hon=modOn('health',s),fon=modOn('finance',s);
-if(hon&&c.w&&nowMin<me&&!(s.wt&&s.wt[t])&&ok('w'))rows.push({k:'w',g:'w',ic:'scale',lb:'Daily weigh-in'});
-if(hon&&c.s&&todayVis(s,'sleep')&&nowMin<me&&!(s.slp&&s.slp[t])&&ok('s'))rows.push({k:'s',g:'s',ic:'sleep',lb:'Sleep log'});
+if(hon&&c.w&&!(s.wt&&s.wt[t])&&ok('w'))rows.push({k:'w',g:'w',ic:'scale',lb:'Daily weigh-in'});
+if(hon&&c.s&&todayVis(s,'sleep')&&!(s.slp&&s.slp[t])&&ok('s'))rows.push({k:'s',g:'s',ic:'sleep',lb:'Sleep log'});
 if(hon&&c.c&&todayVis(s,'creatine')&&nowMin>=cf&&!(s.cre&&s.cre[t])&&ok('c'))rows.push({k:'c',g:'c',ic:'creatine',lb:'Creatine'});
 if(hon&&c.st&&todayVis(s,'steps')&&!((+ctx.steps||0)>=(+ctx.stepMin||8000))&&ok('st'))rows.push({k:'st',g:'st',ic:'steps',lb:'Log steps'});
 if(hon&&c.m&&ctx.mdue&&t!==s.firstDay&&ok('m'))rows.push({k:'m',g:'m',ic:'ruler',lb:'Monthly measurements'});

@@ -68,7 +68,7 @@ assert.equal(supSave(t, 'new', 'Zinc').id, 3);
 assert.equal(supSummary({ sup: { items: [] } }, 'x').all, false);
 
 // hidden cards produce no pending rows; data stays
-const base = { rem: { s: 1, c: 1, st: 1, w: 0, m: 0, p: 0 }, firstDay: '2020-01-01', cre: {}, stp: { '2026-12-14': 100 } };
+const base = { rem: { s: 0, c: 1, st: 1, w: 0, m: 0, p: 0 }, firstDay: '2020-01-01', cre: {}, stp: { '2026-12-14': 100 } };
 const ctx = { steps: 100, stepMin: 8000 };
 const keys = x => remRows(x, '2026-12-14', 12 * 60, ctx).map(r => r.k).sort().join(',');
 assert.equal(keys(base), 'c,st');
@@ -79,5 +79,5 @@ assert.equal(keys(hid), '');
 assert.equal(hid.stp['2026-12-14'], 100);
 const early = remRows({ ...base, tv: { sleep: false } }, '2026-12-14', 8 * 60, ctx).map(r => r.k);
 assert.equal(early.includes('s'), false);
-assert.equal(remRows(base, '2026-12-14', 8 * 60, ctx).some(r => r.k == 's'), true);
+assert.equal(remRows({ ...base, rem: { ...base.rem, s: 1 } }, '2026-12-14', 8 * 60, ctx).some(r => r.k == 's'), true);
 console.log('PASS customize-today');
