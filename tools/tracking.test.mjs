@@ -433,7 +433,7 @@ await t('(e) last value is the newest valid entry in the user unit with a readab
   const lb = mk({ p: { sex: 'm', w: 176, wu: 'lb', h: 70, hu: 'in', age: 30, act: 1.55, goal: 'cut', pct: -10, kcal: 0, mode: 'pct' }, wt: { [iso(2)]: 180, [iso(1)]: 700 } }).T.weightView();
   assert.ok(lb.includes('<span class="big">180</span><span class="mut">lb</span>'), 'lb user, 700 lb is out of range and never the last value');
   const none = mk({}).T.weightView(); assert.ok(!none.includes('class="big"') && none.includes('No weigh-ins yet'));
-  assert.ok(/\.big\{[^}]*\}/.test(html) && /\.big,\.stats b[^{]*\{font-variant-numeric:tabular-nums\}/.test(html), 'tabular numbers on .big');
+  assert.ok(/\.big\{[^}]*\}/.test(html) && /\.big,\.stats b[^{]*\{font-variant-numeric:lining-nums tabular-nums\}/.test(html), 'tabular numbers on .big');
 });
 await t('(e) weekly change = average of the last 7 days minus the average of the 7 days before, signed with the unit', () => {
   const b = mk({ wt: { ...wk4 } });
