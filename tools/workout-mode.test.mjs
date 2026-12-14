@@ -44,12 +44,13 @@ function boot(state, lang) {
   const main = { innerHTML: '', classList: cl, style: {}, offsetHeight: 0, querySelector: () => null, querySelectorAll: () => [], dataset: {} };
   const gout = { innerHTML: '', classList: cl, style: {}, querySelector: () => null, querySelectorAll: () => [], dataset: {} };
   const wmroot = { innerHTML: '', classList: cl, style: {}, querySelector: () => null, querySelectorAll: () => [], dataset: {} };
+  const restroot = { innerHTML: '', classList: cl, style: {}, querySelector: () => null, querySelectorAll: () => [], dataset: {}, setAttribute() {}, removeAttribute() {} };
   const glgroot = { innerHTML: '', classList: cl, style: {}, querySelector: () => null, querySelectorAll: () => [], dataset: {} };
   const doc = new Proxy({
     documentElement: { dataset: {}, classList: cl, style: {}, lang: 'en' },
     body: stub,
     addEventListener(e, f) { (listeners[e] = listeners[e] || []).push(f) },
-    getElementById: id => id == 'main' ? main : id == 'glgroot' ? glgroot : id == 'wmroot' ? wmroot : null,
+    getElementById: id => id == 'main' ? main : id == 'glgroot' ? glgroot : id == 'wmroot' ? wmroot : id == 'restroot' ? restroot : null,
     querySelector: s => s.endsWith('#logroot .glgm,#wmroot .glgm') ? (wmroot.innerHTML ? { closest: () => null, querySelector: () => ({ click: () => click('wmx') }) } : null) : s == '#gout' ? (main.innerHTML.includes('id="gout"') ? gout : null) : s == '#main' ? main : s == 'header h1 .brand' ? null : stub,
     querySelectorAll: () => [],
     createElement: () => stub,
@@ -72,7 +73,7 @@ function boot(state, lang) {
   };
   const ctx = vm.createContext(Object.assign({ document: doc, window: win, console, Date: CLK, Math, JSON, Intl, Promise, URL, Blob: function () {}, MutationObserver: function () { this.observe = () => {} }, IntersectionObserver: function () { this.observe = () => {} }, Notification: undefined, fetch: () => Promise.resolve({}), alert() {}, confirm: () => true, prompt: () => '', screen: {}, getComputedStyle: () => ({ getPropertyValue: () => '' }), CSS: { supports: () => false }, performance: { now: () => 0 }, structuredClone }, win));
   ctx.self = ctx;
-  const probe = '\n;globalThis.__t={wmTips,wmBuild,wmSeq,wmEstSec,wmActive,wmOpen,wmItem,get wmUi(){return wmUi},wmHtml,gPlan,gSnapDay,gday,save,gdl,galert,gLogRir,S:()=>S,goSection,go,render,navCur,get gSub(){return gSub},get glg(){return glg},get hd(){return hd},setLang:l=>{LANG=l;applyLang()},get LANG(){return LANG},ts,D,DK,R,gMuscleCard,gMuscleWeek,gvPlanItems,gview,gHomeToday,gHomeHtml,gsetup,gequipCard,gwcal,gprCard,grecCard,gcharts,galhtml,glgHtmlGet:()=>glgHtml,get glgX(){return glgX},get gdr(){return gdr},gDraftGet,get glgKey(){return glgKey},get main(){return document.getElementById("main").innerHTML},get gout(){return document.querySelector("#gout").innerHTML},hist:()=>history,get RT(){return RT},rtLeft,wmSet,wmEntry,gPRNew,gFreeze,get wm(){return document.getElementById("wmroot").innerHTML}};';
+  const probe = '\n;globalThis.__t={wmTips,wmBuild,wmSeq,wmEstSec,wmActive,wmOpen,wmItem,get wmUi(){return wmUi},wmHtml,gPlan,gSnapDay,gday,save,gdl,galert,gLogRir,S:()=>S,goSection,go,render,navCur,get gSub(){return gSub},get glg(){return glg},get hd(){return hd},setLang:l=>{LANG=l;applyLang()},get LANG(){return LANG},ts,D,DK,R,gMuscleCard,gMuscleWeek,gvPlanItems,gview,gHomeToday,gHomeHtml,gsetup,gequipCard,gwcal,gprCard,grecCard,gcharts,galhtml,glgHtmlGet:()=>glgHtml,get glgX(){return glgX},get gdr(){return gdr},gDraftGet,get glgKey(){return glgKey},get main(){return document.getElementById("main").innerHTML},get gout(){return document.querySelector("#gout").innerHTML},hist:()=>history,get RT(){return RT},get rtOpen(){return rtOpen},rtLeft,wmSet,wmEntry,gPRNew,gFreeze,get wm(){return document.getElementById("wmroot").innerHTML}};';
   try { vm.runInContext(js + probe, ctx, { filename: 'index.html' }) } catch (e) { errs.push(e) }
   try { ctx.__t.go('gym') } catch (e) { errs.push(e) }
   const click = (a, o = {}) => {
@@ -683,6 +684,29 @@ t('test 8: technique hints in en and es, own text, no emoji, no em dash, no img,
   const h = c.T.wm; assert.ok(h.includes('class="wmanim"') && !/<img/.test(h));
   const q = c.T.wmHtml(); assert.ok(q.includes('<ul class="wmh">') && q.includes('Brace your core'));
   const e = two(null, 'es'); e.T.setLang('es'); e.T.S().gym.wm.q[0].n = 'Barbell back squat'; assert.ok(e.T.wmHtml().includes('wmh') && !/<img/.test(e.T.wmHtml()));
+});
+
+t('review: Discard during a running mode rest stops the shared timer', () => {
+  const b = two(); b.click('wmgo'); ['wmdone', 'wmdone', 'wmdone'].forEach(a => b.click(a)); b.click('wmcont'); b.click('wmdone');
+  assert.ok(b.T.RT && b.T.RT.ctx.wm); b.click('wmx'); b.click('wmleave'); b.click('wmdisc'); b.click('cfmyes');
+  assert.ok(!b.T.S().gym.wm); assert.ok(!b.T.RT, 'timer stopped'); assert.ok(!b.T.S().gym.rest.act, 'rest record cleared');
+});
+t('review: finish early marks unreached exercises as skipped, so the Gym home does not offer resume', () => {
+  const b = two(); b.click('wmgo'); ['wmdone', 'wmdone', 'wmdone'].forEach(a => b.click(a)); b.click('wmcont'); b.click('wmdone');
+  b.click('wmbar'); b.click('wmfin'); b.click('wmfinyes'); b.click('wmsave');
+  const e = Object.values(b.T.S().gym.wl).find(x => x.d == TD && x.t == plan0[IDX][1]);
+  const others = e.sn.items.map(x => x.n).filter(x => x != nm0); assert.ok(others.length > 0);
+  for (const o of others) assert.ok(e.skip && e.skip[o], 'skipped: ' + o);
+  assert.equal(b.T.gHomeToday().k, 'done', 'no resume prompt');
+});
+t('review: the +/- steppers never touch plan, ch, eq, prog or mx', () => {
+  const b = two(), before = frozen(b.T.S()); b.click('wmgo');
+  for (const [f, m, k, d] of [['work', '0', 'w', '1'], ['work', '0', 'w', '-1'], ['work', '0', 'r', '1'], ['warm', '0', 'w', '1'], ['work', '0', 'rir', '1']]) b.click('wmstep', { f, m, k, d });
+  assert.equal(frozen(b.T.S()), before); assert.equal(b.errs.length, 0);
+});
+t('review: reopening in the middle of a rest shows the rest timer', () => {
+  const b = two(); b.click('wmgo'); ['wmdone', 'wmdone', 'wmdone'].forEach(a => b.click(a)); b.click('wmcont'); b.click('wmdone'); adv(b, 10);
+  const r = boot(JSON.parse(b.store.forma1)); assert.ok(r.T.RT && !r.T.rtOpen); r.click('wmresume'); assert.ok(r.T.rtOpen, 'timer view is open');
 });
 
 console.log('workout-mode ok (' + n + ' tests)');
