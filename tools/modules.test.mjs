@@ -36,8 +36,8 @@ assert.deepEqual(M.modsMigrate({ log: { '2026-01-01': [1] } }).mods, all);
 assert.deepEqual(M.modsMigrate({ fin: { tx: [{}] } }).mods, all);
 assert.deepEqual(M.modsMigrate({ tasks: [{}] }).mods, all);
 assert.equal(M.modsMigrate({ log: {} }).mods, undefined);
-assert.ok(/localStorage\.setItem\(K,JSON\.stringify\(modsMigrate\(o\)\)\)/.test(src), 'import validates S.mods');
-assert.ok(/supMigrate\(S\);modsMigrate\(S\);/.test(src), 'load migrates S.mods');
+assert.ok(/localStorage\.setItem\(K,JSON\.stringify\(fsMigrate\(modsMigrate\(o\)\)\)\)/.test(src), 'import validates S.mods');
+assert.ok(/supMigrate\(S\);modsMigrate\(S\);fsMigrate\(S\);/.test(src), 'load migrates S.mods');
 
 /* (b) the last active module cannot be turned off, off keeps the rest */
 let r = M.modsToggle(all, 'finance');

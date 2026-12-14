@@ -1,5 +1,5 @@
 /* Dev-only test (forma-v151): the compact Today screen. Pulls the REAL today() and its helpers out of index.html and renders them with stubs.
-   Order: date > compact summary > Log meal button > tiles > Today's meals row > Finish day row. The meal form lives in the #logroot bottom sheet.
+   Order: date > getting started card > pending > compact summary > Log meal button > tiles > Today's meals row > Finish day row. The meal form lives in the #logroot bottom sheet.
    Run: node tools/today-compact.test.mjs */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -35,7 +35,7 @@ function render(S, o = {}) {
     today: () => '2026-12-20', fmt: x => x.toISOString().slice(0, 10), l7: () => [],
     dayGoal: () => ({ k: 2000, p: 150, c: 200, f: 60, on: !!o.adj, adj: o.adj || 0, rem: 3, carry: o.carry || 0, left: 0, cap: false }),
     tot: d => ({ k: 800, p: 40, c: 90, f: 20 }),
-    galmini: () => '', todoPendCard: () => '<div class="card pend"></div>',
+    galmini: () => '', fsCard: () => '<div class="card fs"></div>', todoPendCard: () => '<div class="card pend"></div>',
     finOn: () => !!o.closed, wkfin: () => '<div class="bt-wk" data-fin="1"></div>',
     wgoal: () => ({ goal: 2000 }), wgs: () => 250,
   };
@@ -47,9 +47,9 @@ const base = () => ({ p: { goal: 'cut' }, log: { '2026-12-20': [{ i: 1, q: 100 }
 const pos = (h, s) => { const i = h.indexOf(s); assert.ok(i >= 0, 'missing in Today: ' + s); return i; };
 const tilesOf = h => (h.match(/<div class="card (?:tlast )?tdt[^"]*"/g) || []);
 
-t('(a) block order: date, compact summary, Log meal button, tiles, meals row, finish row', () => {
+t('(a) block order: date, getting started, pending, compact summary, Log meal button, tiles, meals row, finish row', () => {
   const h = render(base());
-  const o = ['class="dbg"', 'class="card pend"', 'class="card hero bt-hero tdc"', 'data-a="logo"', 'class="tdg"', 'data-a="lgmo"', 'data-more="tdfin"'].map(s => pos(h, s));
+  const o = ['class="dbg"', 'class="card fs"', 'class="card pend"', 'class="card hero bt-hero tdc"', 'data-a="logo"', 'class="tdg"', 'data-a="lgmo"', 'data-more="tdfin"'].map(s => pos(h, s));
   assert.deepEqual(o, [...o].sort((a, b) => a - b), 'order');
   assert.ok(pos(h, 'class="ring"') < pos(h, 'class="tdmac"'), 'ring left, macros right');
   assert.ok(h.includes("meter('Protein'") || (h.includes('Protein') && h.includes('Carbs') && h.includes('Fat')), 'three macros');
