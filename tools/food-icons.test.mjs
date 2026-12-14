@@ -57,7 +57,7 @@ assert.ok((parts.supCard.match(/ic\('plus'\)/g) || []).length == 2, 'both supple
 assert.ok(parts.foods.includes('data-t="today"'), 'back button keeps data-t');
 
 /* minicut and not-for-everyone notes are warning notes */
-assert.ok(parts.res.includes('<p class="note warn"') && parts.planCard.includes('<p class="note warn"'), 'minicut notes are .note.warn');
+assert.ok(parts.res.includes('<p class="note warn"') && parts.planCard.includes('<div class="note warn"'), 'minicut notes are .note.warn (the Profile one keeps its first line visible and moves the rest to Learn more since forma-v149)');
 
 /* meter: over state is text colour plus the cap, no triangle */
 assert.ok(parts.meter.includes("ov?' ov':''") && !parts.meter.includes('25B2'), 'meter marks over with a class, no triangle');
