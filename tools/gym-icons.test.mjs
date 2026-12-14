@@ -37,8 +37,9 @@ for (const [n, code] of Object.entries(parts)) {
   assert.ok(!/[\u25cf\u25cb]/.test(code), n + ' has a bullet or circle state glyph');
   assert.ok(!code.includes('\u2192'), n + ' has an arrow glyph');
 }
-/* static #rt close button: the glyph fallback is gone, the icon comes from data-icx */
-assert.ok(/data-a="rtx" aria-label="Stop timer" data-icx="x"><\/button>/.test(src), 'rest timer close has no glyph fallback');
+/* rest timer (v161): the chip icon comes from data-icx and the full-screen close button from ic(), no glyph fallback */
+assert.ok(/<button class="rt" id="rt" data-a="rto" hidden><span data-icx="timer"><\/span>/.test(src), 'rest chip icon comes from data-icx');
+assert.ok(/data-a="rtc" aria-label="Close">\$\{ic\('x','ib'\)\}<\/button>/.test(src), 'rest timer close uses ic(x), no glyph fallback');
 
 /* SVG text is at least 11px and uses the shared classes */
 for (const m of parts.gsvg.matchAll(/font-size="(\d+(?:\.\d+)?)"/g)) assert.ok(+m[1] >= 11, 'gsvg text below 11px');
@@ -120,7 +121,7 @@ assert.ok(glx.includes('.glx{border-radius:12px') && /\.glx\.done\{background:va
 assert.ok(!/font:700|font-weight:700/.test(glx), 'no 700 in the Gym log CSS block');
 assert.ok(/\.skpill\{[^}]*font:500 11px/.test(glx) && /\.glx\.done \.mt\{font-weight:600\}/.test(glx), 'skpill 500, done title 600');
 assert.ok(/\.glgm \.gx\{[^}]*box-shadow:none;border:1px solid color-mix\(in srgb,var\(--ink\) 8%,transparent\)/.test(src), 'modal close has a hairline, no shadow');
-assert.ok(/\.rt\{[^}]*border-radius:16px/.test(src) && /\.rt \.rb\{[^}]*border-radius:12px/.test(src), 'rest timer radii 16 and 12');
+assert.ok(/\.rt\{[^}]*border-radius:16px/.test(src) && /\.rtmq\{[^}]*border-radius:16px/.test(src), 'rest chip and up-next card radius 16');
 assert.ok(/\.chip:disabled\{opacity:\.4\}/.test(src) && !/disabled style=/.test(parts.gequipCard), 'locked INC chips use .chip:disabled, no double style');
 /* calendar and lists */
 assert.ok(/\.gcd\{[^}]*border-radius:8px/.test(src) && /\.gcd\.sel\{outline:2px solid var\(--olv-t\);outline-offset:-2px\}/.test(src), '.gcd radius 8 and 2px inset selection');

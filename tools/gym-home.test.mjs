@@ -340,6 +340,12 @@ t('Spanish: new Gym home strings', () => {
   assert.equal(T.ts('By equipment'), 'Por equipamiento');
 });
 
+t('Spanish: rest timer full screen strings (v161)', () => {
+  const T = b0.T;
+  const E = { Rest: 'Descanso', 'until your next set': 'para tu siguiente serie', 'Up next': 'Sigue', 'Set 3/4': 'Serie 3/4', 'Set 4 of 4': 'Serie 4 de 4', 'Set 4 \u00b7 40 kg \u00d7 8 reps': 'Serie 4 \u00b7 40 kg \u00d7 8 reps', 'Last time: 8 reps': '\u00daltima vez: 8 reps', 'Skip rest': 'Saltar descanso', 'Start set 4': 'Empezar serie 4', 'Next exercise': 'Siguiente ejercicio', GO: '\u00a1VAMOS!', '+15 s': '+15 s', Close: 'Cerrar' };
+  for (const [k, v] of Object.entries(E)) { const a = T.ts(k); assert.equal(a, v, k); assert.equal(T.ts(a), a, 'idempotent ' + k) }
+});
+
 t('No emoji, no em dash and no exclamation in the new Gym strings', () => {
   const a = js.indexOf('function gHomeToday('), z = js.indexOf('function gview(');
   const seg = js.slice(a, z);

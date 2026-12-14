@@ -226,6 +226,15 @@ for (const [nm, olv, card, ink, mut] of [['light', '#4B4D2C', SURF.light.card, '
   baseRow(`done check olive on done-bg (${nm})`, olv, dbg, AA_NON);
   baseRow(`done-line on done-bg, decorative (${nm})`, line, dbg, 1.5);
 }
+// forma-v161 full-screen rest timer (.rtm paints on --bg): mut labels (DESCANSO, SIGUE) and ink time >= 4.5, the olive arc and the ink end dot >= 3, the up-next card text on --card
+baseRow('rest label mut on bg dark',      '#B7A4A6', SURF.dark.bg, AA_TEXT);
+baseRow('rest time ink on bg light',      '#2B2C1A', SURF.light.bg, AA_TEXT);
+baseRow('rest time ink on bg dark',       '#D2CBBC', SURF.dark.bg, AA_TEXT);
+baseRow('rest arc olv-t on bg light',     '#4B4D2C', SURF.light.bg, AA_NON);
+baseRow('rest arc olv-t on bg dark',      '#A6A684', SURF.dark.bg, AA_NON);
+baseRow('rest end dot ink on bg dark',    '#D2CBBC', SURF.dark.bg, AA_NON);
+baseRow('rest up next mut on card light', MUT_LIGHT, SURF.light.card, AA_TEXT);
+baseRow('rest up next mut on card dark',  '#B7A4A6', SURF.dark.card, AA_TEXT);
 baseRow('ate-on card text on olv-t fill, light', SURF.light.card, '#4B4D2C', AA_TEXT);
 baseRow('ate-on card text on olv-t fill, dark',  SURF.dark.card, '#A6A684', AA_TEXT);
 baseRow('ate-on wine text on cream fill, wine card', WINE_LIGHT, '#F3EAD9', AA_TEXT);
