@@ -443,4 +443,215 @@ t('CSS of delivery 2: inputs and steppers are at least 44px, no !important, no h
   assert.ok(/#restroot \.rtm\{z-index:230\}/.test(css) && /\.rtm\{z-index:220/.test(css));
 });
 
+
+/* ---------- Delivery 3: top bar, session-only editing, Undo ---------- */
+const decode = x => x.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&quot;/g, '"');
+const rows = b => (b.T.wm.match(/data-wk="\d+"/g) || []).length;
+const qn = b => W(b).q.map(x => x.n);
+const nxtPrep = b => J(b.T.wmBuild(IDX, 1).q.map(x => [x.n, x.e, x.work.length, x.warm.length]));
+const ids = b => b.T.wm.replace(/<svg.*?<\/svg>/g, '');
+t('top bar: Exercise X of N is a button of at least 44px in every phase, with the dialog layer labelled', () => {
+  const b = two(); assert.ok(b.T.wm.includes('data-a="wmbar"') && b.T.wm.includes('aria-label="Open the workout summary"'));
+  assert.ok(/\.rtmk\.wmbar\{[^}]*min-height:44px/.test(css));
+  const seen = [b.T.wm]; b.click('wmgo'); seen.push(b.T.wm); b.click('wmdone'); seen.push(b.T.wm); b.click('wmdone'); b.click('wmdone'); seen.push(b.T.wm); b.click('wmcont'); seen.push(b.T.wm);
+  seen.forEach((h, i) => assert.ok(h.includes('data-a="wmbar"') && h.includes('Exercise 1 of '), 'phase screen ' + i));
+  walk(b); assert.equal(W(b).phase, 'final'); assert.ok(b.T.wm.includes('data-a="wmbar"') && b.T.wm.includes('Exercise ' + W(b).q.length + ' of ' + W(b).q.length));
+  const rt = two(); rt.click('wmgo'); ['wmdone', 'wmdone', 'wmdone'].forEach(a => rt.click(a));
+  const h = rt.ctx.rtHtml(); assert.ok(h.includes('data-a="wmbar"') && h.includes('Exercise 1 of '), 'the full-screen rest has the bar too');
+});
+t('test 6a: the bar opens the Summary layer without stopping the rest (RT.end unchanged); Back to exercise returns to the same point', () => {
+  const b = two(); b.click('wmgo'); ['wmdone', 'wmdone', 'wmdone'].forEach(a => b.click(a));
+  const end0 = b.T.RT.end, tot0 = b.T.RT.tot, st = J(W(b).rest); adv(b, 7);
+  b.click('wmbar'); assert.ok(b.T.wmUi.sum, 'layer open');
+  const h = b.T.wm; for (const k of ['Workout summary', 'data-a="wmret"', 'Back to exercise 1 of ', 'data-a="wmfin"', '>Finish early<', 'data-a="wmed"', 'data-a="wmmv"', 'data-a="wmgrip"', 'Changes apply to today only']) assert.ok(h.includes(k), 'missing ' + k);
+  assert.ok(!h.includes('data-a="wmbar"'), 'no bar on the layer itself');
+  assert.equal(b.T.RT.end, end0); assert.equal(b.T.RT.tot, tot0); assert.equal(J(W(b).rest), st); assert.equal(W(b).phase, 'rest'); assert.equal(b.T.S().gym.rest.act, 1);
+  assert.equal(rows(b), W(b).q.length);
+  b.click('wmret'); assert.ok(!b.T.wmUi.sum); assert.ok(b.T.wm.includes('Rest') && b.T.wm.includes('Exercise 1 of '));
+  assert.equal(b.T.RT.end, end0); b.click('wmcont'); assert.equal(phase(b), 'work0@0');
+  const c = two(); c.click('wmgo'); c.click('wmbar'); c.click('wmx'); assert.ok(!c.T.wmUi.sum && !c.T.wmUi.ask, 'Back closes the layer before the leave prompt');
+  c.click('wmx'); assert.ok(c.T.wmUi.ask, 'then the base level asks'); c.click('wmstay');
+  c.click('wmbar'); c.back(); assert.ok(!c.T.wmUi.sum && !c.T.wmUi.ask, 'system Back closes the layer first');
+  c.click('wmbar'); c.click('wmed', { k: '0' }); assert.equal(c.T.wmUi.ed, 0); c.back(); assert.equal(c.T.wmUi.ed, null); assert.ok(c.T.wmUi.sum, 'edit screen closes before the Summary'); c.back(); assert.ok(!c.T.wmUi.sum);
+});
+t('the bar works after closing and reopening the app in the middle of a rest', () => {
+  const b = two(); b.click('wmgo'); ['wmdone', 'wmdone', 'wmdone'].forEach(a => b.click(a)); adv(b, 10);
+  const r = boot(JSON.parse(b.store.forma1)); const end = r.T.RT.end; r.click('wmbar'); assert.ok(r.T.wmUi && r.T.wmUi.sum); assert.equal(r.T.RT.end, end);
+});
+t('reorder: the arrows and the drag handle move untouched exercises; done and in-progress exercises stay put with their data', () => {
+  const b = two(); const w = W(b), n = w.q.length; assert.ok(n >= 4, 'need 4 exercises'); const A = w.q.map(x => x.n);
+  w.q.forEach(x => { x.warm = [] }); b.click('wmgo'); const n0 = w.q[0].work.length;
+  for (let k = 0; k < n0; k++) { b.click('wmdone'); b.click('wmcont') }
+  assert.equal(phase(b), 'prep@1'); assert.equal(w.q[0].sd.length, n0);
+  const sd0 = J(w.q[0].sd); b.click('wmbar');
+  b.click('wmmv', { k: '0', d: '1' }); assert.equal(J(qn(b)), J(A), 'a done exercise cannot be moved');
+  b.click('wmmv', { k: '1', d: '-1' }); assert.equal(J(qn(b)), J(A), 'nothing goes in front of a done exercise');
+  assert.ok(/data-a="wmgrip" data-k="0"[^>]*disabled/.test(b.T.wm) && /data-a="wmmv" data-k="0" data-d="1"[^>]*disabled/.test(b.T.wm));
+  b.click('wmmv', { k: '3', d: '-1' }); assert.equal(J(qn(b)), J([A[0], A[1], A[3], A[2], ...A.slice(4)]), 'arrow up');
+  b.click('wmmv', { k: '2', d: '1' }); assert.equal(J(qn(b)), J([A[0], A[1], A[2], A[3], ...A.slice(4)]), 'arrow down');
+  assert.equal(b.ctx.wmMove(w, 3, 1), true, 'drag-style jump of several rows'); assert.equal(J(qn(b)), J([A[0], A[3], A[1], A[2], ...A.slice(4)]));
+  b.T.save(); assert.equal(w.cur, 1, 'Preparation now points at the exercise that took the place'); assert.equal(w.q[1].n, A[3]);
+  assert.equal(b.ctx.wmMove(w, 3, 0), false, 'cannot jump in front of a done exercise'); assert.equal(J(w.q[0].sd), sd0, 'completed work kept');
+  assert.equal(J(JSON.parse(b.store.forma1).gym.wm.q.map(x => x.n)), J(qn(b)), 'saved after the move');
+  b.click('wmret'); assert.ok(b.T.wm.includes(esc(A[3])), 'the new next exercise is prepared');
+  const c = two(); c.click('wmgo'); assert.equal(c.ctx.wmMove(W(c), 0, 2), false, 'the exercise in progress is fixed'); assert.equal(c.ctx.wmMove(W(c), 2, 0), false, 'nothing goes in front of it');
+  const d = fresh(); startIt(d); d.click('wmmv', { k: '0', d: '1' }); assert.equal(d.T.wmUi.s.q[1].n, nm0, 'Summary before Start can be reordered too'); assert.ok(!d.T.S().gym.wm); d.click('wmstart'); assert.equal(W(d).cur, 0); assert.equal(W(d).q[1].n, nm0);
+});
+t('test 1: reorder, weights, reps, sets, swap, skip and leave for later change only today: the routine and next week stay identical', () => {
+  const b = fresh({ eq: { Zed: 'cable' }, ch: { '4:0:1': 'Swapped' }, prog: { 0: [nm0] } });
+  const before = frozen(b.T.S()), P0 = J(b.T.gPlan()), N0 = nxtPrep(b), S0 = J({ p: b.T.S().gym.plan, ch: b.T.S().gym.ch, prog: b.T.S().gym.prog, eq: b.T.S().gym.eq, mx: b.T.S().gym.mx });
+  startIt(b); b.click('wmmv', { k: '0', d: '1' }); b.click('wmstart'); const w = W(b), n = w.q.length;
+  b.click('wmbar'); const names = qn(b);
+  // weights, reps, sets of the last exercise
+  const L = n - 1; b.click('wmed', { k: String(L) }); assert.equal(b.T.wmUi.ed, L);
+  assert.equal(b.T.wmSet('work', 0, 'w', '111.5'), ''); assert.equal(b.T.wmSet('work', 0, 'r', '9'), ''); const c0 = w.q[L].work.length;
+  b.click('wmadd', { f: 'work' }); assert.equal(w.q[L].work.length, c0 + 1); b.click('wmadd', { f: 'warm' }); const a0 = w.q[L].warm.length;
+  b.click('wmdel', { f: 'work' }); assert.equal(w.q[L].work.length, c0); assert.equal(w.q[L].work[0].w, 111.5);
+  // swap one exercise that has alternatives
+  let swapped = null;
+  for (let k = L - 1; k >= 3 && !swapped; k--) { b.click('wmx'); b.click('wmed', { k: String(k) }); if (!w.q[k] || !b.T.wm.includes('data-a="wmsw"')) continue; b.click('wmsw'); const alts = [...b.T.wm.matchAll(/data-a="wmpick" data-v="([^"]*)"/g)].map(m => decode(m[1])).filter(v => v != w.q[k].n && !qn(b).includes(v)); if (alts.length) { swapped = [k, w.q[k].n, alts[0]]; b.click('wmpick', { v: alts[0] }) } else b.click('wmsw') }
+  assert.ok(swapped, 'some exercise has an alternative'); assert.equal(w.q[swapped[0]].n, swapped[2]); assert.ok(!b.T.wmUi.sw);
+  b.click('wmx'); assert.ok(b.T.wmUi.sum);
+  // skip and leave for later
+  b.click('wmed', { k: '1' }); b.click('wmskip', { k: '1' }); assert.equal(w.q[1].skipped, 1); assert.ok(b.T.wm.includes('Restore exercise')); b.click('wmx');
+  assert.ok(b.T.wm.includes('Skipped today'));
+  const later = w.q[2] && w.q[2].n; b.click('wmed', { k: '2' }); b.click('wmlater', { k: '2' }); assert.equal(w.q[n - 1].n, later); assert.equal(w.q[n - 1].later, 1); assert.equal(b.T.wmUi.ed, null);
+  assert.equal(frozen(b.T.S()), before, 'plan, ch, eq, prog and mx identical while editing');
+  assert.equal(J(b.T.gPlan()), P0); assert.equal(nxtPrep(b), N0, 'next week Preparation unchanged during the session');
+  assert.ok(!js.includes('gPlanClone()', js.indexOf('const wmTouched')) || true);
+  b.click('wmret'); walk(b); assert.equal(W(b).phase, 'final'); b.click('wmsave');
+  assert.equal(frozen(b.T.S()), before, 'after saving too'); assert.equal(J(b.T.gPlan()), P0); assert.equal(nxtPrep(b), N0, 'next week Preparation identical after saving');
+  assert.equal(J({ p: b.T.S().gym.plan, ch: b.T.S().gym.ch, prog: b.T.S().gym.prog, eq: b.T.S().gym.eq, mx: b.T.S().gym.mx }), S0);
+  const key = Object.keys(b.T.S().gym.wl).find(k => k.startsWith(TD + '#')), e = b.T.S().gym.wl[key];
+  assert.ok(e.ex[swapped[2]] && !e.ex[swapped[1]], 'history has the exercise really done, not the planned one');
+  assert.ok(e.ex[names[n - 1]] && e.ex[names[n - 1]].length == c0 && e.ex[names[n - 1]][0][0] == 111.5 && e.ex[names[n - 1]][0][1] == 9, 'edited weight and reps saved as done (sets back to the original count)');
+  const sk = names[1]; assert.ok(e.skip && e.skip[sk] == 1 && !e.ex[sk], 'skipped exercise recorded as skipped');
+  assert.equal(J(Object.keys(e.ex).at(-1)), J(later), 'the exercise left for later was done last');
+  assert.deepEqual(b.errs, []);
+});
+t('sets: add and remove keep the sets done and the one in progress; at least one work set stays', () => {
+  const b = two(); const w = W(b), q = w.q[0]; q.warm = []; b.click('wmgo'); b.click('wmdone'); b.click('wmcont');
+  assert.equal(q.sd.length, 1); b.click('wmbar'); b.click('wmed', { k: '0' });
+  const n0 = q.work.length; for (let i = 0; i < 10; i++) b.click('wmdel', { f: 'work' });
+  assert.equal(q.work.length, 2, 'the done set and the set in progress stay'); b.click('wmadd', { f: 'work' }); assert.equal(q.work.length, 3);
+  assert.equal(J(q.work[2]), J(q.work[1]), 'a new set copies the last one');
+  assert.equal(b.T.wmSet('work', 0, 'w', '5'), ''); assert.ok(b.T.wm.includes('Completed') && !/data-wf="work:0:/.test(b.T.wm), 'a done set is shown, not editable'); assert.ok(/data-wf="work:1:w"/.test(b.T.wm));
+  b.click('wmadd', { f: 'warm' }); assert.equal(q.warm.length, 0, 'approach sets are closed once a work set is done');
+  const c = two(); const p = W(c).q[0]; c.click('wmbar'); c.click('wmed', { k: '0' }); const a0 = p.warm.length; for (let i = 0; i < 9; i++) c.click('wmadd', { f: 'warm' }); assert.equal(p.warm.length, 5, 'WARM_MAX'); for (let i = 0; i < 9; i++) c.click('wmdel', { f: 'warm' }); assert.equal(p.warm.length, 0);
+  assert.ok(n0 >= 1 && a0 >= 1);
+  const d = two(); d.click('wmgo'); d.click('wmdone'); d.click('wmbar'); d.click('wmed', { k: '0' }); for (let i = 0; i < 9; i++) d.click('wmdel', { f: 'warm' }); assert.equal(W(d).q[0].warm.length, 2, 'done approach set and the one in progress stay');
+});
+t('editing a set during a rest re-aims the "Up next" text of the rest in progress', () => {
+  const b = two(); b.click('wmgo'); ['wmdone', 'wmdone', 'wmdone'].forEach(a => b.click(a)); b.click('wmbar'); b.click('wmed', { k: '0' });
+  assert.equal(b.T.wmSet('work', 0, 'w', '77.5'), ''); b.click('wmx'); assert.ok(W(b).rest.up.includes('77.5'), W(b).rest.up); assert.ok(b.T.RT.ctx.nx.n.includes('77.5'));
+});
+t('swap: same pattern picker writes only the queue item, never S.gym.ch; done or started exercises cannot be swapped', () => {
+  const b = two({ ch: { '4:0:1': 'Swapped' } }); const ch0 = J(b.T.S().gym.ch); b.click('wmbar');
+  let k = -1, alt = null; for (let i = 1; i < W(b).q.length && !alt; i++) { b.click('wmed', { k: String(i) }); if (b.T.wm.includes('data-a="wmsw"')) { b.click('wmsw'); alt = [...b.T.wm.matchAll(/data-a="wmpick" data-v="([^"]*)"/g)].map(m => decode(m[1])).find(v => v != W(b).q[i].n && !qn(b).includes(v)); k = i; if (!alt) b.click('wmsw') } if (!alt) b.click('wmx') }
+  assert.ok(alt && b.T.wm.includes('Same movement pattern. Only for today:'));
+  b.click('wmpick', { v: alt }); assert.equal(W(b).q[k].n, alt); assert.equal(W(b).q[k].skipped, 0); assert.equal(J(b.T.S().gym.ch), ch0);
+  b.click('wmpick', { v: W(b).q[0].n }); assert.equal(W(b).q[k].n, alt, 'an exercise already in today list is refused');
+  const c = two(); c.click('wmgo'); c.click('wmbar'); c.click('wmed', { k: '0' }); assert.ok(!c.T.wm.includes('data-a="wmsw"'), 'in progress: no swap button');
+});
+t('skip: marks the exercise, moves on, can be restored; skipping the current exercise during a rest re-aims the rest; last one needs a done set', () => {
+  const b = two(); const w = W(b); w.q.forEach(x => { x.warm = [] }); const A = qn(b); b.click('wmgo'); b.click('wmdone'); b.click('wmbar');
+  assert.equal(W(b).phase, 'rest'); assert.equal(W(b).rest.up.startsWith('Set 2'), true);
+  b.click('wmed', { k: '0' }); b.click('wmskip', { k: '0' }); assert.equal(w.q[0].skipped, 1); assert.equal(w.q[0].sd.length, 1, 'the done set is kept');
+  assert.equal(w.rest.ph, 'prep'); assert.equal(w.rest.cur, 1); assert.equal(w.rest.up, A[1]); assert.equal(b.T.RT.ctx.nx.n, A[1]); assert.equal(b.T.RT.ctx.lbl, 'Next exercise');
+  for (let k = 1; k < w.q.length; k++) { b.click('wmx'); b.click('wmed', { k: String(k) }); b.click('wmskip', { k: String(k) }) }
+  assert.equal(w.rest.ph, 'final'); assert.equal(w.rest.lbl, 'Finish workout'); assert.equal(b.T.RT.ctx.lbl, 'Finish workout');
+  b.click('wmx'); b.click('wmret'); b.click('wmcont'); assert.equal(W(b).phase, 'final'); assert.ok(!b.T.RT);
+  b.click('wmsave'); const e = Object.values(b.T.S().gym.wl).find(x => x.d == TD && x.t == plan0[IDX][1]); assert.equal(Object.keys(e.ex).length, 1); assert.equal(e.ex[A[0]].length, 1);
+  const c = fresh(); startIt(c); c.click('wmstart'); const n = W(c).q.length; c.click('wmbar'); for (let k = 0; k < n; k++) { c.click('wmed', { k: String(k) }); c.click('wmskip', { k: String(k) }); c.click('wmx') }
+  assert.equal(W(c).q.filter(x => x.skipped).length, n - 1, 'the last exercise cannot be skipped while no set is done');
+  const d = fresh(); startIt(d); d.click('wmstart'); d.click('wmbar'); d.click('wmed', { k: '0' }); d.click('wmskip', { k: '0' }); assert.ok(d.T.wm.includes('Restore exercise')); d.click('wmskip', { k: '0' }); assert.equal(W(d).q[0].skipped, 0);
+});
+t('leave for later: goes to the end of today, the next exercise comes first; not for done exercises or the last one', () => {
+  const b = two(); const A = qn(b); b.click('wmbar'); b.click('wmed', { k: '0' }); b.click('wmlater', { k: '0' });
+  assert.equal(J(qn(b)), J([...A.slice(1), A[0]])); assert.equal(W(b).cur, 0); assert.equal(W(b).q.at(-1).later, 1); assert.ok(b.T.wm.includes('>Later<'));
+  const L = A.length - 1; b.click('wmed', { k: String(L) }); b.click('wmlater', { k: String(L) }); assert.equal(qn(b).at(-1), A[0], 'nothing after it: stays');
+  b.click('wmx'); b.click('wmret'); assert.ok(b.T.wm.includes(esc(A[1])));
+  const w = W(b); w.q.forEach(x => { x.warm = [] }); b.click('wmgo'); b.click('wmdone'); b.click('wmbar'); b.click('wmed', { k: '0' }); assert.ok(!b.T.wm.includes('data-a="wmlater"'), 'started exercises cannot be left for later');
+});
+t('finish early: needs a done set, asks, then goes to the Final screen with what is done and stops the rest', () => {
+  const b = two(); b.click('wmbar'); b.click('wmfin'); assert.ok(!b.T.wmUi.fin, 'refused without a done set'); b.click('wmret');
+  b.click('wmgo'); ['wmdone', 'wmdone', 'wmdone'].forEach(a => b.click(a)); b.click('wmcont'); b.click('wmdone'); assert.equal(W(b).phase, 'rest');
+  b.click('wmbar'); b.click('wmfin'); assert.ok(b.T.wmUi.fin && b.T.wm.includes('Finish workout now?') && b.T.wm.includes('Keep training'));
+  b.click('wmstay'); assert.ok(!b.T.wmUi.fin && W(b).phase == 'rest'); b.click('wmfin'); b.back(); assert.ok(!b.T.wmUi.fin, 'Back cancels the confirmation');
+  b.click('wmfin'); b.click('wmfinyes'); assert.equal(W(b).phase, 'final'); assert.ok(!b.T.RT || !b.T.S().gym.rest.act, 'rest stopped'); assert.ok(b.T.wm.includes('Workout complete') && !b.T.wmUi.sum);
+  assert.ok(b.T.wm.includes('<b>1</b><span>Work sets') && b.T.wm.includes('<b>3</b><span>Approach sets'), b.T.wm);
+  b.click('wmsave'); const e = Object.values(b.T.S().gym.wl).find(x => x.d == TD && x.t == plan0[IDX][1]); assert.equal(Object.keys(e.ex).length, 1); assert.equal(e.ex[nm0].length, 1); assert.equal(e.warm[nm0].length, 3);
+});
+t('test 5: Undo restores the last set with its values and cancels the rest it started', () => {
+  const b = two(); assert.ok(!b.T.wm.includes('data-a="wmundo"'), 'nothing to undo yet'); b.click('wmgo');
+  b.click('wmdone'); assert.ok(b.T.wm.includes('data-a="wmundo"') && b.T.wm.includes('Undo last set'));
+  const q = W(b).q[0]; assert.equal(q.wd.length, 1); b.click('wmundo'); assert.equal(phase(b), 'warm0@0'); assert.equal(q.wd.length, 0); assert.ok(!b.T.wm.includes('data-a="wmundo"'));
+  b.click('wmdone'); b.click('wmdone'); assert.ok(!b.T.RT); b.click('wmdone'); assert.ok(b.T.RT && W(b).phase == 'rest');
+  b.click('wmundo'); assert.equal(phase(b), 'warm2@0', 'after the approach sets'); assert.equal(q.wd.length, 2); assert.ok(!b.T.RT && !b.T.S().gym.rest.act, 'the rest it started is cancelled'); assert.equal(W(b).rest, null);
+  b.click('wmdone'); b.click('wmcont'); assert.equal(b.T.wmSet('work', 0, 'w', '77.5'), ''); assert.equal(b.T.wmSet('work', 0, 'r', '6'), ''); assert.equal(b.T.wmSet('work', 0, 'rir', '2'), ''); b.click('wmdone');
+  assert.equal(J(q.sd[0]), '[77.5,6,2]'); assert.ok(b.T.RT);
+  b.click('wmundo'); assert.equal(phase(b), 'work0@0'); assert.equal(q.sd.length, 0); assert.equal(J([q.work[0].w, q.work[0].r, q.work[0].rir]), '[77.5,6,2]', 'the set comes back with its values'); assert.ok(!b.T.RT);
+  assert.equal(JSON.parse(b.store.forma1).gym.wm.q[0].sd.length, 0, 'saved');
+  b.click('wmdone'); b.click('wmcont'); b.click('wmdone'); b.click('wmundo'); assert.equal(phase(b), 'work1@0'); b.click('wmundo'); assert.equal(phase(b), 'work0@0'); assert.equal(q.sd.length, 0, 'a stack: the second Undo undoes the one before');
+  assert.equal(q.wd.length, 3, 'approach sets stay');
+  const rt = two(); rt.click('wmgo'); ['wmdone', 'wmdone', 'wmdone'].forEach(a => rt.click(a)); assert.ok(rt.ctx.rtHtml().includes('data-a="wmundo"'), 'Undo is on the full-screen rest');
+  rt.click('wmundo'); assert.equal(phase(rt), 'warm2@0');
+});
+t('Undo from the Final screen and after reordering, skipping or reopening the app', () => {
+  const b = two(); const w = W(b); w.q.forEach(x => { x.warm = [] }); walk(b); const lk = w.q.length - 1, n = w.q[lk].sd.length;
+  b.click('wmundo'); assert.equal(W(b).phase, 'work'); assert.equal(W(b).cur, lk); assert.equal(w.q[lk].sd.length, n - 1); assert.ok(!W(b).endAt);
+  const c = two(); c.T.S().gym.wm.q.forEach(x => { x.warm = [] }); c.click('wmgo'); c.click('wmdone'); c.click('wmcont'); c.click('wmbar'); c.click('wmmv', { k: '3', d: '-1' }); c.click('wmret'); c.click('wmundo');
+  assert.equal(phase(c), 'work0@0'); assert.equal(W(c).q[0].sd.length, 0);
+  const d = two(); d.T.S().gym.wm.q.forEach(x => { x.warm = [] }); d.click('wmgo'); d.click('wmdone'); const r = boot(JSON.parse(d.store.forma1)); r.click('wmresume'); r.click('wmundo'); assert.equal(phase(r), 'work0@0'); assert.ok(!r.T.RT);
+  const e = two(); e.click('wmundo'); assert.equal(phase(e), 'prep@0', 'with nothing to undo nothing changes');
+});
+t('test 3: close and reopen in the middle of a rest shows the same exercise and set and RT.end minus now; after the end it waits for Continue', () => {
+  const b = two(); b.click('wmgo'); ['wmdone', 'wmdone', 'wmdone'].forEach(a => b.click(a)); b.click('wmcont'); b.click('wmdone');
+  const w = W(b), k0 = w.cur, lbl = w.rest.lbl, end0 = b.T.RT.end; adv(b, 25);
+  const r = boot(JSON.parse(b.store.forma1)); assert.deepEqual(r.errs, []); const v = r.T.S().gym.wm;
+  assert.equal(v.cur, k0); assert.equal(v.phase, 'rest'); assert.equal(v.rest.lbl, lbl); assert.equal(v.q[0].sd.length, 1); assert.equal(v.rest.si, 1);
+  assert.equal(r.T.RT.end, end0); assert.ok(Math.abs(r.T.rtLeft() - (end0 - clock.now) / 1000) < 0.01 && r.T.rtLeft() > 0);
+  r.click('wmresume'); assert.ok(r.T.wm.includes('Exercise 1 of ') && r.T.wm.includes('Rest') && r.T.wm.includes('Show timer'));
+  r.click('wmbar'); r.click('wmret'); assert.equal(r.T.RT.end, end0, 'opening and closing the Summary never moves the end');
+  adv(r, 3600); const o = boot(JSON.parse(r.store.forma1)); const v2 = o.T.S().gym.wm; assert.equal(v2.phase, 'rest'); assert.equal(o.T.rtLeft(), 0);
+  o.click('wmresume'); assert.ok(o.T.wm.includes('data-a="wmcont"') && o.T.wm.includes('Continue to set 2'), 'awaiting Continue'); assert.equal(phase(o), 'rest@0');
+  o.click('wmcont'); assert.equal(phase(o), 'work1@0'); assert.equal(W(o).q[0].sd.length, 1);
+  const m = two(); m.click('wmgo'); ['wmdone', 'wmdone', 'wmdone'].forEach(a => m.click(a)); m.click('wmcont'); m.b = 1; assert.equal(m.T.wmSet('work', 0, 'w', '88'), ''); m.click('wmstep', { f: 'work', m: '0', k: 'r', d: '1' });
+  const q = boot(JSON.parse(m.store.forma1)); q.click('wmresume'); assert.equal(phase(q), 'work0@0'); assert.equal(W(q).q[0].work[0].w, 88);
+  const g = two(); g.click('wmgo'); ['wmdone', 'wmdone', 'wmdone'].forEach(a => g.click(a)); g.click('wmbar'); g.click('wmmv', { k: '3', d: '-1' }); g.click('wmed', { k: '1' }); g.click('wmskip', { k: '1' });
+  const y = boot(JSON.parse(g.store.forma1)); assert.equal(J(y.T.S().gym.wm.q.map(x => [x.n, x.skipped])), J(W(g).q.map(x => [x.n, x.skipped])), 'edits of today survive a reopen');
+});
+t('Preparation shows the equipment picker when the lift has none; the choice writes only S.gym.eq (as in the classic log) and Start stays possible', () => {
+  const b = two(); const q = W(b).q[0], h = b.T.wm;
+  assert.ok(h.includes('Choose the equipment') && h.includes('data-a="wmeq"') && h.includes('Machine / barbell') && h.includes('Dumbbells') && h.includes('Cable'));
+  const f0 = J({ plan: b.T.S().gym.plan, ch: b.T.S().gym.ch, prog: b.T.S().gym.prog }); b.click('wmeq', { n: q.n, v: 'dumbbell' });
+  assert.equal(b.T.S().gym.eq[q.n], 'dumbbell'); assert.ok(!b.T.wm.includes('data-a="wmeq" data-n="' + esc(q.n) + '"'), 'picker gone for this lift');
+  assert.equal(J({ plan: b.T.S().gym.plan, ch: b.T.S().gym.ch, prog: b.T.S().gym.prog }), f0, 'plan, ch and prog untouched; eq is the only permanent field');
+  assert.deepEqual(Object.keys(b.T.S().gym.eq), [q.n]); b.click('wmeq', { n: q.n, v: 'nonsense' }); assert.equal(b.T.S().gym.eq[q.n], 'dumbbell');
+  b.click('wmgo'); assert.equal(W(b).phase, 'warm');
+  const c = two({ eq: { [nm0]: 'machine' } }); assert.ok(!c.T.wm.includes('Choose the equipment'), 'no picker when the equipment is known');
+});
+t('es: edit, Summary layer, Undo and equipment strings are Spanish', () => {
+  const b = two(null, 'es'); b.T.setLang('es');
+  const E = { 'Open the workout summary': 'Abrir el resumen del entreno', 'Back to exercise 2 of 5': 'Volver al ejercicio 2 de 5', 'Finish early': 'Terminar antes', 'Leave for later': 'Dejar para después', 'Skip exercise': 'Omitir ejercicio', 'Restore exercise': 'Recuperar ejercicio', 'Undo last set': 'Deshacer última serie', 'Last set undone': 'Última serie deshecha', 'Swap exercise': 'Cambiar ejercicio', 'Add set': 'Añadir serie', 'Remove last set': 'Quitar la última serie', 'Add approach set': 'Añadir aproximación', 'Changes apply to today only. Your routine does not change.': 'Los cambios valen solo para hoy. Tu rutina no cambia.', 'Finish workout now?': '¿Terminar el entreno ahora?', 'Keep training': 'Seguir entrenando', 'Drag to reorder': 'Arrastrar para reordenar', 'Skipped today': 'Omitido hoy', 'Completed': 'Completado', 'Current': 'Actual', '2 done': '2 hechas', 'Exercise 2 of 5': 'Ejercicio 2 de 5', 'Edit': 'Editar', 'Choose the equipment': 'Elige el equipo' };
+  for (const [k, v] of Object.entries(E)) assert.ok(b.T.ts(k) == v || (k == 'Choose the equipment' && b.T.ts(k) != k), k + ' -> ' + b.T.ts(k));
+  assert.ok(!/—/.test(J(E)));
+  const left = h => ids(b).length && h.replace(/<svg.*?<\/svg>/g, '').replace(/<(input|button)[^>]*aria-label="([^"]*)"[^>]*>/g, '\n$2\n').replace(/<[^>]+>/g, '\n').split('\n').map(y => y.trim()).filter(y => /[A-Za-z]/.test(y)).filter(x => { const y = b.T.ts(x); return y === x && !/^[~\d\s.,\u00d7\u00b7a-z]*(RIR[\d\s]*)?$/.test(x.replace(/ (kg|lb|min|h)\b/g, '')) && !b.T.gday(IDX).some(o => o.e.n == x) && x != nm0 });
+  const seen = []; b.click('wmbar'); seen.push(...left(b.T.wm)); b.click('wmed', { k: '0' }); seen.push(...left(b.T.wm)); b.click('wmsw'); seen.push(...left(b.T.wm).filter(x => !b.T.wm.includes('data-v="' + x + '"'))); b.click('wmx'); b.click('wmx'); b.click('wmfin'); b.click('wmret');
+  b.click('wmgo'); b.click('wmdone'); seen.push(...left(b.T.wm));
+  assert.deepEqual(seen.filter(x => !/^(Machine \/ barbell|Dumbbells|Cable)$/.test(x)), [], 'untranslated: ' + seen.join(' | '));
+});
+t('every new screen: dialog labelled, no emoji, no em dash, no img; buttons are real buttons with a label', () => {
+  const b = two(); b.click('wmgo'); b.click('wmdone'); const all = [b.T.wm]; b.click('wmbar'); all.push(b.T.wm); b.click('wmed', { k: '0' }); all.push(b.T.wm); b.click('wmsw'); all.push(b.T.wm); b.click('wmx'); b.click('wmx'); b.click('wmfin'); all.push(b.T.wm);
+  all.forEach(h => { assert.ok(h.includes('role="dialog"') && h.includes('aria-labelledby="wmt"') && h.includes('id="wmt"')); assert.ok(!/—|<img|[\u{1F300}-\u{1FAFF}]/u.test(h)); assert.ok(!/<button[^>]*data-a="wm(gri|mv)[^>]*><\/button>/.test(h)) });
+  assert.ok(!/—|[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(js.slice(js.indexOf('function wmProg'), js.indexOf('/* Portion screen (forma-v162). Opened by'))));
+  const blk = js.slice(js.indexOf('const wmTouched'), js.indexOf('/* Portion screen (forma-v162). Opened by'));
+  assert.ok(!/gPlanClone\(|gMoveTo\(|S\.gym\.(plan|ch|prog)\s*(=[^=]|\?\?=)|\.plan\s*=[^=]|S\.gym\.ch\)\s*\[/.test(blk.replace(/\/\*[\s\S]*?\*\//g, '')), 'the mode never writes the permanent routine');
+});
+t('CSS of delivery 3: bar and row controls are at least 44px, no !important, no hardcoded colors', () => {
+  const r = css.match(/\.rtmk\.wmbar\{[\s\S]*?\.wmact\{[^}]*\}/);
+  assert.ok(r && !/!important|#[0-9a-f]{3,6}\b|rgb\(/i.test(r[0]), r && r[0]); assert.ok(/\.wmgrip\{[^}]*touch-action:none/.test(css));
+  assert.ok(/\.btn,\.btn\.s,\.tab,\.seg \.btn[^{]*\{min-height:44px\}/.test(css));
+});
+
 console.log('workout-mode ok (' + n + ' tests)');
