@@ -314,6 +314,25 @@ input,.ddb{border-radius:12px;background:color-mix(in srgb,var(--bg) 65%,var(--c
 .ob .ob-bf{margin-top:16px}.ob .whd,.ob .whl-pend{margin-top:8px}
 .ob .note.err{color:var(--err-fg)}.note.err:empty,.ob .note.err:empty{margin:0;padding:0;border:0;background:none;min-height:0}
 .ob-nav{display:flex;flex-wrap:wrap-reverse;gap:8px;margin-top:24px}.ob-nav .btn{flex:1 1 auto;min-width:0}
+.ob .opt{min-height:64px;justify-content:center}.ob .opt b{font-size:1.0625rem}
+.ob-rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ob-rw{display:flex;align-items:center;gap:12px;min-height:56px;padding:12px 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);opacity:.5;transition:opacity .3s var(--ease)}
+.ob-rw.on{opacity:1}.ob-rw .ob-tk{width:20px;height:20px;flex:none;color:var(--olv-t);opacity:0;transition:opacity .3s var(--ease)}.ob-rw.on .ob-tk{opacity:1}.ob-rw .ob-tk .ic,.ob-rw .ob-tk svg{width:20px;height:20px;margin:0}
+.ob-rk{color:var(--mut);font-size:13px;flex:1}.ob-rw b{font-weight:600;text-align:right}
+.ob-cel{position:relative;width:56px;height:56px;margin:0 0 16px;border-radius:50%;background:color-mix(in srgb,var(--olv-t) 14%,var(--card));color:var(--olv-t);display:flex;align-items:center;justify-content:center;animation:obpulse 1s var(--ease) 1}
+.ob-cel .ic,.ob-cel svg{width:28px;height:28px;margin:0}
+.ob-cel i{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:var(--olv-t);opacity:0;animation:obburst 1s var(--ease) 1}
+.ob-cel i:nth-child(odd){background:var(--pri)}
+@keyframes obpulse{0%{transform:scale(.6)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes obburst{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(1)}100%{opacity:0;transform:rotate(var(--a)) translateY(-52px) scale(.4)}}
+.ob-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.ob-stat{display:flex;flex-direction:column;gap:2px;padding:16px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}.ob-stat.wide{grid-column:1/-1}
+.ob-stat b{font:600 2rem/1.1 'Cormorant Garamond',Georgia,serif;color:var(--ink)}.ob-stat.wide b{font-size:1.5rem}.ob-stat span{font-size:13px;color:var(--mut)}.ob-stat .cap{margin:0}
+.ob-pj{margin-bottom:16px}.ob-pj h4{margin-top:0}.ob-ch{width:100%;height:auto;display:block;margin:8px 0}
+.ob-gr{stroke:var(--line);stroke-width:1}.ob-ln{fill:none;stroke:var(--olv-t);stroke-width:3;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;animation:obdraw .9s var(--ease) 1}.ob-dt{fill:var(--pri)}
+.ob-tx{fill:var(--ink);font:600 12px Montserrat,system-ui,sans-serif}.ob-ax{fill:var(--mut);font:11px Montserrat,system-ui,sans-serif}
+@keyframes obdraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.ob-cel,.ob-cel i,.ob-ln{animation:none!important}.ob-cel i{display:none}.ob-rw,.ob-rw .ob-tk{transition:none!important}}
 .opt{border:1.5px solid var(--line);border-radius:12px;padding:16px 24px}.gsz{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--mut);text-transform:none;letter-spacing:0}.gsz input{width:78px;text-align:center;padding:8px 8px;border-radius:12px}
 .g2{align-items:start}
 .wd summary{cursor:pointer;font-weight:600;list-style:none;padding:8px 0}.wd summary::-webkit-details-marker{display:none}.wd summary::before{content:"";display:inline-block;width:6px;height:6px;margin:0 10px 2px 2px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform var(--d1) var(--ease)}.wd[open] summary::before{transform:rotate(45deg)}
@@ -1325,7 +1344,7 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.className='on';clearTimeou
 /* ===== Build info: triple tap or long press on the Forma logo shows the last update time =====
    UPDATE BUILD_TS AND BUILD_VER ON EVERY CHANGE, together with the CACHE name in sw.js
    (BUILD_VER must equal sw.js CACHE). BUILD_TS is an ISO-8601 UTC string. */
-const BUILD_TS='2026-12-14T17:30:00Z',BUILD_VER='forma-v165';
+const BUILD_TS='2026-12-14T19:00:00Z',BUILD_VER='forma-v166';
 const buildMsg=(ts,ver,lang,lastMod)=>{const d=new Date(lastMod||ts),ok=!isNaN(d.getTime()),s=ok?d.toLocaleString(lang=='es'?'es':'en-US',{dateStyle:'medium',timeStyle:'short'}):String(ts);return(lang=='es'?'Última actualización: ':'Last updated: ')+s+' ('+ver+')'};
 function buildInfo(){const lg=typeof LANG!='undefined'?LANG:'en',show=lm=>toast(buildMsg(BUILD_TS,BUILD_VER,lg,lm));let done=0;const fin=lm=>{if(!done){done=1;show(lm)}};setTimeout(()=>fin(''),1500);try{fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>fin(r.ok?r.headers.get('Last-Modified'):'')).catch(()=>fin(''))}catch(e){fin('')}}
 (function(){const h=document.querySelector('header h1 .brand');if(!h)return;h.style.cssText+=';user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer';
@@ -1669,9 +1688,30 @@ function modsMigrate(s){const m=s.mods,ok=m&&typeof m=='object'&&!Array.isArray(
 if(!ok){if(modsHasData(s)){s.mods=all;s.curSet=1}else delete s.mods;return s}
 const o={};MODS.forEach(k=>o[k]=typeof m[k]=='boolean'?m[k]:true);s.mods=o;if(s.done&&!MODS.some(k=>o[k]))s.mods=all;return s}
 /* Onboarding step ids. 0 name, 8 intro, 9 modules, 1..6 the Health questions (ids kept from the old flow so chk() stays as it was), 7 plan, 10 currency. */
-function obSeq(m){m=m||{};return[0,8,9].concat(m.health?[1,2,3,4,5,6,7]:[],m.finance?[10]:[])}
+/* Onboarding screens (ids): 11 welcome, 9 modules, 1 sex, 2 age, 3 height, 4 weight, 5 activity, 6 goal, 10 currency, 7 plan (build animation, then summary). At most 10 with every module on. */
+const OB_BUILD_MS=1800;
+function obSeq(m){m=m||{};return[11,9].concat(m.health?[1,2,3,4,5,6]:[],m.finance?[10]:[],[7])}
+/* Build animation length: none under reduced motion, else the fixed budget (always under 2 s). */
+function obAnim(red){return red?0:OB_BUILD_MS}
+/* Training days per week by activity level, the same bands as the ACT descriptions. */
+function obDays(act){const t={1.2:[0,1],1.375:[1,3],1.55:[3,5],1.725:[6,7],1.9:[7,7]}[act];return t?(t[0]==t[1]?''+t[0]:t[0]+'\u2013'+t[1]):''}
+function obMods(m,es){return[['health','Salud','Health'],['finance','Finanzas','Finance'],['planner','Planner','Planner']].filter(x=>m&&m[x[0]]).map(x=>es?x[1]:x[2])}
+function obRemN(s){const c=remCfg(s);return remTypes().filter(x=>modsRemOk(s,x[0])&&c[x[0]]).length}
+/* Rows of the build checklist and cards of the summary come only from the stored state and calc(). */
+function obRows(s,c,es){const m=s.mods||{},p=s.p||{},n=v=>Math.round(v).toLocaleString(es?'es':'en-US'),r=[[es?'Módulos':'Modules',obMods(m,es).join(', ')]],ok=m.health&&c&&Number.isFinite(c.target);
+if(ok){r.push([es?'Calorías al día':'Daily calories',n(c.target)+' kcal']);r.push(['Macros',es?`P ${c.P} g, C ${c.C} g, G ${c.F} g`:`P ${c.P} g, C ${c.C} g, F ${c.F} g`]);const d=obDays(p.act);if(d)r.push([es?'Entrenamiento':'Training',es?`${d} días por semana`:`${d} days a week`])}
+if(m.finance&&s.curSet&&s.fin)r.push([es?'Moneda':'Currency',s.fin.cur]);
+const k=obRemN(s);if(k)r.push([es?'Recordatorios':'Reminders',es?`${k} activos`:`${k} on`]);return r}
+function obStats(s,c,es){const m=s.mods||{},o=[[es?'Módulos':'Modules',obMods(m,es).join(', '),'']];if(m.health&&c&&Number.isFinite(c.target)){o.push([es?'Calorías al día':'Daily calories',Math.round(c.target).toLocaleString(es?'es':'en-US'),'kcal']);const d=obDays((s.p||{}).act);if(d)o.push([es?'Entrenamiento por semana':'Training per week',d,es?'días':'days'])}return o}
+/* 3-month estimate with the app's own rate: (target - tdee) * 7 / 7700 kg per week (target already includes any adjustment), 13 weeks, in the user's unit. */
+function obProj(c,p){if(!c||!Number.isFinite(c.target)||!Number.isFinite(c.tdee))return null;const u=p&&p.wu=='lb'?'lb':'kg',f=u=='lb'?2.20462:1,wk=(c.target-c.tdee)*7/7700*f,d=wk*13,st=Number.isFinite(c.kg)&&c.kg>0?c.kg*f:NaN;return{u,wk,start:st,end:st+d,d,flat:Math.abs(wk)<.005}}
+function obProjTx(j,es){if(!j)return'';const fx=(v,g)=>v.toLocaleString(es?'es':'en-US',{maximumFractionDigits:g}),sg=j.d>0?'+':'\u2212';
+if(j.flat)return es?'Con el ritmo de tu plan el peso se mantiene estable (estimación).':'At your plan\u2019s pace your weight stays steady (estimate).';
+return es?`El ritmo de tu plan equivale a ${sg}${fx(Math.abs(j.wk),2)} ${j.u} por semana, unos ${sg}${fx(Math.abs(j.d),1)} ${j.u} en 13 semanas.`:`Your plan\u2019s pace works out to ${sg}${fx(Math.abs(j.wk),2)} ${j.u} a week, about ${sg}${fx(Math.abs(j.d),1)} ${j.u} over 13 weeks.`}
+function obChart(j,es){if(!j||!Number.isFinite(j.start))return'';const a=j.start,b=j.end,hi=Math.max(a,b),sp=Math.abs(b-a),y=v=>sp<.005?44:Math.round((20+(hi-v)/sp*48)*10)/10,f1=v=>(Math.round(v*10)/10).toLocaleString(es?'es':'en-US'),y0=y(a),y1=y(b);
+return`<svg class="ob-ch" viewBox="0 0 300 112" role="img" aria-label="${es?`Estimación a 3 meses: de ${f1(a)} a ${f1(b)} ${j.u}`:`3-month estimate: from ${f1(a)} to ${f1(b)} ${j.u}`}"><line class="ob-gr" x1="24" y1="92" x2="276" y2="92"/><path class="ob-ln" d="M24 ${y0} L276 ${y1}" pathLength="1"/><circle class="ob-dt" cx="24" cy="${y0}" r="4"/><circle class="ob-dt" cx="276" cy="${y1}" r="4"/><text class="ob-tx" x="24" y="${y0>34?y0-10:y0+20}">${f1(a)} ${j.u}</text><text class="ob-tx" x="276" y="${y1>34?y1-10:y1+20}" text-anchor="end">${f1(b)} ${j.u}</text><text class="ob-ax" x="24" y="108">${es?'Hoy':'Today'}</text><text class="ob-ax" x="276" y="108" text-anchor="end">${es?'Semana 13':'Week 13'}</text></svg>`}
 function healthMissing(p){p=p||{};const r=[];if(!p.sex)r.push(1);if(!(p.age>=12&&p.age<=100))r.push(2);if(!p.hu||p.h===''||p.h==null)r.push(3);if(!p.wu||p.w===''||p.w==null)r.push(4);if(!p.act)r.push(5);if(!p.goal)r.push(6);return r}
-function modsNeed(s,k){if(k=='health'){const m=healthMissing(s.p);return m.length?m.concat(7):[]}if(k=='finance')return s.curSet?[]:[10];return[]}
+function modsNeed(s,k){if(k=='health'){const m=healthMissing(s.p);return m}if(k=='finance')return s.curSet?[]:[10];return[]}
 function modsRemOk(s,k){return k=='p'?modOn('finance',s):k=='b'?true:modOn('health',s)}
 function remCfg(s){const o=Object.assign({w:1,s:1,c:0,st:0,m:1,p:1,b:1,morningEnd:'11:00',creFrom:'08:00',askAfter:3},s&&s.rem||{});return o}
 function remMin(h,def){const m=/^(\d{1,2}):(\d{2})$/.exec(h||'');return m?+m[1]*60+ +m[2]:def}
@@ -5532,7 +5572,7 @@ const ACT=[[1.2,'Sedentary','Desk job, little to no exercise'],[1.375,'Lightly a
 const GL=[['cut','Lose fat','Eat a little less than you burn so your body uses its stored fat. Steady, not extreme.',-10],['maint','Maintain','Keep your weight where it is and your energy up.',0],['bulk','Build muscle','Eat a little more than you burn to give your body the fuel to grow muscle.',10]];
 let mi=0;
 const MI=()=>`<button class="ftog ${mi?'open':''}" id="mib" data-a="minfo" style="margin-top:0;margin-bottom:16px"><span><b class="chip" style="margin-right:8px">?</b>What does maintain do?</span><span></span></button><div class="fw ${mi?'open':''}" id="mif"><div><p class="mut" style="margin:0 0 16px;padding:0 4px">You eat about what your body burns, so your weight stays steady. If you lift weights and get enough protein, you can slowly lose a little fat and gain a little muscle at the same time. It is called body recomposition. It is gradual, so expect to see changes over months, not weeks.</p></div></div>`;
-let oi=0,obq=null;
+let oi=0,obq=null,obPh=0,obN=0,obTm=null;
 const BODY={h:{cm:[100,250],in:[39.4,98.4]},w:{kg:[30,300],lb:[66.14,661.38]}};
 function bodyBad(k,u,v){const r=(BODY[k]||{})[u];return !!r&&v!==''&&v!=null&&!(v>=r[0]&&v<=r[1])}
 function bodyMsg(k,u){const r=BODY[k][u];return LANG=='es'?`Entre ${r[0]} y ${r[1]} ${u}`:`Between ${r[0]} and ${r[1]} ${u}`}
@@ -5588,7 +5628,7 @@ function wcfSave(p){if(!p)return;if(p.fld){const q=p.fld.slice(2);S.p[q]=p.v;sav
 function pbIn(el,k){const q=k.slice(2),t=String(el.value).trim(),r=q=='w'?wValid(t,S.p.wu):q=='h'?hValid(t,S.p.hu):bfValid(t);if(q=='bf'&&t===''){fldErr(el,$('#pe-bf'),'');S.p.bf='';save();res();return}fldErr(el,$('#pe-'+q),r.ok?'':r.err);if(!r.ok)return;if(q=='w'&&wJump('9999',r.kg))return;S.p[q]=r.v;save();res()}
 /* Backup import keeps every stored weight, even out of range. Only the profile weight that feeds the plan is swapped for the newest valid weigh-in (or blank), and the original is kept in p.wBad. */
 function impFix(o){const p=o.p,u=p&&p.wu;if(!p||p.w===''||p.w==null||wValid(p.w,u).ok)return o;const ks=Object.keys(o.wt&&typeof o.wt=='object'?o.wt:{}).sort().filter(k=>wValid(o.wt[k],u).ok);p.wBad=p.w;p.w=ks.length?o.wt[ks[ks.length-1]]:'';return o}
-function chk(){const c=calc(),p=S.p,M=LANG=='es'?'Elige una opción para continuar':'Pick an option to continue';if(oi==0||oi==8)return'';if(oi==9&&!['health','finance','planner'].some(k=>S.mods&&S.mods[k]))return LANG=='es'?'Elige al menos un módulo':'Pick at least one module';if(oi==10&&!S.curSet)return LANG=='es'?'Elige tu moneda':'Pick your currency';if(oi==1&&!p.sex)return LANG=='es'?'Elige tu sexo':'Pick your sex';if(oi==3&&!p.hu)return LANG=='es'?'Elige centímetros o pulgadas':'Choose centimeters or inches';if(oi==4&&!p.wu)return LANG=='es'?'Elige kilogramos o libras':'Choose kilograms or pounds';if(oi==5&&!p.act)return LANG=='es'?'Elige tu nivel de actividad':'Pick how active you are';if(oi==6&&!p.goal)return LANG=='es'?'Elige tu objetivo':'Pick your goal';if(oi==2&&!(p.age>=12&&p.age<=100))return LANG=='es'?'Entre 12 y 100 años':'Between 12 and 100 years';if(oi==3&&(p.h===''||p.h==null))return LANG=='es'?'Escribe tu estatura':'Enter your height';if(oi==4&&(p.w===''||p.w==null))return LANG=='es'?'Escribe tu peso':'Enter your weight';if(oi==3&&bodyBad('h',p.hu,p.h))return LANG=='es'?'Escribe una estatura realista':'Enter a realistic height';if(oi==4&&bodyBad('w',p.wu,p.w))return LANG=='es'?'Escribe un peso realista':'Enter a realistic weight';return''}
+function chk(){const c=calc(),p=S.p,M=LANG=='es'?'Elige una opción para continuar':'Pick an option to continue';if(oi==11||oi==7)return'';if(oi==9&&!['health','finance','planner'].some(k=>S.mods&&S.mods[k]))return LANG=='es'?'Elige al menos un módulo':'Pick at least one module';if(oi==10&&!S.curSet)return LANG=='es'?'Elige tu moneda':'Pick your currency';if(oi==1&&!p.sex)return LANG=='es'?'Elige tu sexo':'Pick your sex';if(oi==3&&!p.hu)return LANG=='es'?'Elige centímetros o pulgadas':'Choose centimeters or inches';if(oi==4&&!p.wu)return LANG=='es'?'Elige kilogramos o libras':'Choose kilograms or pounds';if(oi==5&&!p.act)return LANG=='es'?'Elige tu nivel de actividad':'Pick how active you are';if(oi==6&&!p.goal)return LANG=='es'?'Elige tu objetivo':'Pick your goal';if(oi==2&&!(p.age>=12&&p.age<=100))return LANG=='es'?'Entre 12 y 100 años':'Between 12 and 100 years';if(oi==3&&(p.h===''||p.h==null))return LANG=='es'?'Escribe tu estatura':'Enter your height';if(oi==4&&(p.w===''||p.w==null))return LANG=='es'?'Escribe tu peso':'Enter your weight';if(oi==3&&bodyBad('h',p.hu,p.h))return LANG=='es'?'Escribe una estatura realista':'Enter a realistic height';if(oi==4&&bodyBad('w',p.wu,p.w))return LANG=='es'?'Escribe un peso realista':'Enter a realistic weight';return''}
 /* ---- Vertical wheel picker: scroll-snap list + IntersectionObserver ---- */
 const WHL={h:{cm:[120,230,1,170],in:[48,92,.5,67]},w:{kg:[35,200,.5,70],lb:[77,440,1,154]}};
 function whl(key,u,val){const r=WHL[key][u];if(!r)return'';const[a,b,st,def]=r;
@@ -5626,28 +5666,37 @@ const btn=document.querySelector(`button.whl-pend[data-for="${fld}"]`);
 if(btn){const un=btn.textContent.replace(/^\S+ [\d.]+ /,'');btn.addEventListener('click',()=>confirm(cen()));sc.addEventListener('scroll',()=>{if(btn.isConnected)btn.textContent=(LANG=='es'?'Confirmar ':'Confirm ')+cen().dataset.v+' '+un},{passive:true})}})}
 /* Moves focus to the step heading after Continue/Back only (obr() also runs on every selection, where focus must stay on the control). */
 function obFocus(){const h=$('#oh1');if(h)h.focus({preventScroll:true})}
+function obStop(){if(obTm){clearInterval(obTm);obTm=null}obPh=0;obN=0}
+/* Plan screen, build phase: rows tick one by one in OB_BUILD_MS at most, then the summary shows. Reduced motion skips straight to the summary. */
+function obRun(n){if(obq||obPh||obTm)return;const ms=obAnim(rtRed());if(!ms){obPh=1;return}
+obTm=setInterval(()=>{if($('#ob').hidden||oi!=7)return obStop();obN++;if(obN>n){clearInterval(obTm);obTm=null;obPh=1;obr();return obFocus()}const r=document.querySelectorAll('.ob-rw')[obN-1];if(r)r.classList.add('on')},Math.floor(ms/(n+1)))}
+function obSkip(){if(obTm){clearInterval(obTm);obTm=null}obPh=1;obr();obFocus()}
+/* Plan screen, summary phase: a short celebration, the cards from real state, the 3-month estimate and where reminders are changed. */
+function obSum(c,j,nm,es){const st=obStats(S,c,es),cel=`<div class="ob-cel" aria-hidden="true">${ic('check')}${rtRed()?'':[...Array(8)].map((_,i)=>`<i style="--a:${i*45}deg"></i>`).join('')}</div>`;
+return cel+`<div class="ob-stats">${st.map(([k,v,u],i)=>`<div class="ob-stat${i?'':' wide'}"><span class="cap">${k}</span><b>${esc(v)}</b>${u?`<span>${u}</span>`:''}</div>`).join('')}</div>`+
+(j?`<div class="card ob-pj"><h4>${es?'En 3 meses, estimado':'In 3 months, estimated'}</h4>${obChart(j,es)}<p class="mut">${obProjTx(j,es)}</p><p class="cap">${es?'Estimación, no una promesa. Los resultados varían.':'Estimate, not a promise. Real results vary.'}</p></div>`:'')+
+`<p class="mut">${es?'Los recordatorios ya vienen con valores base. Ajústalos cuando quieras en Ajustes.':'Reminders start with default values. Adjust them any time in Settings.'}</p>`}
 function obr(){const p=S.p,es=LANG=='es',seg=(a,k,o)=>`<div class="seg">${o.map(([v,l])=>`<button class="btn ${p[k]==v?'on':''}" data-a="${a}" data-v="${v}" aria-pressed="${p[k]==v}">${p[k]==v?ic('check'):''}${l}</button>`).join('')}</div>`;
-const sq=obSq();if(!sq.includes(oi))oi=sq[0];const op=sq.indexOf(oi),tot=obq?sq.length:Math.max(3,sq.length),last=op==sq.length-1,nm=(p.name||'').trim(),mo=S.mods||{};
-/* Step count: before any module is chosen only name, intro and modules are certain, so the bar counts 3 until a choice adds steps. */
-const T={0:es?'¿Cómo te llamas?':'What is your name?',8:es?`Hola, ${esc(nm)||'tú'}`:`Hi, ${esc(nm)||'you'}`,9:es?'¿Qué quieres mejorar?':'What do you want to improve?',1:'Sex assigned at birth',2:'How old are you?',3:'How tall are you?',4:'What do you weigh?',5:'How active are you?',6:'What is your goal?',7:'Your plan',10:es?'¿Qué moneda usas?':'Which currency do you use?'};
+const sq=obSq();if(!sq.includes(oi))oi=sq[0];const op=sq.indexOf(oi),tot=sq.length,last=op==sq.length-1,nm=(p.name||'').trim(),mo=S.mods||{};
+const c=mo.health&&!obq?calc():null,j=c&&p.goal?obProj(c,p):null;if(oi==7&&!obq)obRun(obRows(S,c,es).length);
+const T={11:es?'Impulsa tu vida, desde hoy':'Move your life forward, starting today',9:es?'¿Qué quieres mejorar?':'What do you want to improve?',1:'Sex assigned at birth',2:'How old are you?',3:'How tall are you?',4:'What do you weigh?',5:'How active are you?',6:'What is your goal?',7:obPh?es?`¡Listo${nm?', '+esc(nm):''}!`:`All set${nm?', '+esc(nm):''}!`:es?'Armando tu plan':'Building your plan',10:es?'¿Qué moneda usas?':'Which currency do you use?'};
 const MO=[['health','Salud','comidas, peso, sueño y gimnasio','Health','meals, weight, sleep and gym'],['finance','Finanzas','cuentas, gastos y presupuesto','Finance','accounts, spending and budget'],['planner','Planner','tareas, hábitos y notas','Planner','tasks, habits and notes']];
-const B={0:`<label class="f"><span>${es?'Tu nombre (opcional)':'Your name (optional)'}</span><input id="onm" autocomplete="given-name" placeholder="${es?'p. ej. Diego':'e.g. Diego'}" value="${esc(p.name||'')}"></label>`,
-8:`<p class="ob-brand">${es?'Forma es tu todo en uno para impulsar tu vida.':'Forma is your all-in-one to move your life forward.'}</p><p class="mut">${es?'Cuida tu salud, ordena tu plata y organiza tus días en un solo lugar.':'Look after your health, sort out your money and organize your days in one place.'}</p>`,
+const B={11:`<p class="ob-brand">${es?'Salud, finanzas y días organizados en un solo lugar.':'Health, money and your days organized in one place.'}</p><label class="f"><span>${es?'Tu nombre (opcional)':'Your name (optional)'}</span><input id="onm" autocomplete="given-name" placeholder="${es?'p. ej. Diego':'e.g. Diego'}" value="${esc(p.name||'')}"></label>`,
 9:`<p class="mut">${es?'Elige uno o varios. Puedes cambiarlo cuando quieras.':'Choose one or more. You can change this whenever you want.'}</p>`+MO.map(([k,n,d,ne,de])=>`<button class="opt ${mo[k]?'on':''}" data-a="omod" data-k="${k}" aria-pressed="${!!mo[k]}">${mo[k]?ic('check','opt-ck'):''}<b>${es?n:ne}</b><span>${es?d:de}</span></button>`).join('')+`<div class="opt soon" aria-disabled="true"><b>${es?'Estudios':'Studies'}</b><span>${es?'pronto':'coming soon'}</span></div>`,
-1:`<p class="mut">We use a standard formula that estimates your resting calories. ${hlp('hb','ob')}</p>${hlpn('hb','ob')}${seg('osx','sex',[['m','Male'],['f','Female']])}`,
+1:`<p class="mut">We use a standard formula that estimates your resting calories. ${hlp('hb','ob')}</p>${hlpn('hb','ob')}`+[['m',es?'Hombre':'Male'],['f',es?'Mujer':'Female']].map(([v,l])=>`<button class="opt ${p.sex==v?'on':''}" data-a="osx" data-v="${v}" aria-pressed="${p.sex==v}">${p.sex==v?ic('check','opt-ck'):''}<b>${l}</b></button>`).join(''),
 2:inp(LANG=='es'?'Edad en años':'Age in years','p.age','number',p.age,'id="agei" min="12" max="100" aria-describedby="agecap ageerr"'+(ageBad(p.age)?' aria-invalid="true"':''))+`<p class="cap" id="agecap">${LANG=='es'?'Entre 12 y 100 años':'Between 12 and 100 years'}</p><p class="note err" id="ageerr" role="alert">${ageBad(p.age)?(LANG=='es'?'Entre 12 y 100 años':'Between 12 and 100 years'):''}</p>`,
 3:seg('ohu','hu',[['cm','Centimeters'],['in','Inches']])+(p.hu?bodyStep('h'):''),
 4:seg('owu','wu',[['kg','Kilograms'],['lb','Pounds']])+(p.wu?bodyStep('w'):''),
 5:ACT.map(([v,n,d])=>`<button class="opt ${p.act==v?'on':''}" data-a="oact" data-v="${v}" aria-pressed="${p.act==v}">${p.act==v?ic('check','opt-ck'):''}<b>${n}</b><span>${d}</span></button>`).join(''),
 6:GL.map(([v,n,d,x])=>`<button class="opt ${p.goal==v?'on':''}" data-a="ogl" data-v="${v}" data-x="${x}" aria-pressed="${p.goal==v}">${p.goal==v?ic('check','opt-ck'):''}<b>${n}</b><span>${d}</span></button>${v=='maint'?MI():''}`).join(''),
-7:`<div class="card" style="margin-bottom:0"><div id="res"></div></div><h4>${ic('bell')}Reminders</h4><p class="mut">Pick what you want to be reminded about.</p>${remSwitches(obq&&obq.k=='health')}<p class="mut">You can change any of this later in Settings.</p>`,
+7:obPh?obSum(c,j,nm,es):`<ul class="ob-rows">${obRows(S,c,es).map(([k,v],i)=>`<li class="ob-rw${i<obN?' on':''}"><span class="ob-tk" aria-hidden="true">${ic('check')}</span><span class="ob-rk">${k}</span><b>${esc(v)}</b></li>`).join('')}</ul>`,
 10:`<p class="mut">${es?'Los importes se muestran en esta moneda. Puedes cambiarla después en Finanzas.':'Amounts are shown in this currency. You can change it later in Finance.'}</p>`+[['COP',es?'Peso colombiano':'Colombian peso'],['USD',es?'Dólar estadounidense':'US dollar']].map(([v,l])=>{const on=S.curSet&&S.fin.cur==v;return`<button class="opt ${on?'on':''}" data-a="ocur" data-v="${v}" aria-pressed="${!!on}">${on?ic('check','opt-ck'):''}<b>${v}</b><span>${l}</span></button>`}).join('')};
 const ST=es?`Paso ${op+1} de ${tot}`:`Step ${op+1} of ${tot}`;
-$('#obc').innerHTML=`<div class="ob-hd"><button class="btn s lgb ${LANG=='en'?'on':''}" data-lg="en">English</button><button class="btn s lgb ${LANG=='es'?'on':''}" data-lg="es">Español</button><button class="btn s thb" data-a="theme" aria-label="Toggle light or dark"></button></div><p class="cap ob-st" aria-hidden="true">${ST}</p><div class="pg" role="progressbar" aria-valuemin="1" aria-valuemax="${tot}" aria-valuenow="${op+1}" aria-label="${ST}"><i style="width:${(op+1)/tot*100}%"></i></div><h1 id="oh1" tabindex="-1">${T[oi]}</h1><p class="err" id="oerr" role="alert"></p><div style="margin-top:16px"${oi>0&&oi!=2&&oi!=7&&oi!=8?` role="group" aria-labelledby="oh1"${[1,5,6,9,10].includes(oi)?' id="ogrp"':''}`:''}>${B[oi]}</div><div class="ob-nav">${op||obq?`<button class="btn" data-a="obk">${op?'Back':es?'Cancelar':'Cancel'}</button>`:''}<button class="btn p" data-a="onx">${oi==8?es?'Empezar':'Start':last?obq?es?'Listo':'Done':es?'Empezar':'Start tracking':'Continue'}</button></div>`;if(oi==7)res();whlInit();thSync()}
+$('#obc').innerHTML=`<div class="ob-hd"><button class="btn s lgb ${LANG=='en'?'on':''}" data-lg="en">English</button><button class="btn s lgb ${LANG=='es'?'on':''}" data-lg="es">Español</button><button class="btn s thb" data-a="theme" aria-label="Toggle light or dark"></button></div><p class="cap ob-st" aria-hidden="true">${ST}</p><div class="pg" role="progressbar" aria-valuemin="1" aria-valuemax="${tot}" aria-valuenow="${op+1}" aria-label="${ST}"><i style="width:${(op+1)/tot*100}%"></i></div><h1 id="oh1" tabindex="-1">${T[oi]}</h1><p class="err" id="oerr" role="alert"></p><div style="margin-top:16px"${oi!=11&&oi!=2&&oi!=7?` role="group" aria-labelledby="oh1"${[1,5,6,9,10].includes(oi)?' id="ogrp"':''}`:''}>${B[oi]}</div><div class="ob-nav">${op||obq?`<button class="btn" data-a="obk">${op?es?'Atrás':'Back':es?'Cancelar':'Cancel'}</button>`:''}<button class="btn p" data-a="onx">${oi==11||oi==7&&obPh?es?'Empezar':'Start':last&&obq?es?'Listo':'Done':es?'Continuar':'Continue'}</button></div>`;whlInit();thSync()}
 /* Finishing onboarding opens the first active module. In obq mode (a module turned on later from Profile) only the questions it still needs are asked, then the module is switched on. */
-function obEnd(){if(obq){const k=obq.k;S.mods=Object.assign({health:true,finance:true,planner:true},S.mods,{[k]:true});obq=null;oi=0;save();$('#ob').hidden=true;navBar();return render()}
+function obEnd(){obStop();if(obq){const k=obq.k;S.mods=Object.assign({health:true,finance:true,planner:true},S.mods,{[k]:true});obq=null;oi=0;save();$('#ob').hidden=true;navBar();return render()}
 if(!['health','finance','planner'].some(k=>S.mods&&S.mods[k]))S.mods={health:true,finance:true,planner:true};S.done=1;S.firstDay=today();save();$('#ob').hidden=true;oi=0;navBar();return modOn('health')?go('today'):goSection(modsFirst(S))}
-function obCancel(){obq=null;oi=0;$('#ob').hidden=true;render()}
+function obCancel(){obStop();obq=null;oi=0;$('#ob').hidden=true;render()}
 function obFix(k){const need=modsNeed(S,k);if(!need.length)return false;obq={k,seq:need};oi=need[0];$('#ob').hidden=false;obr();obFocus();return true}
 function obSq(){return obq?obq.seq:obSeq(S.mods)}
 /* Profile > My modules: off keeps every byte of data; the last active module cannot be turned off. */
@@ -5784,7 +5833,7 @@ if(a=='osx'){S.p.sex=b.dataset.v;save();return obr()}
 if(a=='ohu'||a=='owu'){unit(a=='ohu'?'hu':'wu',b.dataset.v);return obr()}
 if(a=='oact'){S.p.act=+b.dataset.v;save();return obr()}
 if(a=='ogl'){S.p.goal=b.dataset.v;S.p.pct=+b.dataset.x;S.p.kcal=+b.dataset.x*30;save();return obr()}
-if(a=='obk'){const sq=obSq(),op=sq.indexOf(oi);if(op<1&&obq)return obCancel();oi=sq[Math.max(0,op-1)];const el=$('#oerr');if(el)el.textContent='';obr();return obFocus()}
+if(a=='obk'){obStop();const sq=obSq(),op=sq.indexOf(oi);if(op<1&&obq)return obCancel();oi=sq[Math.max(0,op-1)];const el=$('#oerr');if(el)el.textContent='';obr();return obFocus()}
 if(a=='omod'){const m=S.mods||(S.mods={health:false,finance:false,planner:false});m[b.dataset.k]=!m[b.dataset.k];save();obr();const f=document.querySelector('[data-a="omod"][data-k="'+b.dataset.k+'"]');if(f)f.focus();return}
 if(a=='ocur'){S.fin.cur=finCur(b.dataset.v);S.curSet=1;save();obr();const f=document.querySelector('[data-a="ocur"][data-v="'+b.dataset.v+'"]');if(f)f.focus();return}
 if(a=='pfgo'){pfSub=b.dataset.k;pfFoc=true;navPush();render();window.scrollTo(0,0);return}
@@ -5794,7 +5843,7 @@ if(a=='ggo'){gSub=b.dataset.k;gDay=gEx=-1;if(gSub=='prog')gpTab='str';gFoc=true;
 if(a=='gback'){if(gaddOpen!=null){gaddOpen=null;const y=scrollY;gview();scrollTo(0,y);return}const n=history.state&&history.state.nav;if(n&&n.gs&&hd==0){history.back();return}if(gSub=='rout'&&gEx>=0)gEx=-1;else if(gSub=='rout'&&gDay>=0)gDay=-1;else gSub='';gFoc=true;gLand();navPush();render();return}
 if(a=='pfback'){const n=history.state&&history.state.nav;if(n&&n.pf&&hd==0){history.back();return}pfSub='';pfFoc=true;navPush();render();return}
 if(a=='modtog')return modTog(b.dataset.k);
-if(a=='onx'){const e=chk();if(e){const el=$('#oerr'),g=$('#ogrp');if(el){el.textContent=e}if(g){g.classList.add('inv');g.setAttribute('aria-invalid','true');g.setAttribute('aria-describedby','oerr')}const t=g||el;if(t&&t.scrollIntoView)t.scrollIntoView({block:'center',behavior:'smooth'});return}const sq=obSq();if(oi==sq[sq.length-1])return obEnd();oi=sq[sq.indexOf(oi)+1];obr();return obFocus()}
+if(a=='onx'){const e=chk();if(e){const el=$('#oerr'),g=$('#ogrp');if(el){el.textContent=e}if(g){g.classList.add('inv');g.setAttribute('aria-invalid','true');g.setAttribute('aria-describedby','oerr')}const t=g||el;if(t&&t.scrollIntoView)t.scrollIntoView({block:'center',behavior:'smooth'});return}if(oi==7&&!obq&&!obPh)return obSkip();const sq=obSq();if(oi==sq[sq.length-1])return obEnd();oi=sq[sq.indexOf(oi)+1];obr();return obFocus()}
 if(a=='pick'){const pv={fsel,qty:($('#qty')||{}).value,ml:($('#ml')||{}).value,ql:($('#ql')||{}).textContent};fsel=+b.dataset.i;const f=S.foods.find(x=>x.id==fsel);$('#ql').textContent=f.b=='g'?'Amount (grams)':'Amount (units)';$('#qty').value=f.b=='g'?100:1;flist();portOpen(f,pv);return}
 if(a=='trk'){trk=b.dataset.v;return go('tracking')}
 if(a=='trka'){trkArea=b.dataset.k;const e=$('#trkp');if(e){e.innerHTML=trkp();const c=e.querySelector('.chip.on');if(c)c.focus()}return}

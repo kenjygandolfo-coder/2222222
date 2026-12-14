@@ -67,7 +67,7 @@ assert.ok(!/opacity:\s*\.4/.test(plan), 'Undo history has no opacity .4');
 assert.ok(/pf-undo\{color:var\(--mut\);min-height:44px/.test(src) && /pf-reset\{color:var\(--warn-fg\)/.test(src), 'Undo/Reset styles');
 assert.ok(parts.plan.includes("'cap',\"pf-bf\")") && src.includes('<div class="more${wrap?') && /\.pf-bf,\.pf-gp\{margin:0 0 16px\}/.test(src), 'body fat note is a .cap line (more() wrapper pf-bf) with 16px margin');
 /* Onboarding keeps its own heading and its switches */
-assert.ok(src.includes("<h4>${ic('bell')}Reminders</h4>"), 'onboarding keeps its heading (bell icon since forma-v144)');
+assert.ok(!src.includes("<h4>${ic('bell')}Reminders</h4>"), 'forma-v166: onboarding has no reminders screen, they live in Settings');
 
 /* install chip sits above the nav (25px + 54px) */
 const m = chip.match(/bottom:calc\((\d+)px \+ (\d+)px \+ (\d+)px/);

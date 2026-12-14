@@ -25,14 +25,14 @@ assert.equal(bodyStep.match(EMOJI), null, 'bodyStep() has an emoji');
 /* icons exist in ICN, one fragment per line (ICN block format) */
 const icn = src.slice(src.indexOf('const ICN={'), src.indexOf('function ic(n,c)'));
 for (const k of ['bell', 'check']) {
+  if (k === 'bell') { assert.ok(new RegExp("^'?bell'?:'<", 'm').test(icn), 'ICN bell exists'); continue; }
   assert.ok(new RegExp("^'?" + k + "'?:'<(path|circle|rect)[^\\n]*/>',?$", 'm').test(icn), 'ICN ' + k + ' is a one-line svg fragment');
   assert.ok(obr.includes("ic('" + k + "'"), 'obr() uses the ' + k + ' icon');
 }
 for (const m of obr.matchAll(/\bic\(([^)]*)\)/g)) for (const q of m[1].matchAll(/'([\w-]+)'/g)) if (!/^opt-ck$/.test(q[1])) assert.ok(new RegExp("^'?" + q[1] + "'?:'", 'm').test(icn), 'obr(): missing icon ' + q[1]);
 
-/* forma-v150: the welcome list of points is gone. Step 0 asks the name, step 8 is the intro (brand line + one sentence), step 9 picks modules. */
-assert.ok(obr.includes('class="ob-brand"') && obr.includes('Forma es tu todo en uno para impulsar tu vida.') && obr.includes('Cuida tu salud, ordena tu plata y organiza tus días en un solo lugar.'), 'intro copy in es');
-assert.ok(obr.includes('Forma is your all-in-one') && obr.includes('Look after your health'), 'intro copy in en');
+/* forma-v166: step 11 is the welcome (title, one line, optional name), step 9 picks modules. */
+assert.ok(obr.includes('class="ob-brand"') && obr.includes('Salud, finanzas y días organizados en un solo lugar.') && obr.includes('Health, money and your days organized in one place.'), 'welcome line in es and en');
 assert.ok(obr.includes('autocomplete="given-name"'), '#onm has autocomplete=given-name');
 
 /* progress bar */
@@ -46,11 +46,10 @@ assert.ok(/class="opt[^`]*aria-pressed="\$\{p\.goal==v\}"/.test(obr), 'goal opti
 assert.ok(obr.includes("ic('check','opt-ck')"), 'selected option shows the check');
 
 /* groups: sex, units+body (3, 4), activity, goal */
-assert.ok(obr.includes("oi>0&&oi!=2&&oi!=7&&oi!=8?` role=\"group\" aria-labelledby=\"oh1\"${[1,5,6,9,10].includes(oi)?' id=\"ogrp\"':''}`:''"), 'choice steps 1,3,4,5,6,9,10 are role=group labelled by the heading; only the choice steps 1,5,6,9,10 carry #ogrp (typed steps 3,4 must not get the sticky .inv outline; the intro 8 has no group)');
+assert.ok(obr.includes("oi!=11&&oi!=2&&oi!=7?` role=\"group\" aria-labelledby=\"oh1\"${[1,5,6,9,10].includes(oi)?' id=\"ogrp\"':''}`:''"), 'choice steps 1,3,4,5,6,9,10 are role=group labelled by the heading; only the choice steps 1,5,6,9,10 carry #ogrp (typed steps 3,4 must not get the sticky .inv outline; the intro 8 has no group)');
 assert.ok(obr.includes('<h1 id="oh1" tabindex="-1">'), 'heading is programmatically focusable');
 
 /* reminders heading has the bell, not the emoji, and the orphan dictionary key is gone */
-assert.ok(obr.includes("<h4>${ic('bell')}Reminders</h4>"), 'Reminders heading uses the bell icon');
 assert.ok(!src.includes('"🔔 Reminders"'), 'no orphan emoji dictionary key');
 assert.ok(src.includes('"Reminders":"Recordatorios"'), 'plain Reminders key kept');
 

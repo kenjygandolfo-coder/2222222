@@ -98,11 +98,11 @@ assert.ok(!due.srdue(DF, false, 1, false, null, 0, 0) && due.wdue(DF, 't', false
 assert.ok(fn('render').includes("if(modOn('health'))mpAutoRun()"), 'meal-plan autorun only with Health');
 
 /* (g) dynamic onboarding steps */
-assert.deepEqual(M.obSeq({ finance: true }), [0, 8, 9, 10], 'Finance only: name, intro, modules, currency');
-assert.deepEqual(M.obSeq({ health: true }), [0, 8, 9, 1, 2, 3, 4, 5, 6, 7], 'Health: six body steps and the plan');
-assert.deepEqual(M.obSeq({ planner: true }), [0, 8, 9], 'Planner only: no questions');
-assert.deepEqual(M.obSeq({ health: true, finance: true, planner: true }), [0, 8, 9, 1, 2, 3, 4, 5, 6, 7, 10]);
-assert.deepEqual(M.obSeq(), [0, 8, 9]);
+assert.deepEqual(M.obSeq({ finance: true }), [11, 9, 10, 7], 'Finance only: welcome, modules, currency, plan');
+assert.deepEqual(M.obSeq({ health: true }), [11, 9, 1, 2, 3, 4, 5, 6, 7], 'Health: six body steps and the plan');
+assert.deepEqual(M.obSeq({ planner: true }), [11, 9, 7], 'Planner only: no questions');
+assert.deepEqual(M.obSeq({ health: true, finance: true, planner: true }), [11, 9, 1, 2, 3, 4, 5, 6, 10, 7]);
+assert.deepEqual(M.obSeq(), [11, 9, 7]);
 const chk = new Function('LANG', 'oi', 'S', 'calc', fn('chk') + ';return chk()');
 const ck = (L, oi, S) => chk(L, oi, S, () => ({ cm: 0, kg: 0 }));
 assert.equal(ck('en', 9, { p: {}, mods: { health: false } }), 'Pick at least one module');
@@ -110,17 +110,17 @@ assert.equal(ck('es', 9, { p: {}, mods: { health: false } }), 'Elige al menos un
 assert.equal(ck('en', 9, { p: {}, mods: { finance: true } }), '');
 assert.equal(ck('en', 10, { p: {} }), 'Pick your currency');
 assert.equal(ck('es', 10, { p: {}, curSet: 1 }), '');
-assert.equal(ck('en', 0, { p: {} }), '');
-assert.equal(ck('en', 8, { p: {} }), '');
+assert.equal(ck('en', 11, { p: {} }), '');
+assert.equal(ck('en', 7, { p: {} }), '');
 const obr = fn('obr');
-for (const t of ['Hola, ', 'Hi, ', '¿Cómo te llamas?', '¿Qué quieres mejorar?', 'Elige uno o varios. Puedes cambiarlo cuando quieras.', 'comidas, peso, sueño y gimnasio', 'cuentas, gastos y presupuesto', 'tareas, hábitos y notas', 'Estudios', 'pronto', "'tú'", "'you'", 'aria-pressed="${!!mo[k]}"', 'class="opt soon" aria-disabled="true"', 'autocomplete="given-name"'])
+for (const t of ['Impulsa tu vida, desde hoy', 'Move your life forward, starting today', '¿Qué quieres mejorar?', 'Elige uno o varios. Puedes cambiarlo cuando quieras.', 'comidas, peso, sueño y gimnasio', 'cuentas, gastos y presupuesto', 'tareas, hábitos y notas', 'Estudios', 'pronto', 'aria-pressed="${!!mo[k]}"', 'class="opt soon" aria-disabled="true"', 'autocomplete="given-name"'])
   assert.ok(obr.includes(t), 'obr() has ' + t);
 assert.ok(src.includes("if(oi==sq[sq.length-1])return obEnd()"), 'last step ends onboarding');
 
 /* (j) enabling Health or Finance later asks only what is missing */
-assert.deepEqual(M.modsNeed({ p: {} }, 'health'), [1, 2, 3, 4, 5, 6, 7]);
+assert.deepEqual(M.modsNeed({ p: {} }, 'health'), [1, 2, 3, 4, 5, 6], 'only the questions, no plan screen');
 assert.deepEqual(M.modsNeed({ p: { sex: 'm', age: 30, hu: 'cm', h: 175, wu: 'kg', w: 70, act: 1.2, goal: 'cut' } }, 'health'), [], 'complete profile: no flow');
-assert.deepEqual(M.modsNeed({ p: { sex: 'm', age: 30, hu: 'cm', h: 175, wu: 'kg', w: '', act: 1.2 } }, 'health'), [4, 6, 7]);
+assert.deepEqual(M.modsNeed({ p: { sex: 'm', age: 30, hu: 'cm', h: 175, wu: 'kg', w: '', act: 1.2 } }, 'health'), [4, 6]);
 assert.deepEqual(M.modsNeed({ p: {} }, 'finance'), [10]);
 assert.deepEqual(M.modsNeed({ p: {}, curSet: 1 }, 'finance'), []);
 assert.deepEqual(M.modsNeed({ p: {} }, 'planner'), []);
@@ -152,7 +152,7 @@ const planner = M.modsMigrate({ done: 1, mods: { health: false, finance: false, 
 assert.equal(planner.curSet, undefined, 'reload keeps the currency unset for a Planner-only user');
 assert.deepEqual(M.modsNeed({ ...planner, mods: { ...planner.mods, finance: true } }, 'finance'), [10], 'enabling Finance later asks for the currency');
 assert.deepEqual(M.modsNeed({ curSet: 1 }, 'finance'), [], 'currency already chosen: no question');
-assert.ok(/function remSwitches\(h\)/.test(src) && /remSwitches\(obq&&obq\.k=='health'\)/.test(src), 'plan step passes the complete-Health flag');
+assert.ok(/function remSwitches\(h\)/.test(src), 'remSwitches keeps the complete-Health flag (the onboarding plan screen no longer shows switches, forma-v166)');
 assert.ok(sw(noH).includes('data-k="w"') === false && rr(noH).remSwitches(true).includes('data-k="w"') && rr(noH).remSwitches(true).includes('id="remme"') && !rr(noF).remSwitches(true).includes('data-k="p"'), 'complete-Health flow shows Health switches while S.mods.health is still off');
 /* (obq) cancel and finish */
 const oe = fn('obEnd'), oc = fn('obCancel');
