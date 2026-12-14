@@ -103,6 +103,12 @@ for (const L of ['en', 'es']) {
   assert.ok(!/e\.g\. Diego|p\. ej\. Diego/.test(v) && /(Your name \(optional\)|Tu nombre \(opcional\))/.test(v), 'label stays');
   assert.ok(/<div class="ob-pv" aria-hidden="true"><div class="card hero bt-hero tdc"><div class="tdr"><div class="ring">/.test(v) && v.includes('class="tdmac"') && v.includes('stroke-dashoffset'), 'decorative Today calorie card preview with ring and macros');
   assert.ok(v.indexOf('data-a="onx"') < v.indexOf('class="ob-pv"'), 'preview below the Start button');
+  const pvh = v.slice(v.indexOf('class="ob-pv"'));
+  assert.ok(/class="btn p tdlog"/.test(pvh) && pvh.indexOf('hero bt-hero') < pvh.indexOf('tdlog'), 'Log meal bar follows the olive card');
+  assert.equal((pvh.match(/class="card tdt"/g) || []).length, 2, 'two Water and Steps tiles');
+  assert.ok(pvh.indexOf('tdlog') < pvh.indexOf('class="tdg"'), 'tiles follow the Log meal bar');
+  assert.ok(L == 'es' ? /Registrar comida/.test(pvh) && /Agua/.test(pvh) && /Pasos/.test(pvh) && /5\.200/.test(pvh) : /Log meal/.test(pvh) && /3<\/b><span class="mut">of 9 glasses/.test(pvh) && /5,200/.test(pvh), 'localized tile numbers');
+  assert.ok(!/<button[^>]*data-a/.test(pvh), 'preview has no live actions');
   assert.ok(!/NaN|undefined/.test(v));
 }
 for (const n of ['.obc h1', '.ob-wc h1', '.ob-brand', '.ob-sub', '.ob-wm', '.ob-pv']) assert.ok(!/italic/.test(ob(n)), n + ' is upright');
@@ -114,8 +120,9 @@ assert.ok(!/gradient|blur\(|box-shadow:0 0 \d+px/i.test(ob('.ob-pv') + ob('.ob-w
   const pv = css.match(/(?<!>)\.ob-pv\{[^}]*\}/)[0], fl = css.match(/\.ob-wc>\.ob-pv\{[^}]*\}/);
   assert.ok(/overflow:hidden/.test(pv) && !/(^|[;{])(min-|max-)?height:\s*\d/.test(pv) && !/margin-top:auto/.test(pv), 'preview box: overflow hidden, no fixed pixel height');
   assert.ok(fl && /flex:1 1 0/.test(fl[0]) && /min-height:0/.test(fl[0]), 'preview fills the remaining height under Start');
-  assert.ok(/\.ob-pv \.card\{[^}]*min-height:\d{3,}px/.test(css), 'card taller than the area, so the viewport edge crops it');
-  const pc = css.match(/\.ob-pv \.card\{[^}]*\}/)[0];
+  assert.ok(!/\.ob-pv \.(card|hero)\{[^}]*min-height/.test(css), 'olive card has no fixed min-height, it is as tall as its content');
+  assert.ok(/\.ob-pv\{display:flex;flex-direction:column;gap:12px\}/.test(css), 'preview rows use the 12px Today gap');
+  const pc = css.match(/\.ob-pv \.hero\{[^}]*\}/)[0];
   assert.ok(/align-content:(start|flex-start)/.test(pc) && !/align-content:center|justify-content:center/.test(pc), 'preview card content is top-aligned, not centered');
   assert.ok(/padding:(20|21|22|23|24)px/.test(pc), 'preview card keeps normal 20-24px top padding');
   assert.ok(/@media\(max-height:\d+px\)\{\.ob-pv\{display:none\}\}/.test(css), 'hidden on short screens');

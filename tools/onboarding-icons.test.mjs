@@ -29,7 +29,7 @@ for (const k of ['bell', 'check']) {
   assert.ok(new RegExp("^'?" + k + "'?:'<(path|circle|rect)[^\\n]*/>',?$", 'm').test(icn), 'ICN ' + k + ' is a one-line svg fragment');
   assert.ok(obr.includes("ic('" + k + "'"), 'obr() uses the ' + k + ' icon');
 }
-for (const m of obr.matchAll(/\bic\(([^)]*)\)/g)) for (const q of m[1].matchAll(/'([\w-]+)'/g)) if (!/^opt-ck$/.test(q[1])) assert.ok(new RegExp("^'?" + q[1] + "'?:'", 'm').test(icn), 'obr(): missing icon ' + q[1]);
+for (const m of obr.matchAll(/\bic\(([^)]*)\)/g)) for (const q of m[1].matchAll(/'([\w-]+)'/g)) if (!/^(opt-ck|ib)$/.test(q[1])) assert.ok(new RegExp("^'?" + q[1] + "'?:'", 'm').test(icn), 'obr(): missing icon ' + q[1]);
 
 /* forma-v166: step 11 is the welcome (title, one line, optional name), step 9 picks modules. */
 assert.ok(obr.includes('class="ob-brand"') && obr.includes('Salud, finanzas y días organizados en un solo lugar.') && obr.includes('Health, money and your days organized in one place.'), 'welcome line in es and en');
