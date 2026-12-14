@@ -37,6 +37,8 @@ const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, a + ' != ' + b);
 
 for (const file of ['index.html', 'gymapp.html']) {
   const { G, src } = load(file), P = s => file + ': ' + s;
+  /* index.html is emoji-free since forma-v136; gymapp.html is the frozen old copy and keeps the trophy */
+  const live = file == 'index.html', NP = (live ? '' : '🏆 ') + 'New PR: ';
   const E = (d, ex, o) => Object.assign({ d, t: 'Push', ex, sn: { t: 'Push', u: 'lb', items: [] } }, o || {});
   const base = () => ({
     '2026-05-01#1': E('2026-05-01', { Bench: [[100, 5, 2], [100, 5, 2]] }),
@@ -137,7 +139,7 @@ for (const file of ['index.html', 'gymapp.html']) {
     assert.equal(G.gPRTxt(G.gPRNew(wl, 'b#2', 'Bench')).includes(' lb'), true);
     G.setUnit('kg');
     const txt = G.gPRTxt(G.gPRNew(wl, 'b#2', 'Bench'));
-    assert.ok(txt.startsWith('🏆 New PR: e1RM ') && txt.includes(' kg') && !txt.includes(' lb'), txt);
+    assert.ok(txt.startsWith(NP + 'e1RM ') && txt.includes(' kg') && !txt.includes(' lb'), txt);
     assert.ok(txt.includes('Max weight 102.5 kg'));
     G.setUnit('lb');
   });
@@ -169,7 +171,7 @@ for (const file of ['index.html', 'gymapp.html']) {
     };
     const first = save('2026-05-15#3', [[110, 5, 2], [110, 5, 2]]);
     assert.ok(first.some(x => x.k == 'e1') && first.some(x => x.k == 'w'));
-    assert.ok(G.gPRTxt(first).startsWith('🏆 New PR: e1RM '));
+    assert.ok(G.gPRTxt(first).startsWith(NP + 'e1RM '));
     assert.deepEqual(save('2026-05-15#3', [[110, 5, 2], [110, 5, 2]]), []);
     const better = save('2026-05-15#3', [[115, 5, 2], [110, 5, 2]]);
     assert.ok(better.some(x => x.k == 'w' && x.v == 115));
@@ -183,9 +185,9 @@ for (const file of ['index.html', 'gymapp.html']) {
 
   t(P('badge text: at most 3 parts, e1RM first, rep PR only when no weight or e1RM PR'), () => {
     const it = [{ k: 'rep', r: 8, v: 60 }, { k: 'vol', v: 4200 }, { k: 'w', v: 150, reps: 5 }, { k: 'e1', v: 168, reps: 5 }];
-    assert.equal(G.gPRTxt(it), '🏆 New PR: e1RM 168 lb · Max weight 150 lb · Volume 4,200 lb');
-    assert.equal(G.gPRTxt([{ k: 'rep', r: 8, v: 60 }]), '🏆 New PR: 8 reps: 60 lb');
-    assert.equal(G.gPRTxt([{ k: 'rep', r: 1, v: 60 }]), '🏆 New PR: 1 rep: 60 lb');
+    assert.equal(G.gPRTxt(it), NP + 'e1RM 168 lb · Max weight 150 lb · Volume 4,200 lb');
+    assert.equal(G.gPRTxt([{ k: 'rep', r: 8, v: 60 }]), NP + '8 reps: 60 lb');
+    assert.equal(G.gPRTxt([{ k: 'rep', r: 1, v: 60 }]), NP + '1 rep: 60 lb');
   });
 
   t(P('recent PRs window: only entries inside from..to, newest first, with items'), () => {
@@ -207,7 +209,7 @@ for (const file of ['index.html', 'gymapp.html']) {
   t(P('wiring: save handler, badge, card, ES strings and no stale toast'), () => {
     assert.ok(src.includes('gPRNew(W,glgKey,n)') || src.includes('gPRNew('), 'save wiring');
     assert.ok(/gPRGain\(/.test(src));
-    assert.ok(src.includes('🏆 Records') && src.includes('Récords'));
+    assert.ok(live ? src.includes("<h3>${ic('trophy')}Records</h3>") && src.includes('"Records":"Récords"') : src.includes('🏆 Records') && src.includes('Récords'));
     assert.ok(src.includes('Nuevo récord') && src.includes('Récords recientes') && src.includes('Peso máximo'));
     assert.ok(src.includes('Mejor 1RM estimado') && src.includes('Mejor volumen') && src.includes('Récords por repeticiones'));
     assert.ok(src.includes('vs. mejor'));
