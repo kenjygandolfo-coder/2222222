@@ -93,7 +93,7 @@ assert.ok(!/\.phero\{[^}]*border-radius:16px/.test(src), 'no .phero radius 16 le
 assert.ok(/\.pbar\{gap:2px;height:12px;padding:0;border-radius:6px;border:0;/.test(src) && /\.pbar i\{border-radius:6px;box-shadow:none\}/.test(src), '.pbar is a flat 12px bar with 2px gaps');
 assert.ok(/\.chips>button\.chip\{border-radius:10px\}/.test(src), '.chips>button.chip radius 10');
 const ate = css('.li.ate{');
-assert.ok(/\.li\.ate\{background:color-mix\(in srgb,var\(--olv-t\) 14%,var\(--card\)\);border:1px solid color-mix\(in srgb,var\(--olv-t\) 40%,transparent\)[^}]*padding:8px 12px/.test(ate), '.li.ate: 14% tint, 1px border, padding 8px 12px');
+assert.ok(/\.li\.ate\{background:var\(--done-bg\);border:1px solid var\(--done-line\)[^}]*padding:8px 12px/.test(ate), '.li.ate: 14% tint, 1px border, padding 8px 12px');
 assert.ok(!src.includes('.li.ate .lgn::after'), 'no CSS-generated check on .lgn');
 assert.ok(/\.li \.btn\.ate-on\{[^}]*font-weight:600\}/.test(src), '.ate-on is 600');
 assert.ok(/\.glgc \.li,#mpc \.li,#mpp \.li\{padding:12px 0\}/.test(src), 'modal and plan lists use 12px rows');

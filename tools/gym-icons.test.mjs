@@ -120,7 +120,7 @@ assert.ok(/\.gset\{min-width:70px\}\.gset\.w\{min-width:64px\}/.test(src), '.gse
 assert.ok(parts.gviewImpl.includes('<span class="skpill ok">${ic(\'check\',\'ib\')} Saved</span>') && /"Saved":"/.test(src), 'Saved badge in markup and in the dictionary');
 assert.ok(!src.includes("content:' \u2713 Saved'") && !src.includes("content:' ✓ Saved'"), 'no CSS-generated Saved badge');
 const glx = css('.glx{border-radius');
-assert.ok(glx.includes('.glx{border-radius:12px') && /\.glx\.done\{background:color-mix\(in srgb,var\(--olv-t\) 14%,var\(--card\)\);border:1px solid color-mix\(in srgb,var\(--olv-t\) 40%,transparent\);box-shadow:none;padding:12px 16px\}/.test(glx), '.glx and .glx.done');
+assert.ok(glx.includes('.glx{border-radius:12px') && /\.glx\.done\{background:var\(--done-bg\);border:1px solid var\(--done-line\);box-shadow:none;padding:12px 16px\}/.test(glx), '.glx and .glx.done');
 assert.ok(!/font:700|font-weight:700/.test(glx), 'no 700 in the Gym log CSS block');
 assert.ok(/\.skpill\{[^}]*font:500 11px/.test(glx) && /\.glx\.done \.mt\{font-weight:600\}/.test(glx), 'skpill 500, done title 600');
 assert.ok(/\.glgm \.gx\{[^}]*box-shadow:none;border:1px solid color-mix\(in srgb,var\(--ink\) 8%,transparent\)/.test(src), 'modal close has a hairline, no shadow');

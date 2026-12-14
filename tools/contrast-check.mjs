@@ -217,6 +217,15 @@ baseRow('li.ate mut on 14% olv-t tint, light', MUT_LIGHT, mixHex('#4B4D2C', SURF
 baseRow('li.ate ink on 14% olv-t tint, dark',  '#D2CBBC', mixHex('#A6A684', SURF.dark.card, 0.14), AA_TEXT);
 baseRow('li.ate mut on 14% olv-t tint, dark',  '#B7A4A6', mixHex('#A6A684', SURF.dark.card, 0.14), AA_TEXT);
 baseRow('li.ate cream on 14% tint, wine card', '#F3EAD9', mixHex('#F3EAD9', WINE_LIGHT, 0.14), AA_TEXT);
+// forma-v146 unified done state (--done-bg 14% / --done-line 40% of --olv-t over --card; .glx.done, .li.ate, .card.goal-done):
+// ink and muted text >= 4.5, the olive check >= 3 on every surface; the 40% 1px line is decorative (the fill and the check carry the state), floor 1.5 (light card, dark card, wine card).
+for (const [nm, olv, card, ink, mut] of [['light', '#4B4D2C', SURF.light.card, '#2B2C1A', MUT_LIGHT], ['dark', '#A6A684', SURF.dark.card, '#D2CBBC', '#B7A4A6'], ['wine card', '#F3EAD9', WINE_LIGHT, '#F3EAD9', '#E3D6C2']]) {
+  const dbg = mixHex(olv, card, 0.14), line = mixHex(olv, dbg, 0.40);
+  baseRow(`done-bg ink (${nm})`, ink, dbg, AA_TEXT);
+  baseRow(`done-bg muted (${nm})`, mut, dbg, AA_TEXT);
+  baseRow(`done check olive on done-bg (${nm})`, olv, dbg, AA_NON);
+  baseRow(`done-line on done-bg, decorative (${nm})`, line, dbg, 1.5);
+}
 baseRow('ate-on card text on olv-t fill, light', SURF.light.card, '#4B4D2C', AA_TEXT);
 baseRow('ate-on card text on olv-t fill, dark',  SURF.dark.card, '#A6A684', AA_TEXT);
 baseRow('ate-on wine text on cream fill, wine card', WINE_LIGHT, '#F3EAD9', AA_TEXT);
