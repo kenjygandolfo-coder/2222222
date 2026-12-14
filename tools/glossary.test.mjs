@@ -88,7 +88,7 @@ t('res() uses plain labels with help, not bare BMR/TDEE', () => {
 });
 
 t('hlp is used on the Gym screens and the calculators', () => {
-  const need = { gequipCard: ["hlp('rir','eq')", "hlp('myo','eq')"], gMuscleCard: ["hlp('sets','vol')"], gcalcPanel: ["hlp('1rm','calc')"], gcalPanel: ["hlp('rir','cal')"], grecCard: ["hlp('recov','home')"] };
+  const need = { gequipCard: ["hlp('rir','g3')", "hlp('myo','g3')", "hlp('eqj','g3')", "hlp('warm','g3')", "hlp('prog','g3')", "hlp('meth','g3')", "hlp('rest','g3')"], gMuscleCard: ["hlp('sets','vol')"], gcalcPanel: ["hlp('1rm','calc')"], gcalPanel: ["hlp('rir','cal')"], grecCard: ["hlp('recov','home')"] };
   for (const [f, ks] of Object.entries(need)) { const c = stripFn(f); for (const k of ks) assert.ok(c.includes(k), f + ' calls ' + k); }
   assert.ok(/hlp\('rir','wd'\)/.test(src) && /hlp\('rpe','wd'\)/.test(src), 'Effort scale details has RIR and RPE help');
   assert.ok(/hlp\('rir','lg'\)/.test(src), 'log workout modal has RIR help');

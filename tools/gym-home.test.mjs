@@ -465,7 +465,7 @@ t('log (f): a lift without equipment is chosen inside the exercise and saved whe
   h = b.T.glgHtmlGet();
   assert.ok(h.includes('id="lw0_0"') && h.includes('id="lr0_0"'), 'inputs appear');
   assert.ok(b.T.glg == si, 'log stays open on the same exercise');
-  assert.equal(b.T.gequipCard(0, 0).includes('can also be set inside the log'), true);
+  assert.ok(b.T.gequipCard(0, 0).includes('data-a="sgeq"') && b.T.gequipCard(0, 0).includes('chip on" data-a="sgeq"'), 'level 3 offers the equipment chips and shows the one saved from the log');
   assert.deepEqual(b.errs, []);
 });
 

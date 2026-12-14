@@ -156,6 +156,19 @@ t('(d) Progress and records subscreen: no long visible paragraph, explanations b
   assert.ok(old.replace(/<[^>]+>/g, '').length > 100, 'sanity');
 });
 
+t('(d) My routine levels: no long visible paragraph, explanations behind ? (hlp)', () => {
+  for (const [name, code] of [['gRtL1', fn('gRtL1')], ['gRtL2', fn('gRtL2')], ['gequipCard', fn('gequipCard')]]) {
+    const vis = stripMore(code);
+    const re = /<p class="(?:mut|cap)[^"]*"[^>]*>([^<]*(?:<(?:b|span)[^>]*>[^<]*<\/(?:b|span)>[^<]*)*)<\/p>/g;
+    let m;
+    while ((m = re.exec(vis))) {
+      const txt = m[1].replace(/<[^>]+>/g, '').replace(/\$\{[^}]*\}/g, '');
+      assert.ok(txt.length <= 100, name + ' has a visible paragraph of ' + txt.length + ' chars: ' + txt.slice(0, 60));
+    }
+  }
+  assert.ok(fn('gequipCard').includes("hlp('prog'") && fn('gequipCard').includes("hlp('meth'"), 'level 3 explains itself behind ?');
+});
+
 t('(d) Progress and records subscreen: touch targets and no desktop wording', () => {
   assert.ok(/\.subtabs \.stb\{[^}]*min-height:44px/.test(src), 'tabs are 44px');
   assert.ok(between('\ncProg=()=>', '\ncRec=()=>').includes('role="tablist"'), 'tablist');

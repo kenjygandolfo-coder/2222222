@@ -16,6 +16,7 @@ function boot(state, lang) {
   const ctxRef = {};
   let focused = '';
   let hi = 0;
+  let nsave = 0;
   const errs = [];
   const mk = () => {
     const f = function () {};
@@ -59,7 +60,7 @@ function boot(state, lang) {
     addEventListener(e, f) { (listeners['w:' + e] = listeners['w:' + e] || []).push(f) },
     scrollTo: (x, y) => { if (ctxRef.c) ctxRef.c.scrollY = y }, matchMedia: () => ({ matches: false, addEventListener() {}, addListener() {} }),
     history: null, location: { reload() {}, search: '', hash: '', href: '' }, navigator: { language: lang || 'en', serviceWorker: undefined },
-    localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v }, removeItem: k => { delete store[k] } },
+    localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; nsave++ }, removeItem: k => { delete store[k] } },
     scrollY: 0, innerWidth: 400, innerHeight: 800, setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {}, requestAnimationFrame: () => 0,
   };
   win.history = {
@@ -72,16 +73,18 @@ function boot(state, lang) {
   const ctx = vm.createContext(Object.assign({ document: doc, window: win, console, Date, Math, JSON, Intl, Promise, URL, Blob: function () {}, MutationObserver: function () { this.observe = () => {} }, IntersectionObserver: function () { this.observe = () => {} }, Notification: undefined, fetch: () => Promise.resolve({}), alert() {}, confirm: () => true, prompt: () => '', screen: {}, getComputedStyle: () => ({ getPropertyValue: () => '' }), CSS: { supports: () => false }, performance: { now: () => 0 }, structuredClone }, win));
   ctx.self = ctx;
   ctxRef.c = ctx;
-  const probe = '\n;globalThis.__t={gPlan,gSnapDay,gday,save,gdl,galert,gLogRir,S:()=>S,goSection,go,render,navCur,get gSub(){return gSub},get glg(){return glg},get hd(){return hd},setLang:l=>{LANG=l;applyLang()},get LANG(){return LANG},ts,D,DK,R,gMuscleCard,gMuscleWeek,gview,gHomeToday,gHomeHtml,gsetup,gequipCard,gwcal,gprCard,grecCard,gcharts,galhtml,glgHtmlGet:()=>glgHtml,get glgX(){return glgX},get gdr(){return gdr},gDraftGet,get glgKey(){return glgKey},get main(){return document.getElementById("main").innerHTML},get gout(){return document.querySelector("#gout").innerHTML},hist:()=>history,get gDay(){return gDay},get gEx(){return gEx},get gOrd(){return gOrd},get gAnn(){return gAnn},get gaddOpen(){return gaddOpen},gRtL1,gRtL2,isProg,gRestSec,gnm,gMethod,gEquip,gsets,repWin};';
+  const probe = '\n;globalThis.__t={gPlan,gSnapDay,gday,save,gdl,galert,gLogRir,S:()=>S,goSection,go,render,navCur,get gSub(){return gSub},get glg(){return glg},get hd(){return hd},setLang:l=>{LANG=l;applyLang()},get LANG(){return LANG},ts,D,DK,R,gMuscleCard,gMuscleWeek,gview,gHomeToday,gHomeHtml,gsetup,gequipCard,gwcal,gprCard,grecCard,gcharts,galhtml,glgHtmlGet:()=>glgHtml,get glgX(){return glgX},get gdr(){return gdr},gDraftGet,get glgKey(){return glgKey},get main(){return document.getElementById("main").innerHTML},get gout(){return document.querySelector("#gout").innerHTML},hist:()=>history,get gDay(){return gDay},get gEx(){return gEx},get gOrd(){return gOrd},get gAnn(){return gAnn},get gaddOpen(){return gaddOpen},gRtL1,gRtL2,isProg,gRestSec,gnm,gMethod,gEquip,gsets,repWin,get gopen(){return gopen}};';
   try { vm.runInContext(js + probe, ctx, { filename: 'index.html' }) } catch (e) { errs.push(e) }
   try { ctx.__t.go('gym') } catch (e) { errs.push(e) }
   const click = (a, o = {}) => {
     const b = { dataset: Object.assign({ a }, o), closest: () => null };
     b.closest = () => b;
-    const ev = { target: { closest: s => (s == 'button' ? b : null), classList: { contains: () => false } }, preventDefault() {}, composedPath: () => [] };
+    b.parentNode = o.__row || { querySelector: () => o.__input || null, querySelectorAll: () => [] };
+    const ev = { target: { closest: s => (s == 'button' || s == '[data-a="' + a + '"]' ? b : null), classList: { contains: () => false } }, preventDefault() {}, composedPath: () => [] };
     for (const f of listeners.click || []) { try { f(ev) } catch (e) { errs.push(e) } }
   };
-  return { T: ctx.__t, errs, click, ctx, focused: () => focused, win, listeners, hist: () => ({ hi, len: hist.length, st: hist[hi].state }), back: () => win.history.back() };
+  const fire = (type, target) => { const ev = { target, preventDefault() {} }; for (const f of listeners[type] || []) { try { f(ev) } catch (e) { errs.push(e) } } };
+  return { fire, saves: () => nsave, T: ctx.__t, errs, click, ctx, focused: () => focused, win, listeners, hist: () => ({ hi, len: hist.length, st: hist[hi].state }), back: () => win.history.back() };
 }
 
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -203,14 +206,14 @@ t('(b) + Exercise opens the search under the level 2 toolbar and Back closes it 
   }
 });
 
-t('(b) level 3 is reachable with the existing controls and keeps the progression chip', () => {
+t('(b) level 3 is reachable and keeps the progression chip', () => {
   const b = open1(ROUTN(4)); b.click('gdayo', { i: '1', row: 'd:1' }); b.click('gexo', { i: '1', j: '0', row: 'e:0' });
   assert.deepEqual(b.errs, []);
   assert.equal(b.T.gEx, 0);
   const h = b.T.gout;
   assert.ok(h.includes('data-a="sgprog"') && h.includes('data-a="sgeq"') && h.includes('data-restk="1:0"') && h.includes('data-setk="1:0"') && h.includes('data-a="grm"'));
   assert.ok(h.includes('<h2 id="gst" tabindex="-1">' + b.T.gnm(1, 0, b.T.gPlan()[1][2][0]).replace(/&/g, '&amp;') + '</h2>'));
-  assert.ok(h.includes("data-more=\"rtnx\"") && h.includes('Progress vs Stimulus'), 'long explanations kept behind Learn more');
+  assert.ok(!h.includes('rtnx') && h.includes('data-more="g3adv:1:0"'), 'old long texts gone, Advanced present');
 });
 
 t('(g) Back goes 3 -> 2 -> 1 -> home, one history entry per level, scroll and focus restored', () => {
@@ -288,6 +291,132 @@ t('(k) level 3 keeps progression controls working: progress toggles past the cap
       b.back();
       assert.equal(b.T.gEx, -1);
     }
+    assert.deepEqual(b.errs, [], lang || 'en');
+  }
+});
+
+const l3 = (b, i = 0, j = 0) => { b.click('gdayo', { i: String(i), row: 'd:' + i }); b.click('gexo', { i: String(i), j: String(j), row: 'e:' + j }); return b.T.gout };
+const inp = (o = {}) => Object.assign({ value: '', dataset: {}, setAttribute() {}, classList: { contains: () => false } }, o);
+const detailsOf = h => { const m = /<details class="wd" data-more="g3adv:[^"]*"([^>]*)><summary>Advanced<\/summary>([\s\S]*?)<\/details>/.exec(h); return m && { attrs: m[1], body: m[2], at: m.index, end: m.index + m[0].length } };
+
+t('(d) level 3: equipment, series, rep goal and rest on top, Advanced closed with Progress, method, RIR and approach, Swap and Remove at the bottom', () => {
+  const b = open1(ROUTN(4)), h = l3(b, 1, 0);
+  assert.deepEqual(b.errs, []);
+  const adv = detailsOf(h);
+  assert.ok(adv, 'Advanced details exists');
+  assert.ok(!/\bopen\b/.test(adv.attrs), 'closed by default');
+  for (const x of ['data-a="sgprog"', 'data-a="sgmx"', 'data-rirk="1:0:0"', 'data-a="sgwarm"']) assert.ok(adv.body.includes(x) && !h.slice(0, adv.at).includes(x), x + ' lives inside Advanced only');
+  const top = h.slice(0, adv.at);
+  for (const x of ['data-a="sgeq"', 'data-setk="1:0"', 'data-rmin', 'data-rmax', 'data-restk="1:0"']) assert.ok(top.includes(x), x + ' is above Advanced');
+  const bot = h.slice(adv.end);
+  assert.ok(bot.includes('data-a="grm"') && bot.includes('>Remove<') && !h.slice(0, adv.end).includes('data-a="grm"'), 'Remove at the bottom');
+  assert.ok(!/data-a="(gsave|save)"|>Save</.test(h), 'no Save button');
+  assert.ok(/\.g3 \.chip,\.g3 \.btn\.s\{min-height:44px\}/.test(css) && /\.g3sb\{width:44px/.test(css), '44px targets');
+  assert.ok(/\.g3d\.g3d\{color:var\(--warn-fg\)/.test(css), 'Remove uses warn-fg');
+  assert.ok(!/gmw[234]?\b|\.gsm\b|\.glb\b/.test(css), 'old level 3 styles are gone');
+  for (const x of texts(h)) assert.ok(x.length <= 130, 'visible text of ' + x.length + ' chars: ' + x.slice(0, 50));
+  for (const k of ['eqj', 'warm', 'prog', 'meth', 'rest', 'rir']) assert.ok(h.includes('id="hlp-' + k + '-g3"') && h.includes('aria-controls="hlp-' + k + '-g3"'), 'hlp ' + k);
+});
+
+t('(d) Swap shows the alternatives and saves in S.gym.ch; Remove asks, removes and returns to level 2', () => {
+  const b = open1(ROUTN(4)); let h = l3(b, 1, 0);
+  const sw = /data-a="gsw" data-k="1:0"/.test(h);
+  assert.ok(sw, 'Swap button');
+  const bot = h.slice(detailsOf(h).end);
+  assert.ok(bot.includes('data-a="gsw"') && bot.includes('>Swap<'), 'Swap at the bottom');
+  b.click('gsw', { k: '1:0' });
+  h = b.T.gout;
+  const pick = /data-a="gpick" data-k="1:0" data-v="([^"]+)"/g, alts = [...h.matchAll(pick)].map(m => m[1]);
+  assert.ok(alts.length > 1, 'alternatives shown');
+  const cur = b.T.gnm(1, 0, b.T.gPlan()[1][2][0]), other = alts.find(x => x != cur.replace(/&/g, '&amp;'));
+  const s0 = b.saves();
+  b.click('gpick', { k: '1:0', v: other.replace(/&amp;/g, '&') });
+  assert.ok(b.saves() > s0, 'swap saves at once');
+  assert.ok(Object.values(b.T.S().gym.ch).includes(other.replace(/&amp;/g, '&')), 'S.gym.ch updated');
+  assert.equal(b.T.gEx, 0, 'still on level 3');
+  const n0 = b.T.gPlan()[1][2].length, s1 = b.saves();
+  b.click('grm', { k: '1:0' });
+  assert.ok(b.T.hd > 0 && b.T.gPlan()[1][2].length == n0, 'confirmExpert asks first and nothing is removed yet');
+  b.click('cfmyes');
+  assert.equal(b.T.gPlan()[1][2].length, n0 - 1, 'removed'); assert.ok(b.saves() > s1, 'saved');
+  assert.equal(b.T.gEx, -1, 'back on level 2'); assert.equal(b.T.gDay, 1);
+  assert.deepEqual(b.errs, []);
+});
+
+t('(e) limit of 4 progress lifts and confirmProgMax work from level 3', () => {
+  const b = open1(ROUTN(5)), i = 0;
+  b.click('gdayo', { i: '0', row: 'd:0' }); b.click('gadd', { i: '0' }); b.click('cfmyes'); b.click('gaddpick', { v: 'Lateral raise' });
+  const P = b.T.gPlan(); assert.equal(P[0][2].length, 5, 'a day with 5 lifts');
+  const names = P[i][2].map((e, j) => b.T.gnm(i, j, e));
+  b.T.S().gym.mx = {}; names.forEach(x => { b.T.S().gym.mx[x] = 'equip' });
+  b.T.S().gym.prog = { [i]: names.slice(0, 4) };
+  b.click('gexo', { i: '0', j: '4', row: 'e:4' });
+  b.click('sgprog', { k: i + ':4', n: names[4] });
+  assert.ok(b.T.hd > 0, 'the fifth progress lift asks for confirmation');
+  assert.equal(Array.from(b.T.S().gym.prog[i]).length, 4, 'not added before confirming');
+  b.back(); assert.equal(b.T.gEx, 4, 'cancel keeps level 3'); assert.equal(Array.from(b.T.S().gym.prog[i]).length, 4);
+  b.click('sgprog', { k: i + ':4', n: names[4] }); const s0 = b.saves();
+  b.click('cfmyes');
+  assert.equal(Array.from(b.T.S().gym.prog[i]).length, 5, 'confirmed lift is added'); assert.ok(b.saves() > s0, 'and saved');
+  assert.equal(b.T.gEx, 4, 'still on level 3');
+  b.click('sgprog', { k: i + ':0', n: names[0] });
+  assert.equal(Array.from(b.T.S().gym.prog[i]).length, 4, 'removing a progress lift never asks');
+  assert.deepEqual(b.errs, []);
+});
+
+t('(f) every change autosaves at once: equipment, series, reps, rest, progress, method, RIR, approach, microplates', () => {
+  const b = open1(ROUTN(4)); l3(b, 1, 0);
+  const nm = b.T.gnm(1, 0, b.T.gPlan()[1][2][0]);
+  let s = b.saves(); const bump = w => { assert.ok(b.saves() > s, w + ' calls save()'); s = b.saves() };
+  b.click('sgeq', { n: nm, v: 'dumbbell' }); bump('equipment'); assert.equal(b.T.S().gym.eq[nm], 'dumbbell');
+  b.click('sgmx', { n: nm, v: 'equip' }); bump('method'); assert.equal(b.T.S().gym.mx[nm], 'equip');
+  b.click('sgprog', { k: '1:0', n: nm }); bump('progress');
+  b.click('sgwarm', { k: '1:0' }); bump('approach'); assert.ok(b.T.gPlan()[1][2][0].w > 0);
+  // series stepper
+  const sb = b.T.gPlan()[1][2][0].s, box = inp({ value: String(sb) });
+  b.click('g3st', { k: '1:0', d: '1', __input: box }); bump('series stepper'); assert.equal(b.T.gPlan()[1][2][0].s, Math.min(10, sb + 1));
+  // rest, rir, set input through the existing change handlers
+  b.fire('change', inp({ value: '240', dataset: { restk: '1:0' } })); bump('rest'); assert.equal(b.T.gPlan()[1][2][0].rest, 240);
+  b.fire('change', inp({ value: '2', dataset: { rirk: '1:0:0' } })); bump('RIR'); assert.equal(b.T.gPlan()[1][2][0].rir[0], 2);
+  b.fire('change', inp({ value: '3', dataset: { setk: '1:0' } })); bump('series input'); assert.equal(b.T.gPlan()[1][2][0].s, 3);
+  b.fire('change', inp({ value: '99', dataset: { setk: '1:0' } })); assert.equal(b.T.gPlan()[1][2][0].s, 10, 'series clamp at 10');
+  b.fire('change', inp({ value: '0', dataset: { setk: '1:0' } })); assert.equal(b.T.gPlan()[1][2][0].s, 1, 'series clamp at 1');
+  assert.deepEqual(b.errs, []);
+});
+
+t('(f) rep goal: min and max validate 1-30 and min <= max, valid values save e.r in the same format', () => {
+  const b = open1(ROUTN(4)); l3(b, 1, 0);
+  const mk = (lo, hi) => { const er = { textContent: '' }, a = inp({ value: lo }), z = inp({ value: hi }), c = { dataset: { g3r: '1:0' }, querySelector: q => q == '[data-rmin]' ? a : q == '[data-rmax]' ? z : er }; return { a, z, er, tgt: inp({ closest: q => q == '[data-g3r]' ? c : null }) } };
+  let s = b.saves();
+  for (const [lo, hi] of [['10', '5'], ['0', '8'], ['5', '31'], ['', '8'], ['6', '']]) { const m = mk(lo, hi); b.fire('change', m.tgt); assert.ok(m.er.textContent.length > 10, lo + '-' + hi + ' shows an error'); assert.equal(b.saves(), s, lo + '-' + hi + ' does not save') }
+  const m = mk('8', '12'); b.fire('change', m.tgt);
+  assert.equal(m.er.textContent, ''); assert.ok(b.saves() > s, 'valid range saves');
+  const e = b.T.gPlan()[1][2][0];
+  assert.equal(e.r, '8–12'); assert.equal(e.goal, 12);
+  assert.equal(b.T.repWin(1, b.T.gnm(1, 0, e), e), '8–12', 'the saved range drives the rep window');
+  assert.deepEqual(b.errs, []);
+});
+
+t('(f) no per-keystroke re-render: number inputs have no data-a and level 3 is not rebuilt by input events', () => {
+  const b = open1(ROUTN(4)); const h = l3(b, 1, 0);
+  for (const a of ['data-setk', 'data-rmin', 'data-rmax', 'data-rirk']) assert.ok(!new RegExp('<input[^>]*' + a + '[^>]*data-a=').test(h), a + ' is a plain input');
+  const before = b.T.gout; b.fire('input', inp({ value: '4', dataset: { setk: '1:0' } }));
+  assert.equal(b.T.gout, before, 'typing does not re-render');
+  assert.ok(/inputmode="numeric"[^>]*data-setk/.test(h) && /inputmode="numeric"[^>]*data-rmin/.test(h));
+  assert.deepEqual(b.errs, []);
+});
+
+t('(h) level 3 in English and Spanish: strings translated, no emoji, no em dash, no exclamation', () => {
+  for (const lang of [undefined, 'es']) {
+    const b = open1(ROUTN(4), lang); b.click('gdayo', { i: '0', row: 'd:0' }); b.click('gsw', { k: '0:0' }); b.click('gexo', { i: '0', j: '0', row: 'e:0' });
+    const h = b.T.gout;
+    assert.ok(!/\p{Extended_Pictographic}/u.test(h) && !/[\u2014!]/.test(texts(h).join(' ')), 'no emoji, em dash or exclamation');
+    if (lang) {
+      const words = /\b(Equipment|Rep goal|Rest time|Advanced|Method|Swap|Remove|Progress|Stimulus|Approach sets|Burnout|By equipment)\b/;
+      const all = [...texts(h), ...[...h.matchAll(/(?:aria-label|title)="([^"]+)"/g)].map(m => m[1]), ...[...h.matchAll(/<summary>([^<]+)<\/summary>/g)].map(m => m[1]), ...[...h.matchAll(/<p class="note info hlpn"[^>]*>([^<]+)<\/p>/g)].map(m => m[1])];
+      for (const x of all) { const es = b.T.ts(x); assert.ok(!words.test(es), 'untranslated: ' + x + ' -> ' + es) }
+    }
+    for (const k of ['Equipment', 'Rep goal', 'Fewer series', 'More series', 'Min reps', 'Max reps', 'Method', 'Progress / Stimulus', 'Equipment and weight jump', 'Progression method', 'Progress and Stimulus']) assert.ok(b.T.ts(k) != k, 'es for ' + k);
     assert.deepEqual(b.errs, [], lang || 'en');
   }
 });
