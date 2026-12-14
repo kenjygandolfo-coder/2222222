@@ -11,5 +11,6 @@ assert.equal(todayLast(['water', 'creatine', 'sleep']), 'sleep');
 assert.equal(todayLast(['sleep']), 'sleep');
 assert.equal(todayLast([]), '');
 assert.equal(todayLast(['water', 'sup']), '');
-assert.ok(src.includes('hab(day,lk==\'sleep\')') && src.includes('supCard(day,lk==\'sup\')'));
+/* v151: the tiles come from one list in Customize Today order; only the odd last one gets .tlast (full width in .tdg) */
+assert.ok(src.includes("['water','steps','sleep','creatine','sup'].filter(k=>todayVis(S,k)),lk=todayLast(vis)") && src.includes("k==lk?x.replace('class=\"card ','class=\"card tlast '):x"));
 console.log('today-last ok');

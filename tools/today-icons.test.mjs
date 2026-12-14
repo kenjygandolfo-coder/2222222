@@ -18,7 +18,7 @@ function fn(name) {
 }
 const t0 = src.indexOf('\ntoday(){const vis=');
 const todayView = src.slice(t0, src.indexOf('\nplan(){', t0));
-const names = ['habd', 'hab', 'remRows', 'todoPendCard', 'wkfin', 'supCard', 'supList', 'supHtml', 'napHtml', 'lgmHtml',
+const names = ['habd', 'tdt', 'hab', 'logHtml', 'remRows', 'todoPendCard', 'wkfin', 'supCard', 'supList', 'supHtml', 'napHtml', 'lgmHtml',
   'galmini', 'wnext', 'wgauge', 'wcard', 'wremind', 'waterDetail', 'tvSwitches'];
 const parts = { 'V.today': todayView };
 for (const n of names) parts[n] = fn(n);
@@ -40,8 +40,9 @@ assert.ok(/stroke-width="1\.5"/.test(src.slice(src.indexOf('function ic(n,c)'), 
 const svg = k => (icn.match(new RegExp('^' + k + ":'(.*)',?$", 'm')) || [])[1];
 assert.notEqual(svg('sup'), svg('creatine'));
 assert.notEqual(svg('pending'), svg('plan'));
-assert.ok(parts.supCard.includes("ic('sup')") && parts.hab.includes("ic('creatine')"));
-assert.ok(parts.todoPendCard.includes("ic('pending')") && todayView.includes("ic('plan')"));
+/* v151: tiles are built by tdt(key, icon, ...), so the icon names sit in the tdt() calls */
+assert.ok(parts.supCard.includes("tdt('sup','sup'") && parts.hab.includes("tdt('creatine','creatine'") && parts.tdt.includes('${ic(ico)}'));
+assert.ok(parts.todoPendCard.includes("ic('pending')") && parts.logHtml.includes("ic('plan')") && todayView.includes("ic('plus'"));
 /* system glyphs are line icons: no bare close/chevron/undo/theme glyph inside buttons */
 for (const g of ['\u2715', '\u2039', '\u203a', '\u21b6']) assert.ok(!new RegExp('<button[^>]*>' + g + '</button>').test(src.replace(/<button[^>]*data-icx[^>]*>[^<]*<\/button>/g, '')), 'bare glyph button ' + g);
 for (const k of ['x', 'chevron-left', 'chevron-right', 'chevron-down', 'undo', 'sun', 'moon']) assert.ok(have.has(k), 'missing system icon ' + k);

@@ -53,7 +53,7 @@ for (const [n, code] of Object.entries(parts)) {
 for (const [n, k] of [['lgmHtml', 'x'], ['skpHtml', 'x'], ['supHtml', 'x'], ['supCard', 'plus'], ['mpCard', 'plan'], ['res', 'alert'], ['planCard', 'alert'], ['foods', 'pencil'], ['foods', 'food'], ['foods', 'list'], ['foods', 'chevron-left']]) {
   assert.ok(parts[n].includes("ic('" + k + "'"), n + ' uses the ' + k + ' icon');
 }
-assert.ok((parts.supCard.match(/ic\('plus'\)/g) || []).length == 2, 'both supplement + buttons use the plus icon');
+assert.ok((parts.supCard.match(/ic\('plus'/g) || []).length == 1, 'the supplement add button uses the plus icon (compact tile, v151)');
 assert.ok(parts.foods.includes('data-t="today"'), 'back button keeps data-t');
 
 /* minicut and not-for-everyone notes are warning notes */

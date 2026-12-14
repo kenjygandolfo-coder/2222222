@@ -317,16 +317,9 @@ input,.ddb{border-radius:12px;background:color-mix(in srgb,var(--bg) 65%,var(--c
 .ob .ob-bf{margin-top:16px}.ob .whd,.ob .whl-pend{margin-top:8px}
 .ob .note.err{color:var(--err-fg)}.ob .note.err:empty{margin:0;padding:0;border:0;background:none}
 .ob-nav{display:flex;flex-wrap:wrap-reverse;gap:8px;margin-top:24px}.ob-nav .btn{flex:1 1 auto;min-width:0}
-.opt{border:1.5px solid var(--line);border-radius:12px;padding:16px 24px}.wat{display:flex;flex-direction:column;justify-content:center;}.wat h3{margin:0}
-.wrow{display:flex;align-items:center;justify-content:center;gap:16px}
-.wrow .wb{padding:0;border-radius:50%;line-height:1;flex:none;display:grid;place-items:center;}
-.wrow .wi{width:104px;text-align:center;font:italic 500 46px/1 'Cormorant Garamond',Georgia,serif;padding:8px 4px;border-radius:12px;background:transparent;border-color:transparent}
-.wrow .wi:hover{border-color:var(--line)}.wrow .wi:focus{background:var(--bg)}
-.wat .drops{margin:0 0 0;gap:8px}
-.gsz{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--mut);text-transform:none;letter-spacing:0}.gsz input{width:78px;text-align:center;padding:8px 8px;border-radius:12px}
+.opt{border:1.5px solid var(--line);border-radius:12px;padding:16px 24px}.gsz{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--mut);text-transform:none;letter-spacing:0}.gsz input{width:78px;text-align:center;padding:8px 8px;border-radius:12px}
 .g2{align-items:start}
 .wd summary{cursor:pointer;font-weight:600;list-style:none;padding:8px 0}.wd summary::-webkit-details-marker{display:none}.wd summary::before{content:"";display:inline-block;width:6px;height:6px;margin:0 10px 2px 2px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform var(--d1) var(--ease)}.wd[open] summary::before{transform:rotate(45deg)}
-.wat .note{margin:0}.wat .how b{font-size:20px}
 .more summary{display:flex;align-items:center;min-height:44px;padding:0}.more .wd p{margin:0 0 8px}
 body{font-variant-numeric:lining-nums}
 .ring b{gap:8px;}.ring b span{font-size:11px!important;letter-spacing:0;font-weight:500;line-height:1}
@@ -386,7 +379,6 @@ html.glgo,html.glgo body{overflow:hidden}.glgm{position:fixed;inset:0;z-index:20
 .hst{display:inline-block;border-radius:999px;padding:4px 16px;font-weight:600;}
 .gtag{display:inline-block;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:500;letter-spacing:0;text-transform:none;vertical-align:middle;background:color-mix(in srgb,var(--mut) 20%,var(--card));color:var(--mut)}
 .hav{display:flex;gap:8px;align-items:baseline;margin-top:8px}
-.crb{width:100%;padding:16px 16px;font-size:16px}
 .crd{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:16px}
 .crd div{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--mut)}
 .crd i{display:block;width:100%;max-width:30px;aspect-ratio:1;border-radius:50%;background:var(--line)}
@@ -407,7 +399,7 @@ body.rtv #toast{bottom:calc(205px + env(safe-area-inset-bottom,0px))}
 
 /* ===== Palette 60-30-10: cream 60 / olive 30 / burgundy 10 ===== */
 body{background:var(--bg)}body::before{opacity:.05}
-h1,h2,.big,.tile b,.wkn,.dph b,.wrow .wi,.wd summary,.hb .cur span,.crd .cur span,.dpn{color:var(--olv-t)}
+h1,h2,.big,.tile b,.wkn,.dph b,.wd summary,.hb .cur span,.crd .cur span,.dpn{color:var(--olv-t)}
 .mt{color:var(--olv-tx)}
 .hst{background:color-mix(in srgb,var(--olv-t) 14%,var(--card));color:var(--olv-t)}
 .wkn:hover{color:var(--pri)}
@@ -449,7 +441,6 @@ nav{width:min(480px,calc(100% - 32px));max-width:480px;padding:5px 6px;margin:0;
 .tab{min-height:48px;padding:6px 4px}
 input,.ddb{min-height:48px;padding:0 16px}.ddb{padding-right:48px}
 input[style*="padding"],input.gin{min-height:40px}
-.wrow .wb{width:48px;height:48px}
 nav .tab{min-height:44px;padding-top:4px;padding-bottom:4px;overflow:visible}
 .dpn{width:32px;height:32px}.drops i{width:16px;height:16px}.lg .hc{width:16px;height:16px}
 .bar{height:8px}.mbs{height:128px}.fl{max-height:192px}.ddl{max-height:256px}.wkd{min-height:304px}
@@ -462,37 +453,20 @@ nav .tab{min-height:44px;padding-top:4px;padding-bottom:4px;overflow:visible}
 /* ===== Law of proximity: title 8 < inner blocks 16 < gap between cards 24 ===== */
 .card>h3:first-child{margin-bottom:8px}
 .f{margin-bottom:16px}
-.wat{gap:16px}
 main>.row:first-child{margin-bottom:24px}
 .bt-alt:not(:empty){margin-bottom:24px}.bt-alt .note{margin:0!important}
 
 /* ===== Bento grid for Today (12 columns) ===== */
-.bento{display:grid;gap:24px;}
-.bento>*{min-width:0;margin:0!important}
-.bt-cre{display:flex;flex-direction:column;gap:16px}.bt-cre>*{margin-top:0!important;margin-bottom:0!important}
-
-.bt-cre .crd{margin-top:0}
 
 .seg .btn{min-width:0}
-.bt-cre>p{margin-top:auto!important}
 
-.bt-stp>p:last-child{margin-top:auto!important;padding-top:16px}
-.bt-cre{justify-content:flex-start}
 .note .row>.btn{flex:1 1 144px;min-width:0}
 
 /* ===== v4: compact hero, independent columns, slide-over ===== */
-.bento{grid-template-areas:none;grid-template-columns:repeat(12,minmax(0,1fr));align-items:stretch}
-.bt-hero,.bt-wat,.bt-stp,.bt-slp,.bt-cre,.bt-log,.bt-lgd{grid-area:auto}
-.bt-L{grid-column:1/9}.bt-R{grid-column:9/13}.bt-log{grid-column:1/-1}.bt-S{grid-column:8/13}
-.bt-L,.bt-R,.bt-S{display:flex;flex-direction:column;gap:24px;min-width:0}
-.bt-pair{display:grid;gap:24px;flex:1}
-.bt-L>*,.bt-R>*,.bt-S>*,.bt-pair>*{margin:0!important}
-.bt-R .bt-cre{flex:1}.bt-S .bt-lgd{flex:1}
+.bt-hero{grid-area:auto}
 .bt-hero{padding:24px;gap:32px;}
 .bt-hero .ring{width:160px}.bt-hero .ring b{font-size:40px}
 .hero .stats{margin-bottom:16px}
-.hmac{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.hmac .row{display:block}.hmac .row>*{display:block;min-width:0}.hmac .bar{margin:8px 0 0}
 .hdr{display:flex;align-items:center;justify-content:space-between;gap:16px}.hdr h3{margin:0}
 .ibtn{padding:0;width:32px;min-width:32px;font-size:16px;line-height:1;display:grid;place-items:center;flex:none;border-radius:50%}
 .sov{position:fixed;inset:0;z-index:80;visibility:hidden;pointer-events:none;transition:visibility 0s var(--d3)}
@@ -502,11 +476,6 @@ main>.row:first-child{margin-bottom:24px}
 .sov-p{position:absolute;top:0;right:0;bottom:0;width:min(440px,100%);color:var(--ink);padding:24px;padding-top:calc(24px + env(safe-area-inset-top,0px));overflow:auto;transform:translateX(100%);border-left:1px solid color-mix(in srgb,var(--olv-t) 22%,transparent)}
 .sov.on .sov-p{transform:none}
 .sov-h{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}.sov-h h3{margin:0}
-@media(max-width:1000px){.bento{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:none}
-.bt-L,.bt-R,.bt-log,.bt-S{grid-column:1/-1}.bt-R,.bt-S{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.bt-R .bt-cre,.bt-S .bt-lgd{flex:none}}
-@media(max-width:640px){.bento{grid-template-areas:none}
-.bt-L,.bt-R,.bt-S,.bt-pair{display:contents}.bt-log{grid-column:auto}
-.bt-hero{order:1}.bt-wk{order:2}.bt-log{order:3}.bt-lgd{order:4}.bt-wat{order:5}.bt-stp{order:6}.bt-slp{order:7}.bt-hero{padding:24px}.bt-hero .ring b{font-size:32px}}
 
 /* ===== Typography: leading + fluid modular scale (clamp) ===== */
 :root{--fs-body:clamp(1rem,.95rem + .25vw,1.0625rem);--fs-sm:clamp(.875rem,.84rem + .12vw,.9375rem);--fs-xs:.75rem;
@@ -535,7 +504,6 @@ h3{font-size:var(--fs-h3);line-height:1.2}
 h1,h2,h3,.big{text-wrap:balance}p{text-wrap:pretty}
 @media(max-width:560px){h1{font-size:var(--fs-h1)}h2{font-size:var(--fs-h2)}}
 .btn.ibtn{padding:0;width:32px;min-width:32px;height:32px;font-size:16px;line-height:1}
-.wrow .wb{font-size:24px}
 .seg .btn{font-size:var(--fs-sm);padding-left:4px;padding-right:4px}
 
 /* ===== v6: soft layered shadows (Z axis) ===== */
@@ -571,12 +539,7 @@ nav,#toast,.rt,.ddl,.dpl,.sov-p,.mdl .card{box-shadow:var(--shp)}
 .btn.t:hover{background:color-mix(in srgb,var(--olv-t) 8%,transparent);box-shadow:none;transform:none}
 .seg .btn,.hq .btn{background:transparent}
 .seg .btn.on,.btn.on{border-color:transparent}
-.hd .btn.s{border-color:transparent}/* LOAD-BEARING on .card.wine: the earlier .wrow .wb background (color-mix(--bg 65%,--card))
-   resolves to ~#BA9E97 under the local wine --card, dropping the cream glyph to 2.09:1.
-   This transparent override (equal specificity, later in source) wins and keeps the glyph
-   on the wine surface at 10.81:1. Do NOT remove or reorder it above the earlier .wrow .wb rule. */
-.wrow .wb{background:transparent}
-/* ===== FEAT-002 LOAD-BEARING on wine cards (generalised surface) =====
+.hd .btn.s{border-color:transparent}/* ===== FEAT-002 LOAD-BEARING on wine cards (generalised surface) =====
    Several components hardcode a cream-biased fill against --card (now wine) so they
    drop below threshold once every card is wine. Re-tint them to an elevated-wine
    surface (color-mix --ink 12% over --card = #6E3338) so cream --ink text clears
@@ -614,19 +577,12 @@ nav,#toast,.rt,.ddl,.dpl,.sov-p,.mdl .card{box-shadow:var(--shp)}
 
 /* ===== v7: focal point - Hero dominates by area + elevation; secondary modules recede ===== */
 /* Height is content-driven: no min-height, and the card must not absorb the
-   column's spare space (the sibling .bt-pair / .bt-cre do that instead). */
+   column's spare space. */
 .bt-hero{min-height:0;height:auto;flex:none;align-self:stretch;padding:clamp(20px,1.8vw,28px);gap:clamp(20px,2vw,32px);align-content:center;position:relative;z-index:1;
 box-shadow:var(--shp)}
 .bt-hero:hover{box-shadow:var(--shp)}
 .bt-hero .ring{width:clamp(160px,14vw,208px)}.bt-hero .ring b{font-size:clamp(2.5rem,2.1rem + 1.4vw,3.25rem)}
-.bt-hero .stats{gap:12px;margin-bottom:16px}.bt-hero .stats b{font-size:clamp(1.625rem,1.35rem + .9vw,2.125rem)}
-.bt-hero .hmac{gap:12px}.bt-hero .hmac .bar{margin:8px 0 0}
-.bt-hero>.split>div>p.mut{margin:8px 0 0!important}
 /* the catch-up caption must not widen the auto-sized ring column */
-.bt-hero .cap{max-width:24ch;margin-left:auto!important;margin-right:auto!important}
-:is(.bt-wat,.bt-stp,.bt-slp,.bt-cre),:is(.bt-wat,.bt-stp,.bt-slp,.bt-cre):hover{box-shadow:0 1px 2px rgb(43 44 26 / .05)}
-:is(.bt-wat,.bt-stp,.bt-slp,.bt-cre) .big{font-size:clamp(1.75rem,1.6rem + .6vw,2.125rem)}
-:is(.bt-wat,.bt-stp,.bt-slp,.bt-cre) h3{font-size:clamp(1.125rem,1.05rem + .3vw,1.25rem)}
 @media(max-width:640px){.bt-hero{min-height:0}.bt-hero .ring{width:176px}}
 
 /* ===== v7: measure - continuous text capped at ~60 characters per line ===== */
@@ -692,7 +648,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 
 /* ===== v10: motion system - inertia curve, calibrated durations, staggered entry ===== */
 :root{--ease:cubic-bezier(0.22,1,0.36,1);--d1:150ms;--d2:200ms;--d3:350ms;--t-micro:var(--d1);--t-press:100ms;--t-data:var(--d3);--t-panel:var(--d3);--stagger:60ms}
-.btn,.tab,.subtabs .stb,.chip,button.chip,.fo,.ddo,.ftog,.ddb,.wkn,.opt,.hc,.dpc,.crb{transition-duration:var(--t-micro);transition-timing-function:var(--ease)}
+.btn,.tab,.subtabs .stb,.chip,button.chip,.fo,.ddo,.ftog,.ddb,.wkn,.opt,.hc,.dpc{transition-duration:var(--t-micro);transition-timing-function:var(--ease)}
 :is(.btn,.tab,.chip,.opt,.fo,.ddo,.dpc,.dpn,.hc):active{transition-duration:var(--t-press)}
 /* data components: long enough for the eye to register the delta */
 .bar i,.pbar i{transition:width var(--t-data) var(--ease)}
@@ -705,9 +661,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .card,.tile,.note,.phero,main>h2{animation-timing-function:var(--ease)}
 /* staggered entry: --i lives on the card classes (not inline) so the mobile
    reorder below can override it without an !important fight */
-.bento :is(.card,.tile,.note){animation-delay:calc(var(--i,0) * var(--stagger))}
-.bt-hero{--i:0}.bt-stp{--i:1}.bt-slp{--i:2}
-/* ===== v11: progressive disclosure - core KPI on the surface, detail in the panel ===== */
+.bt-hero{--i:0}/* ===== v11: progressive disclosure - core KPI on the surface, detail in the panel ===== */
 .card>.hdr:first-child{margin-bottom:8px}
 .hdr .dtl{color:var(--olv-t);font-size:18px}
 .kpi{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
@@ -722,16 +676,10 @@ body.sov-open{overflow:hidden}
 .sov-p:focus-visible{outline:none}
 /* the slimmed cards are stretched by the grid: header + KPI stay top, the
    primary action is pinned to the bottom so the breathing room sits in between */
-.bt-stp,.bt-slp{display:flex;flex-direction:column}
-.bt-stp .hq,.bt-slp .hq{margin-top:auto;margin-bottom:0}
-.bt-slp .note{margin-top:16px!important;margin-bottom:0!important}
 /* creatine holds only a toggle + streak now: auto margins above and below centre
    the group in the stretched grid cell instead of stranding it at the bottom */
-.bt-cre .crb{margin-top:auto!important}
-.bt-cre .kpi{margin-top:16px!important;margin-bottom:auto!important}
 
 /* ===== v15: water card is the ring plus one pair of controls, nothing else ===== */
-.bt-wat .wrow{gap:32px}
 
 /* ===== v16: language selector follows the gender-toggle pattern =====
    Unselected: baseline capsule border on a recessed surface. Active: solid wine
@@ -803,21 +751,12 @@ transition:color var(--t-micro) var(--ease),font-size var(--t-micro) var(--ease)
 font-size:var(--fs-sm);font-weight:600;color:var(--mut);pointer-events:none}
 
 /* ===== v21: sleep / naps modules + accent on the new inputs (60-30-10) ===== */
-.bt-pair{grid-template-columns:repeat(3,minmax(0,1fr))}
-.bt-slp,.bt-nap{display:flex;flex-direction:column}
-.bt-slp .fld,.bt-nap .fld{margin-top:auto}
 .fld{margin-top:16px}
 .fld .f{margin-bottom:8px}
 /* three modules share the left column, so the quick-add row gets tighter metrics */
-.bt-pair .hq{gap:8px}
-.bt-pair .hq .btn{padding-left:4px;padding-right:4px;font-size:var(--fs-xs)}
 input.acc{border-color:color-mix(in srgb,var(--olv-t) 45%,transparent)}
 input.acc:focus{border-color:var(--olv-t)}
-.bt-nap{--i:3}.bt-wat{--i:4}.bt-cre{--i:5}.bt-log{--i:6}.bt-lgd{--i:7}
-@media(max-width:1000px){.bt-pair{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:760px){.bt-pair{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:640px){.bt-nap{order:8}.bt-cre{order:9}
-.bt-hero{--i:0}.bt-log{--i:1}.bt-lgd{--i:2}.bt-wat{--i:3}.bt-stp{--i:4}.bt-slp{--i:5}.bt-nap{--i:6}.bt-cre{--i:7}}
+@media(max-width:640px){.bt-hero{--i:0}}
 
 /* ===== v22: theme swap is animated on the surfaces that change colour ===== */
 .card{transition:transform var(--t-micro) var(--ease),box-shadow var(--t-micro) var(--ease),
@@ -912,77 +851,12 @@ input,.ddb,.ftog,.card{border-color:var(--line-ui)}
 transition-duration:1ms!important;transition-delay:0ms!important;scroll-behavior:auto!important}
 .card,.tile,.note,.phero,main,main>h2,#gout .card{animation:none!important}
 .drops i,.ring circle,#toast{transition:none!important}.whl{scroll-behavior:auto}
-:is(.card,.tile,.btn,.tab,.subtabs .stb,.ddb,.ftog,.chip,button.chip,.opt,.wkn,.fo,.ddo,.dpc,.hc,.crb,.dpn):is(:hover,:active,:focus-visible){transform:none!important}
 }
-html.glgo .rt{z-index:210}html.glgo #toast{z-index:230}
+html.glgo .rt{z-index:210}html.glgo #mpp{z-index:210}html.glgo #toast{z-index:230}
 
-/* ===== v59: Water + Creatine share one row as two equal tiles on phones ===== */
-@media(max-width:640px){
-.bento{gap:12px}
-.bento>*,.bt-L>*,.bt-R>*,.bt-S>*,.bt-pair>*{grid-column:1/-1}
-.bento .bt-wat,.bento .bt-cre{grid-column:auto;border-radius:16px;transform:none!important;
-display:flex;flex-direction:column;}
-.bento .bt-nap{order:9}
-.bento .bt-wat h3,.bento .bt-cre h3{white-space:nowrap}
-.bento .bt-wat .ibtn,.bento .bt-cre .ibtn{width:40px;min-width:40px;height:40px}
-.bento .bt-wat .wrow{margin-top:0}
-.bento .bt-cre .kpi .big{font-size:1.75rem}
-}
-/* ===== v61: fix Water/Creatine row: equal columns, clear gap, no overflow, top-aligned headers ===== */
-@media(max-width:640px){
-.bento{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;row-gap:16px;width:100%;max-width:100%;box-sizing:border-box}
-.bento .bt-wat,.bento .bt-cre{aspect-ratio:auto;width:auto;min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden;
-justify-content:flex-start;align-items:stretch;align-self:stretch;gap:10px;padding:14px}
-.bento .bt-wat>*,.bento .bt-cre>*{min-width:0;max-width:100%;box-sizing:border-box}
-.bento .bt-wat .hdr,.bento .bt-cre .hdr{display:flex;align-items:center;justify-content:space-between;flex:none;min-height:36px;margin:0!important;gap:8px}
-.bento .bt-wat h3,.bento .bt-cre h3{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:.9375rem;line-height:1.2}
-.bento .bt-wat .hdr .ibtn,.bento .bt-cre .hdr .ibtn{width:36px!important;min-width:36px!important;max-width:36px;height:36px!important;min-height:36px!important;padding:0;font-size:16px;flex:none}
-.bento .bt-wat svg{width:100%;max-width:100%;height:auto;flex:none}
-.bento .bt-wat .wrow{margin:auto 0 0;gap:8px;flex:none}
-.bento .bt-wat .wrow .wb{width:40px;height:40px;min-width:40px;min-height:40px;font-size:20px}
-.bento .bt-cre .crb{width:100%;max-width:100%;min-width:0;box-sizing:border-box;margin:auto 0 0!important;min-height:44px;height:auto;padding:8px 6px;font-size:.8125rem;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
-.bento .bt-cre .kpi{margin:0!important;justify-content:center;gap:4px;flex:none}
-}
-/* ===== v63: Water+Creatine (row 1) and Sleep+Steps (row 2) share one tile treatment (.tile2) on phones ===== */
-@media(max-width:640px){
-.bento .tile2{grid-column:auto;aspect-ratio:auto;width:auto;min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;
-justify-content:flex-start;align-items:stretch;align-self:stretch;gap:8px;padding:14px;border-radius:16px;transform:none!important}
-.bento .tile2>*{min-width:0;max-width:100%;box-sizing:border-box;margin-top:0;margin-bottom:0}
-.bento .tile2>.hdr{display:flex;align-items:center;justify-content:space-between;flex:none;min-height:36px;margin:0!important;gap:8px}
-.bento .tile2>h3{min-height:36px;display:flex;align-items:center}
-.bento .tile2 h3{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:.9375rem;line-height:1.2}
-.bento .tile2 .hdr .ibtn{width:36px!important;min-width:36px!important;max-width:36px;height:36px!important;min-height:36px!important;padding:0;font-size:16px;flex:none}
-.bento .bt-wat{order:5}.bento .bt-cre{order:6}.bento .bt-slp{order:7}.bento .bt-stp{order:8}
-.bento .bt-stp.tile2,.bento .bt-slp.tile2{display:flex}
-.bento .bt-stp .kpi,.bento .bt-slp .kpi{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;margin:0!important}
-.bento .bt-stp .kpi .big,.bento .bt-slp .kpi .big{font-size:1.5rem;line-height:1.1}
-.bento .bt-stp .kpi .mut,.bento .bt-slp .kpi .mut{font-size:.75rem;line-height:1.2;overflow-wrap:anywhere}
-.bento .bt-stp .bar,.bento .bt-slp .bar{margin:0}
-.bento .bt-stp .hst,.bento .bt-slp .hst{padding:3px 8px;font-size:.6875rem;line-height:1.25;white-space:normal;max-width:100%}
-.bento .bt-stp .hq{flex-direction:column;gap:8px;margin:auto 0 0}
-.bento .bt-stp .hq .btn{width:100%;min-height:36px;padding:8px;font-size:.75rem}
-.bento .bt-slp .note{margin:0!important;padding:8px;font-size:.6875rem;line-height:1.3}
-.bento .bt-slp .note .mut{display:none}
-.bento .bt-slp .fld{margin:auto 0 0!important;display:flex;flex-direction:column;gap:8px}
-.bento .bt-slp .fld .row{flex-direction:column!important;flex-wrap:nowrap;align-items:stretch!important;gap:8px;margin:0}
-.bento .bt-slp .fld label{margin:0;font-size:.75rem}
-.bento .bt-slp .fld input{width:100%;min-width:0;box-sizing:border-box;font-size:.875rem;padding:8px}
-.bento .bt-slp .fld .btn{width:100%;min-width:0;max-width:100%;min-height:36px;margin:0!important;padding:8px;font-size:.75rem;align-self:stretch!important;white-space:normal;line-height:1.2}
-.bento .bt-slp .cap{display:none}
-}
-/* v129: hidden Today cards must not leave holes: lone tiles fill their row at every breakpoint */
-.bt-R>:only-child{flex:1}
-@media(max-width:1000px){.bt-R>:only-child{grid-column:1/-1}}
-@media(max-width:760px){.bt-pair.pn3>:last-child{grid-column:1/-1}}
-@media(max-width:640px){.bento .tile2.tlast{grid-column:1/-1;aspect-ratio:auto}}
-/* v130: Night sleep and Supplements are small half-width tiles unless they are the odd last card (.tlast, wide) */
-.tile2.tsm .hq1{width:100%;min-height:44px;margin-top:auto}
-.tile2.tsm .kpi{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;margin:0}
-.tile2.tsm .kpi .big{font-size:1.5rem;line-height:1.1}.tile2.tsm .kpi .mut{font-size:.75rem}
 /* v68: goal-met tiles reuse the completed-exercise (.glx.done) look; ring/bar via box-shadow so tile size never changes */
-.bt-pair.pn1{grid-template-columns:minmax(0,1fr)}.bt-pair.pn2{grid-template-columns:repeat(2,minmax(0,1fr))}.bento.nor .bt-L{grid-column:1/-1}.bento .bt-sup{order:9}
 .suplist{display:flex;flex-direction:column;gap:8px;margin-top:12px}.suprow{display:flex;gap:8px;align-items:stretch}.suprow>.btn:first-child{flex:1;min-width:0;text-align:left;white-space:normal;overflow-wrap:anywhere}.suprow small{opacity:.75;margin-left:4px}.suprow .ibtn{flex:none;width:40px;min-width:40px}
-.card.goal-done,.bento .card.goal-done{background:var(--done-bg);border:1px solid var(--done-line);box-shadow:none}
+.card.goal-done{background:var(--done-bg);border:1px solid var(--done-line);box-shadow:none}
 .goal-done h3{font-weight:500}
 .goal-done h3::after{content:'\2713';display:inline-block;flex:none;margin-left:8px;color:var(--olv-t);font:600 14px/1 Montserrat,system-ui,sans-serif;vertical-align:middle}
 /* ===== light-mode selected states inside wine cards: dark olive fill + cream text =====
@@ -1071,14 +945,13 @@ justify-content:flex-start;align-items:stretch;align-self:stretch;gap:8px;paddin
 .fir{display:flex;align-items:flex-start;gap:8px;border-bottom:1px solid var(--div)}.fir .lgn{min-width:0;flex:1;padding:8px 0}.fir b,.fir .mut{overflow-wrap:anywhere}.fir input[type=checkbox]{flex:none;margin:12px 0 0}.fir:has(input:checked){background:color-mix(in srgb,var(--ink) 6%,transparent)}.fir:focus-within{background:color-mix(in srgb,var(--ink) 10%,transparent)}
 .fdot{flex:none;width:40px;height:44px;background:none;border:0;font:inherit;color:inherit;cursor:pointer;display:grid;place-items:center}
 :is(.fin,#finroot) .btn .ic{color:currentColor}
-.bento .hdr h3,.pend h3{display:flex;align-items:center}
+.pend h3{display:flex;align-items:center}
 /* forma-v133 unslop touch-ups (Today): focus ring, tabular figures, calmer weights, pending rows */
-.big,.stats b,.ring b,.kpi .big,.tile b,.pbig,.pgn,.fbr,.fbn,.dph b,.wrow .wi,.hb .cur,.crd,.kpi,.stats,table td,table th,.ttg,.gtag,#toast,.wkd,.tiles,.how,.li{font-variant-numeric:tabular-nums}
+.big,.stats b,.ring b,.kpi .big,.tile b,.pbig,.pgn,.fbr,.fbn,.dph b,.hb .cur,.crd,.kpi,.stats,table td,table th,.ttg,.gtag,#toast,.wkd,.tiles,.how,.li{font-variant-numeric:tabular-nums}
 .pend .li{padding:8px 0}
 .card.pend{margin:16px 0}
 .mdl .cfm-x{flex-wrap:nowrap;align-items:center;gap:8px;justify-content:center;font-size:13px;color:var(--mut);margin-bottom:8px}.mdl .udl-h{margin-top:0;display:flex;align-items:center;gap:8px}.mdl .udl-r{flex-wrap:nowrap;align-items:center;gap:8px;margin-bottom:6px}.mdl .udl-l{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}.mdl .udl-t{font-size:11px}.pend .pend-hd{justify-content:space-between;align-items:center;flex-wrap:nowrap;margin-bottom:8px}.pend .li.pend-ask{flex-direction:column;align-items:stretch;gap:8px}.pend .li.pend-row{justify-content:space-between}.pend .pend-btns{display:flex;gap:8px}.pend .pend-btns.nx{flex:none}.pend .pend-ask .pend-btns .btn{flex:1}.pend .pend-btns.nx .btn{flex:none}
-.bt-hero .stats>div{padding:8px 12px}.stats>div{padding:8px 12px}
-.bento .tile2 .kpi{gap:2px 8px}
+.stats>div{padding:8px 12px}
 /* forma-v135 unslop touch-ups (Salud): spacing utilities, charts, stat tiles */
 .m0{margin:0}.mt4{margin-top:4px}.mt8{margin-top:8px}.mt16{margin-top:16px}.mt24{margin-top:24px}.mb0{margin-bottom:0}.mb4{margin-bottom:4px}.mb8{margin-bottom:8px}.mb12{margin-bottom:12px}.mb16{margin-bottom:16px}
 .nf{flex:none}.tc{text-align:center}.tc>p,p.tc{margin-left:auto;margin-right:auto}.sb{justify-content:space-between}.ac{display:flex;gap:8px;align-items:center}.row.nw{flex-wrap:nowrap}
@@ -1120,9 +993,51 @@ justify-content:flex-start;align-items:stretch;align-self:stretch;gap:8px;paddin
 /* native time icon: not verified on a device. The card is dark wine in both themes, so the picker is dark too */
 .card:not(.hero):not(.bt-hero):not(.phero) input[type=time]{color-scheme:dark}
 .tab .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* ===== v151: compact Today. Colours come only from variables, so light and dark follow the card/hero rules above ===== */
+.tdy{display:flex;flex-direction:column;gap:12px;min-width:0}
+.tdy.tdy>*{margin:0}
+.tdc{padding:16px}
+.tdr{display:flex;align-items:center;gap:16px;min-width:0}
+.tdc .ring{width:112px;flex:none;margin:0}
+.tdc .ring b{font-size:28px}
+.tdmac{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.tdmac .mtr .row{flex-wrap:wrap;gap:0 8px}
+.tdmac .mtr .bar{margin:4px 0 0}
+.tdk{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-top:12px;font-size:var(--fs-sm)}
+.tdk b{font-weight:600}
+.tdn{margin-top:4px}
+.tdlog{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px}
+.tdg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tdg .tlast{grid-column:1/-1}
+.tdt{display:flex;flex-direction:column;gap:8px;min-width:0;padding:12px}
+.tdh{display:flex;flex-direction:column;gap:4px;width:100%;min-width:0;min-height:44px;padding:0;border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-appearance:none;appearance:none}
+.tdl{display:flex;align-items:center;gap:8px;min-width:0;font-size:var(--fs-sm);font-weight:600;overflow-wrap:anywhere}
+.tdv{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;min-width:0}
+.tdv b{color:var(--olv-t);font:600 26px/1.1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:tabular-nums}
+.tdv .mut{font-size:var(--fs-xs);overflow-wrap:anywhere}
+.goal-done .tdl::after{content:'\2713';display:inline-block;flex:none;margin-left:8px;color:var(--olv-t);font:600 14px/1 Montserrat,system-ui,sans-serif;vertical-align:middle}
+.tdh .bar{height:6px;margin:4px 0 0}
+.tdq{display:flex;gap:8px;margin-top:auto}
+.tdq .btn{flex:1;min-width:44px;min-height:44px;padding:8px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+.tdq .tdm{flex:none;width:44px;padding:0}
+.tdrow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:0 16px;box-sizing:border-box;font:inherit;font-weight:600;text-align:left;cursor:pointer;-webkit-appearance:none;appearance:none}
+.tdrow>span{min-width:0;overflow-wrap:anywhere}
+.tdfin{padding:0 16px}
+.tdfin summary{display:flex;align-items:center;gap:8px;min-height:48px;padding:0}
+.tdfin summary .hst{margin-left:auto}
+.tdfin .bt-wk{padding:0 0 16px}
+.glgm.tdsh{align-items:flex-end;padding:0;overflow:hidden}
+.tdsh .glgc{width:min(720px,100%);max-height:90vh;max-height:90dvh;margin:0 auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom,0px));box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;border-radius:16px 16px 0 0;animation:none}
+.tdsh.tdin .glgc{animation:tdup var(--d3) var(--ease) backwards}
+@keyframes tdup{from{transform:translateY(24px);opacity:0}}
+.tdsh .gx{width:44px;height:44px;min-width:44px;min-height:44px}
+.tdsh h3{display:flex;align-items:center;gap:8px;min-height:44px;margin:0 0 12px;padding-right:52px}
+.tdsh h3:focus{outline:none}
+.tdsa{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tdsa .btn{flex:1;min-width:0}
 </style></head><body>
 <header><h1><button class="brand" type="button" aria-keyshortcuts="Shift+Enter">Forma</button></h1><div class="hd"><div class="lgw"><button class="btn s lgb" data-lg="en" aria-label="English">EN</button><button class="btn s lgb" data-lg="es" aria-label="Español">ES</button></div><button class="btn s thb" data-a="theme" aria-label="Toggle light or dark" data-icx="sun"></button></div></header>
-<nav id="nav"></nav><main id="main"></main><div id="glgroot"></div><div id="lgmroot"></div><div id="skproot"></div><div id="napsroot"></div><div id="finroot"></div><input type="file" id="fin_imf" accept=".csv,.txt,.tsv,text/csv,text/plain" hidden><div id="toast" role="status" aria-live="polite" aria-atomic="true"></div><div class="mdl" id="wdl" hidden role="dialog" aria-modal="true" aria-labelledby="wdlt"><div class="card" style="position:relative"><button class="gx" data-a="wx" aria-label="Close" style="position:absolute;top:10px;right:10px" data-icx="x">✕</button><div class="dic" data-ic="scale"></div><h3 id="wdlt">Daily weigh-in</h3><p class="mut">You have not logged your weight today.</p><div style="display:flex;flex-direction:column;gap:8px"><button class="btn p" data-a="wgo">Log now</button><button class="btn t" data-a="wskip">Not weighing today</button></div></div></div><div class="mdl" id="sdl" hidden role="dialog" aria-modal="true" aria-labelledby="sdlt"><div class="card" style="position:relative"><button class="gx" data-a="sx" aria-label="Close" style="position:absolute;top:10px;right:10px" data-icx="x">✕</button><div class="dic" data-ic="bed"></div><h3 id="sdlt">Sleep log</h3><p class="mut">You have not logged last night's sleep.</p><div style="display:flex;flex-direction:column;gap:8px"><button class="btn p" data-a="sgo">Log now</button><button class="btn t" data-a="sskip">Didn't track sleep</button></div></div></div><div class="mdl" id="cdl" hidden role="dialog" aria-modal="true" aria-labelledby="cdlt"><div class="card" style="position:relative"><button class="gx" data-a="cx" aria-label="Close" style="position:absolute;top:10px;right:10px" data-icx="x">✕</button><div class="dic" data-ic="creatine"></div><h3 id="cdlt">Creatine</h3><p class="mut">You have not marked your creatine today.</p><div style="display:flex;flex-direction:column;gap:8px"><button class="btn p" data-a="cgo">Mark as taken</button><button class="btn t" data-a="cskip">Not taking it today</button></div></div></div><div class="mdl" id="wadl" hidden role="dialog" aria-modal="true" aria-labelledby="wadlt"><div class="card" style="position:relative"><button class="gx" data-a="wax" aria-label="Close" style="position:absolute;top:10px;right:10px" data-icx="x">✕</button><div class="dic" data-ic="water"></div><h3 id="wadlt">Water</h3><p class="mut"><span id="wapv"></span> <span>glasses</span> <span id="wapm"></span></p><div style="display:flex;flex-direction:column;gap:8px"><button class="btn p" data-a="wago">+1 glass</button></div></div></div><div class="mdl" id="stdl" hidden role="dialog" aria-modal="true" aria-labelledby="stdlt"><div class="card" style="position:relative"><button class="gx" data-a="stx" aria-label="Close" style="position:absolute;top:10px;right:10px" data-icx="x">✕</button><div class="dic" data-ic="steps"></div><h3 id="stdlt">Steps</h3><p class="mut"><span id="stpv"></span> <span>steps</span> <span id="stpm"></span></p><div style="display:flex;flex-direction:column;gap:8px"><button class="btn p" data-a="stq" data-v="1000">+1,000</button><button class="btn p" data-a="stq" data-v="2000">+2,000</button><button class="btn p" data-a="stq" data-v="5000">+5,000</button><button class="btn t" data-a="stskip" style="padding:10px 12px;font-size:13px">Not counting steps today</button></div></div></div><div class="mdl" id="srdl" hidden role="dialog" aria-modal="true"></div><div class="mdl" id="bkdl" hidden role="dialog" aria-modal="true" aria-labelledby="bkdlt"><div class="card" style="position:relative"><button class="gx" data-a="bkx" aria-label="Close" style="position:absolute;top:10px;right:10px" data-icx="x">✕</button><div class="dic" data-ic="save"></div><h3 id="bkdlt">Back up your data</h3><p class="mut">Your data lives only in this browser. If it's cleared you lose your history.</p><p class="mut" id="bkdt"></p><div style="display:flex;flex-direction:column;gap:8px"><button class="btn p" data-a="bkgo">Back up now</button><button class="btn t" data-a="bktom">Remind me tomorrow</button><button class="btn t" data-a="bksh" id="bksh" style="display:none">Share</button></div></div></div><div class="mdl" id="mdl" hidden role="dialog" aria-modal="true" aria-labelledby="mdlt"><div class="card"><div class="dic" data-ic="ruler"></div><h3 id="mdlt">Monthly measurements</h3><p class="mut" id="mdt2"></p><div style="display:flex;flex-direction:column;gap:8px"><button class="btn p" data-a="mgo">Measure now</button><button class="btn t" data-a="mlater">Tomorrow</button></div></div></div>
+<nav id="nav"></nav><main id="main"></main><div id="glgroot"></div><div id="lgmroot"></div><div id="skproot"></div><div id="napsroot"></div><div id="finroot"></div><div id="logroot"></div><input type="file" id="fin_imf" accept=".csv,.txt,.tsv,text/csv,text/plain" hidden><div id="toast" role="status" aria-live="polite" aria-atomic="true"></div><div class="mdl" id="wdl" hidden role="dialog" aria-modal="true" aria-labelledby="wdlt"><div class="card" style="position:relative"><button class="gx" data-a="wx" aria-label="Close" style="position:absolute;top:10px;right:10px" data-icx="x">✕</button><div class="dic" data-ic="scale"></div><h3 id="wdlt">Daily weigh-in</h3><p class="mut">You have not logged your weight today.</p><div style="display:flex;flex-direction:column;gap:8px"><button class="btn p" data-a="wgo">Log now</button><button class="btn t" data-a="wskip">Not weighing today</button></div></div></div><div class="mdl" id="sdl" hidden role="dialog" aria-modal="true" aria-labelledby="sdlt"><div class="card" style="position:relative"><button class="gx" data-a="sx" aria-label="Close" style="position:absolute;top:10px;right:10px" data-icx="x">✕</button><div class="dic" data-ic="bed"></div><h3 id="sdlt">Sleep log</h3><p class="mut">You have not logged last night's sleep.</p><div style="display:flex;flex-direction:column;gap:8px"><button class="btn p" data-a="sgo">Log now</button><button class="btn t" data-a="sskip">Didn't track sleep</button></div></div></div><div class="mdl" id="cdl" hidden role="dialog" aria-modal="true" aria-labelledby="cdlt"><div class="card" style="position:relative"><button class="gx" data-a="cx" aria-label="Close" style="position:absolute;top:10px;right:10px" data-icx="x">✕</button><div class="dic" data-ic="creatine"></div><h3 id="cdlt">Creatine</h3><p class="mut">You have not marked your creatine today.</p><div style="display:flex;flex-direction:column;gap:8px"><button class="btn p" data-a="cgo">Mark as taken</button><button class="btn t" data-a="cskip">Not taking it today</button></div></div></div><div class="mdl" id="wadl" hidden role="dialog" aria-modal="true" aria-labelledby="wadlt"><div class="card" style="position:relative"><button class="gx" data-a="wax" aria-label="Close" style="position:absolute;top:10px;right:10px" data-icx="x">✕</button><div class="dic" data-ic="water"></div><h3 id="wadlt">Water</h3><p class="mut"><span id="wapv"></span> <span>glasses</span> <span id="wapm"></span></p><div style="display:flex;flex-direction:column;gap:8px"><button class="btn p" data-a="wago">+1 glass</button></div></div></div><div class="mdl" id="stdl" hidden role="dialog" aria-modal="true" aria-labelledby="stdlt"><div class="card" style="position:relative"><button class="gx" data-a="stx" aria-label="Close" style="position:absolute;top:10px;right:10px" data-icx="x">✕</button><div class="dic" data-ic="steps"></div><h3 id="stdlt">Steps</h3><p class="mut"><span id="stpv"></span> <span>steps</span> <span id="stpm"></span></p><div style="display:flex;flex-direction:column;gap:8px"><button class="btn p" data-a="stq" data-v="1000">+1,000</button><button class="btn p" data-a="stq" data-v="2000">+2,000</button><button class="btn p" data-a="stq" data-v="5000">+5,000</button><button class="btn t" data-a="stskip" style="padding:10px 12px;font-size:13px">Not counting steps today</button></div></div></div><div class="mdl" id="srdl" hidden role="dialog" aria-modal="true"></div><div class="mdl" id="bkdl" hidden role="dialog" aria-modal="true" aria-labelledby="bkdlt"><div class="card" style="position:relative"><button class="gx" data-a="bkx" aria-label="Close" style="position:absolute;top:10px;right:10px" data-icx="x">✕</button><div class="dic" data-ic="save"></div><h3 id="bkdlt">Back up your data</h3><p class="mut">Your data lives only in this browser. If it's cleared you lose your history.</p><p class="mut" id="bkdt"></p><div style="display:flex;flex-direction:column;gap:8px"><button class="btn p" data-a="bkgo">Back up now</button><button class="btn t" data-a="bktom">Remind me tomorrow</button><button class="btn t" data-a="bksh" id="bksh" style="display:none">Share</button></div></div></div><div class="mdl" id="mdl" hidden role="dialog" aria-modal="true" aria-labelledby="mdlt"><div class="card"><div class="dic" data-ic="ruler"></div><h3 id="mdlt">Monthly measurements</h3><p class="mut" id="mdt2"></p><div style="display:flex;flex-direction:column;gap:8px"><button class="btn p" data-a="mgo">Measure now</button><button class="btn t" data-a="mlater">Tomorrow</button></div></div></div>
 <div class="mdl" id="cfm" hidden role="dialog" aria-modal="true" aria-labelledby="cfmt"><div class="card"><div class="dic" data-ic="alert"></div><h3 id="cfmt"></h3><p class="mut" id="cfmb"></p><label class="row cfm-x" id="cfmxw"><input type="checkbox" id="cfmx" style="width:auto;flex:none"> <span id="cfmxl">Don’t ask again</span></label><div style="display:flex;flex-direction:column;gap:8px"><button class="btn p" data-a="cfmyes" id="cfmyes">Yes, I’m sure</button><button class="btn t" data-a="cfmno">No</button></div></div></div>
 <div class="mdl" id="udl" hidden role="dialog" aria-modal="true" aria-labelledby="udlt"><div class="card" style="text-align:left;position:relative;max-height:85vh;overflow-y:auto"><button class="gx" data-a="udx" aria-label="Close" style="position:absolute;top:10px;right:10px" data-icx="x">✕</button><h3 id="udlt" class="udl-h"><span data-icx="undo"></span>Undo history</h3><p class="mut">Tap Undo to bring back that item and everything deleted after it.</p><div id="udb"></div></div></div>
 <div class="mdl" id="mpp" hidden><div class="card" style="text-align:left;max-height:90vh;overflow-y:auto" role="dialog" aria-modal="true" aria-labelledby="mppt"><h3 id="mppt" style="margin-top:0">Meal plan</h3><div id="mppb"></div></div></div>
@@ -1281,7 +1196,7 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.className='on';clearTimeou
 /* ===== Build info: triple tap or long press on the Forma logo shows the last update time =====
    UPDATE BUILD_TS AND BUILD_VER ON EVERY CHANGE, together with the CACHE name in sw.js
    (BUILD_VER must equal sw.js CACHE). BUILD_TS is an ISO-8601 UTC string. */
-const BUILD_TS='2026-12-14T04:28:00Z',BUILD_VER='forma-v150';
+const BUILD_TS='2026-12-14T04:45:00Z',BUILD_VER='forma-v151';
 const buildMsg=(ts,ver,lang,lastMod)=>{const d=new Date(lastMod||ts),ok=!isNaN(d.getTime()),s=ok?d.toLocaleString(lang=='es'?'es':'en-US',{dateStyle:'medium',timeStyle:'short'}):String(ts);return(lang=='es'?'Última actualización: ':'Last updated: ')+s+' ('+ver+')'};
 function buildInfo(){const lg=typeof LANG!='undefined'?LANG:'en',show=lm=>toast(buildMsg(BUILD_TS,BUILD_VER,lg,lm));let done=0;const fin=lm=>{if(!done){done=1;show(lm)}};setTimeout(()=>fin(''),1500);try{fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>fin(r.ok?r.headers.get('Last-Modified'):'')).catch(()=>fin(''))}catch(e){fin('')}}
 (function(){const h=document.querySelector('header h1 .brand');if(!h)return;h.style.cssText+=';user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer';
@@ -1412,7 +1327,6 @@ const STEP_MIN=8000,STEP_MAX=10000;
 const l7=d=>[...Array(7)].map((_,i)=>{const x=new Date(d+'T00:00');x.setDate(x.getDate()-6+i);return fmt(x)});
 const dl=x=>DOW[(new Date(x+'T00:00').getDay()+6)%7];
 function hmini(d,get,max,cls){return`<div class="hb">${l7(d).map(x=>{const v=get(x)||0;return`<div class="${x==d?'cur':''}"><i class="${v?cls(v):''}" style="height:${v?Math.max(6,Math.min(100,v/max*100)):6}%"></i><span>${dl(x)}</span></div>`}).join('')}</div>`}
-const dtl=(k,l)=>`<button class="btn s ibtn dtl" data-a="sov" data-v="${k}" aria-haspopup="dialog" aria-label="${l}" title="${l}">\u22ef</button>`;
 /* Inline line icons (lucide style, 24 viewBox). One set for Today: ic(name,cls) returns an aria-hidden svg in a fixed 20px box. */
 const ICN={
 heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
@@ -1516,28 +1430,14 @@ const slS=!sl?['Not logged yet','']:sl<6?['Under-recovered','w']:sl<7?['Almost t
 const npS=!np?['No nap today','']:np<=.5?['Power nap','ok']:np<=1.5?['Long nap','w']:['Very long nap','w'];
 return{st,sl,sr,cr,np,slCls,sa,la,na,cs,stS,slS,npS,low:(sl&&sl<6)||sr>=4}}
 function todayLast(keys){return keys.length%2?keys[keys.length-1]:''}
-function hab(d,sw){const h=habd(d);
-return[`<div class="card bt-stp tile2${h.st>=STEP_MIN?' goal-done':''}"><div class="hdr"><h3>${ic('steps')}Steps</h3>${dtl('steps','Steps history and details')}</div>
-<div class="kpi"><span class="big">${n0(h.st)}</span><span class="mut">of 8,000–10,000</span></div>
-<div class="bar tg"><i style="width:${Math.min(100,h.st/STEP_MAX*100)}%"></i><b class="tk" style="left:${STEP_MIN/STEP_MAX*100}%"></b></div>
-<div><span class="hst ${h.stS[1]}">${h.stS[0]}</span></div>
-<div class="hq"><button class="btn" data-a="stadd" data-v="1000">+1,000</button><button class="btn" data-a="stadd" data-v="2000">+2,000</button><button class="btn" data-a="stadd" data-v="5000">+5,000</button></div></div>`,
-`<div class="card bt-slp tile2${h.sl>=7?' goal-done':''}${sw?'':' tsm'}"><div class="hdr"><h3>${ic('sleep')}Night sleep</h3>${dtl('sleep','Sleep history and details')}</div>
-${sw?'':`<div class="kpi"><span class="big">${h.sl?r1(h.sl):'–'}</span><span class="mut">${h.sl?'h slept':'of 7–9 h'}</span></div>
-<div><span class="hst ${h.slS[1]}">${h.slS[0]}</span></div>
-<button class="btn p hq1" data-a="sov" data-v="sleep" aria-haspopup="dialog">${h.sl?'Edit':'Log'}</button>`}
-${sw?`<div class="kpi"><span class="big">${h.sl?r1(h.sl):'–'}</span><span class="mut">of 7–9 h</span></div>
-<div class="bar tg"><i style="width:${Math.min(100,h.sl/9*100)}%"></i><b class="tk" style="left:${7/9*100}%"></b></div>
-<div><span class="hst ${h.slS[1]}">${h.slS[0]}</span></div>
-${h.low?`<div class="note warn" style="margin-top:16px"><b>Ease off today</b><div class="mut" style="margin-top:4px">Low sleep or high stress: consider trimming volume or intensity.</div></div>`:''}
-<div class="fld"><label class="f" for="slv">Hours slept</label><div class="row" style="flex-wrap:nowrap;align-items:center"><input id="slv" class="acc" type="number" min="0" max="24" step="0.25" inputmode="decimal" value="${h.sl||''}" placeholder="e.g. 7.5"><button class="btn p" style="flex:none" data-a="slset">Save</button></div>
-<button class="btn s" style="margin-top:8px;align-self:flex-start" data-a="napo" aria-haspopup="dialog">${ic('bed')}Add nap</button>
-<p class="cap">Sleep cycles run about 1 h 30 min, so totals like 6, 7.5 or 9 h usually feel better than waking mid-cycle.</p></div>`:''}</div>`,
-`<div class="card wine bt-cre tile2${h.cr?' goal-done':''}"><div class="hdr"><h3>${ic('creatine')}Creatine</h3>${dtl('creatine','Creatine history and details')}</div>
-<button class="btn crb ${h.cr?'':'p'}" data-a="crtog">${h.cr?ic('check','ok')+'Taken today':'Mark as taken'}</button>
-<div class="kpi" style="margin:16px 0 0"><span class="big">${h.cs}</span><span class="mut">day streak</span></div></div>`]}
+/* Today tiles (v151): one compact card per habit. The head button opens the detail overlay (sov); the action row is a separate sibling button, so a quick tap never opens the detail. */
+function tdt(k,ico,tt,done,val,sub,pct,act){return`<div class="card tdt${done?' goal-done':''}"><button class="tdh" data-a="sov" data-v="${k}" aria-haspopup="dialog"><span class="tdl">${ic(ico)}${tt}</span><span class="tdv"><b>${val}</b><span class="mut">${sub}</span></span>${pct==null?'':`<span class="bar"><i style="width:${Math.max(0,Math.min(100,pct))}%"></i></span>`}</button><div class="tdq">${act}</div></div>`}
+function hab(d){const h=habd(d);
+return[tdt('steps','steps','Steps',h.st>=STEP_MIN,n0(h.st),'of 8,000',h.st/STEP_MIN*100,'<button class="btn p" data-a="stadd" data-v="1000">+1,000</button>'),
+tdt('sleep','sleep','Night sleep',h.sl>=7,h.sl?r1(h.sl):'\u2013','of 7\u20139 h',h.sl/9*100,`<button class="btn p" data-a="sov" data-v="sleep" aria-haspopup="dialog">${h.sl?'Edit':'Log sleep'}</button>`),
+tdt('creatine','creatine','Creatine',h.cr,h.cs,'day streak',null,`<button class="btn ${h.cr?'':'p'}" data-a="crtog" aria-pressed="${h.cr?'true':'false'}">${h.cr?ic('check','ok')+'Taken today':'Mark as taken'}</button>`)]}
 function stepsDetail(d){const h=habd(d);
-return`<div class="sov-s"><h4>Log today</h4><div class="row" style="flex-wrap:nowrap;align-items:flex-end"><label class="f" style="margin:0">Steps today<input id="stv" type="number" min="0" max="100000" step="1" inputmode="numeric" value="${h.st||''}" placeholder="Total steps"></label><button class="btn p" style="flex:none" data-a="stset">Save</button></div>
+return`<div class="sov-s"><h4>Log today</h4><div class="hq">${[1000,2000,5000].map(n=>`<button class="btn" data-a="stadd" data-v="${n}">+${n0(n)}</button>`).join('')}</div><div class="row" style="flex-wrap:nowrap;align-items:flex-end;margin-top:8px"><label class="f" style="margin:0">Steps today<input id="stv" type="number" min="0" max="100000" step="1" inputmode="numeric" value="${h.st||''}" placeholder="Total steps"></label><button class="btn p" style="flex:none" data-a="stset">Save</button></div>
 <div><span class="hst ${h.stS[1]}">${h.stS[0]}</span></div>${h.st&&h.st<STEP_MIN?`<p class="mut" style="margin:8px 0 0">${n0(STEP_MIN-h.st)} steps to reach 8,000.</p>`:''}</div>
 <div class="sov-s"><h4>Last 7 days</h4>${hmini(d,x=>(S.stp||{})[x],STEP_MAX,v=>v>=STEP_MIN?'ok':'mid')}<div class="hav"><span class="mut">Avg</span><b>${h.sa?n0(h.sa):'\u2013'}</b></div></div>
 <div class="sov-s"><div class="note info"><b class="sxt">Why steps</b><div class="mut" style="margin-top:4px">Walking burns fat without taxing your muscle recovery or nervous system.</div></div></div>`}
@@ -1676,7 +1576,7 @@ return`<div class="glgm" role="dialog" aria-modal="true"><div class="card glgc">
 function skpMount(){const r=document.getElementById('skproot');if(!r)return;const m=r.querySelector('.glgm'),t=m?m.scrollTop:0;r.innerHTML=skp?skpHtml():'';const n=r.querySelector('.glgm');if(n&&m)n.scrollTop=t;if(n&&!m)histPush();tr(r);lockSync()}
 /* Logged meals popup. Rendered into #lgmroot, outside <main>, so the main
    transform animation cannot trap its position:fixed overlay. */
-let lgm=false,lgEd=null;
+let lgm=false,lgEd=null,logo=false;
 /* Visual-only "ate it" marks: S.ate[day]={logIndex:foodId}. Never read by totals or meal plan sync. */
 function ateOn(d,i,e){const a=(S.ate||{})[d];return !!a&&a[i]==e.i}
 function ateShift(d,i){const a=(S.ate||{})[d];if(!a)return;const o={};Object.keys(a).forEach(k=>{k=+k;if(k<i)o[k]=a[k];else if(k>i)o[k-1]=a[k]});if(Object.keys(o).length)S.ate[d]=o;else delete S.ate[d]}
@@ -1694,11 +1594,9 @@ ${napDetail(d)}
 <div class="row" style="margin-top:16px"><button class="btn t" data-a="napx">Close</button></div></div></div>`}
 /* Supplements panel (Today). The modal is rendered into #napsroot like the naps popup; supo is null, 'new' or an item id. */
 let supo=null;
-function supCard(d,sw){const u=supMigrate(S).sup,sm=supSummary(S,d);
-if(!sw)return`<div class="card bt-sup tile2 tsm${sm.all?' goal-done':''}"><div class="hdr"><h3>${ic('sup')}Supplements</h3><button class="btn s ibtn dtl" data-a="supo" data-id="new" aria-haspopup="dialog" aria-label="Add supplement" title="Add supplement">${ic('plus')}</button></div>
-${u.items.length?`<div class="kpi"><span class="big">${sm.n}/${sm.m}</span><span class="mut">taken</span></div><button class="btn p hq1" data-a="sov" data-v="sup" aria-haspopup="dialog">Open</button>`:`<p class="mut">No supplements yet</p><button class="btn p hq1" data-a="supo" data-id="new" aria-haspopup="dialog">Add</button>`}</div>`;
-return`<div class="card bt-sup tile2${sm.all?' goal-done':''}"><div class="hdr"><h3>${ic('sup')}Supplements</h3><button class="btn s ibtn dtl" data-a="supo" data-id="new" aria-haspopup="dialog" aria-label="Add supplement" title="Add supplement">${ic('plus')}</button></div>
-${supList(d)}</div>`}
+function supCard(d){const u=supMigrate(S).sup,sm=supSummary(S,d);
+return u.items.length?tdt('sup','sup','Supplements',sm.all,sm.n+'/'+sm.m,'taken',sm.m?sm.n/sm.m*100:0,'<button class="btn p" data-a="sov" data-v="sup" aria-haspopup="dialog">Open</button><button class="btn s tdm" data-a="supo" data-id="new" aria-haspopup="dialog" aria-label="Add supplement">'+ic('plus','ib')+'</button>')
+:tdt('sup','sup','Supplements',false,'\u2013','No supplements yet',null,'<button class="btn p" data-a="supo" data-id="new" aria-haspopup="dialog">Add</button>')}
 function supList(d){const u=supMigrate(S).sup,sm=supSummary(S,d),l=u.log[d]||{};
 return`${u.items.length?`<div class="kpi"><span class="big">${sm.n}/${sm.m}</span><span class="mut">taken</span></div><div class="suplist">${u.items.map(x=>`<div class="suprow"><button class="btn ${l[x.id]?'':'p'}" data-a="suptog" data-id="${x.id}" aria-pressed="${l[x.id]?'true':'false'}">${l[x.id]?ic('check','ok'):ic('circle')}${esc((x.emoji?x.emoji+' ':'')+x.name)}${x.dose?` <small>${esc(x.dose)}</small>`:''}</button><button class="btn s ibtn" data-a="supo" data-id="${x.id}" aria-haspopup="dialog" aria-label="Edit supplement" title="Edit supplement">${ic('pencil')}</button></div>`).join('')}</div>`
 :`<p class="mut">No supplements yet</p><button class="btn p" data-a="supo" data-id="new" aria-haspopup="dialog">Add supplement</button>`}`}
@@ -1708,19 +1606,30 @@ return`<div class="glgm" role="dialog" aria-modal="true"><div class="card glgc">
 <div class="row"><label class="f" for="supd">Dose (optional)<input id="supd" maxlength="30" value="${esc(it&&it.dose||'')}" placeholder="e.g. 2000 IU"></label><label class="f" for="supe">Icon (optional)<input id="supe" maxlength="4" value="${esc(it&&it.emoji||'')}"></label></div>
 <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px"><button class="btn p" data-a="supsave">Save</button>${it?'<button class="btn s t" data-a="supdel">Delete supplement</button>':''}<button class="btn t" data-a="napx">Close</button></div></div></div>`}
 function napMount(on){const r=document.getElementById('napsroot');if(!r)return;if(!on){napo=false;supo=null}const m=r.querySelector('.glgm'),t=m?m.scrollTop:0;r.innerHTML=napo?napHtml(day):supo!=null?supHtml(supo):'';const n=r.querySelector('.glgm');if(n&&m)n.scrollTop=t;if(n&&!m)histPush();lockSync()}
-function lockSync(){document.documentElement.classList.toggle('glgo',!!document.querySelector('#glgroot .glgm,#lgmroot .glgm,#skproot .glgm,#napsroot .glgm,#finroot .glgm,#wdl:not([hidden]),#sdl:not([hidden]),#cdl:not([hidden]),#wadl:not([hidden]),#stdl:not([hidden]),#srdl:not([hidden]),#bkdl:not([hidden]),#udl:not([hidden])'))}
+function lockSync(){document.documentElement.classList.toggle('glgo',!!document.querySelector('#glgroot .glgm,#lgmroot .glgm,#skproot .glgm,#napsroot .glgm,#finroot .glgm,#logroot .glgm,#wdl:not([hidden]),#sdl:not([hidden]),#cdl:not([hidden]),#wadl:not([hidden]),#stdl:not([hidden]),#srdl:not([hidden]),#bkdl:not([hidden]),#udl:not([hidden])'))}
 var hd=0,hskip=0;
 function navCur(){return{sec:sec,subOf:Object.assign({},subOf),foodsMode:foodsMode}}
 function histPush(){hd++;history.pushState({modal:hd,nav:navCur()},'')}
 function navPush(){if(hd>0)return;const c=navCur(),o=history.state&&history.state.nav;if(o&&JSON.stringify(o)==JSON.stringify(c))return;history.pushState({modal:0,nav:c},'')}
-function histOpen(){return document.querySelectorAll('#glgroot .glgm,#lgmroot .glgm,#skproot .glgm,#napsroot .glgm,#finroot .glgm,.mdl:not([hidden])').length}
+function histOpen(){return document.querySelectorAll('#glgroot .glgm,#lgmroot .glgm,#skproot .glgm,#napsroot .glgm,#finroot .glgm,#logroot .glgm,.mdl:not([hidden])').length}
 var histT=0;
 function histSync(){clearTimeout(histT);histT=setTimeout(function(){const k=hd-histOpen();if(k>0&&k<=hd){hd-=k;hskip++;history.go(-k)}},60)}
 window.addEventListener('popstate',function(e){const st=e.state||{},nd=st.modal||0;if(hskip>0){hskip--;hd=nd;return}
-if(nd<hd){hd=nd;const glgm=document.querySelector('#glgroot .glgm,#lgmroot .glgm,#skproot .glgm,#napsroot .glgm,#finroot .glgm');if(glgm){const x=glgm.querySelector('[data-a="gcancel"],[data-a="lgmx"],[data-a="skpx"],[data-a="napx"],[data-a="finx"]');if(x){x.click();return}}const mdl=document.querySelector('.mdl:not([hidden])');if(mdl){const x=mdl.querySelector('[data-a$="x"],[data-a="cfmno"],.gx');if(x){x.click();return}mdl.hidden=true;lockSync()}}
+if(nd<hd){hd=nd;const glgm=document.querySelector('#glgroot .glgm,#lgmroot .glgm,#skproot .glgm,#napsroot .glgm,#finroot .glgm,#logroot .glgm');if(glgm&&!(glgm.closest('#logroot')&&document.querySelector('#mpp:not([hidden])'))){const x=glgm.querySelector('[data-a="gcancel"],[data-a="lgmx"],[data-a="skpx"],[data-a="napx"],[data-a="finx"],[data-a="logx"]');if(x){x.click();return}}const mdl=document.querySelector('.mdl:not([hidden])');if(mdl){const x=mdl.querySelector('[data-a$="x"],[data-a="cfmno"],.gx');if(x){x.click();return}mdl.hidden=true;lockSync()}}
 if(nd==0&&st.nav&&typeof sec!='undefined'){const n=st.nav,c=navCur();if(JSON.stringify(n)!=JSON.stringify(c)){sec=modsSecOk(n.sec,S)?n.sec:modsFirst(S);S.sec=sec;Object.assign(subOf,n.subOf);S.subOf=subOf;foodsMode=!!n.foodsMode;save();navBar();render()}}});
 new MutationObserver(function(){if(hd>0)histSync()}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
 document.addEventListener('click',function(){if(hd>0)histSync()},true);
+/* Log a meal bottom sheet (#logroot, same overlay pattern as the other .glgm roots). Re-rendered by render(); typed amount, search, meal and focus are carried over so it never loses input. */
+function logHtml(fi){return`<div class="glgm tdsh${fi?' tdin':''}" role="dialog" aria-modal="true" aria-labelledby="logt"><div class="card glgc"><button class="gx" data-a="logx" aria-label="Close">${ic('x','ib')}</button><h3 id="logt" tabindex="-1">${ic('meal')}Log a meal</h3><div class="tdsa"><button class="btn s" data-a="mpload" aria-label="Add your saved meal plan to this day">${ic('plan')}Plan</button><button class="btn s" data-t="foods" aria-label="Manage your food library">${ic('food')}My foods</button></div><div class="seg">${[['pick','search','Pick'],['desc','text','Describe'],['new','pencil','Create']].map(([v,n,l])=>`<button class="btn ${lm==v?'on':''}" data-a="lm" data-v="${v}">${ic(n)}${l}</button>`).join('')}</div>
+<div ${lm!='pick'?'hidden':''}><label class="f">Search foods<input id="fq"></label><button class="ftog" id="ft" data-a="ftog"></button><div class="fw" id="fw"><div><div class="chips" id="fc2"></div></div></div><div class="fl" id="fl"></div></div>
+<div ${lm=='pick'?'hidden':''}><div ${lm!='desc'?'hidden':''}><label class="f">What did you eat?<input id="dq" value="${esc(dqv)}" placeholder="e.g. 200 g chicken breast fried in vegetable oil"></label><button class="btn a" data-a="est" style="margin-bottom:16px">${ic('calc')}Estimate nutrition</button></div>
+<div ${lm=='new'||nf.est?'':'hidden'}>${nf.note?`<p class="note">${esc(nf.note)}</p>`:''}${ffm(nf,'l')}<button class="btn p" data-a="lsave" style="margin-bottom:16px">Save food &amp; use it</button></div></div>
+<div class="row"><label class="f"><span id="ql">Amount</span><input id="qty" type="number" min="0" value="100"></label><label class="f">Meal<select id="ml">${MEALS.map(m=>`<option>${m}</option>`).join('')}</select></label></div><button class="btn p" data-a="add">Add to day</button></div></div>`}
+function logMount(on){const r=document.getElementById('logroot');if(!r)return;if(!on)logo=false;const m=r.querySelector('.glgm'),c=m&&m.querySelector('.glgc'),t=c?c.scrollTop:0,ae=m?document.activeElement:null,keep=[];
+if(m){rd();const q=document.getElementById('dq');if(q)dqv=q.value;for(const id of['qty','fq','ml']){const e=document.getElementById(id);if(e)keep.push([id,e.value])}}
+r.innerHTML=logo?logHtml(!m):'';const n=r.querySelector('.glgm');
+if(n&&m){keep.forEach(([id,v])=>{const e=document.getElementById(id);if(e)e.value=v});const k=n.querySelector('.glgc');if(k)k.scrollTop=t;if(ae&&ae.id&&r.contains(ae)){const e=document.getElementById(ae.id);if(e){e.focus({preventScroll:true});try{e.setSelectionRange(ae.selectionStart,ae.selectionEnd)}catch(_){}}}}
+if(n&&!m){histPush();const h=document.getElementById('logt');if(h)h.focus({preventScroll:true})}lockSync()}
 function lgmMount(on){const r=document.getElementById('lgmroot');if(!r)return;if(!on)lgm=false;if(!lgm)lgEd=null;const m=r.querySelector('.glgm'),t=m?m.scrollTop:0;r.innerHTML=lgm?lgmHtml(day):'';const n=r.querySelector('.glgm');if(n&&m)n.scrollTop=t;if(n&&!m)histPush();lockSync()}
 /* Finance > Accounts. Amounts are integers in minor units (1/100 of the major unit) for BOTH
    currencies, so switching COP/USD only changes the label and decimals shown (no FX conversion).
@@ -2909,20 +2818,18 @@ const by=[],CAP=120;let shown=0;for(const e of R.events){if(shown>=CAP)break;sho
 const ls=`<div class="card fc">${by.map(g=>`<div class="mut fdh" style="margin:12px 0 0">${finFcDl(g.d)}${g.d==now?' <span>Today</span>':''}</div>${g.l.map(e=>finFcEvRow(e,f,cur)).join('')}`).join('')}${R.events.length>CAP?`<p class="mut">${R.events.length-CAP} more not shown</p>`:''}</div>`;
 return ctl+bn+sum+ch+ls}
 const V={
-today(){const vis=['water','creatine','sleep','steps','sup'].filter(k=>todayVis(S,k)),lk=todayLast(vis),hb=hab(day,lk=='sleep'),ti=[todayVis(S,'water')?wcard(day):'',todayVis(S,'creatine')?hb[2]:'',todayVis(S,'sleep')?hb[1]:'',todayVis(S,'steps')?hb[0]:''];/* phone order: water, creatine, sleep, steps, supplements (2 per row, all small); with an odd count only the last visible card is wide (.tlast) so no cell stays empty */const tl=x=>x&&x.replace('class="card ','class="card tlast ');if(lk&&lk!='sup'){const x={water:0,creatine:1,sleep:2,steps:3}[lk];ti[x]=tl(ti[x])}const hv=[ti[3],ti[2],ti[1]].filter(Boolean),rc=ti[0]+(todayVis(S,'sup')?(lk=='sup'?tl:x=>x)(supCard(day,lk=='sup')):''),d=day,c=calc(),dg=dayGoal(d),t=tot(d),bud=dg.k,left=Math.round(bud-t.k),pr=bud?Math.min(1,t.k/bud):(t.k?1:0),over=left<0,goal={cut:'Losing fat',maint:'Maintaining',bulk:'Building muscle'}[S.p.goal],nb='style="min-width:48px;flex:none"';
-return`<div class="dbg"><div><h2 style="margin:0">${d==today()?'Today':d}</h2><div class="cap">${new Date(d+'T00:00').toLocaleDateString(LOC,{weekday:'long',month:'long',day:'numeric'})}</div></div><div class="row" style="flex:none;gap:8px"><button class="btn s" ${nb} data-a="dback" aria-label="Previous day">${ic('chevron-left','ib')}</button><button class="btn s" ${nb} data-a="dnext" aria-label="Next day">${ic('chevron-right','ib')}</button></div></div>
-<div class="bt-alt">${galmini()}</div>${todoPendCard(d)}<div class="bento${rc?'':' nor'}">
-<div class="bt-L"><div class="card hero split bt-hero"><div><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(243,234,217,.3)" stroke-width="10"/><circle cx="60" cy="60" r="52" fill="none" stroke="${over?'var(--warn)':'var(--data-1)'}" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="${326.7*(1-pr)}" transform="rotate(-90 60 60)"/></svg><b>${Math.abs(left)}<span class="mut" style="font:13px Montserrat">${over?'kcal over':'kcal left'}</span></b></div><p class="mut" style="text-align:center;margin:8px 0 0">${goal||""}</p>${dg.on&&dg.adj?`<p class="mut cap" style="text-align:center;margin:8px 0 0">${dg.adj>0?'+':'\u2212'}${n0(Math.abs(dg.adj))} <span>kcal vs base</span> \u00b7 ${dg.rem} <span>${dg.rem>1?'days left':'day left'}</span>${dg.cap?' \u00b7 <span>safety limit applied</span>':''}</p>`:''}
-${dg.on&&dg.carry?`<p class="mut cap" style="text-align:center;margin:4px 0 0">${dg.carry>0?'+':'\u2212'}${n0(Math.abs(dg.carry))} <span>kcal carried from last week</span></p>`:''}
-${dg.on&&dg.left&&Math.abs(dg.left)>=25?`<p class="mut cap" style="text-align:center;margin:4px 0 0">${n0(Math.abs(dg.left))} <span>${dg.left>0?'kcal could not fit this week':'kcal over what the week can absorb'}</span></p>`:''}</div>
-<div><div class="stats"><div><span class="mut">Budget</span><b>${bud}</b></div><div><span class="mut">Eaten</span><b>${Math.round(t.k)}</b></div><div><span class="mut">Left</span><b>${left}</b></div></div><div class="hmac">${meter('Protein',t.p,dg.p,'g','')}${meter('Carbs',t.c,dg.c,'g','c')}${meter('Fat',t.f,dg.f,'g','f')}</div></div></div>${wkfin(d)}${hv.length?`<div class="bt-pair pn${hv.length}">${hv.join('')}</div>`:''}</div>
-${rc?`<div class="bt-R">${rc}</div>`:''}
-<div class="card bt-log"><div class="hdr" style="flex-wrap:wrap"><h3>${ic('meal')}Log a meal</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn s" data-a="mpload" aria-label="Add your saved meal plan to this day">${ic('plan')}Plan</button><button class="btn s" data-t="foods" aria-label="Manage your food library">${ic('food')}My foods</button><button class="btn s" data-a="lgmo" aria-label="Open the meals logged on this day">${ic('list')}Logged meals</button></div></div><div class="seg">${[['pick','search','Pick'],['desc','text','Describe'],['new','pencil','Create']].map(([v,n,l])=>`<button class="btn ${lm==v?'on':''}" data-a="lm" data-v="${v}">${ic(n)}${l}</button>`).join('')}</div>
-<div ${lm!='pick'?'hidden':''}><label class="f">Search foods<input id="fq"></label><button class="ftog" id="ft" data-a="ftog"></button><div class="fw" id="fw"><div><div class="chips" id="fc2"></div></div></div><div class="fl" id="fl"></div></div>
-<div ${lm=='pick'?'hidden':''}><div ${lm!='desc'?'hidden':''}><label class="f">What did you eat?<input id="dq" value="${esc(dqv)}" placeholder="e.g. 200 g chicken breast fried in vegetable oil"></label><button class="btn a" data-a="est" style="margin-bottom:16px">${ic('calc')}Estimate nutrition</button></div>
-<div ${lm=='new'||nf.est?'':'hidden'}>${nf.note?`<p class="note">${esc(nf.note)}</p>`:''}${ffm(nf,'l')}<button class="btn p" data-a="lsave" style="margin-bottom:16px">Save food &amp; use it</button></div></div>
-<div class="row"><label class="f"><span id="ql">Amount</span><input id="qty" type="number" min="0" value="100"></label><label class="f">Meal<select id="ml">${MEALS.map(m=>`<option>${m}</option>`).join('')}</select></label></div><button class="btn p" data-a="add">Add to day</button></div>
-</div>`},
+today(){const vis=['water','steps','sleep','creatine','sup'].filter(k=>todayVis(S,k)),lk=todayLast(vis),hb=vis.some(k=>k=='steps'||k=='sleep'||k=='creatine')?hab(day):[],TL={water:()=>wcard(day),steps:()=>hb[0],sleep:()=>hb[1],creatine:()=>hb[2],sup:()=>supCard(day)};
+/* tiles follow the Customize Today order (water, steps, sleep, creatine, supplements) in 2 columns; hidden ones leave no gap and with an odd count only the last visible tile is wide (.tlast) */
+const tiles=vis.map(k=>{const x=TL[k]();return k==lk?x.replace('class="card ','class="card tlast '):x}).join(''),d=day,dg=dayGoal(d),t=tot(d),bud=dg.k,left=Math.round(bud-t.k),pr=bud?Math.min(1,t.k/bud):(t.k?1:0),over=left<0,goal={cut:'Losing fat',maint:'Maintaining',bulk:'Building muscle'}[S.p.goal],nb='style="min-width:48px;flex:none"',ga=galmini(),nm=(S.log[d]||[]).length,
+nt=(dg.on&&dg.adj?`<p class="mut">${dg.adj>0?'+':'\u2212'}${n0(Math.abs(dg.adj))} <span>kcal vs base</span> \u00b7 ${dg.rem} <span>${dg.rem>1?'days left':'day left'}</span>${dg.cap?' \u00b7 <span>safety limit applied</span>':''}</p>`:'')+(dg.on&&dg.carry?`<p class="mut">${dg.carry>0?'+':'\u2212'}${n0(Math.abs(dg.carry))} <span>kcal carried from last week</span></p>`:'')+(dg.on&&dg.left&&Math.abs(dg.left)>=25?`<p class="mut">${n0(Math.abs(dg.left))} <span>${dg.left>0?'kcal could not fit this week':'kcal over what the week can absorb'}</span></p>`:'');
+return`<div class="tdy"><div class="dbg"><div><h2 style="margin:0">${d==today()?'Today':d}</h2><div class="cap">${new Date(d+'T00:00').toLocaleDateString(LOC,{weekday:'long',month:'long',day:'numeric'})}</div></div><div class="row" style="flex:none;gap:8px"><button class="btn s" ${nb} data-a="dback" aria-label="Previous day">${ic('chevron-left','ib')}</button><button class="btn s" ${nb} data-a="dnext" aria-label="Next day">${ic('chevron-right','ib')}</button></div></div>
+${ga?`<div class="bt-alt">${ga}</div>`:''}${todoPendCard(d)}
+<div class="card hero bt-hero tdc"><div class="tdr"><div class="ring" role="img" aria-label="${Math.abs(left)} ${over?'kcal over':'kcal left'}"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(243,234,217,.3)" stroke-width="10"/><circle cx="60" cy="60" r="52" fill="none" stroke="${over?'var(--warn)':'var(--data-1)'}" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="${326.7*(1-pr)}" transform="rotate(-90 60 60)"/></svg><b>${Math.abs(left)}<span class="mut">${over?'kcal over':'kcal left'}</span></b></div><div class="tdmac">${meter('Protein',t.p,dg.p,'g','')}${meter('Carbs',t.c,dg.c,'g','c')}${meter('Fat',t.f,dg.f,'g','f')}</div></div>
+<div class="tdk"><span><span class="mut">Budget</span> <b>${bud}</b></span><span><span class="mut">Eaten</span> <b>${Math.round(t.k)}</b></span>${goal?`<span class="mut">${goal}</span>`:''}</div>${nt?`<div class="more tdn"><details class="wd" data-more="tdn"${moreOpen.tdn?' open':''}><summary>Calorie details</summary>${nt}</details></div>`:''}</div>
+<button class="btn p tdlog" data-a="logo" aria-haspopup="dialog">${ic('plus','ib')}Log meal</button>
+${tiles?`<div class="tdg">${tiles}</div>`:''}
+<button class="card tdrow" data-a="lgmo" aria-haspopup="dialog"><span>${d==today()?"Today's meals":'Meals this day'} (${nm})</span>${ic('chevron-right','ib')}</button>
+<details class="card wd tdfin" data-more="tdfin"${moreOpen.tdfin?' open':''}><summary><span>Finish day</span>${finOn(d)?'<span class="hst">Closed</span>':''}</summary>${wkfin(d)}</details></div>`},
 
 plan(){const p=S.p,sel=(k,o)=>`<select data-k="p.${k}" data-n="1">${o.map(([v,l])=>`<option value="${v}" ${p[k]==v?'selected':''}>${l}</option>`).join('')}</select>`;
 const hon=modOn('health');return`${bkBanner()}<h2>Profile</h2><div class="card"><h3>${ic('grip')}My modules</h3><p class="mut">Turn off what you do not use. Your data is kept.</p>${modSwitches()}</div>${hon?`<div class="g"><div class="card"><h3>${ic('user')}Your data</h3><div class="seg">${[['m','Male'],['f','Female']].map(([v,l])=>`<button class="btn ${p.sex==v?'on':''}" data-a="sex" data-v="${v}">${l}</button>`).join('')}</div>
@@ -4372,10 +4279,10 @@ function glgMount(){const r=document.getElementById('glgroot');if(!r)return;cons
 function glgClear(){glgHtml='';glgMount()}
 function gview(){glgHtml='';gviewImpl();glgMount();dd();}
 document.addEventListener('input',e=>{if(skp&&e.target&&e.target.id=='skpk')skp.v=e.target.value});
-document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target&&e.target.id=='skpk'){const x=document.querySelector('#skproot [data-a=skps]');if(x){e.preventDefault();x.click()}return}if(e.key=='Enter'&&e.target&&e.target.id=='lgq'){const x=document.querySelector('#lgmroot [data-a=lgms]');if(x){e.preventDefault();x.click()}return}if(e.key=='Escape'&&lgEd&&document.querySelector('#lgmroot .glgm')){e.preventDefault();lgEd=null;render();return}if(e.key!='Escape'||document.querySelector('.dd.open'))return;const x=document.querySelector('#glgroot [data-a=gcancel],#lgmroot [data-a=lgmx],#skproot [data-a=skpx],#napsroot [data-a=napx],#finroot [data-a=finx]');if(x)x.click()});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target&&e.target.id=='skpk'){const x=document.querySelector('#skproot [data-a=skps]');if(x){e.preventDefault();x.click()}return}if(e.key=='Enter'&&e.target&&e.target.id=='lgq'){const x=document.querySelector('#lgmroot [data-a=lgms]');if(x){e.preventDefault();x.click()}return}if(e.key=='Escape'&&lgEd&&document.querySelector('#lgmroot .glgm')){e.preventDefault();lgEd=null;render();return}if(e.key!='Escape'||document.querySelector('.dd.open'))return;const x=document.querySelector('#glgroot [data-a=gcancel],#lgmroot [data-a=lgmx],#skproot [data-a=skpx],#napsroot [data-a=napx],#finroot [data-a=finx],#logroot [data-a=logx]'),mp=document.querySelector('#logroot .glgm')&&document.querySelector('#mpp:not([hidden]) [data-a=mppx]');if(mp){e.preventDefault();mp.click();return}if(x)x.click()});
 /* Workout date field in the log modal: re-dates the open session (saved: moves the entry via gRedate; unsaved: changes the date the next save will use). Future dates are refused. */
 document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!='glgdt'||glg==null)return;const nd=t.value,er=gDateErr(nd,today());if(er){t.value=glgD||today();toast(er=='future'?'The workout date cannot be in the future':'Enter a valid date');return}gdraft();const W=S.gym.wl||{};if(glgKey&&W[glgKey]){const r=gRedate(W,glgKey,nd,today(),Date.now());if(r.err)return;if(S.gym.adis===glgKey)S.gym.adis=r.key;glgKey=r.key}glgD=nd;gwcm={y:+nd.slice(0,4),m:+nd.slice(5,7)-1};save();const y=scrollY;$('#gout').classList.add('q');gview();gdrestore();scrollTo(0,y);toast('Workout date updated')});
-document.addEventListener('click',e=>{if(e.target.classList&&e.target.classList.contains('glgm')){const x=e.target.querySelector('[data-a=gcancel],[data-a=lgmx],[data-a=skpx],[data-a=napx],[data-a=finx]');if(x)x.click()}});
+document.addEventListener('click',e=>{if(e.target.classList&&e.target.classList.contains('glgm')){const x=e.target.querySelector('[data-a=gcancel],[data-a=lgmx],[data-a=skpx],[data-a=napx],[data-a=finx],[data-a=logx]');if(x)x.click()}});
 function gviewImpl(){const g=S.gym;gMigWl();gRepairSnap();
 if(!g.set||g.reconf){$('#gout').innerHTML=gsetup(!g.set);const mi=$('#gmin');if(mi)mi.oninput=()=>{const t=TIER(+mi.value||0),el=document.querySelector('[data-gtier]');if(el)el.textContent=t=='short'?'short, compounds only':t=='long'?'long, everything + accessories':'standard, the full session'};return}
 if(g.cal_open){$('#gout').innerHTML=gcalView();return}
@@ -4680,8 +4587,8 @@ function wsched(){const w=S.wr;if(!w||!w.on||!w.wake||!w.bed)return[];const a=pT
 function wnext(d){const g=wgoal(d),gs=wgs(),w=S.wa[d]||0,left=Math.ceil((g.goal-w*gs)/gs);let t=left>0?`${left} glass${left>1?'es':''} to go`:'Goal reached';const sc=wsched();if(d==today()&&sc.length&&w<sc.length)t+=` · next at ${fT(sc[w])}`;return t}
 function wgauge(d){const g=wgoal(d),gs=wgs(),w=S.wa[d]||0,gg=g.goal/gs,mx=Math.max(4,Math.ceil(gg*1.5)),t=g.goal>0?Math.min(1,w*gs/g.goal):0,ok=g.goal>0&&w*gs>=g.goal,A='M20 120A100 100 0 0 1 220 120';
 return`<svg id="wsv" viewBox="8 8 224 132" data-mx="${mx}" role="img" aria-label="${n0(w*gs)} of ${n0(g.goal)} ml logged, ${w} of ${Math.round(gg)} glasses" style="width:100%;max-width:360px;display:block;margin:0 auto"><path d="${A}" pathLength="100" fill="none" stroke="var(--line)" stroke-width="16" stroke-linecap="round"/><path id="wpa" d="${A}" pathLength="100" fill="none" stroke="var(--olv-t)" stroke-width="16" stroke-linecap="round" stroke-dasharray="${t*100} 100"/><text id="wtx" x="120" y="92" text-anchor="middle" style="font:italic 600 40px 'Cormorant Garamond',serif;fill:var(--olv-t)">${w}</text><text x="120" y="110" text-anchor="middle" style="font:500 8px Montserrat,sans-serif;fill:var(--mut)">glasses</text><text id="wt2" x="120" y="132" text-anchor="middle" style="font:600 9px Montserrat,sans-serif;fill:var(--ink)">${n0(w*gs)} / ${n0(g.goal)} ml${ok?' ✓':''}</text></svg>`}
-function wcard(d){const wg=wgoal(d);
-return`<div class="card wat wine bt-wat tile2${wg.goal>0&&(S.wa[d]||0)*wgs()>=wg.goal?' goal-done':''}"><div class="hdr"><h3>${ic('water')}Water</h3>${dtl('water','Water log, goal and reminders')}</div>${wgauge(d)}<div class="wrow"><button class="btn s wb" data-a="wm" aria-label="Remove one glass">−</button><button class="btn s wb" data-a="wp" aria-label="Add one glass">+</button></div></div>`}
+function wcard(d){const wg=wgoal(d),gs=wgs(),w=S.wa[d]||0,gl=Math.max(1,Math.round(wg.goal/gs));
+return tdt('water','water','Water',wg.goal>0&&w*gs>=wg.goal,w,'of '+gl+' glasses',wg.goal>0?w*gs/wg.goal*100:0,`<button class="btn s tdm" data-a="wm" aria-label="Remove one glass">${ic('minus','ib')}</button><button class="btn p" data-a="wp">+1 glass</button>`)}
 function wremind(d){const gs=wgs(),w=S.wa[d]||0,r=S.wr,sc=wsched(),ti=(id,v)=>`<input id="${id}" type="time" value="${v}" style="width:auto;flex:1">`;
 return!r?`<div class="note info"><b class="sxt">${ic('bell')}Want water reminders?</b><div class="mut" style="margin:4px 0 8px">We can spread your glasses across your day.</div><div class="row"><button class="btn p" data-a="wry">Yes, remind me</button><button class="btn t" data-a="wrn">Not now</button></div></div>`
 :r.on&&(!r.wake||r.edit)?`<div class="note info"><b class="sxt">${ic('sleep')}When do you usually sleep?</b><div class="row" style="margin:8px 0;flex-wrap:nowrap"><label class="f" style="margin:0">Wake up${ti('wwk',r.wake||'07:00')}</label><label class="f" style="margin:0">Bed time${ti('wbd',r.bed||'23:00')}</label></div><button class="btn p" data-a="wrs">Save schedule</button></div>`
@@ -4733,7 +4640,7 @@ function bkdismiss(){bklater=true;bkclose();rqprompt()}
 function bkShowDlg(){const d=$('#bkdl');$('#bkdt').textContent=bkLastTxt();$('#bksh').style.display=bkCanShare()?'':'none';d.hidden=false;histPush();document.documentElement.classList.add('glgo')}
 let wlater=false,slater=false,clater=false,walater=false,stlater=false,stlast=null,walast=null,srlater=false,srlast=null,srcur=null,rqhold=false;
 /* Reminder queue: one popup at a time. Order: weigh-in, then sleep, then creatine, then water (the scale is a morning ritual; sleep and creatine can wait). */
-function rqprompt(){if(rqhold)return;const q=$('#srdl');if(!q)return;if(!q.hidden){if(!srValid())srClose();return}const blocked=!$('#ob').hidden||!$('#mdl').hidden||!$('#wdl').hidden||!$('#stdl').hidden||!!document.querySelector('#glgroot .glgm,#lgmroot .glgm,#skproot .glgm,#napsroot .glgm,#finroot .glgm')||document.hidden,t=today();if(blocked||!S.done||!modOn('finance')||S.rem&&S.rem.srShown===t||!remCfg(S).p)return;if(srlater&&srlast!=null&&Date.now()-srlast>=WAGAP)srlater=false;const sq=(S.fin?finSchedRemind(S.fin,t):[]).filter(x=>x.date<=t);if(!sq.length||srlater)return;(S.rem??={}).srShown=t;save();srShow(sq[0].s,sq[0].date)}
+function rqprompt(){if(rqhold)return;const q=$('#srdl');if(!q)return;if(!q.hidden){if(!srValid())srClose();return}const blocked=!$('#ob').hidden||!$('#mdl').hidden||!$('#wdl').hidden||!$('#stdl').hidden||!!document.querySelector('#glgroot .glgm,#lgmroot .glgm,#skproot .glgm,#napsroot .glgm,#finroot .glgm,#logroot .glgm')||document.hidden,t=today();if(blocked||!S.done||!modOn('finance')||S.rem&&S.rem.srShown===t||!remCfg(S).p)return;if(srlater&&srlast!=null&&Date.now()-srlast>=WAGAP)srlater=false;const sq=(S.fin?finSchedRemind(S.fin,t):[]).filter(x=>x.date<=t);if(!sq.length||srlater)return;(S.rem??={}).srShown=t;save();srShow(sq[0].s,sq[0].date)}
 const wprompt=rqprompt;
 function wclose(){const d=$('#wdl');if(d)d.hidden=true;lockSync()}
 function sclose2(){const d=$('#sdl');if(d)d.hidden=true;lockSync()}
@@ -5149,7 +5056,7 @@ else if(sec=='finance'){const sub=['transactions','budget','schedules','rules','
 else{/* provisional */const line=SOON[sec]||'';body=`<div class="cs"><div class="csi" aria-hidden="true">${info.icon}</div><h2>${info.label}</h2><div class="cst">Coming soon</div><p>${line}</p></div>`}
 tab=legacy;
 m.innerHTML=body.replace(/>\s*(?:undefined|null)\s*</g,"><");if(!$('#gout')&&glgHtml){glg=null;glgClear()}m.classList.toggle('wide',legacy=='stats');m.style.animation='none';m.offsetHeight;m.style.animation='';
-lgmMount(legacy=='today');skpMount();napMount(legacy=='today');finMount(sec=='finance');if(legacy=='plan'&&modOn('health'))res();if(legacy=='gym')gres();if(legacy=='today')flist();if(legacy=='stats')rs();
+logMount(legacy=='today');lgmMount(legacy=='today');skpMount();napMount(legacy=='today');finMount(sec=='finance');if(legacy=='plan'&&modOn('health'))res();if(legacy=='gym')gres();if(legacy=='today')flist();if(legacy=='stats')rs();
 dd();sovr()}
 history.replaceState({modal:0,nav:navCur()},'');
 /* set active section, remember its subtab, re-render + redraw bottom bar */
@@ -5320,6 +5227,8 @@ else if(a=='udo'){undoOpen();return}
 else if(a=='udx'){undoClose();return}
 else if(a=='udone'){undoDo(+b.dataset.i);return}
 else if(a=='reset'){if(!arm){arm=1;setTimeout(()=>arm=0,4000);return toast('Tap again to erase all data')}try{localStorage.removeItem(K);localStorage.removeItem(UNDO_KEY)}catch(e){}location.reload();return}
+else if(a=='logo')logo=true;
+else if(a=='logx')logo=false;
 else if(a=='lgmo')lgm=true;
 else if(a=='lgmx'){lgm=false;lgEd=null}
 else if(a=='napo')napo=true;
@@ -5787,9 +5696,10 @@ const DXM={"Learn more":"Saber más","Tap a day to see what was missed.":"Toca u
 "Choose which cards appear on your Today page.":"Elige qué tarjetas aparecen en tu página de Hoy.",
 "Calories, macros and meal logging always stay. Hidden cards keep their data and their reminders pause.":"Calorías, macros y registro de comidas siempre se muestran. Las tarjetas ocultas conservan sus datos y sus recordatorios se pausan.",
 "My modules":"Mis módulos","Turn off what you do not use. Your data is kept.":"Apaga lo que no uses. Tus datos se guardan."};for(const k in DXM)D[k]=DXM[k];
+const DXT={"Log meal":"Registrar comida","Calorie details":"Detalles de calorías","of 8,000":"de 8,000","of 7\u20139 h":"de 7\u20139 h","day streak":"días seguidos","Add one glass":"Añadir un vaso","Remove one glass":"Quitar un vaso","Add":"Añadir"};for(const k in DXT)D[k]=DXT[k];
 const DK=Object.keys(D).filter(k=>k.length>=7&&k!='Transfer').sort((a,b)=>b.length-a.length),DY={Mon:'Lun',Tue:'Mar',Wed:'Mié',Thu:'Jue',Fri:'Vie',Sat:'Sáb',Sun:'Dom'};
 const prEs=a=>a.replace(/\be1RM\b/g,'1RM est.').replace(/\bMax weight\b/g,'Peso máx.').replace(/\bVolume\b/g,'Volumen');
-const R=[[/^What does (.+) mean\?$/,(m,a)=>'¿Qué significa '+ts(a)+'?'],[/^Pending today · (\d+)$/,'Pendientes de hoy · $1'],[/^([\d.]+) to ([\d.]+) kg$/,'$1 a $2 kg'],[/^You have skipped (.+) (\d+) days in a row\. Turn this reminder off\?$/,(m,a,n)=>'Has omitido '+({'weigh-in':'el pesaje','sleep log':'el registro de sueño','creatine':'la creatina','steps':'los pasos','measurements':'las medidas','scheduled payments':'los pagos programados'}[a]||a)+' '+n+' días seguidos. ¿Desactivar este recordatorio?'],[/^Meal plan added to (\d+) days?(?:, (\d+) skipped because they already have meals)?$/,(m,a,b)=>'Plan agregado a '+a+(a==1?' día':' días')+(b?', '+b+' omitidos porque ya tienen comidas':'')],[/^Not counted \u00b7 estimated ([\d,]+) kcal$/,(m,a)=>'Sin contar \u00b7 estimado '+a.replace(/,/g,'.')+' kcal'],[/^On (\d{1,2} \S+|[A-Za-z]{3,4}\.? \d{1,2})$/,'El $1'],[/^New PR: (.+)$/,(m,a)=>'Nuevo récord: '+prEs(a)],[/^((?:e1RM|Max weight|Volume) .+)$/,(m,a)=>prEs(a)],[/^([−+]\d+)% vs best$/,'$1% vs. mejor'],[/^\+(\d+) more$/,'+$1 más'],[/^Typical spending included: (.+) per day$/,'Gasto típico incluido: $1 al día'],[/^Credit limit \((COP|USD)\)$/,'Cupo total ($1)'],[/^Amount used \((COP|USD)\)$/,'Cupo utilizado ($1)'],[/^Payment due day$/,'Fecha de pago'],[/^Statement closing day \(optional\)$/,'Fecha de corte (opcional)'],[/^Used (.+) of (.+)$/,'Usado $1 de $2'],[/^Used (.+)$/,'Usado $1'],[/^Looks like you already paid (.+) on (.+)$/,'Parece que ya pagaste $1 el $2'],[/^Available credit (.+)$/,'Cupo disponible $1'],[/^Over limit by (.+)$/,'Sobrecupo de $1'],[/^Utilization (\d+)%$/,'Utilización $1%'],[/^Payment due (.+)$/,'Pago: $1'],[/^Statement closes (.+)$/,'Corte: $1'],[/^Exact amount \((COP|USD)\)$/,'Monto exacto ($1)'],[/^(\d+) of (\d+)$/,'$1 de $2'],[/^([2-7]) days before$/,'$1 d\u00edas antes'],[/^Imported (\d+) transactions?, skipped (\d+) duplicates?$/,(m,n,k)=>(n==1?'Se import\u00f3 1 movimiento':'Se importaron '+n+' movimientos')+', '+(k==1?'se omiti\u00f3 1 duplicado':'se omitieron '+k+' duplicados')],[/^Import (\d+) transactions?$/,(m,n)=>'Importar '+n+(n==1?' movimiento':' movimientos')],[/^Column (\d+)(.*)$/,'Columna $1$2'],[/^Refunds (.*) are already subtracted\.$/,'Los reembolsos de $1 ya están restados.'],[/^Needs (.*) more this month$/,'Faltan $1 este mes'],[/^Overspent by (.*)$/,'Sobregastado por $1'],[/^(.*) \u00b7 Overdue$/,(m,a)=>ts(a)+' \u00b7 Vencida'],[/^(.*) \u00b7 Overbudgeted by (.*)$/,(m,a,b)=>ts(a)+' \u00b7 Sobrepresupuestado por '+b],[/^Funded (\d+) goals? for (.*)$/,(m,n,a)=>(n==1?'Se cubri\u00f3 1 meta':'Se cubrieron '+n+' metas')+' por '+a],[/^Reset (\d+) budgets? to goals$/,(m,n)=>n+(n==1?' presupuesto restablecido':' presupuestos restablecidos')+' a las metas'],[/^Last reconciled: (.*)$/,'Última conciliación: $1'],[/^Cleared balance: (.*)$/,'Saldo confirmado: $1'],[/^Statement balance \((COP|USD)\)$/,'Saldo del extracto ($1)'],[/^Reconciled (\d+) transactions?$/,(m,n)=>'Conciliados '+n+(n==1?' movimiento':' movimientos')],[/^(\d+) reconciled transactions? will be skipped$/,(m,n)=>n==1?'Se omitirá 1 movimiento conciliado':'Se omitirán '+n+' movimientos conciliados'],[/^(\d+) more not shown$/,'$1 más sin mostrar'],[/^(\d+) of them replaces? a category or notes you set$/,(m,n)=>n+(n==1?' reemplaza una categoría o notas que pusiste':' reemplazan una categoría o notas que pusiste')],[/^Applying replaces a category or notes you set on (\d+) transactions?$/,(m,n)=>'Al aplicar se reemplaza una categoría o notas que pusiste en '+n+(n==1?' movimiento':' movimientos')],[/^Matches (\d+) existing transactions?$/,(m,n)=>'Coincide con '+n+(n==1?' movimiento':' movimientos')],[/^Tap again to apply to (\d+) transactions?$/,(m,n)=>'Toca otra vez para aplicar a '+n+(n==1?' movimiento':' movimientos')],[/^(\d+) existing transactions? would change$/,(m,n)=>n+(n==1?' movimiento existente cambiaría':' movimientos existentes cambiarían')],[/^(From|To) \((\w+)\)$/,(m,a,c)=>(a=='From'?'Desde':'Hasta')+' ('+c+')'],[/^Rule saved\. (\d+) transactions? updated$/,(m,n)=>'Regla guardada. '+n+(n==1?' movimiento actualizado':' movimientos actualizados')],[/^(\d+) transactions? updated$/,(m,n)=>n+(n==1?' movimiento actualizado':' movimientos actualizados')],[/^Next: (.*)$/,'Próximo: $1'],[/^Paid: (.*)$/,'Pagado: $1'],[/^Every (\d+) days$/,'Cada $1 días'],[/^(?:Weekly|Every (\d+) weeks) on (.+)$/,(m,n,d)=>(n?'Cada '+n+' semanas':'Semanal')+(d.includes(',')?' los ':' el ')+d],[/^(?:Monthly|Every (\d+) months) on day (\d+)$/,(m,n,d)=>(n?'Cada '+n+' meses':'Mensual')+' el día '+d],[/^(?:Yearly|Every (\d+) years) on (\w{3}) (\d+)$/,(m,n,mo,d)=>(n?'Cada '+n+' años':'Anual')+' el '+d+' de '+({Jan:'ene',Feb:'feb',Mar:'mar',Apr:'abr',May:'may',Jun:'jun',Jul:'jul',Aug:'ago',Sep:'sep',Oct:'oct',Nov:'nov',Dec:'dic'}[mo]||mo)],[/^(\d+) scheduled transactions posted$/,'$1 transacciones programadas registradas'],[/^(\d+) scheduled payments due$/,'$1 pagos programados por pagar'],[/^Split · (\d+) categor(?:y|ies)$/,(m,n)=>'Dividido · '+n+(n=='1'?' categoría':' categorías')],[/^Transfer: (.*)$/,'Transferencia: $1'],[/^(.*) · Hidden$/,(m,a)=>ts(a)+' · Oculta'],[/^Show more \((\d+)\)$/,'Mostrar más ($1)'],[/^Amount \((COP|USD)\)$/,'Monto ($1)'],[/^(Show|Hide) closed accounts \((\d+)\)$/,(m,a,n)=>(a=='Show'?'Mostrar':'Ocultar')+' cuentas cerradas ('+n+')'],[/^(.*) · Closed$/,(m,a)=>ts(a)+' · Cerrada'],[/^Starting balance \((COP|USD)\)$/,'Saldo inicial ($1)'],[/^Last time: (.*)$/,'Última vez: $1'],[/^Per side: (.*)$/,'Por lado: $1'],[/^(.*) · closest load (.*)$/,'$1 · carga más cercana $2'],[/^Workout calendar$/,'Calendario de entrenamientos'],[/^Save exercise$/,'Guardar ejercicio'],[/^Exercise saved$/,'Ejercicio guardado'],[/^Plate calculator$/,'Calculadora de discos'],[/^Enter the target weight$/,'Escribe el peso objetivo'],[/^Target is lower than the bar$/,'El objetivo es menor que la barra'],[/^Just the bar$/,'Solo la barra'],[/^then (\d+) × 3$/,'luego $1 × 3'],[/^Rest (\d+:\d{2})$/,'Descansar $1'],[/^(\d[\d.]*(?: to \d[\d.]*)+) kg$/,(m,a)=>a.replace(/ to /g,' a ')+' kg'],[/^Jump with microplates \(\+(.+)\)$/,'Saltar con microdiscos (+$1)'],[/^Add an exercise to (.+)$/,'Agregar un ejercicio a $1'],[/^Added: (.+)$/,'Agregado: $1'],[/^(\d+)\/(\d+) days chosen$/,'$1/$2 días elegidos'],[/^(\d+)\/(\d+) days chosen · keep a rest day between sessions$/,'$1/$2 días elegidos · deja un día de descanso entre sesiones'],[/^You already picked (\d+) days\. Remove one first$/,'Ya elegiste $1 días. Quita uno primero'],[/^Pick exactly (\d+) training days$/,'Elige exactamente $1 días de entrenamiento'],[/^Target RIR (.+)$/,'RIR objetivo $1'],[/^dropping across (\d+) sessions$/,'bajando en $1 sesiones'],[/^no new best in (\d+) sessions$/,'sin nuevo récord en $1 sesiones'],[/^(\d+) sessions$/,'$1 sesiones'],[/^1 session$/,'1 sesión'],[/^Your sleep averaged ([\d.]+) h this week, below the 7–9 h target\.$/,'Tu sueño promedió $1 h esta semana, por debajo de la meta de 7–9 h.'],[/^Your stress averaged ([\d.]+) out of 5 this week\.$/,'Tu estrés promedió $1 de 5 esta semana.'],[/^(\d[\d,]*) steps to reach 8,000$/,(m,a)=>a.replace(',','.')+' pasos para llegar a 8.000'],[/(\d+) glass(?:es)? to go/,(m,a)=>a+(a==1?' vaso':' vasos')+' por beber'],[/· next at/,'· próximo a las'],[/^Your (\d+) glasses of (\d+) ml, (\S+) to (\S+)$/,'Tus $1 vasos de $2 ml, de $3 a $4'],
+const R=[[/^Today's meals \((\d+)\)$/,'Comidas de hoy ($1)'],[/^Meals this day \((\d+)\)$/,'Comidas del día ($1)'],[/^of (\d+) glasses$/,'de $1 vasos'],[/^What does (.+) mean\?$/,(m,a)=>'¿Qué significa '+ts(a)+'?'],[/^Pending today · (\d+)$/,'Pendientes de hoy · $1'],[/^([\d.]+) to ([\d.]+) kg$/,'$1 a $2 kg'],[/^You have skipped (.+) (\d+) days in a row\. Turn this reminder off\?$/,(m,a,n)=>'Has omitido '+({'weigh-in':'el pesaje','sleep log':'el registro de sueño','creatine':'la creatina','steps':'los pasos','measurements':'las medidas','scheduled payments':'los pagos programados'}[a]||a)+' '+n+' días seguidos. ¿Desactivar este recordatorio?'],[/^Meal plan added to (\d+) days?(?:, (\d+) skipped because they already have meals)?$/,(m,a,b)=>'Plan agregado a '+a+(a==1?' día':' días')+(b?', '+b+' omitidos porque ya tienen comidas':'')],[/^Not counted \u00b7 estimated ([\d,]+) kcal$/,(m,a)=>'Sin contar \u00b7 estimado '+a.replace(/,/g,'.')+' kcal'],[/^On (\d{1,2} \S+|[A-Za-z]{3,4}\.? \d{1,2})$/,'El $1'],[/^New PR: (.+)$/,(m,a)=>'Nuevo récord: '+prEs(a)],[/^((?:e1RM|Max weight|Volume) .+)$/,(m,a)=>prEs(a)],[/^([−+]\d+)% vs best$/,'$1% vs. mejor'],[/^\+(\d+) more$/,'+$1 más'],[/^Typical spending included: (.+) per day$/,'Gasto típico incluido: $1 al día'],[/^Credit limit \((COP|USD)\)$/,'Cupo total ($1)'],[/^Amount used \((COP|USD)\)$/,'Cupo utilizado ($1)'],[/^Payment due day$/,'Fecha de pago'],[/^Statement closing day \(optional\)$/,'Fecha de corte (opcional)'],[/^Used (.+) of (.+)$/,'Usado $1 de $2'],[/^Used (.+)$/,'Usado $1'],[/^Looks like you already paid (.+) on (.+)$/,'Parece que ya pagaste $1 el $2'],[/^Available credit (.+)$/,'Cupo disponible $1'],[/^Over limit by (.+)$/,'Sobrecupo de $1'],[/^Utilization (\d+)%$/,'Utilización $1%'],[/^Payment due (.+)$/,'Pago: $1'],[/^Statement closes (.+)$/,'Corte: $1'],[/^Exact amount \((COP|USD)\)$/,'Monto exacto ($1)'],[/^(\d+) of (\d+)$/,'$1 de $2'],[/^([2-7]) days before$/,'$1 d\u00edas antes'],[/^Imported (\d+) transactions?, skipped (\d+) duplicates?$/,(m,n,k)=>(n==1?'Se import\u00f3 1 movimiento':'Se importaron '+n+' movimientos')+', '+(k==1?'se omiti\u00f3 1 duplicado':'se omitieron '+k+' duplicados')],[/^Import (\d+) transactions?$/,(m,n)=>'Importar '+n+(n==1?' movimiento':' movimientos')],[/^Column (\d+)(.*)$/,'Columna $1$2'],[/^Refunds (.*) are already subtracted\.$/,'Los reembolsos de $1 ya están restados.'],[/^Needs (.*) more this month$/,'Faltan $1 este mes'],[/^Overspent by (.*)$/,'Sobregastado por $1'],[/^(.*) \u00b7 Overdue$/,(m,a)=>ts(a)+' \u00b7 Vencida'],[/^(.*) \u00b7 Overbudgeted by (.*)$/,(m,a,b)=>ts(a)+' \u00b7 Sobrepresupuestado por '+b],[/^Funded (\d+) goals? for (.*)$/,(m,n,a)=>(n==1?'Se cubri\u00f3 1 meta':'Se cubrieron '+n+' metas')+' por '+a],[/^Reset (\d+) budgets? to goals$/,(m,n)=>n+(n==1?' presupuesto restablecido':' presupuestos restablecidos')+' a las metas'],[/^Last reconciled: (.*)$/,'Última conciliación: $1'],[/^Cleared balance: (.*)$/,'Saldo confirmado: $1'],[/^Statement balance \((COP|USD)\)$/,'Saldo del extracto ($1)'],[/^Reconciled (\d+) transactions?$/,(m,n)=>'Conciliados '+n+(n==1?' movimiento':' movimientos')],[/^(\d+) reconciled transactions? will be skipped$/,(m,n)=>n==1?'Se omitirá 1 movimiento conciliado':'Se omitirán '+n+' movimientos conciliados'],[/^(\d+) more not shown$/,'$1 más sin mostrar'],[/^(\d+) of them replaces? a category or notes you set$/,(m,n)=>n+(n==1?' reemplaza una categoría o notas que pusiste':' reemplazan una categoría o notas que pusiste')],[/^Applying replaces a category or notes you set on (\d+) transactions?$/,(m,n)=>'Al aplicar se reemplaza una categoría o notas que pusiste en '+n+(n==1?' movimiento':' movimientos')],[/^Matches (\d+) existing transactions?$/,(m,n)=>'Coincide con '+n+(n==1?' movimiento':' movimientos')],[/^Tap again to apply to (\d+) transactions?$/,(m,n)=>'Toca otra vez para aplicar a '+n+(n==1?' movimiento':' movimientos')],[/^(\d+) existing transactions? would change$/,(m,n)=>n+(n==1?' movimiento existente cambiaría':' movimientos existentes cambiarían')],[/^(From|To) \((\w+)\)$/,(m,a,c)=>(a=='From'?'Desde':'Hasta')+' ('+c+')'],[/^Rule saved\. (\d+) transactions? updated$/,(m,n)=>'Regla guardada. '+n+(n==1?' movimiento actualizado':' movimientos actualizados')],[/^(\d+) transactions? updated$/,(m,n)=>n+(n==1?' movimiento actualizado':' movimientos actualizados')],[/^Next: (.*)$/,'Próximo: $1'],[/^Paid: (.*)$/,'Pagado: $1'],[/^Every (\d+) days$/,'Cada $1 días'],[/^(?:Weekly|Every (\d+) weeks) on (.+)$/,(m,n,d)=>(n?'Cada '+n+' semanas':'Semanal')+(d.includes(',')?' los ':' el ')+d],[/^(?:Monthly|Every (\d+) months) on day (\d+)$/,(m,n,d)=>(n?'Cada '+n+' meses':'Mensual')+' el día '+d],[/^(?:Yearly|Every (\d+) years) on (\w{3}) (\d+)$/,(m,n,mo,d)=>(n?'Cada '+n+' años':'Anual')+' el '+d+' de '+({Jan:'ene',Feb:'feb',Mar:'mar',Apr:'abr',May:'may',Jun:'jun',Jul:'jul',Aug:'ago',Sep:'sep',Oct:'oct',Nov:'nov',Dec:'dic'}[mo]||mo)],[/^(\d+) scheduled transactions posted$/,'$1 transacciones programadas registradas'],[/^(\d+) scheduled payments due$/,'$1 pagos programados por pagar'],[/^Split · (\d+) categor(?:y|ies)$/,(m,n)=>'Dividido · '+n+(n=='1'?' categoría':' categorías')],[/^Transfer: (.*)$/,'Transferencia: $1'],[/^(.*) · Hidden$/,(m,a)=>ts(a)+' · Oculta'],[/^Show more \((\d+)\)$/,'Mostrar más ($1)'],[/^Amount \((COP|USD)\)$/,'Monto ($1)'],[/^(Show|Hide) closed accounts \((\d+)\)$/,(m,a,n)=>(a=='Show'?'Mostrar':'Ocultar')+' cuentas cerradas ('+n+')'],[/^(.*) · Closed$/,(m,a)=>ts(a)+' · Cerrada'],[/^Starting balance \((COP|USD)\)$/,'Saldo inicial ($1)'],[/^Last time: (.*)$/,'Última vez: $1'],[/^Per side: (.*)$/,'Por lado: $1'],[/^(.*) · closest load (.*)$/,'$1 · carga más cercana $2'],[/^Workout calendar$/,'Calendario de entrenamientos'],[/^Save exercise$/,'Guardar ejercicio'],[/^Exercise saved$/,'Ejercicio guardado'],[/^Plate calculator$/,'Calculadora de discos'],[/^Enter the target weight$/,'Escribe el peso objetivo'],[/^Target is lower than the bar$/,'El objetivo es menor que la barra'],[/^Just the bar$/,'Solo la barra'],[/^then (\d+) × 3$/,'luego $1 × 3'],[/^Rest (\d+:\d{2})$/,'Descansar $1'],[/^(\d[\d.]*(?: to \d[\d.]*)+) kg$/,(m,a)=>a.replace(/ to /g,' a ')+' kg'],[/^Jump with microplates \(\+(.+)\)$/,'Saltar con microdiscos (+$1)'],[/^Add an exercise to (.+)$/,'Agregar un ejercicio a $1'],[/^Added: (.+)$/,'Agregado: $1'],[/^(\d+)\/(\d+) days chosen$/,'$1/$2 días elegidos'],[/^(\d+)\/(\d+) days chosen · keep a rest day between sessions$/,'$1/$2 días elegidos · deja un día de descanso entre sesiones'],[/^You already picked (\d+) days\. Remove one first$/,'Ya elegiste $1 días. Quita uno primero'],[/^Pick exactly (\d+) training days$/,'Elige exactamente $1 días de entrenamiento'],[/^Target RIR (.+)$/,'RIR objetivo $1'],[/^dropping across (\d+) sessions$/,'bajando en $1 sesiones'],[/^no new best in (\d+) sessions$/,'sin nuevo récord en $1 sesiones'],[/^(\d+) sessions$/,'$1 sesiones'],[/^1 session$/,'1 sesión'],[/^Your sleep averaged ([\d.]+) h this week, below the 7–9 h target\.$/,'Tu sueño promedió $1 h esta semana, por debajo de la meta de 7–9 h.'],[/^Your stress averaged ([\d.]+) out of 5 this week\.$/,'Tu estrés promedió $1 de 5 esta semana.'],[/^(\d[\d,]*) steps to reach 8,000$/,(m,a)=>a.replace(',','.')+' pasos para llegar a 8.000'],[/(\d+) glass(?:es)? to go/,(m,a)=>a+(a==1?' vaso':' vasos')+' por beber'],[/· next at/,'· próximo a las'],[/^Your (\d+) glasses of (\d+) ml, (\S+) to (\S+)$/,'Tus $1 vasos de $2 ml, de $3 a $4'],
 [/^([\d.]+) kg × 32\.5 ml(, \+10% for men)?$/,(m,a,b)=>a+' kg × 32,5 ml'+(b?', +10 % hombres':'')],[/^Adds (\d+) ml$/,'Suma $1 ml'],
 [/(\d+) units\b/,'$1 unidades'],[/^× Activity (.+)$/,'× Actividad $1'],[/Calculation weight (\d+) kg \(height − 100\)\./,'Peso de cálculo $1 kg (estatura − 100).'],
 [/^Not recommended below 15% body fat, for women with a low maintenance, with a difficult relationship with food, or for more than 12 weeks\. Hold at maintenance afterwards\. Calories never go below (\d+) kcal\.$/,'No recomendado por debajo del 15 % de grasa corporal, en mujeres con un mantenimiento bajo, con una relación difícil con la comida ni durante más de 12 semanas. Después, vuelve al mantenimiento. Las calorías nunca bajan de $1 kcal.'],[/^Keep it to 12 weeks at most and not below 15% body fat\. Calories never go below (\d+) kcal\.$/,'Úsalo 12 semanas como máximo y no por debajo del 15 % de grasa corporal. Las calorías nunca bajan de $1 kcal.'],[/^Your body fat is ([\d.]+)%, below that limit\.$/,'Tu grasa corporal es $1 %, por debajo de ese límite.'],[/Expected loss: ([\d.]+) to ([\d.]+) kg per week\./,'Pérdida esperada: $1 a $2 kg por semana.'],[/Expected gain: up to ([\d.]+) kg per month\./,'Ganancia esperada: hasta $1 kg por mes.'],[/(\d+) g of /,'$1 g de '],
