@@ -48,7 +48,7 @@ t('(b) no linearGradient in JS, no hue-to-hue linear-gradient in CSS', () => {
 t('(c) no 700 weights and no tracked uppercase', () => {
   assert.ok(!/font-weight:\s*(700|800|900|bold)\b/.test(code), 'font-weight 700+');
   assert.ok(!/font:\s*(?:[a-z-]+\s+)*(700|800|900|bold)\b/i.test(code), 'font shorthand 700+');
-  /* Documented exception (forma-v161): the full-screen rest timer labels (DESCANSO, SIGUE, SERIE) are tracked uppercase by explicit design request, only these two classes, at .08em. */
+  /* Documented exception (forma-v161): the full-screen rest timer labels (DESCANSO, SIGUE, SERIE) are tracked uppercase by explicit design request, only these two classes, at .08em. The same component also has a soft low-opacity halo (.rtmr.done svg drop-shadow, one rule) and the Spanish '¡VAMOS!' exclamation; neither is checked globally here, tools/rest-timer.test.mjs pins both to this component. */
   const RT_UP = new Set(['.rtmk', '.rtml']);
   for (const m of css.matchAll(/([^{}]*)\{([^}]*)\}/g)) {
     if (RT_UP.has(m[1].trim())) { assert.ok(/letter-spacing:\.08em/.test(m[2]), 'rest label tracking is .08em: ' + m[1].trim()); continue; }

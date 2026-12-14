@@ -18,14 +18,15 @@ function make(opts = {}) {
   const clock = { now: 1700000000000 };
   const els = {};
   const el = id => els[id] || (els[id] = { id, hidden: false, textContent: '', innerHTML: '', dataset: {}, attrs: {}, cls: new Set(), focus() {}, setAttribute(k, v) { this.attrs[k] = v }, classList: { toggle: (c, on) => { on ? els[id].cls.add(c) : els[id].cls.delete(c) }, add: c => els[id].cls.add(c), remove: c => els[id].cls.delete(c) }, querySelector: () => null });
-  const inputs = opts.inputs || {};
+  const inputs = opts.inputs || {}, nodes = {};
   const doc = {
     hidden: false, body: { classList: { toggle() {}, add() {}, remove() {} } },
     activeElement: null, contains: () => false, listeners: {},
     addEventListener(e, f) { (this.listeners[e] = this.listeners[e] || []).push(f) },
-    getElementById: id => (id.startsWith('lw') || id.startsWith('lr')) ? (inputs[id] !== undefined ? { value: String(inputs[id]) } : null) : (id == 'restroot' || id == 'rtct' ? el(id) : els[id] || ((id == 'rtt' || id == 'rtmr' || id == 'rtma' || id == 'rtmdt' || id == 'rtml' || id == 'rtmu' || id == 'rtmgo' || id == 'rtlv') && els.restroot && els.restroot.innerHTML ? el(id) : null)),
+    querySelector: sel => (sel.includes('glgn') || sel.includes('glgfin')) ? (nodes[sel] = nodes[sel] || { clicks: 0, click() { this.clicks++ }, focus() { calls.focus.push(sel) }, scrollIntoView() {} }) : null,
+    getElementById: id => (id.startsWith('lw') || id.startsWith('lr')) ? (inputs[id] !== undefined ? { value: String(inputs[id]), focus() { calls.focus.push(id) }, scrollIntoView() {} } : null) : (id == 'restroot' || id == 'rtct' ? el(id) : els[id] || ((id == 'rtt' || id == 'rtmr' || id == 'rtma' || id == 'rtmdt' || id == 'rtml' || id == 'rtms' || id == 'rtmu' || id == 'rtmgo' || id == 'rtlv') && els.restroot && els.restroot.innerHTML ? el(id) : null)),
   };
-  const calls = { hist: 0, lock: 0, save: 0, beep: 0, vib: [] };
+  const calls = { hist: 0, lock: 0, save: 0, beep: 0, vib: [], focus: [] };
   const S = { gym: { unit: 'kg', wl: {}, rest: opts.rest } };
   const Dt = class extends Date { static now() { return clock.now } };
   const ctx = vm.createContext({
@@ -36,8 +37,8 @@ function make(opts = {}) {
     histPush: () => { calls.hist++ }, lockSync: () => { calls.lock++ }, matchMedia: () => ({ matches: !!opts.reduce }),
     setInterval: () => 1, clearInterval() {}, setTimeout: () => 1, requestAnimationFrame: () => 7, navigator: { vibrate: p => { calls.vib.push(p) } },
   });
-  vm.runInContext(fmtLine + '\n' + block + '\n;globalThis.__r={rtStart,rtAdj,rtStop,rtView,rtDraw,rtCtx,rtLeft,rtGo,ringDot,rtResume,get RT(){return RT},get open(){return rtOpen}}', ctx);
-  return { r: ctx.__r, clock, els, el, doc, calls, S, ctx };
+  vm.runInContext(fmtLine + '\n' + block + '\n;globalThis.__r={rtStart,rtAdj,rtSkip,rtStop,rtView,rtDraw,rtCtx,rtLeft,rtGo,ringDot,rtResume,get RT(){return RT},get open(){return rtOpen}}', ctx);
+  return { r: ctx.__r, clock, els, el, doc, calls, S, ctx, nodes };
 }
 const it = { j: 0, n: 'Bench press', e: { s: 4 } };
 
@@ -107,7 +108,7 @@ t('(b) never negative, ends once with GO and Set N of M, +15 s starts a new rest
   m.clock.now += 3600000; m.r.rtResume();
   assert.equal(m.r.rtLeft(), 0);
   assert.equal(m.el('rtt').textContent, 'GO'); assert.equal(m.el('rtml').textContent, '');
-  assert.equal(m.el('rtmu').textContent, 'Set 2 of 4'); assert.equal(m.el('rtmgo').textContent, 'Start set 2');
+  assert.equal(m.el('rtms').textContent, 'Set 2 of 4'); assert.equal(m.el('rtmgo').textContent, 'Start set 2');
   assert.ok(m.el('rtmr').cls.has('done'));
   assert.equal(m.calls.vib.length, 1, 'vibrates once'); m.r.rtDraw(); assert.equal(m.calls.vib.length, 1);
   m.r.rtAdj(15); assert.equal(m.r.rtLeft(), 15); assert.ok(!m.el('rtmr').cls.has('done'));
@@ -144,6 +145,81 @@ t('source: restroot wiring (Back, Escape, lock, no prompts) and CSS', () => {
   assert.ok(/\.rtmt\{[^}]*font-variant-numeric:tabular-nums/.test(css), 'tabular time');
   assert.ok(!/\.rt (\.rb|\.rtl|\.rtt|\.rp)/.test(css), 'old .rt CSS removed');
   assert.ok(!/rtmk[^{}]*\{[^}]*!important/.test(css));
+});
+
+/* The last set of the last exercise of the session. */
+const lastCtx = { set: 3, total: 3, j: 1, n: 'Row', sess: 'Upper A', day: '2026-12-18', u: 'kg' };
+
+t('(c) +15 s moves endAt, never negative; Skip rest jumps to the final state without beep or vibration', () => {
+  const m = make({ inputs: { lw0_1: 42.5, lr0_1: 8 } });
+  m.r.rtStart('Bench press', 90, true, null, m.r.rtCtx(it));
+  const e0 = m.r.RT.end;
+  m.r.rtAdj(15); assert.equal(m.r.RT.end, e0 + 15000); assert.equal(m.r.rtLeft(), 105);
+  m.r.rtAdj(-15); assert.equal(m.r.RT.end, e0);
+  m.clock.now += 80000; m.r.rtAdj(-30); assert.ok(m.r.rtLeft() >= 1, 'a negative adjustment never ends the rest below zero'); assert.ok(m.r.rtLeft() <= 10);
+  m.r.rtSkip();
+  assert.equal(m.r.rtLeft(), 0); assert.equal(m.el('rtt').textContent, 'GO'); assert.ok(m.el('rtmr').cls.has('done'));
+  assert.equal(m.calls.vib.length, 0, 'skipping is silent'); assert.equal(m.r.RT.fin, 1);
+  assert.equal(m.S.gym.rest.end, m.r.RT.end, 'persisted');
+  const k = m.el('restroot').innerHTML; assert.ok(k.includes('data-a="rtk">Skip rest'), 'Skip rest uses rtk');
+  assert.ok(js.includes("if(a=='rtk'){rtSkip();return}"));
+  assert.equal(m.el('rtms').textContent, 'Set 2 of 4'); assert.equal(m.el('rtmu').textContent, 'Bench press · 42.5 kg × 8 reps');
+  assert.equal(m.el('rtmgo').dataset.a, 'rtgo');
+});
+
+t('(d) final state: Start set N focuses that set input without touching values; the timer stops', () => {
+  const m = make({ inputs: { lw0_1: 42.5, lr0_1: 8 } });
+  m.r.rtStart('Bench press', 30, true, null, m.r.rtCtx(it));
+  m.r.rtSkip(); assert.equal(m.el('rtmgo').textContent, 'Start set 2');
+  m.r.rtGo();
+  assert.ok(!m.r.RT && !m.r.open); assert.equal(m.calls.focus.at(-1), 'lw0_1');
+  assert.equal(m.S.gym.rest.act, 0); assert.equal(m.S.gym.rest.ctx.set, 1, 'set count survives');
+  assert.equal(m.nodes['#glgroot [data-a=glgn]'], undefined, 'no exercise change');
+});
+
+t('(d) last set of an exercise: Next exercise = the v156 Next button, then focuses the first input', () => {
+  const m = make({ rest: { ctx: { n: 'Bench press', sess: 'Upper A', day: '2026-12-18', set: 3 }, t: 1700000000000 }, inputs: { lw1_0: 60 } });
+  m.r.rtStart('Bench press', 30, true, null, m.r.rtCtx(it)); m.r.rtSkip();
+  assert.equal(m.el('rtms').textContent, 'Set 4 of 4'); assert.equal(m.el('rtmu').textContent, 'Row');
+  assert.equal(m.el('rtmgo').textContent, 'Next exercise');
+  m.r.rtGo();
+  assert.equal(m.nodes['#glgroot [data-a=glgn]'].clicks, 1); assert.equal(m.calls.focus.at(-1), 'lw1_0');
+  assert.ok(js.includes("data-a=\"glgn\">Next<"), 'v156 Next button exists');
+});
+
+t('(d) last set of the last exercise: Finish goes to the end of the log, saves nothing', () => {
+  const m = make();
+  m.r.rtStart('Row', 30, false, null, lastCtx); m.r.rtSkip();
+  assert.equal(m.el('rtms').textContent, 'Set 3 of 3'); assert.equal(m.el('rtmu').textContent, 'Row');
+  assert.equal(m.el('rtmgo').textContent, 'Finish'); assert.equal(m.el('rtmgo').dataset.a, 'rtgo');
+  const saves = m.calls.save; m.r.rtGo();
+  assert.equal(m.calls.focus.at(-1), '#glgroot [data-a=glgfin]'); assert.equal(m.nodes['#glgroot [data-a=glgfin]'].clicks, 0, 'not clicked');
+  assert.ok(!/glgfin/.test(block) || !/glgfin'\)\.click|glgfin.*\.click\(/.test(block), 'no auto finish');
+  assert.ok(m.calls.save - saves <= 1, 'only the rest state is saved');
+});
+
+t('(d) the halo is static under reduced motion and scoped to the done ring', () => {
+  const m = make({ reduce: true });
+  m.r.rtStart('Bench press', 30, true, null, m.r.rtCtx(it)); m.r.rtSkip();
+  assert.ok(m.el('rtmr').cls.has('done'));
+  assert.ok(/\.rtmr\.done svg\{filter:drop-shadow\(0 0 16px color-mix\(in srgb,var\(--olv-t\) 40%,transparent\)\)\}/.test(css), 'soft halo');
+  assert.equal((css.match(/drop-shadow/g) || []).length, 1, 'one halo only');
+  assert.ok(!/@keyframes rtm|animation:[^;}]*rtm/.test(css), 'the halo does not animate');
+  assert.ok(/prefers-reduced-motion:reduce\)\{[^]*transition-duration:1ms!important/.test(css), 'global reduced motion rule covers the halo fade');
+});
+
+t('(h) en/es strings, no emojis, brand exceptions scoped', () => {
+  for (const k of ['"Up next":"Sigue"', '"Skip rest":"Saltar descanso"', '"Next exercise":"Siguiente ejercicio"', '"Finish":"Terminar"', "[/^GO$/,'¡VAMOS!']", "[/^Rest$/,'Descanso']", "[/^Set (\\d+) of (\\d+)$/,'Serie $1 de $2']", "[/^Start set (\\d+)$/,'Empezar serie $1']", '"until your next set":"para tu siguiente serie"'])
+    assert.ok(js.includes(k), 'es string ' + k);
+  const seg = block + css.slice(css.indexOf('.rtm{'), css.indexOf('.rtmv{'));
+  assert.ok(!/\p{Extended_Pictographic}/u.test(seg + js.slice(js.indexOf("const DXT2"), js.indexOf('\n', js.indexOf("const DXT2")))), 'no emojis');
+  /* Uppercase with .08em tracking lives only in these two component classes; the sweep allowlist names them. */
+  const up = [...css.matchAll(/([^{}]*)\{([^}]*text-transform:uppercase[^}]*)\}/g)].filter(x => /letter-spacing:\.08em/.test(x[2])).map(x => x[1].trim());
+  for (const c of ['.rtmk', '.rtml']) assert.ok(up.includes(c), c + ' tracked uppercase');
+  const sweep = fs.readFileSync(new URL('./unslop-sweep.test.mjs', import.meta.url), 'utf8');
+  assert.ok(sweep.includes("new Set(['.rtmk', '.rtml'])"), 'allowlist in the sweep');
+  assert.ok(!/rtm[a-z]*[^{}]*\{[^}]*!important/.test(css), 'no !important');
+  assert.ok(!/\.rtml\{[^}]*font-weight:(7|8|9)00/.test(css));
 });
 
 console.log('PASS rest-timer (' + n + ' checks)');
