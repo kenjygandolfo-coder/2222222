@@ -72,7 +72,7 @@ function boot(state, lang) {
   };
   const ctx = vm.createContext(Object.assign({ document: doc, window: win, console, Date: CLK, Math, JSON, Intl, Promise, URL, Blob: function () {}, MutationObserver: function () { this.observe = () => {} }, IntersectionObserver: function () { this.observe = () => {} }, Notification: undefined, fetch: () => Promise.resolve({}), alert() {}, confirm: () => true, prompt: () => '', screen: {}, getComputedStyle: () => ({ getPropertyValue: () => '' }), CSS: { supports: () => false }, performance: { now: () => 0 }, structuredClone }, win));
   ctx.self = ctx;
-  const probe = '\n;globalThis.__t={wmBuild,wmSeq,wmEstSec,wmActive,wmOpen,wmItem,get wmUi(){return wmUi},wmHtml,gPlan,gSnapDay,gday,save,gdl,galert,gLogRir,S:()=>S,goSection,go,render,navCur,get gSub(){return gSub},get glg(){return glg},get hd(){return hd},setLang:l=>{LANG=l;applyLang()},get LANG(){return LANG},ts,D,DK,R,gMuscleCard,gMuscleWeek,gview,gHomeToday,gHomeHtml,gsetup,gequipCard,gwcal,gprCard,grecCard,gcharts,galhtml,glgHtmlGet:()=>glgHtml,get glgX(){return glgX},get gdr(){return gdr},gDraftGet,get glgKey(){return glgKey},get main(){return document.getElementById("main").innerHTML},get gout(){return document.querySelector("#gout").innerHTML},hist:()=>history,get wm(){return document.getElementById("wmroot").innerHTML}};';
+  const probe = '\n;globalThis.__t={wmBuild,wmSeq,wmEstSec,wmActive,wmOpen,wmItem,get wmUi(){return wmUi},wmHtml,gPlan,gSnapDay,gday,save,gdl,galert,gLogRir,S:()=>S,goSection,go,render,navCur,get gSub(){return gSub},get glg(){return glg},get hd(){return hd},setLang:l=>{LANG=l;applyLang()},get LANG(){return LANG},ts,D,DK,R,gMuscleCard,gMuscleWeek,gvPlanItems,gview,gHomeToday,gHomeHtml,gsetup,gequipCard,gwcal,gprCard,grecCard,gcharts,galhtml,glgHtmlGet:()=>glgHtml,get glgX(){return glgX},get gdr(){return gdr},gDraftGet,get glgKey(){return glgKey},get main(){return document.getElementById("main").innerHTML},get gout(){return document.querySelector("#gout").innerHTML},hist:()=>history,get RT(){return RT},rtLeft,wmSet,wmEntry,gPRNew,gFreeze,get wm(){return document.getElementById("wmroot").innerHTML}};';
   try { vm.runInContext(js + probe, ctx, { filename: 'index.html' }) } catch (e) { errs.push(e) }
   try { ctx.__t.go('gym') } catch (e) { errs.push(e) }
   const click = (a, o = {}) => {
@@ -188,7 +188,7 @@ t('Start training creates S.gym.wm and the plan, swaps, equipment and progressio
   assert.equal(w.start, clock.now); assert.equal(w.t, clock.now);
   assert.equal(frozen(b.T.S()), before); assert.equal(J(b.T.gPlan()), P);
   assert.equal(JSON.parse(b.store.forma1).gym.wm.q.length, w.q.length, 'saved to localStorage');
-  assert.ok(b.T.wm.includes('Exercise 1 of ' + w.q.length) && b.T.wm.includes('Leave workout'));
+  assert.ok(b.T.wm.includes('Exercise 1 of ' + w.q.length) && b.T.wm.includes('data-a="wmgo"') && b.T.wm.includes('Start exercise'));
   assert.ok(b.T.gout.includes('Continue workout') && !b.T.gout.includes('>Start workout<'), 'home behind the overlay already shows Continue');
 });
 t('Leave workout asks, Stay keeps the screen, Leave closes it and keeps S.gym.wm resumable', () => {
@@ -251,6 +251,196 @@ t('no emoji and no em dash in the new strings and code', () => {
   const blk = js.slice(js.indexOf('const WM_SET_SEC'), js.indexOf('/* Portion screen (forma-v162). Opened by'));
   assert.ok(!/—|[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(blk));
   assert.ok(!/—/.test(js.slice(js.indexOf('const DXWM='), js.indexOf('const DK=Object.keys(D)'))));
+});
+
+
+/* ---------- Delivery 2: session flow ---------- */
+const two = (extra, lang) => { const b = fresh(extra, lang); startIt(b); b.click('wmstart'); return b };
+const W = b => b.T.S().gym.wm;
+const phase = b => { const w = W(b); return w ? w.phase + (w.phase == 'warm' || w.phase == 'work' ? w.si : '') + '@' + w.cur : 'none' };
+const adv = (b, sec) => { clock.now += sec * 1000 };
+/* walk the whole session, recording the sequence of screens and rests */
+function walk(b, onStep) {
+  const seq = [];
+  for (let g = 0; g < 200; g++) {
+    const w = W(b); if (!w) break;
+    const ph = w.phase;
+    if (ph == 'final') { seq.push('final'); break }
+    if (ph == 'prep') { seq.push('prep'); b.click('wmgo') }
+    else if (ph == 'warm') { seq.push('A' + (w.si + 1)); b.click('wmdone') }
+    else if (ph == 'work') { seq.push('S' + (w.si + 1)); if (onStep) onStep(w); b.click('wmdone') }
+    else if (ph == 'rest') { seq.push('rest'); adv(b, w.rest ? 1 : 1); b.click('wmcont') }
+  }
+  return seq;
+}
+t('test 2: prep > approach 1 > approach 2 > rest > work 1 > rest > work 2 > rest > work 3 > rest > prep (next)', () => {
+  const b = two(); assert.deepEqual(b.errs, []);
+  const w = W(b), q0 = w.q[0], nW = q0.work.length;
+  assert.equal(w.phase, 'prep'); assert.ok(!b.T.RT, 'no rest yet');
+  b.click('wmgo'); assert.equal(phase(b), 'warm0@0'); assert.ok(b.T.wm.includes('Approach 1 of 3'));
+  b.click('wmdone'); assert.equal(phase(b), 'warm1@0'); assert.ok(!b.T.RT, 'no rest between approach sets');
+  b.click('wmdone'); assert.equal(phase(b), 'warm2@0'); assert.ok(!b.T.RT);
+  b.click('wmdone'); assert.equal(W(b).phase, 'rest', 'rest after the last approach'); assert.ok(b.T.RT && b.T.RT.ctx.wm);
+  assert.equal(b.T.RT.tot, q0.rs); assert.equal(b.T.S().gym.rest.act, 1);
+  assert.equal(W(b).rest.lbl, 'Continue to set 1');
+  b.click('wmcont'); assert.equal(phase(b), 'work0@0'); assert.ok(!b.T.RT || !b.T.S().gym.rest.act);
+  for (let k = 0; k < nW; k++) { assert.equal(phase(b), 'work' + k + '@0'); b.click('wmdone'); assert.equal(W(b).phase, 'rest', 'rest after work set ' + (k + 1)); b.click('wmcont') }
+  assert.equal(phase(b), 'prep@1', 'Preparation of the next exercise');
+  assert.equal(J(W(b).q[0].sd.map(x => x.length)), J(Array(nW).fill(3)));
+  assert.equal(J(W(b).q[0].wd.map(x => x.length)), '[2,2,2]');
+});
+t('Done stores the edited real weight, reps and RIR; approach sets go to wd, never to sd', () => {
+  const b = two(); b.click('wmgo'); const q = W(b).q[0];
+  assert.equal(b.T.wmSet('warm', 0, 'w', '31.25'), ''); b.click('wmdone'); b.click('wmdone'); b.click('wmdone'); b.click('wmcont');
+  assert.equal(J(q.wd[0]), J([31.25, q.warm[0].r]).replace(/\]$/, ']'), 'approach weight kept');
+  assert.equal(b.T.wmSet('work', 0, 'w', '62.5'), ''); assert.equal(b.T.wmSet('work', 0, 'r', '7'), ''); assert.equal(b.T.wmSet('work', 0, 'rir', '2'), '');
+  b.click('wmdone');
+  assert.equal(J(W(b).q[0].sd[0]), '[62.5,7,2]');
+  assert.equal(JSON.parse(b.store.forma1).gym.wm.q[0].sd[0][0], 62.5, 'saved after Done');
+  assert.ok(W(b).rest.up.includes('Set 2'));
+});
+t('rest starts only on Done, waits at 0 for Continue, +15 s extends it, Skip continues', () => {
+  const b = two(); b.click('wmgo'); ['wmdone', 'wmdone', 'wmdone'].forEach(a => b.click(a));
+  const r = b.T.RT; assert.ok(r); const end0 = r.end; assert.equal(r.fin, 0);
+  adv(b, r.tot + 30); assert.equal(b.T.rtLeft(), 0);
+  assert.equal(W(b).phase, 'rest', 'still resting after 0: waits for Continue');
+  assert.equal(W(b).rest.lbl, 'Continue to set 1');
+  b.click('wmcont'); assert.equal(phase(b), 'work0@0');
+  b.click('wmdone'); b.click('rta', { v: '15' }); assert.ok(b.T.RT.end > clock.now + 15000 - 1);
+  b.click('rtk'); assert.equal(phase(b), 'work1@0', 'Skip rest continues without waiting');
+  assert.ok(end0 > 0);
+});
+t('the rest counter uses the sets really logged: Continue to set N = sets done + 1', () => {
+  const b = two(); b.click('wmgo'); ['wmdone', 'wmdone', 'wmdone'].forEach(a => b.click(a)); b.click('wmcont');
+  b.click('wmdone'); assert.equal(W(b).rest.lbl, 'Continue to set 2'); assert.equal(b.T.RT.ctx.lbl, 'Continue to set 2');
+  b.click('wmcont'); b.click('wmdone'); assert.equal(W(b).rest.lbl, 'Continue to set 3');
+  assert.equal(W(b).q[0].sd.length, 2);
+});
+t('after the last work set of an exercise: rest labelled Next exercise, then Preparation of the next one', () => {
+  const b = two(); const w = W(b); w.q.forEach(x => { x.warm = [] }); b.click('wmgo');
+  const n0 = w.q[0].work.length;
+  for (let k = 0; k < n0; k++) { b.click('wmdone'); if (k < n0 - 1) b.click('wmcont') }
+  assert.equal(W(b).rest.lbl, 'Next exercise'); assert.equal(W(b).rest.up, w.q[1].n);
+  assert.equal(b.T.RT.ctx.nx.n, w.q[1].n);
+  b.click('wmcont'); assert.equal(phase(b), 'prep@1'); assert.ok(b.T.wm.includes('Start exercise') && b.T.wm.includes(esc(w.q[1].n)));
+});
+t('the last set of the session goes to the Final screen with no rest; Save writes the session and clears S.gym.wm', () => {
+  const b = two(); const before = frozen(b.T.S()); const nExp = W(b).q.length;
+  clock.now += 40 * 60000;
+  const seq = walk(b); assert.equal(seq[seq.length - 1], 'final');
+  assert.deepEqual(b.errs, []);
+  const w = W(b); assert.equal(w.phase, 'final'); assert.ok(!b.T.RT || !b.T.S().gym.rest.act, 'no rest at the end');
+  const h = b.T.wm;
+  for (const k of ['Workout complete', '>Duration<', '>Work sets<', '>Approach sets<', '40 min', 'Records', 'data-a="wmsave"', '>Save<', 'data-a="wmback"']) assert.ok(h.includes(k), 'missing ' + k);
+  const ws = w.q.reduce((t, x) => t + x.sd.length, 0), as = w.q.reduce((t, x) => t + x.wd.length, 0);
+  assert.ok(h.includes(`<b>${ws}</b><span>Work sets`) && h.includes(`<b>${as}</b><span>Approach sets`), h);
+  const keys0 = Object.keys(b.T.S().gym.wl);
+  b.click('wmsave');
+  const W2 = b.T.S().gym.wl, nk = Object.keys(W2).filter(k => !keys0.includes(k)); assert.equal(nk.length, 1);
+  const e = W2[nk[0]];
+  assert.equal(e.d, TD); assert.equal(e.t, plan0[IDX][1]); assert.ok(nk[0].startsWith(TD + '#'));
+  assert.equal(Object.keys(e.ex).length, nExp); assert.equal(e.ex[nm0].length, w.q[0].work.length);
+  assert.equal(J(Object.keys(e.warm)), J([nm0]), 'approach sets only in warm'); assert.equal(e.warm[nm0].length, 3);
+  assert.ok(e.sn && e.sn.items.length == nExp && e.sn.u == 'kg');
+  assert.ok(!b.T.S().gym.wm, 'S.gym.wm cleared'); assert.equal(b.T.wmUi, null);
+  assert.equal(frozen(b.T.S()), before, 'plan, ch, eq, prog, mx unchanged');
+  b.click('wmsave'); assert.equal(Object.keys(b.T.S().gym.wl).length, keys0.length + 1, 'no duplicate');
+  assert.ok(!b.T.gout.includes('Continue workout'));
+});
+t('Back on the Final screen returns the last set, with its values, to be done again', () => {
+  const b = two(); walk(b); const w = W(b), lastK = w.q.length - 1, n = w.q[lastK].sd.length, last = w.q[lastK].sd[n - 1].slice();
+  b.click('wmback'); const x = W(b);
+  assert.equal(x.phase, 'work'); assert.equal(x.cur, lastK); assert.equal(x.si, n - 1); assert.equal(x.q[lastK].sd.length, n - 1);
+  assert.equal(J([x.q[lastK].work[n - 1].w, x.q[lastK].work[n - 1].r, x.q[lastK].work[n - 1].rir]), J(last));
+  b.click('wmdone'); assert.equal(W(b).phase, 'final');
+});
+t('approach sets never reach records, volume, muscle sets or stall alerts', () => {
+  const b = two(); b.T.S().gym.wl = Object.assign({}, b.T.S().gym.wl);
+  const mw = () => J(b.T.gMuscleWeek(b.T.S(), b.T.gvPlanItems(), TD).m);
+  const w = W(b); w.q[0].warm.forEach(p => { p.w = 500 });
+  walk(b); b.click('wmsave');
+  const key = Object.keys(b.T.S().gym.wl).find(k => k.startsWith(TD + '#')), e = b.T.S().gym.wl[key];
+  assert.ok(e.warm[nm0].every(p => p[0] == 500), 'huge approach weights are stored as approaches');
+  assert.ok(Object.values(e.ex).every(a => a.every(s => s[0] < 500)), 'none of them in ex');
+  const pr = b.T.gPRNew(b.T.S().gym.wl, key, nm0); assert.ok(!pr.some(x => x.k == 'w' && x.v >= 500));
+  const withW = mw(); delete b.T.S().gym.wl[key].warm; assert.equal(mw(), withW, 'muscle sets identical with and without the approach sets');
+  assert.deepEqual(b.errs, []);
+});
+t('validation: weight 0..max for the unit, reps 1..100, RIR 0..10; invalid values are not stored and Done is refused', () => {
+  const b = two(); b.click('wmgo'); ['wmdone', 'wmdone', 'wmdone'].forEach(a => b.click(a)); b.click('wmcont');
+  const q = W(b).q[0], r0 = q.work[0].r;
+  assert.ok(b.T.wmSet('work', 0, 'w', '-1').includes('Enter a weight from 0 to 1000 kg'));
+  assert.ok(b.T.wmSet('work', 0, 'w', '1001').includes('1000'));
+  assert.equal(b.T.wmSet('work', 0, 'r', '0'), 'Enter reps from 1 to 100'); assert.equal(b.T.wmSet('work', 0, 'r', '101'), 'Enter reps from 1 to 100');
+  assert.equal(b.T.wmSet('work', 0, 'r', '5.5'), 'Enter reps from 1 to 100'); assert.equal(b.T.wmSet('work', 0, 'r', ''), 'Enter reps from 1 to 100');
+  assert.equal(b.T.wmSet('work', 0, 'rir', '11'), 'Enter RIR from 0 to 10'); assert.equal(b.T.wmSet('work', 0, 'rir', '-1'), 'Enter RIR from 0 to 10');
+  assert.equal(q.work[0].r, r0, 'unchanged');
+  q.work[0].r = null; b.click('wmdone'); assert.equal(W(b).phase, 'work', 'Done refused without reps'); assert.equal(q.sd.length, 0);
+  assert.equal(b.T.wmSet('work', 0, 'r', '8'), ''); assert.equal(b.T.wmSet('work', 0, 'rir', '10'), ''); b.click('wmdone');
+  assert.equal(J(q.sd[0]), J([q.work[0].w || 0, 8, 5]), 'RIR is stored capped to 5 like the classic log');
+  const l = two({ unit: 'lb' }); assert.ok(l.T.wmSet('work', 0, 'w', '2200') === '' && l.T.wmSet('work', 0, 'w', '2201').includes('2200 lb'));
+});
+t('steppers: +/- change the value by the exercise jump and save; reps by 1; never below the minimum', () => {
+  const b = two(); const q = W(b).q[0], w0 = q.work[0].w, r0 = q.work[0].r;
+  b.click('wmstep', { f: 'work', m: '0', k: 'r', d: '1' }); assert.equal(q.work[0].r, r0 + 1);
+  b.click('wmstep', { f: 'work', m: '0', k: 'w', d: '1' }); assert.ok(q.work[0].w > w0);
+  q.work[0].r = 1; b.click('wmstep', { f: 'work', m: '0', k: 'r', d: '-1' }); assert.equal(q.work[0].r, 1);
+  assert.equal(JSON.parse(b.store.forma1).gym.wm.q[0].work[0].r, 1);
+});
+t('Preparation: name, approach and work sets with inputs >= decimal/numeric, plates per side, animation slot, Start exercise', () => {
+  const b = two(), h = b.T.wm, q = W(b).q[0];
+  for (const k of ['id="wmt"', esc(nm0), '3 approach sets', 'Approach sets', 'Work sets', 'class="wmanim"', 'inputmode="decimal"', 'inputmode="numeric"', 'data-wf="work:0:w"', 'data-wf="warm:2:r"', 'data-a="wmstep"', 'data-a="wmgo"', 'Start exercise']) assert.ok(h.includes(k), 'missing ' + k);
+  assert.ok(!/<img/i.test(h));
+  assert.equal((h.match(/data-wf="work:\d+:w"/g) || []).length, q.work.length);
+  const bb = fresh(); startIt(bb); bb.click('wmstart'); const qq = W(bb).q[0]; qq.bar = 20; qq.work[0].w = 60; bb.click('wmstep', { f: 'work', m: '0', k: 'r', d: '1' });
+  assert.ok(bb.T.wm.includes('Per side: 1 \u00d7 20'), bb.T.wm.match(/Per side[^<]*/));
+});
+t('approach screen says how much to add per side versus the bar, then versus the previous approach; no bar means no hint', () => {
+  const b = two(); const q = W(b).q[0]; q.bar = 20; q.warm[0].w = 40; q.warm[1].w = 60; q.warm[2].w = 80; b.click('wmgo');
+  assert.ok(b.T.wm.includes('Add 10 kg per side') && b.T.wm.includes('1 \u00d7 10'), b.T.wm.match(/Add[^<]*/));
+  b.click('wmdone'); assert.ok(b.T.wm.includes('Add 10 kg per side'));
+  q.warm[2].w = 70; b.click('wmdone'); assert.ok(b.T.wm.includes('Add 5 kg per side'), b.T.wm.match(/Add[^<]*/));
+  const c = two(); const p = W(c).q[0]; p.bar = null; c.click('wmgo'); assert.ok(!c.T.wm.includes('per side'));
+});
+t('approach hint respects lb', () => {
+  const b = two({ unit: 'lb' }); const q = W(b).q[0]; q.bar = 45; q.warm[0].w = 135; b.click('wmgo');
+  assert.ok(b.T.wm.includes('Add 45 lb per side'), b.T.wm.match(/Add[^<]*/));
+});
+t('reload mid-rest keeps the same point and the correct remaining time', () => {
+  const b = two(); b.click('wmgo'); ['wmdone', 'wmdone', 'wmdone'].forEach(a => b.click(a));
+  const left = b.T.rtLeft(); adv(b, 20);
+  const r = boot(JSON.parse(b.store.forma1)); assert.deepEqual(r.errs, []);
+  assert.equal(r.T.S().gym.wm.phase, 'rest'); assert.ok(r.T.RT && r.T.RT.ctx.wm);
+  assert.ok(Math.abs(r.T.rtLeft() - (left - 20)) < 1.5, r.T.rtLeft() + ' vs ' + (left - 20));
+  r.click('wmresume'); assert.ok(r.T.wm.includes('Rest') && r.T.wm.includes('Show timer'));
+  adv(r, 600); r.click('wmresume'); r.click('wmcont'); assert.equal(phase(r), 'work0@0');
+  const m = two(); m.click('wmgo'); m.click('wmdone'); const q = boot(JSON.parse(m.store.forma1)); q.click('wmresume'); assert.equal(phase(q), 'warm1@0'); assert.ok(q.T.wm.includes('Approach 2 of 3'));
+});
+t('the permanent routine is not changed by a full session of edited weights and orders', () => {
+  const b = two({ ch: { '4:0:1': 'Swapped' }, eq: { A: 1 }, prog: { 0: [nm0] } }); const before = frozen(b.T.S()), P = J(b.T.gPlan());
+  walk(b, w => { w.q[w.cur].work[w.si].w = 123.5 }); b.click('wmsave');
+  assert.equal(frozen(b.T.S()), before); assert.equal(J(b.T.gPlan()), P);
+});
+t('es: the session screens and rest strings are Spanish', () => {
+  const b = two(null, 'es'); b.T.setLang('es');
+  const E = { 'Start exercise': 'Empezar ejercicio', 'Set done': 'Hecho', 'Continue to set 3': 'Seguir con la serie 3', 'Approach 1 of 3': 'Aproximación 1 de 3', 'Add 10 kg per side': 'Añade 10 kg por lado', 'Next exercise': 'Siguiente ejercicio', 'Workout complete': 'Entreno completado', 'Duration': 'Duración', 'Work sets': 'Series de trabajo', 'Approach sets': 'Series de aproximación', 'Save': 'Guardar', 'Show timer': 'Ver temporizador', 'Skip rest': 'Saltar descanso', 'Enter reps from 1 to 100': 'Escribe de 1 a 100 repeticiones', 'Enter a weight from 0 to 1000 kg': 'Escribe un peso de 0 a 1000 kg', 'Set 2 of 4': 'Serie 2 de 4', 'Set 2 \u00b7 RIR 1': 'Serie 2 \u00b7 RIR 1', 'No new records today.': 'Hoy no hay r\u00e9cords nuevos.' };
+  for (const [k, v] of Object.entries(E)) assert.equal(b.T.ts(k), v, k);
+  const txt = x => x.replace(/<svg.*?<\/svg>/g, '').replace(/<(input|button)[^>]*aria-label="([^"]*)"[^>]*>/g, '\n$2\n').replace(/<[^>]+>/g, '\n').split('\n').map(y => y.trim()).filter(y => /[A-Za-z]/.test(y));
+  const left = h => txt(h).filter(x => { const y = b.T.ts(x); return y === x && !/^[~\d\s.,\u00d7\u00b7a-z]*$/.test(x.replace(/ (kg|lb|min|h)\b/g, '')) && !b.T.gday(IDX).some(o => o.e.n == x) && x != nm0 });
+  const seen = [];
+  seen.push(...left(b.T.wm));
+  b.click('wmgo'); seen.push(...left(b.T.wm)); b.click('wmdone'); seen.push(...left(b.T.wm));
+  assert.deepEqual(seen, [], 'untranslated: ' + seen.join(' | '));
+});
+t('every screen of the flow: dialog labelled, no emoji, no em dash, no img', () => {
+  const b = two(); const all = [b.T.wm]; b.click('wmgo'); all.push(b.T.wm); ['wmdone', 'wmdone', 'wmdone'].forEach(a => { b.click(a); all.push(b.T.wm) }); b.click('wmcont'); all.push(b.T.wm);
+  all.forEach(h => { assert.ok(h.includes('role="dialog"') && h.includes('aria-labelledby="wmt"') && h.includes('id="wmt"')); assert.ok(!/—|<img|[\u{1F300}-\u{1FAFF}]/u.test(h)) });
+});
+t('CSS of delivery 2: inputs and steppers are at least 44px, no !important, no hardcoded colors, restroot sits above wmroot', () => {
+  const r = css.match(/#restroot \.rtm\{[\s\S]*?\.wmh\{[^}]*\}/);
+  assert.ok(r && !/!important|#[0-9a-f]{3,6}\b|rgb\(/i.test(r[0].replace(/#restroot/, '')), r && r[0]);
+  assert.ok(/\.wmf \.gin\{[^}]*min-height:44px/.test(css) && /\.btn\.s,\.wkn\{min-width:44px;min-height:44px\}/.test(css));
+  assert.ok(/#restroot \.rtm\{z-index:230\}/.test(css) && /\.rtm\{z-index:220/.test(css));
 });
 
 console.log('workout-mode ok (' + n + ' tests)');
