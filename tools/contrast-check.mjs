@@ -233,6 +233,17 @@ baseRow('pl checked fill on card dark',     '#A6A684', SURF.dark.card, AA_NON);
 // routine "now" line uses --err-fg with --card text
 baseRow('now label on wine card',  WINE_LIGHT, '#EB8C7E', AA_TEXT);
 baseRow('now label on card dark',  SURF.dark.card, '#EB8C7E', AA_TEXT);
+// unslop Perfil: Backup-due dot (.ndot, var(--err) #D9483A) with a 1.5px cream ring. The dot sits on the wine active tab
+// (light), the cream card nav (light) and the olive nav / cream active tab (dark), so the ring is the contrast anchor.
+const ERR = '#D9483A', RING = '#F3EAD9', DARK_NAV = hslHex(64, 18, 20);
+baseRow('ndot vs its cream ring',            ERR,  RING, AA_NON);
+baseRow('ndot ring vs wine active tab',      RING, '#5C1A22', AA_NON);
+baseRow('ndot ring vs dark olive nav',       RING, DARK_NAV, AA_NON);
+baseRow('ndot vs light nav card (no ring)',  ERR,  SURF.light.card, AA_NON);
+// Perfil Backup card actions on the wine card: Undo uses --mut, Reset uses --warn-fg (#CBA362 inside .card)
+baseRow('pf-undo mut on wine card',          '#E3D6C2', WINE_LIGHT, AA_TEXT);
+baseRow('pf-reset warn-fg on wine card',     '#CBA362', WINE_LIGHT, AA_TEXT);
+baseRow('pf-reset warn-fg on card dark',     '#CBA362', SURF.dark.card, AA_TEXT);
 console.log('\nUnslop base pass: focus ring, muted text, olive hero, active subtab (WCAG 2.2)\n');
 console.table(baseRows);
 

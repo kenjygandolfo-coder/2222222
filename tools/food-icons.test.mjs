@@ -29,7 +29,7 @@ const parts = {
 const foodsLine = src.slice(src.indexOf('\nfoods(){'), src.indexOf('\n', src.indexOf('\n<div class="card"><h3>${ic(\'list\')}Your library') + 1));
 assert.ok(foodsLine.length > 200, 'foods() found');
 parts.foods = foodsLine;
-const planFrom = src.indexOf('<h3>Goal</h3>');
+const planFrom = src.indexOf("<h3>${ic('target')}Goal</h3>");
 assert.ok(planFrom > 0, 'Goal card has no emoji heading');
 parts.planCard = src.slice(planFrom, src.indexOf('<div id="res"></div>', planFrom));
 
