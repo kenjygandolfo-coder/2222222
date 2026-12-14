@@ -48,14 +48,14 @@ input,textarea,select{caret-color:var(--olv-t)}
 :root:not([data-theme="light"]) .tab{color:var(--ink)}
 :root:not([data-theme="light"]) .tab.on,:root:not([data-theme="light"]) .tab.on:hover,:root:not([data-theme="light"]) .tab.on:focus-visible{background:#F3EAD9;color:#5C1A22}
 :root:not([data-theme="light"]) .subtabs{background:linear-gradient(var(--bg) 70%,transparent)}
-:root:not([data-theme="light"]) .subtabs .stb{color:var(--ink);border-color:color-mix(in srgb,#F3EAD9 16%,transparent);background:color-mix(in srgb,var(--olv-s) 40%,transparent)}
+:root:not([data-theme="light"]) .subtabs .stb{color:var(--ink)}
 :root:not([data-theme="light"]) .subtabs .stb.on{background:#F3EAD9;color:#5C1A22;border-color:transparent}
 :root:not([data-theme="light"]) .cs .csi,:root:not([data-theme="light"]) .cs .cst{color:var(--olv-t)}}
 :root[data-theme="dark"] nav{background:color-mix(in srgb,var(--olv-s) 92%,transparent);border-color:color-mix(in srgb,#F3EAD9 16%,transparent)}
 :root[data-theme="dark"] .tab{color:var(--ink)}
 :root[data-theme="dark"] .tab.on,:root[data-theme="dark"] .tab.on:hover,:root[data-theme="dark"] .tab.on:focus-visible{background:#F3EAD9;color:#5C1A22}
 :root[data-theme="dark"] .subtabs{background:linear-gradient(var(--bg) 70%,transparent)}
-:root[data-theme="dark"] .subtabs .stb{color:var(--ink);border-color:color-mix(in srgb,#F3EAD9 16%,transparent);background:color-mix(in srgb,var(--olv-s) 40%,transparent)}
+:root[data-theme="dark"] .subtabs .stb{color:var(--ink)}
 :root[data-theme="dark"] .subtabs .stb.on{background:#F3EAD9;color:#5C1A22;border-color:transparent}
 :root[data-theme="dark"] .cs .csi,:root[data-theme="dark"] .cs .cst{color:var(--olv-t)}
 /* likewise undo the wine-card button text/border flip in dark (and keep :not(.p) so the
@@ -440,9 +440,9 @@ h2::after{background:var(--olv-t)}
 .btn{border-color:color-mix(in srgb,var(--ink) 10%,transparent)}
 nav{border-color:color-mix(in srgb,var(--ink) 10%,transparent)}
 .tab{color:var(--olv-t)}.tab.on,.tab.on:hover{color:var(--onpri)}
-.subtabs{position:sticky;top:0;z-index:8;display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;}
+.subtabs{position:sticky;top:0;z-index:8;display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:8px 0 12px;margin:0 0 8px;background:linear-gradient(var(--bg) 70%,transparent)}
 .subtabs::-webkit-scrollbar{display:none}
-.subtabs .stb{display:inline-flex;align-items:center;justify-content:center;font:inherit;white-space:nowrap;cursor:pointer;transition:background var(--d1),color var(--d1)}
+.subtabs .stb{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border:0;border-radius:999px;background:transparent;color:var(--mut);font:inherit;font-size:14px;font-weight:500;white-space:nowrap;cursor:pointer;box-shadow:none;transition:background var(--d1),color var(--d1)}
 .subtabs .stb:hover{background:color-mix(in srgb,var(--olv-t) 10%,var(--card))}
 .subtabs .stb.on{background:var(--pri);color:var(--onpri);border-color:transparent;font-weight:600}
 .cs{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;min-height:50vh;padding:24px}
@@ -1134,7 +1134,7 @@ html.glgo .rt{z-index:210}html.glgo #mpp{z-index:210}html.glgo #toast{z-index:23
 .fs-s{flex:none;display:inline-flex;color:var(--mut)}
 .fs-r.on{background:var(--done-bg);border-color:var(--done-line)}
 .fs-r.on .fs-s{color:var(--olv-t)}
-/* forma-v175 tanda 4: Pending today rows, collapsed Getting started, Stats, quiet segmented sub-levels */
+/* forma-v175 tanda 4 (forma-v176: section tabs .subtabs .stb stay burgundy pills, only .seg.seg2 sub-levels are quiet, diary strip fades at the right edge): Pending today rows, collapsed Getting started, Stats, quiet segmented sub-levels */
 .card.pend .pend-row,.card.pend .pend-ask{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;padding:4px 0}
 .card.pend .pend-ask{flex-wrap:wrap}
 .pend-lb{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden}
@@ -1167,9 +1167,12 @@ html.glgo .rt{z-index:210}html.glgo #mpp{z-index:210}html.glgo #toast{z-index:23
 .wbs .gl{stroke:color-mix(in srgb,var(--ink) 6%,transparent)}
 .wbs .ax,.wbs .axv{fill:var(--mut)}
 .wbs .wbo{fill:color-mix(in srgb,var(--ink) 20%,var(--card))}
-:root .seg.seg2,:root .subtabs.subtabs{gap:0;padding:2px;border:1px solid var(--line);border-radius:12px;background:var(--card);width:fit-content;max-width:100%;overflow:visible;margin:0 0 16px}
-:root .seg.seg2.seg2 .btn.btn,:root .subtabs.subtabs .stb.stb{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:10px;font-size:14px;font-weight:500;background:transparent;color:var(--mut);box-shadow:none}
-:root .seg.seg2.seg2 .btn.btn.on,:root .subtabs.subtabs .stb.stb.on{background:color-mix(in srgb,var(--ink) 8%,var(--card));color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);font-weight:600}
+:root .seg.seg2{gap:0;padding:2px;border:1px solid var(--line);border-radius:12px;background:var(--card);width:fit-content;max-width:100%;overflow:visible;margin:0 0 16px}
+:root .seg.seg2.seg2 .btn.btn{position:relative;flex:none;min-height:28px;padding:0 14px;border:0;border-radius:10px;font-size:14px;font-weight:500;background:transparent;color:var(--mut);box-shadow:none}
+:root .seg.seg2.seg2 .btn.btn::after{content:"";position:absolute;left:0;right:0;top:-8px;bottom:-8px}
+:root .seg.seg2.seg2 .btn.btn.on{background:color-mix(in srgb,var(--ink) 8%,var(--card));color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);font-weight:600}
+.wkw{-webkit-mask-image:linear-gradient(to right,var(--ink) calc(100% - 28px),transparent);mask-image:linear-gradient(to right,var(--ink) calc(100% - 28px),transparent)}
+@media(min-width:1001px){.wkw{-webkit-mask-image:none;mask-image:none}}
 .wch .ic{margin-left:2px}
 </style></head><body>
 <header><h1><button class="brand" type="button" aria-keyshortcuts="Shift+Enter">Forma</button></h1></header>
@@ -1341,7 +1344,7 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.className='on';clearTimeou
 /* ===== Build info: triple tap or long press on the Forma logo shows the last update time =====
    UPDATE BUILD_TS AND BUILD_VER ON EVERY CHANGE, together with the CACHE name in sw.js
    (BUILD_VER must equal sw.js CACHE). BUILD_TS is an ISO-8601 UTC string. */
-const BUILD_TS='2026-12-15T05:00:00Z',BUILD_VER='forma-v175';
+const BUILD_TS='2026-12-15T06:00:00Z',BUILD_VER='forma-v176';
 const buildMsg=(ts,ver,lang,lastMod)=>{const d=new Date(lastMod||ts),ok=!isNaN(d.getTime()),s=ok?d.toLocaleString(lang=='es'?'es':'en-US',{dateStyle:'medium',timeStyle:'short'}):String(ts);return(lang=='es'?'Última actualización: ':'Last updated: ')+s+' ('+ver+')'};
 function buildInfo(){const lg=typeof LANG!='undefined'?LANG:'en',show=lm=>toast(buildMsg(BUILD_TS,BUILD_VER,lg,lm));let done=0;const fin=lm=>{if(!done){done=1;show(lm)}};setTimeout(()=>fin(''),1500);try{fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>fin(r.ok?r.headers.get('Last-Modified'):'')).catch(()=>fin(''))}catch(e){fin('')}}
 (function(){const h=document.querySelector('header h1 .brand');if(!h)return;h.style.cssText+=';user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer';
@@ -3125,7 +3128,7 @@ const wchip=dl=>{const g=S.p.goal,dn=dl<0,up=dl>0,ar=up?ic('arrow-up','ib'):dn?i
 const wm=`${BODY.w[wu][0]} ${es?'a':'to'} ${BODY.w[wu][1]} ${wu}`,nbm=nb?es?`${nb} ${nb==1?'registro está fuera':'registros están fuera'} de ${wm}. Se conserv${nb==1?'a':'an'}, pero no se ${nb==1?'usa':'usan'} en tu plan ni en la gráfica.`:`${nb} weigh-in${nb==1?' is':'s are'} outside ${wm}. ${nb==1?'It is':'They are'} kept, but not used for your plan or the chart.`:'';
 const dc=wDelta(),dr=dc==null?null:r1(dc),pts=kv.length?wSeries(wrng):[],ch=pts.length>1?wchart(pts):'',N=10,row=d=>`<div class="li"><span>${dayLbl(d)}</span><span class="ac"><b>${S.wt[d]} ${wu}</b><button class="btn s" data-a="wed" data-d="${d}">Edit</button><button class="btn s t" data-a="wdel" data-d="${d}">Delete</button></span></div>`,hs=ks.slice().reverse();
 return`${nbm?`<div class="note">${nbm}</div>`:''}<div class="card"><h3>Weight</h3>${lv?`<div class="kpi"><span class="big">${nfmt(+S.wt[lv])}</span><span class="mut">${wu}</span></div><p class="mut m0">${dayLbl(lv)}</p><div class="mut mt8">Weekly change</div><p class="m0 mb16">${dr==null?'<span class="mut">Not enough data</span>':wchip(dr)}</p>`:'<p class="mut">No weigh-ins yet</p>'}<button class="btn p" data-a="wnew">${ic('plus','ib')} Log weight</button></div>
-${lv?`<div class="card"><h3>Weekly average</h3><div class="chips">${[['1m','1 month'],['3m','3 months'],['all',es?'Todo':'All']].map(([k,l])=>`<button class="chip ${wrng==k?'on':''}" data-a="wrng" data-v="${k}" aria-pressed="${wrng==k}">${l}</button>`).join('')}</div>${ch||'<p class="mut m0">Log weight in at least two different weeks to see the chart</p>'}</div>`:''}
+${lv?`<div class="card"><h3>Weekly average</h3><div class="seg seg2">${[['1m','1 month'],['3m','3 months'],['all',es?'Todo':'All']].map(([k,l])=>`<button class="btn ${wrng==k?'on':''}" data-a="wrng" data-v="${k}" aria-pressed="${wrng==k}">${l}</button>`).join('')}</div>${ch||'<p class="mut m0">Log weight in at least two different weeks to see the chart</p>'}</div>`:''}
 ${ks.length?`<div class="card"><h3>History</h3>${hs.slice(0,N).map(row).join('')}${hs.length>N?`<details class="wd" data-more="whist"${moreOpen.whist?' open':''}><summary>${es?`Ver todo (${hs.length})`:`View all (${hs.length})`}</summary>${hs.slice(N).map(row).join('')}</details>`:''}</div>`:''}
 <div class="mdl" id="wrg"${wrOpen?'':' hidden'} role="dialog" aria-modal="true" aria-labelledby="wrgt"><div class="card"><h3 id="wrgt">Log weight</h3><div class="f">Date${dpk('wdt',wdt)}</div><label class="f">Weight (${wu})<input id="wv" type="number" step="0.1" inputmode="decimal" aria-describedby="wv-err" value="${S.wt[wdt]||''}"></label><p class="note err" id="wv-err" role="alert"></p><div style="display:flex;flex-direction:column;gap:8px"><button class="btn p" data-a="wt">Save weight</button><button class="btn t" data-a="wrx">Cancel</button></div><p class="mut m0 mt8">Your most recent weight also updates your plan (resting calories, daily target and macros). Saving on an existing date replaces it.</p></div></div>`},
 
@@ -4688,7 +4691,7 @@ const sub=gSubOf(),top=(t,bk)=>`<section aria-labelledby="gst"><button class="bt
 cCal=()=>`<div class="card gmb16"><h3>${ic('plan')}Workout calendar</h3>${gwcal()}</div>`,
 cProg=()=>{const W=Object.values(g.wl||{}).filter(gwDone);if(!W.length)return`<div class="card gem">${ic('dumbbell')}<h3>No workouts yet</h3><p class="mut">Log your first session and your progress shows up here.</p>${gpStart()}</div>`;
 const mo=W.filter(w=>(w.d||'').slice(0,7)==today().slice(0,7)).length,lw=W.map(w=>w.d).sort().pop(),tb=gpTab=='mus'||gpTab=='rec'?gpTab:'str',
-tabs=`<div class="subtabs" role="tablist" aria-label="Progress and records">${[['str','Strength'],['mus','Muscles'],['rec','Records']].map(([k,l])=>`<button type="button" class="stb ${k==tb?'on':''}" role="tab" id="gpt-${k}" aria-selected="${k==tb}" aria-controls="gpp" data-a="gptab" data-k="${k}">${l}</button>`).join('')}</div>`,
+tabs=`<div class="seg seg2" role="tablist" aria-label="Progress and records">${[['str','Strength'],['mus','Muscles'],['rec','Records']].map(([k,l])=>`<button type="button" class="btn ${k==tb?'on':''}" role="tab" id="gpt-${k}" aria-selected="${k==tb}" aria-controls="gpp" data-a="gptab" data-k="${k}">${l}</button>`).join('')}</div>`,
 body=tb=='mus'?gMuscleCard():tb=='rec'?gprCard():`<div class="card gmb16">${gcharts()}</div>`;
 return`${galhtml()}<p class="mut gm08">${W.length} ${W.length==1?'session':'sessions'} · ${mo} this month · last: ${gprD(lw)}</p>${tabs}<div id="gpp" role="tabpanel" aria-labelledby="gpt-${tb}">${body}</div>`},
 cRec=()=>hs.length?`<div class="card gmt16"><h3>${ic('list')}Recent workouts</h3>${hs.map(k=>{const w=g.wl[k],v=Object.values(w.ex).flat().reduce((a,x)=>a+x[0]*x[1],0);return`<div class="li"><div>${gprD(w.d)} · ${esc(w.t)}<div class="mut">${Object.keys(w.ex).length} exercises${gwSkipN(w)?` · ${gwSkipN(w)} skipped`:''} · volume ${fmtNum(Math.round(v))} ${GUNIT()}</div></div><button class="btn s t" data-a="gdel" data-k="${k}">Delete</button></div>`}).join('')}</div>`:'',

@@ -65,11 +65,24 @@ t('A20 Stats: diary snap strip never clips mid-word, calories chart largest with
   assert.ok(w.indexOf('class="card cpd"') < w.indexOf('<h3>Macro split</h3>'), 'chart first, sections keep order');
 });
 
-t('A21 segmented sub-levels are not the burgundy pill; arrows are SVG', () => {
+t('A21 section tabs stay burgundy pills; only the sub-level segmented control is quiet; arrows are SVG', () => {
   assert.ok(src.includes('<h2>Tracking</h2><div class="seg seg2">'));
-  const sel = /:root \.seg\.seg2\.seg2 \.btn\.btn\.on,:root \.subtabs\.subtabs \.stb\.stb\.on\{([^}]*)\}/.exec(css);
+  const sel = /:root \.seg\.seg2\.seg2 \.btn\.btn\.on\{([^}]*)\}/.exec(css);
   assert.ok(sel && /color:var\(--ink\)/.test(sel[1]) && !/--pri|onpri/.test(sel[1]) && /var\(--line\)/.test(sel[1]));
-  assert.ok(/:root \.subtabs\.subtabs\{(?=[^}]*background:var\(--card\))(?=[^}]*border:1px solid var\(--line\))/.test(css));
+  assert.ok(/:root \.seg\.seg2\{(?=[^}]*background:var\(--card\))(?=[^}]*border:1px solid var\(--line\))/.test(css));
+  assert.ok(!/\.subtabs\.subtabs/.test(css), 'section tab strips no longer restyled as a segmented control');
+  const on = /\n\.subtabs \.stb\.on\{([^}]*)\}/.exec(css);
+  assert.ok(on && /background:var\(--pri\)/.test(on[1]) && /color:var\(--onpri\)/.test(on[1]), 'active section tab uses the primary fill');
+  const stb = /\n\.subtabs \.stb\{([^}]*)\}/.exec(css)[1];
+  assert.ok(/min-height:44px/.test(stb) && /border-radius:999px/.test(stb) && /border:0/.test(stb) && /background:transparent/.test(stb), 'quiet inactive pill, 44px, no border');
+  assert.ok(/\.subtabs \.stb\.on\{background:#F3EAD9;color:#5C1A22/.test(css), 'dark theme: cream pill with dark text');
+  const seg = /:root \.seg\.seg2\.seg2 \.btn\.btn\{([^}]*)\}/.exec(css)[1];
+  assert.ok(/min-height:28px/.test(seg) && !/--pri/.test(seg), 'sub-level segments are small (34px visual) and not primary');
+  assert.ok(/\.btn\.btn::after\{[^}]*top:-8px;bottom:-8px/.test(css), '44px hit area');
+  assert.ok(src.includes('<div class="seg seg2" role="tablist" aria-label="Progress and records">'), 'Gym Progress uses the quiet segmented control');
+  assert.ok(!/class="subtabs"[^`]*Progress and records/.test(src));
+  assert.ok(/<div class="seg seg2">\$\{\[\['1m','1 month'\]/.test(src) && src.includes('<button class="btn ${wrng==k?\'on\':\'\'}" data-a="wrng"'), 'range chips use the quiet segmented style');
+  assert.ok(/\.wkw\{[^}]*mask-image:linear-gradient\(to right,var\(--ink\) calc\(100% - 28px\),transparent\)/.test(css), 'diary strip fades at the right edge');
   const wv = src.slice(src.indexOf('weightView(){'), src.indexOf('bodyView(){'));
   assert.ok(!/\\u25B2|\\u25BC/.test(wv) && wv.includes("ic('arrow-up','ib')") && wv.includes("ic('arrow-down','ib')"));
   assert.ok(src.includes("'arrow-down':'<path") && src.includes("'arrow-up':'<path"));

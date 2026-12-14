@@ -35,13 +35,13 @@ t('(a) no emoji outside the documented allowlist', () => {
 /* (b) gradients */
 t('(b) no linearGradient in JS, no hue-to-hue linear-gradient in CSS', () => {
   assert.ok(!/linearGradient/.test(code), 'SVG linearGradient');
-  const rest = css.replace(/repeating-linear-gradient\([^)]*\)/g, '').replace(/linear-gradient\(var\(--bg\) 70%,transparent\)/g, '');
+  const rest = css.replace(/repeating-linear-gradient\([^)]*\)/g, '').replace(/linear-gradient\(to right,var\(--ink\) calc\(100% - 28px\),transparent\)/g, '').replace(/linear-gradient\(var\(--bg\) 70%,transparent\)/g, '');
   assert.ok(!/linear-gradient/.test(rest), 'linear-gradient other than the .subtabs fade: ' + (rest.match(/[^{}]*linear-gradient[^{}]*/) || [''])[0].slice(0, 120));
   assert.equal((css.match(/repeating-linear-gradient/g) || []).length, 1, 'only the 7-day bar texture');
   assert.equal((css.match(/(?<!repeating-)radial-gradient/g) || []).length, 1, 'only the .wnt dot texture');
   assert.ok(/\.wnt\{[^}]*radial-gradient/.test(css), 'radial-gradient lives in .wnt');
   assert.ok(/\.hb i\.mid::after\{background:repeating-linear-gradient/.test(css), 'repeating gradient lives in .hb i.mid::after');
-  assert.equal((css.match(/\.subtabs\{[^}]*background:linear-gradient\(var\(--bg\) 70%,transparent\)/g) || []).length, 2, '.subtabs fade: only its two dark-theme pair rules remain (tanda 4 made the base a segmented control)');
+  assert.equal((css.match(/\.subtabs\{[^}]*background:linear-gradient\(var\(--bg\) 70%,transparent\)/g) || []).length, 3, '.subtabs fade: the base rule and its two dark-theme pair rules');
 });
 
 /* (c) weights and uppercase */
