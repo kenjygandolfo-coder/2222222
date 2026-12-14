@@ -193,9 +193,9 @@ select{display:none}
 button.chip{border:0;font:inherit;cursor:pointer;color:var(--ink);transition:background-color var(--d1),color var(--d1),border-color var(--d1),box-shadow var(--d1),transform var(--d1),opacity var(--d1)}
 button.chip:hover{box-shadow:var(--sh)}.chip.on{color:var(--onpri)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.chips>button.chip{border-radius:10px}
-.gmvh{display:flex;align-items:center;gap:2px;flex:none;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:2px 6px}
-.gmvg{font-size:15px;line-height:1;color:var(--mut);cursor:grab;user-select:none}
-.gmvb{font:inherit;font-size:13px;line-height:1;border:0;background:none;color:var(--olv-t);cursor:pointer;padding:2px 4px;border-radius:6px;min-height:0;transition:background var(--d1),transform var(--d1)}
+.gmvh{display:flex;align-items:center;gap:2px;flex:none;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:2px 4px}
+.gmvg{display:flex;align-items:center;justify-content:center;min-width:32px;min-height:44px;font-size:15px;line-height:1;color:var(--mut);cursor:grab;user-select:none;touch-action:none}
+.gmvb{font:inherit;font-size:13px;line-height:1;border:0;background:none;color:var(--olv-t);cursor:pointer;padding:2px 4px;border-radius:6px;min-width:32px;min-height:44px;transition:background var(--d1),transform var(--d1)}
 .gmvb:hover:not([disabled]){background:color-mix(in srgb,var(--olv-t) 16%,var(--card))}
 .gmvb[disabled]{opacity:.3;cursor:default}
 .chip:disabled{opacity:.4}
@@ -986,7 +986,8 @@ html.glgo .rt{z-index:210}html.glgo #mpp{z-index:210}html.glgo #toast{z-index:23
 .g3 .chip,.g3 .btn.s{min-height:44px}.g3 .chips{min-width:0}.g3 .chip:disabled{opacity:.4}.g3 input[type=number],.g3 select{min-height:44px;min-width:0}.g3b0{margin-bottom:8px}.g3j{margin:0}.g3r{display:flex;flex-wrap:wrap;gap:12px 16px;margin:8px 0 12px}.g3f{display:block;min-width:0;max-width:100%;margin:0}.g3f>select{min-width:120px}.g3s{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.g3s input{width:72px}.g3sb{width:44px;padding:0}.g3e{margin:4px 0 0;overflow-wrap:anywhere}.g3e:empty{display:none}.g3ri{flex-wrap:wrap;gap:8px}.g3ri label{margin:0}.g3ri input{width:64px}.g3b{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.g3b .btn{flex:1 1 120px}.g3d.g3d{color:var(--warn-fg);border-color:var(--warn-fg)}.g3 .hlpr,.g3 .gnm,.g3 .cap{min-width:0;overflow-wrap:anywhere}
 .gxo{display:flex;align-items:center;gap:8px;flex:1;min-width:0;min-height:48px;padding:8px 0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;border-radius:8px}
 .gxt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.gxt .gnm{overflow-wrap:anywhere;font-weight:500}
-.gxs{display:flex;align-items:center;gap:8px;flex:none;color:var(--mut)}.gxp{font-size:12px}.gxa{display:inline-flex;color:var(--warn-fg)}
+.gro .gxs{display:none}.gxr.gdrg{position:relative;z-index:2;background:var(--card);box-shadow:var(--sh)}.gxr.gov{outline:2px solid var(--olv-t);outline-offset:-2px}.gxs{display:flex;align-items:center;gap:8px;flex:none;color:var(--mut)}.gxp{font-size:12px}.gxa{display:inline-flex;color:var(--warn-fg)}
+@media(max-width:420px){.gxs{flex-direction:column;align-items:flex-end;gap:2px}}
 .pf-back{margin:0 0 8px;align-self:flex-start}
 .pf-sh{margin:0 0 16px}
 .pf-act{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}.pf-act .btn{margin:0}
@@ -4432,7 +4433,7 @@ function gRtL1(P,sc){const g=S.gym,tl={short:'short · compounds only',med:'stan
 return`<p class="mut gm08"><span>~${+g.min||65} min/session</span> · <span>${tl}</span></p><div class="card"><div class="seg pf-sw">${P.map((dy,i)=>`<button class="btn pf-b pf-row" data-a="gdayo" data-i="${i}" data-row="d:${i}"><span class="gdt"><b>${esc(gDayNm(sc[i])||dy[0])} · ${esc(dy[1])}</b><span class="mut">${gCount(dy[2].length)}</span></span><span class="pf-st">${ic('chevron-right')}</span></button>`).join('')}</div></div><button class="btn s gtb2" data-a="greconf">Change plan</button>`}
 function gRtL2(i,P){const dy=P[i],u=GUNIT();
 const rows=dy[2].map((e,j)=>{try{const n=gnm(i,j,e),eqk=gEquip(n),mth=gMethod(n),need=mth!='micro'&&!(eqk&&EQUIP[eqk]),pg=isProg(i,n),sr=mth=='myo'?gMyoSets(e)+' × 3':gsets(e)+' × '+repWin(i,n,e),last=j==dy[2].length-1;
-return`<div class="li gxr">${gOrd?`<div class="gmvh"><span class="gmvg" aria-hidden="true">${ic('grip','ib')}</span><button class="gmvb" data-a="gmv" data-k="${i}:${j}" data-d="-1" ${j==0?'disabled':''} aria-label="Move up" title="Move up">${ic('chevron-up','ib')}</button><button class="gmvb" data-a="gmv" data-k="${i}:${j}" data-d="1" ${last?'disabled':''} aria-label="Move down" title="Move down">${ic('chevron-down','ib')}</button></div>`:''}<button type="button" class="gxo" data-a="gexo" data-i="${i}" data-j="${j}" data-row="e:${j}"${pg?' data-prog="1"':''}${need?' data-need="1"':''}><span class="gxt"><span class="gnm">${esc(n)}</span><span class="mut">${sr} · ${fmtT(gRestSec(e))}</span></span><span class="gxs">${need?`<span class="gxa" role="img" aria-label="Needs equipment" title="Needs equipment">${ic('alert')}</span>`:''}<span class="gxp">${pg?'Progress':'Stimulus'}</span>${ic('chevron-right')}</span></button></div>`}catch(err){return`<div class="li gxr"><b class="gnm">${esc((e&&e.n)||'Exercise')}</b><button class="btn s t gbs" data-a="grm" data-k="${i}:${j}" aria-label="Remove exercise">Remove</button></div>`}}).join('');
+return`<div class="li gxr${gOrd?' gro':''}"><div class="gmvh"><span class="gmvg" data-gk="${i}:${j}" aria-hidden="true">${ic('grip','ib')}</span>${gOrd?`<button class="gmvb" data-a="gmv" data-k="${i}:${j}" data-d="-1" ${j==0?'disabled':''} aria-label="Move up" title="Move up">${ic('chevron-up','ib')}</button><button class="gmvb" data-a="gmv" data-k="${i}:${j}" data-d="1" ${last?'disabled':''} aria-label="Move down" title="Move down">${ic('chevron-down','ib')}</button>`:''}</div><button type="button" class="gxo" data-a="gexo" data-i="${i}" data-j="${j}" data-row="e:${j}"${pg?' data-prog="1"':''}${need?' data-need="1"':''}><span class="gxt"><span class="gnm">${esc(n)}</span><span class="mut">${sr} · ${fmtT(gRestSec(e))}</span></span><span class="gxs">${need?`<span class="gxa" role="img" aria-label="Needs equipment" title="Needs equipment">${ic('alert')}</span>`:''}<span class="gxp">${pg?'Progress':'Stimulus'}</span>${ic('chevron-right')}</span></button></div>`}catch(err){return`<div class="li gxr"><b class="gnm">${esc((e&&e.n)||'Exercise')}</b><button class="btn s t gbs" data-a="grm" data-k="${i}:${j}" aria-label="Remove exercise">Remove</button></div>`}}).join('');
 return`<div class="gxb"><button class="btn s" data-a="gord" aria-pressed="${gOrd}">${gOrd?'Done':'Reorder'}</button><button class="btn s" data-a="gadd" data-i="${i}">+ Exercise</button><button class="btn s" data-a="gcpy" data-i="${i}" aria-label="Copy this session to another day" title="Copy this session">${ic('copy','ib')} Copy</button></div>${gaddOpen===i?gaddSearch():''}<div class="card gmx">${rows||'<p class="mut gm0">No exercises yet</p>'}</div><p class="gsr" role="status" aria-live="polite">${esc(gAnn)}</p>`}
 function gRout(top,guide){const P=gPlan(),sc=gsched();if(gDay>=P.length)gDay=-1;if(gDay>=0&&gEx>=P[gDay][2].length)gEx=-1;
 if(gDay<0)return`${top('My routine')}${gRtL1(P,sc)}${guide()}</section>`;
@@ -4440,6 +4441,24 @@ const dy=P[gDay],dn=(gDayNm(sc[gDay])||dy[0]),ttl=esc(dn)+' · '+esc(dy[1]);
 if(gEx<0)return`${top(ttl,'My routine')}${gRtL2(gDay,P)}</section>`;
 let nm;try{nm=gnm(gDay,gEx,dy[2][gEx])}catch(_){nm=dy[2][gEx].n}
 return`${top(esc(nm),esc(dn))}${gequipCard(gDay,gEx)}</section>`}
+/* gMoveTo(i,from,to) moves one exercise of day i and gives the same result as `to-from` arrow presses. Swap-picks (S.gym.ch) are keyed by POSITION days:session:index, so they travel with the exercise, and an open swap panel (gopen) keeps pointing at the same row. Returns false when nothing moved. */
+function gMoveTo(i,from,to){const ex=gPlanClone()[i][2];if(from==to||from<0||to<0||from>=ex.length||to>=ex.length)return false;
+const np=p=>p==from?to:from<to&&p>from&&p<=to?p-1:from>to&&p>=to&&p<from?p+1:p,lo=Math.min(from,to),hi=Math.max(from,to);
+ex.splice(to,0,ex.splice(from,1)[0]);
+const ch=S.gym.ch;if(ch){const n=gdn(),old={};for(let p=lo;p<=hi;p++){const k=n+':'+i+':'+p;old[p]=ch[k];delete ch[k]}for(let p=lo;p<=hi;p++)if(old[p]!==undefined)ch[n+':'+i+':'+np(p)]=old[p]}
+if(gopen!=null){const m=/^(\d+):(\d+)$/.exec(gopen);if(m&&+m[1]==i&&+m[2]>=lo&&+m[2]<=hi)gopen=i+':'+np(+m[2])}
+return true}
+const gMvAnn=(i,k)=>{const ex=gPlan()[i][2];return gnm(i,k,ex[k])+' moved to position '+(k+1)+' of '+ex.length};
+/* Drag on the grip of a level 2 row. touch-action:none on the handle keeps the page from scrolling under the finger, the edges autoscroll, and Escape or pointercancel leave the order as it was. With prefers-reduced-motion the row does not follow the pointer, only the drop target is outlined. */
+let gDrag=null;
+function gDragClear(){if(!gDrag)return;const r=document.querySelectorAll('#gout .gxr');Array.from(r).forEach(x=>{x.classList.remove('gdrg','gov');x.style.transform=''});gDrag=null}
+document.addEventListener('pointerdown',e=>{const g=e.target&&e.target.closest&&e.target.closest('.gmvg');if(!g||!g.dataset||!g.dataset.gk||e.button>0)return;const[i,j]=g.dataset.gk.split(':').map(Number),row=g.closest('.gxr');if(!row)return;e.preventDefault();try{g.setPointerCapture(e.pointerId)}catch(x){}gDrag={i,j,to:j,pid:e.pointerId,y0:e.clientY,row};row.classList.add('gdrg')});
+document.addEventListener('pointermove',e=>{if(!gDrag||e.pointerId!=gDrag.pid)return;e.preventDefault();if(e.clientY<90)scrollBy(0,-14);else if(e.clientY>innerHeight-120)scrollBy(0,14);
+const rows=Array.from(document.querySelectorAll('#gout .gxr'));let c=0;rows.forEach((r,x)=>{if(x==gDrag.j)return;const b=r.getBoundingClientRect();if(e.clientY>b.top+b.height/2)c++});gDrag.to=c;
+rows.forEach((r,x)=>r.classList.toggle('gov',x==c&&c!=gDrag.j));if(!matchMedia('(prefers-reduced-motion:reduce)').matches)gDrag.row.style.transform='translateY('+(e.clientY-gDrag.y0)+'px)'});
+function gDragEnd(e,ok){if(!gDrag||e.pointerId!=gDrag.pid)return;const d=gDrag;gDragClear();if(!ok||!gMoveTo(d.i,d.j,d.to))return;gAnn=gMvAnn(d.i,d.to);gMvF='';save();const y=scrollY;if($('#gout'))$('#gout').classList.add('q');gview();scrollTo(0,y)}
+document.addEventListener('pointerup',e=>gDragEnd(e,true));document.addEventListener('pointercancel',e=>gDragEnd(e,false));
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&gDrag){e.preventDefault();gDragClear()}});
 /* After a reorder the focus returns to the arrow that was used (or its sibling if that end is disabled). */
 function gMvFocus(){if(!gMvF)return;const[k,d]=[gMvF.slice(0,gMvF.lastIndexOf(':')),gMvF.slice(gMvF.lastIndexOf(':')+1)];gMvF='';let x=document.querySelector('#gout [data-a="gmv"][data-k="'+k+'"][data-d="'+d+'"]');if(!x||x.disabled)x=document.querySelector('#gout [data-a="gmv"][data-k="'+k+'"]:not([disabled])');if(x)x.focus({preventScroll:true})}
 function gview(){glgHtml='';gviewImpl();glgMount();dd();gMvFocus();}
@@ -5639,16 +5658,8 @@ else if(a=='sgprog'){const[i,]=b.dataset.k.split(':').map(Number),n=b.dataset.n,
   // A NON-micro lift that would push non-micro Progreso lifts past PROG_MAX asks for confirmation first.
   else{if(gMethod(n)!='micro'&&progCapCount(set)>=PROG_MAX){const add=[...set,n];return confirmProgMax(()=>{(S.gym.prog??={})[i]=add;save();const y=scrollY;gview();scrollTo(0,y)})}set=[...set,n]}
   (S.gym.prog??={})[i]=set}
-else if(a=='gmv'){const[i,j]=b.dataset.k.split(':').map(Number),dir=+b.dataset.d,P=gPlanClone(),ex=P[i][2],k=j+dir;
-  if(k<0||k>=ex.length)return;[ex[j],ex[k]]=[ex[k],ex[j]];gMvF=i+':'+k+':'+dir;
-  // swap-picks (S.gym.ch) are keyed by POSITION days:session:index, so they must
-  // travel with the exercise or the moved row would show the wrong name.
-  const ch=S.gym.ch;if(ch){const n=gdn(),kj=n+':'+i+':'+j,kk=n+':'+i+':'+k,vj=ch[kj],vk=ch[kk];
-    if(vk!==undefined)ch[kj]=vk;else delete ch[kj];
-    if(vj!==undefined)ch[kk]=vj;else delete ch[kk];}
-  // if a swap panel is open, move its index marker with the row too
-  if(gopen==i+':'+j)gopen=i+':'+k;else if(gopen==i+':'+k)gopen=i+':'+j;
-  gAnn=gnm(i,k,ex[k])+' moved to position '+(k+1)+' of '+ex.length}
+else if(a=='gmv'){const[i,j]=b.dataset.k.split(':').map(Number),dir=+b.dataset.d,k=j+dir;
+  if(!gMoveTo(i,j,k))return;gMvF=i+':'+k+':'+dir;gAnn=gMvAnn(i,k)}
 else if(a=='grm'){const[i,j]=b.dataset.k.split(':').map(Number);
   confirmExpert(()=>{const P=gPlanClone();P[i][2].splice(j,1);save();if(gSub=='rout'&&gEx>=0){const n=history.state&&history.state.nav;if(hd==0&&n&&n.ge>=0){toast('Exercise removed');history.back();return}gEx=-1}const y=scrollY;$('#gout').classList.add('q');gview();scrollTo(0,y);toast('Exercise removed')});return}
 else if(a=='gadd'){const i=+b.dataset.i;confirmExpert(()=>{gaddOpen=i;gaddQ='';const o=$('#gout');if(o)o.classList.add('q');gview();const q=$('#gaddq');if(q){q.scrollIntoView({block:'center'});q.focus()}});return}

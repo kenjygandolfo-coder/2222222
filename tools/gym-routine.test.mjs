@@ -51,7 +51,7 @@ function boot(state, lang) {
     addEventListener(e, f) { (listeners[e] = listeners[e] || []).push(f) },
     getElementById: id => id == 'main' ? main : id == 'glgroot' ? glgroot : null,
     querySelector: s => s == '#gout' ? (main.innerHTML.includes('id="gout"') ? gout : null) : s == '#main' ? main : s == 'header h1 .brand' ? null : stub,
-    querySelectorAll: () => [],
+    querySelectorAll: sel => sel === '#gout .gxr' && ctxRef.rows ? ctxRef.rows : [],
     createElement: () => stub,
     createTextNode: () => stub,
     createTreeWalker: () => ({ nextNode: () => null }),
@@ -61,7 +61,7 @@ function boot(state, lang) {
     scrollTo: (x, y) => { if (ctxRef.c) ctxRef.c.scrollY = y }, matchMedia: () => ({ matches: false, addEventListener() {}, addListener() {} }),
     history: null, location: { reload() {}, search: '', hash: '', href: '' }, navigator: { language: lang || 'en', serviceWorker: undefined },
     localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; nsave++ }, removeItem: k => { delete store[k] } },
-    scrollY: 0, innerWidth: 400, innerHeight: 800, setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {}, requestAnimationFrame: () => 0,
+    scrollY: 0, scrollBy() {}, innerWidth: 400, innerHeight: 800, setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {}, requestAnimationFrame: () => 0,
   };
   win.history = {
     get state() { return hist[hi].state },
@@ -73,7 +73,7 @@ function boot(state, lang) {
   const ctx = vm.createContext(Object.assign({ document: doc, window: win, console, Date, Math, JSON, Intl, Promise, URL, Blob: function () {}, MutationObserver: function () { this.observe = () => {} }, IntersectionObserver: function () { this.observe = () => {} }, Notification: undefined, fetch: () => Promise.resolve({}), alert() {}, confirm: () => true, prompt: () => '', screen: {}, getComputedStyle: () => ({ getPropertyValue: () => '' }), CSS: { supports: () => false }, performance: { now: () => 0 }, structuredClone }, win));
   ctx.self = ctx;
   ctxRef.c = ctx;
-  const probe = '\n;globalThis.__t={gPlan,gSnapDay,gday,save,gdl,galert,gLogRir,S:()=>S,goSection,go,render,navCur,get gSub(){return gSub},get glg(){return glg},get hd(){return hd},setLang:l=>{LANG=l;applyLang()},get LANG(){return LANG},ts,D,DK,R,gMuscleCard,gMuscleWeek,gview,gHomeToday,gHomeHtml,gsetup,gequipCard,gwcal,gprCard,grecCard,gcharts,galhtml,glgHtmlGet:()=>glgHtml,get glgX(){return glgX},get gdr(){return gdr},gDraftGet,get glgKey(){return glgKey},get main(){return document.getElementById("main").innerHTML},get gout(){return document.querySelector("#gout").innerHTML},hist:()=>history,get gDay(){return gDay},get gEx(){return gEx},get gOrd(){return gOrd},get gAnn(){return gAnn},get gaddOpen(){return gaddOpen},gRtL1,gRtL2,isProg,gRestSec,gnm,gMethod,gEquip,gsets,repWin,get gopen(){return gopen}};';
+  const probe = '\n;globalThis.__t={gPlan,gSnapDay,gday,save,gdl,galert,gLogRir,S:()=>S,goSection,go,render,navCur,get gSub(){return gSub},get glg(){return glg},get hd(){return hd},setLang:l=>{LANG=l;applyLang()},get LANG(){return LANG},ts,D,DK,R,gMuscleCard,gMuscleWeek,gview,gHomeToday,gHomeHtml,gsetup,gequipCard,gwcal,gprCard,grecCard,gcharts,galhtml,glgHtmlGet:()=>glgHtml,get glgX(){return glgX},get gdr(){return gdr},gDraftGet,get glgKey(){return glgKey},get main(){return document.getElementById("main").innerHTML},get gout(){return document.querySelector("#gout").innerHTML},hist:()=>history,get gDay(){return gDay},get gEx(){return gEx},get gOrd(){return gOrd},get gAnn(){return gAnn},get gaddOpen(){return gaddOpen},gRtL1,gRtL2,isProg,gRestSec,gnm,gMethod,gEquip,gsets,repWin,get gopen(){return gopen},setGopen:v=>{gopen=v},getGopen:()=>gopen,gMoveTo,gdn};';
   try { vm.runInContext(js + probe, ctx, { filename: 'index.html' }) } catch (e) { errs.push(e) }
   try { ctx.__t.go('gym') } catch (e) { errs.push(e) }
   const click = (a, o = {}) => {
@@ -83,8 +83,8 @@ function boot(state, lang) {
     const ev = { target: { closest: s => (s == 'button' || s == '[data-a="' + a + '"]' ? b : null), classList: { contains: () => false } }, preventDefault() {}, composedPath: () => [] };
     for (const f of listeners.click || []) { try { f(ev) } catch (e) { errs.push(e) } }
   };
-  const fire = (type, target) => { const ev = { target, preventDefault() {} }; for (const f of listeners[type] || []) { try { f(ev) } catch (e) { errs.push(e) } } };
-  return { fire, saves: () => nsave, T: ctx.__t, errs, click, ctx, focused: () => focused, win, listeners, hist: () => ({ hi, len: hist.length, st: hist[hi].state }), back: () => win.history.back() };
+  const fire = (type, target, extra) => { const ev = Object.assign({ target, preventDefault() {} }, extra); for (const f of listeners[type] || []) { try { f(ev) } catch (e) { errs.push(e) } } };
+  return { rows: r => { ctxRef.rows = r }, fire, saves: () => nsave, T: ctx.__t, errs, click, ctx, focused: () => focused, win, listeners, hist: () => ({ hi, len: hist.length, st: hist[hi].state }), back: () => win.history.back() };
 }
 
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -98,7 +98,7 @@ const sess = (d, title, items, ex, extra) => ({ d, t: title, ex, sn: { t: title,
 const ROUTN = (days, o = {}) => Object.assign({ days, min: 65, set: 1, sched: { 3: ['Mon', 'Wed', 'Fri'], 4: ['Mon', 'Tue', 'Thu', 'Fri'], 5: ['Mon', 'Tue', 'Thu', 'Fri', 'Sat'] }[days] }, o);
 const texts = html => html.replace(/<details[\s\S]*?<\/details>/g, '').replace(/<[^>]+>/g, '\n').split('\n').map(x => x.trim()).filter(Boolean);
 const open1 = (state, lang) => { const b = boot(base(state), lang); if (lang) b.T.setLang(lang); b.click('ggo', { k: 'rout' }); return b };
-const rowsL2 = h => [...h.matchAll(/<div class="li gxr">[\s\S]*?<\/button><\/div>/g)].map(m => m[0]);
+const rowsL2 = h => [...h.matchAll(/<div class="li gxr[^"]*">[\s\S]*?<\/button><\/div>/g)].map(m => m[0]);
 
 for (const days of [3, 4, 5]) {
   t('(a) level 1 lists ' + days + ' days with name, exercise count and Change plan, no weekly sets, short text', () => {
@@ -426,6 +426,137 @@ t('(j) styles: 360 px safe, no new important, tokens only', () => {
   assert.ok(/\.gxb\{[^}]*flex-wrap:wrap/.test(css) && /\.gxo\{[^}]*min-height:48px/.test(css));
   for (const c of ['gdt', 'gxb', 'gxo', 'gxt', 'gxs', 'gxp', 'gxa', 'gxr']) assert.ok(!new RegExp('\\.' + c + '[^{]*\\{[^}]*(?:!important|#[0-9a-fA-F]{3,6}\\b)').test(css), c + ' has no important or hex');
   assert.ok(!/gmri/.test(css) && !/gmri/.test(js), 'dead .gmri gone');
+});
+
+const gnames = (b, i = 0) => Array.from(b.T.gPlan()[i][2], (e, j) => b.T.gnm(i, j, e));
+const fakeRows = n => Array.from({ length: n }, (_, x) => { const cl = new Set(); return { style: {}, classList: { add: c => cl.add(c), remove: (...cs) => cs.forEach(c => cl.delete(c)), toggle: (c, on) => on ? cl.add(c) : cl.delete(c), has: c => cl.has(c) }, getBoundingClientRect: () => ({ top: x * 60, height: 60 }) } });
+const drag = (b, n, j, ys, end = 'pointerup') => {
+  const rows = fakeRows(n); b.rows(rows);
+  const g = { dataset: { gk: '0:' + j }, closest: s => s == '.gxr' ? rows[j] : g, setPointerCapture() {} };
+  b.fire('pointerdown', null, { target: g, button: 0, pointerId: 7, clientY: ys[0] });
+  for (const y of ys.slice(1)) b.fire('pointermove', null, { pointerId: 7, clientY: y });
+  b.fire(end, null, { pointerId: 7, clientY: ys[ys.length - 1] });
+  return rows;
+};
+
+t('(c) gMoveTo(i,from,to) equals repeated gmv, including S.gym.ch and gopen', () => {
+  const mk = () => { const b = open1(ROUTN(4)); b.click('gdayo', { i: '0', row: 'd:0' }); const dn = b.T.gdn ? b.T.gdn() : null; return { b, dn } };
+  const N = mk().b.T.gPlan()[0][2].length;
+  for (const [from, to] of [[0, 3], [3, 0], [1, 2], [2, 1], [0, N - 1], [N - 1, 0], [2, 4]]) {
+    const A = mk().b, B = mk().b;
+    for (const X of [A, B]) { const dn = X.T.gdn(); const ch = {}; for (let p = 0; p < N; p++) ch[dn + ':0:' + p] = 'pick' + p; ch[dn + ':1:0'] = 'other'; X.T.S().gym.ch = ch; X.T.setGopen('0:' + from) }
+    A.T.gMoveTo(0, from, to);
+    const step = to > from ? 1 : -1;
+    for (let p = from; p != to; p += step) B.click('gmv', { k: '0:' + p, d: String(step) });
+    assert.deepEqual(gnames(A), gnames(B), 'order ' + from + '>' + to);
+    assert.deepEqual(Object.assign({}, A.T.S().gym.ch), Object.assign({}, B.T.S().gym.ch), 'ch ' + from + '>' + to);
+    assert.equal(A.T.getGopen(), B.T.getGopen(), 'gopen ' + from + '>' + to);
+    assert.equal(A.T.getGopen(), '0:' + to, 'swap panel follows the row');
+    const dn = A.T.gdn(); assert.equal(A.T.S().gym.ch[dn + ':0:' + to], 'pick' + from, 'pick travels with the row');
+    assert.equal(A.T.S().gym.ch[dn + ':1:0'], 'other', 'other days untouched');
+    assert.deepEqual(A.errs, []); assert.deepEqual(B.errs, []);
+  }
+  const A = mk().b;
+  assert.equal(A.T.gMoveTo(0, 2, 2), false); assert.equal(A.T.gMoveTo(0, -1, 1), false); assert.equal(A.T.gMoveTo(0, 0, 99), false);
+});
+
+t('(c) level 2: the grip is always there, with touch-action:none and a 44px handle; arrows only in Reorder', () => {
+  const b = open1(ROUTN(4)); b.click('gdayo', { i: '0', row: 'd:0' });
+  const n = b.T.gPlan()[0][2].length;
+  assert.equal((b.T.gout.match(/class="gmvg" data-gk="0:\d+"/g) || []).length, n, 'one grip per row outside Reorder');
+  assert.ok(!b.T.gout.includes('data-a="gmv"'));
+  assert.ok(/\.gmvg\{[^}]*touch-action:none/.test(css) && /\.gmvg\{[^}]*min-height:44px/.test(css) && /\.gmvb\{[^}]*min-height:44px/.test(css), 'handle css');
+  b.click('gord');
+  assert.ok(b.T.gout.includes('aria-label="Move up"') && b.T.gout.includes('aria-label="Move down"') && /class="li gxr gro"/.test(b.T.gout));
+  b.click('gord');
+  const es = open1(ROUTN(4), 'es'); es.click('gdayo', { i: '0', row: 'd:0' }); es.click('gord');
+  assert.ok(es.T.gout.includes('aria-label="Move up"') && es.T.ts('Move up') == 'Mover arriba' && es.T.ts('Move down') == 'Mover abajo', 'Spanish arrow labels');
+});
+
+t('(c) pointer drag on the grip reorders, autosaves, announces and keeps S.gym.ch', () => {
+  const b = open1(ROUTN(4)); b.click('gdayo', { i: '0', row: 'd:0' });
+  const n0 = gnames(b), N = n0.length, dn = b.T.gdn();
+  b.T.S().gym.ch = { [dn + ':0:0']: 'pickA' };
+  const s0 = b.saves();
+  const rows = drag(b, N, 0, [10, 100, 160]);
+  assert.deepEqual(b.errs, []);
+  assert.deepEqual(gnames(b).slice(0, 3), [n0[1], n0[2], 'pickA'], 'dragged down two places (the pick shows as the name)');
+  assert.equal(b.T.S().gym.ch[dn + ':0:2'], 'pickA', 'swap pick travelled');
+  assert.equal(b.T.S().gym.ch[dn + ':0:0'], undefined);
+  assert.ok(b.saves() > s0, 'autosaved at the end of the drag');
+  assert.equal(b.T.gAnn, 'pickA moved to position 3 of ' + N);
+  assert.ok(b.T.gout.includes('moved to position 3 of') && b.T.gout.includes('aria-live="polite"'));
+  assert.ok(rows.every(r => !r.classList.has('gdrg') && !r.classList.has('gov') && !r.style.transform), 'drag classes cleared');
+  drag(b, N, 2, [130, 40, 5]);
+  assert.deepEqual(gnames(b).slice(0, 3), ['pickA', n0[1], n0[2]], 'dragged back to the top restores the order');
+  assert.deepEqual(b.errs, []);
+});
+
+t('(c) during a drag the row follows the pointer and the target is outlined; reduced motion keeps the row still', () => {
+  const b = open1(ROUTN(4)); b.click('gdayo', { i: '0', row: 'd:0' });
+  const N = gnames(b).length, rows = fakeRows(N); b.rows(rows);
+  const g = { dataset: { gk: '0:1' }, closest: s => s == '.gxr' ? rows[1] : g, setPointerCapture() {} };
+  b.fire('pointerdown', null, { target: g, button: 0, pointerId: 3, clientY: 70 });
+  assert.ok(rows[1].classList.has('gdrg'));
+  b.fire('pointermove', null, { pointerId: 3, clientY: 160 });
+  assert.equal(rows[1].style.transform, 'translateY(90px)');
+  assert.ok(rows[2].classList.has('gov'), 'target outlined');
+  b.ctx.matchMedia = () => ({ matches: true, addEventListener() {} }); rows[1].style.transform = '';
+  b.fire('pointermove', null, { pointerId: 3, clientY: 170 });
+  assert.equal(rows[1].style.transform, '', 'reduced motion: no following');
+  assert.ok(rows[2].classList.has('gov'), 'reduced motion: target still outlined');
+  b.fire('pointercancel', null, { pointerId: 3, clientY: 170 });
+  assert.ok(rows.every(r => !r.classList.has('gdrg') && !r.classList.has('gov')));
+});
+
+t('(c) cancel (pointercancel, Escape) and a drop on the same place leave the order unchanged and do not save', () => {
+  const b = open1(ROUTN(4)); b.click('gdayo', { i: '0', row: 'd:0' });
+  const n0 = gnames(b), N = n0.length, s0 = b.saves();
+  drag(b, N, 0, [10, 130], 'pointercancel');
+  assert.deepEqual(gnames(b), n0, 'pointercancel');
+  const rows = fakeRows(N); b.rows(rows);
+  const g = { dataset: { gk: '0:0' }, closest: s => s == '.gxr' ? rows[0] : g, setPointerCapture() {} };
+  b.fire('pointerdown', null, { target: g, button: 0, pointerId: 9, clientY: 10 });
+  b.fire('pointermove', null, { pointerId: 9, clientY: 200 });
+  b.fire('keydown', {}, { key: 'Escape', preventDefault() {} });
+  b.fire('pointerup', null, { pointerId: 9, clientY: 200 });
+  assert.deepEqual(gnames(b), n0, 'Escape');
+  drag(b, N, 1, [70, 75, 80]);
+  assert.deepEqual(gnames(b), n0, 'same place');
+  assert.equal(b.saves(), s0, 'nothing saved');
+  assert.deepEqual(b.errs, []);
+});
+
+t('(c) the arrows still work after the drag and the old gmv step is built on gMoveTo', () => {
+  const b = open1(ROUTN(4)); b.click('gdayo', { i: '0', row: 'd:0' }); b.click('gord');
+  const n0 = gnames(b);
+  b.click('gmv', { k: '0:1', d: '-1' });
+  assert.deepEqual(gnames(b).slice(0, 2), [n0[1], n0[0]]);
+  assert.ok(b.T.gAnn.endsWith('moved to position 1 of ' + n0.length));
+  assert.ok(/else if\(a=='gmv'\)\{[^\n]*\n[^\n]*gMoveTo\(/.test(js), 'gmv calls gMoveTo');
+  assert.ok(/document\.addEventListener\('pointerdown',e=>\{const g=e\.target&&e\.target\.closest&&e\.target\.closest\('\.gmvg'\)/.test(js), 'drag listener present');
+});
+
+t('(i) 360 px: a level 2 row fits the card width and a long Spanish name takes at most 2 lines', () => {
+  // main padding 16 + card padding 16 + card border 1 at max-width:560px
+  assert.ok(/@media\(max-width:560px\)\{main\{padding:8px 16px/.test(css) && /@media\(max-width:560px\)\{[^\n]*\.card\{padding:16px/.test(css), 'mobile paddings');
+  const card = 360 - 2 * 16 - 2 * 16 - 2;
+  const grip = 32 + 2 * 4 + 2 * 1.5, gap = 8, right = 52;
+  assert.ok(/\.gmvg\{[^}]*min-width:32px/.test(css) && /\.gmvh\{[^}]*padding:2px 4px/.test(css) && /\.gxs\{[^}]*gap:8px/.test(css));
+  assert.ok(/@media\(max-width:420px\)\{\.gxs\{flex-direction:column/.test(css), 'right block stacks under 420px');
+  const name = card - grip - gap - gap - right;
+  assert.ok(name >= 170, 'name column ' + name + ' px');
+  const avg = 7.6, perLine = Math.floor(name / avg);
+  const lines = s => { let L = 1, cur = 0; for (const w of s.split(' ')) { const x = w.length + (cur ? 1 : 0); if (cur + x > perLine) { L++; cur = w.length } else cur += x } return L };
+  assert.ok(lines('Press de banca inclinado con mancuernas') <= 2, perLine + ' chars per line');
+  // Reorder: grip + 2 arrows, right block hidden
+  const gripO = 3 * 32 + 2 * 2 + 2 * 4 + 2 * 1.5, nameO = card - gripO - gap;
+  assert.ok(/\.gro \.gxs\{display:none/.test(css) && Math.floor(nameO / avg) >= 20 && lines('Press de banca inclinado con mancuernas') <= 2 || Math.floor(nameO / avg) >= 24, 'reorder row: ' + nameO + ' px');
+  for (const c of ['gxo', 'gxt']) assert.ok(new RegExp('\\.' + c + '\\{[^}]*min-width:0').test(css));
+  assert.ok(/\.gxt \.gnm\{[^}]*overflow-wrap:anywhere/.test(css) && /\.gdt\{[^}]*overflow-wrap:anywhere/.test(css));
+  assert.ok(/\.gxb\{[^}]*flex-wrap:wrap/.test(css) && /\.g3r\{[^}]*flex-wrap:wrap/.test(css) && /\.g3b\{[^}]*flex-wrap:wrap/.test(css) && /\.g3s\{[^}]*flex-wrap:wrap/.test(css), 'toolbars and level 3 controls wrap');
+  assert.ok(/\.g3 \.chips\{min-width:0\}/.test(css) && /\.g3f\{[^}]*max-width:100%/.test(css) && /\.g3 \.hlpr,\.g3 \.gnm,\.g3 \.cap\{min-width:0;overflow-wrap:anywhere\}/.test(css));
+  assert.ok(!/\.gxr[^{]*\{[^}]*!important/.test(css) && !/\.gmv[^{]*\{[^}]*!important/.test(css));
 });
 
 console.log('gym-routine ok (' + n + ' tests)');
