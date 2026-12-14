@@ -120,7 +120,7 @@ t('(e) action buttons are at least 44 x 44', () => {
   assert.ok(/width:44px/.test(rule('.tdq .tdm')), '.tdq .tdm minus is 44 wide (min-height comes from .tdq .btn)');
   assert.ok(/min-height:48px/.test(rule('.tdlog')) && /min-height:48px/.test(rule('.tdrow')) && /min-height:48px/.test(rule('.tdfin summary')), 'log button and both rows');
   const gx = rule('.tdsh .gx'); assert.ok(/min-width:44px/.test(gx) && /min-height:44px/.test(gx) && /width:44px/.test(gx) && /height:44px/.test(gx), 'sheet X');
-  assert.ok(/min-height:44px/.test(rule('.tdsh h3')), 'sheet title row');
+  assert.ok(/min-height:(calc\()?44px/.test(rule('.tdsh h3')), 'sheet title row (44px plus the notch inset since v164)');
   /* no clipping at 360 px: long words wrap */
   assert.ok(/overflow-wrap:anywhere/.test(rule('.tdq .btn')) && /min-width:0/.test(rule('.tdh')) && /minmax\(0,1fr\)/.test(rule('.tdg')), 'wrap, not cut');
   assert.ok(!/text-overflow:ellipsis/.test(css.slice(css.indexOf('/* ===== v151'))), 'no ellipsis in the compact Today CSS');
@@ -164,22 +164,23 @@ t('(i) the v151 CSS uses variables only (no raw colour), so light and dark follo
   assert.ok(v.length > 500, 'v151 block present');
   assert.equal(v.match(/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(|oklch\(/g), null, 'raw colours in the v151 block');
   assert.ok(!/transition:\s*all/.test(v) && !/!important/.test(v), 'no transition:all, no !important');
-  assert.ok(/\.tdsh\.tdin \.glgc\{animation:tdup var\(--d3\) var\(--ease\) backwards\}/.test(v) && /\.tdsh \.glgc\{[^}]*animation:none/.test(v), 'entry animation only on first open');
-  assert.ok(/\.tdsh \.glgc\{[^}]*env\(safe-area-inset-bottom/.test(v) && /border-radius:16px 16px 0 0/.test(v) && /max-height:90vh/.test(v) && /overflow-y:auto/.test(v), 'bottom sheet geometry');
-  assert.ok(/\.glgm\.tdsh\{align-items:flex-end/.test(v), 'anchored to the bottom');
+  assert.ok(/\.tdsh\.tdin \.glgc\{animation:tdfade var\(--d3\) var\(--ease\) backwards\}/.test(v) && /\.tdsh \.glgc\{[^}]*animation:none/.test(v), 'entry animation only on first open');
+  /* forma-v164: the sheet is now a full-screen panel (see tools/log-fullscreen.test.mjs); the safe-area and inner scroll are kept */
+  assert.ok(/\.tdsh \.glgc\{[^}]*env\(safe-area-inset-bottom/.test(v) && /overflow-y:auto/.test(v) && /height:100%/.test(v), 'full-screen panel geometry');
+  assert.ok(/\.glgm\.tdsh\{[^}]*height:var\(--vvh,100dvh\)/.test(v), 'fills the visible viewport');
   assert.ok(/html\.glgo #mpp\{z-index:210\}/.test(css), 'Meal plan popup stays above the sheet');
   const dead = ['bento', 'bt-log', 'bt-L', 'bt-R', 'bt-pair', 'tile2', 'hmac', 'wrow'];
   for (const c of dead) assert.ok(!new RegExp('\\.' + c + '(?![\\w-])').test(css), 'dead selector .' + c + ' left in the CSS');
 });
 
-t('(j) the sheet closes with the X, Back and a tap outside', () => {
+t('(j) the panel closes with the X and Back (full screen: no outside to tap, the scrim handler stays harmless)', () => {
   const scrim = line(/document\.addEventListener\('click',e=>\{if\(e\.target\.classList&&e\.target\.classList\.contains\('glgm'\)\).*/);
   assert.ok(scrim.includes('[data-a=logx]'), 'scrim tap clicks the X');
   assert.ok(/data-a="logx"/.test(logHtmlSrc), 'X exists');
   assert.ok(/logMount\(on\)|function logMount\(on\)/.test(src) && logMountSrc.includes('if(!on)logo=false'), 'leaving Today closes it');
   const pop = src.slice(src.indexOf("window.addEventListener('popstate'"), src.indexOf("new MutationObserver(function(){if(hd>0)histSync()"));
   assert.ok(pop.includes("glgm.closest('#logroot')&&document.querySelector('#mpp:not([hidden])')"), 'Back closes the Meal plan popup before the sheet');
-  assert.ok(/\.glgm\.tdsh\{[^}]*padding:0/.test(css), 'scrim fills the screen so an outside tap hits .glgm');
+  assert.ok(/\.glgm\.tdsh\{[^}]*padding:0/.test(css), 'no padding: the panel reaches the screen edges');
 });
 
 console.log('PASS: ' + n + ' compact Today checks.');
