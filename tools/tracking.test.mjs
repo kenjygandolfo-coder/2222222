@@ -1,4 +1,4 @@
-/* Dev-only test for Health > Tracking validation (forma-v157): weight 30-300 kg (66.1-661.4 lb) at every entry point,
+/* Dev-only test for Health > Tracking validation (forma-v157): weight 30-300 kg (66.14-661.38 lb) at every entry point,
    confirmation of jumps over 5 kg, tape measures per zone, backup import. Pure functions are extracted from index.html and
    the real page script is booted in a vm with a small fake DOM (no browser needed). Run: node tools/tracking.test.mjs */
 import assert from 'node:assert/strict';
@@ -86,24 +86,24 @@ await t('(a) wValid kg limits 29.9 / 30 / 300 / 300.1', () => {
   assert.equal(wValid('85.5', 'kg').kg, 85.5); assert.equal(wValid('85,5', 'kg').kg, 85.5);
   assert.equal(wValid(7, 'kg').ok, false); assert.equal(wValid(700, 'kg').ok, false);
 });
-await t('(a) wValid lb limits are the 30 and 300 kg equivalents (66.1 / 661.4) and kg is converted', () => {
-  assert.equal(wValid(66, 'lb').ok, false); assert.equal(wValid(66.1, 'lb').ok, true);
-  assert.equal(wValid(661.4, 'lb').ok, true); assert.equal(wValid(661.5, 'lb').ok, false);
+await t('(a) wValid lb limits are the 30 and 300 kg equivalents (66.14 / 661.38) and kg is converted', () => {
+  assert.equal(wValid(66, 'lb').ok, false); assert.equal(wValid(66.14, 'lb').ok, true);
+  assert.equal(wValid(661.38, 'lb').ok, true); assert.equal(wValid(661.5, 'lb').ok, false);
   assert.ok(Math.abs(wValid(176.4, 'lb').kg - 80.0) < 0.05);
-  assert.ok(Math.abs(30 * 2.20462 - 66.1) < 0.05 && Math.abs(300 * 2.20462 - 661.4) < 0.05);
+  assert.ok(Math.abs(30 * 2.20462 - 66.14) < 0.05 && Math.abs(300 * 2.20462 - 661.38) < 0.05);
   assert.equal(wValid(80, 'lb').ok, true);
 });
 await t('(a) wValid rejects empty, text, NaN, negatives, zero, Infinity and objects, with the range message', () => {
   for (const v of ['', '   ', 'abc', NaN, -80, '-80', 0, '0', Infinity, null, undefined, {}, [], true]) { const r = wValid(v, 'kg'); assert.equal(r.ok, false, String(v)); assert.equal(r.err, 'Between 30 and 300 kg'); assert.ok(Number.isNaN(r.kg)) }
-  assert.equal(wValid('', 'lb').err, 'Between 66.1 and 661.4 lb');
+  assert.equal(wValid('', 'lb').err, 'Between 66.14 and 661.38 lb');
   assert.equal(wValid('x', undefined).err, 'Between 30 and 300 kg', 'unknown unit falls back to kg');
 });
 await t('(a) hValid 100-250 cm and 39.4-98.4 in; body fat 3-60; same range object as onboarding', () => {
   assert.equal(hValid(99.9, 'cm').ok, false); assert.equal(hValid(100, 'cm').ok, true); assert.equal(hValid(250, 'cm').ok, true); assert.equal(hValid(250.1, 'cm').ok, false);
   assert.equal(hValid(39.3, 'in').ok, false); assert.equal(hValid(39.4, 'in').ok, true); assert.equal(hValid(98.4, 'in').ok, true); assert.equal(hValid(98.5, 'in').ok, false);
   assert.equal(bfValid(2.9).ok, false); assert.equal(bfValid(3).ok, true); assert.equal(bfValid(60).ok, true); assert.equal(bfValid(60.1).ok, false); assert.equal(bfValid('').ok, false);
-  assert.equal(B.T.bodyMsg('w', 'lb'), 'Between 66.1 and 661.4 lb');
-  assert.ok(js.includes('w:{kg:[30,300],lb:[66.1,661.4]}'));
+  assert.equal(B.T.bodyMsg('w', 'lb'), 'Between 66.14 and 661.38 lb');
+  assert.ok(js.includes('w:{kg:[30,300],lb:[66.14,661.38]}'));
 });
 await t('(a) msValid per zone: edges pass, 0, negative, NaN and absurd values fail', () => {
   const R = { chest: [50, 200], ra: [15, 70], la: [15, 70], waist: [40, 200], hips: [50, 200], rt: [25, 110], lt: [25, 110], calf: [20, 70] };
@@ -224,13 +224,16 @@ await t('(c) system Back and Escape on the dialog act as Review and save nothing
 await t('(c) 5 kg or less, a first entry and a date with no earlier entry save without asking', () => {
   const b = mk({ wt: { [iso(10)]: 80 } });
   b.el('wv').value = '85'; b.el('wdt').value = today; b.click({ a: 'wt' }); assert.equal(b.el('wcf').hidden, true); assert.equal(b.S().wt[today], 85, 'exactly 5 kg is not a jump');
-  b.el('wv').value = '60'; b.el('wdt').value = iso(20); b.click({ a: 'wt' }); assert.equal(b.el('wcf').hidden, true); assert.equal(b.S().wt[iso(20)], 60, 'nothing before that date');
+  b.el('wv').value = '78'; b.el('wdt').value = iso(20); b.click({ a: 'wt' }); assert.equal(b.el('wcf').hidden, true); assert.equal(b.S().wt[iso(20)], 78, 'nothing before that date, within 5 kg of the next one');
   const c = mk({}); c.el('wv').value = '120'; c.el('wdt').value = today; c.click({ a: 'wt' }); assert.equal(c.el('wcf').hidden, true); assert.equal(c.S().wt[today], 120, 'first entry');
 });
 await t('(c) the comparison uses the entry before the new date, skips invalid ones and replaces a same-day entry silently', () => {
   const b = mk({ wt: { [iso(10)]: 80, [iso(6)]: 700, [iso(2)]: 90 } });
-  const j = b.T.wJump(iso(5), 83); assert.equal(j, null, 'only the 80 kg entry precedes it');
-  const k = b.T.wJump(iso(5), 86.5); assert.ok(k && k.d == iso(10) && Math.abs(k.df - 6.5) < 1e-9);
+  const j = b.T.wJump(iso(5), 83); assert.ok(j && j.d == iso(2), '83 is 7 kg from the following 90 kg entry');
+  assert.equal(b.T.wJump(iso(5), 85), null, '85 is within 5 kg of both neighbours (80 before, 90 after)');
+  const k = b.T.wJump(iso(5), 86.5); assert.ok(k && k.d == iso(10) && Math.abs(k.df - 6.5) < 1e-9, 'checked against the previous entry first');
+  const e = mk({ wt: { [iso(10)]: 80, [iso(5)]: 82, [iso(2)]: 84 } }); const n = e.T.wJump(iso(5), 90); assert.ok(n && n.d == iso(10), 'editing a past entry far from its neighbours is flagged');
+  const f = mk({ wt: { [iso(10)]: 80, [iso(2)]: 90 } }); const q = f.T.wJump(iso(10), 85); assert.equal(q, null, 'first entry: only the following one counts'); const r = f.T.wJump(iso(10), 84.8); assert.ok(r && r.d == iso(2), 'edit of the oldest entry is compared with the next one');
   const same = b.T.wJump(iso(2), 90.5); assert.ok(same && same.d == iso(10), 'the entry of the same day is not the reference: the one before it is');
   assert.ok(b.T.wJump(today, 80), '10 kg lower than the latest valid one (90)');
 });
@@ -241,8 +244,8 @@ await t('(c) pounds: the jump is measured in kg and shown in lb', () => {
   b.el('wv').value = '190'; b.click({ a: 'wt' }); assert.equal(b.el('wcf').hidden, false, 'the reference is the 170 lb entry of 4 days ago: 20 lb is 9.1 kg');
   assert.equal(b.el('wcft').textContent, 'Save 190 lb?'); assert.ok(b.el('wcfb').textContent.includes('20 lb more than your last entry (170 lb on'), b.el('wcfb').textContent);
   b.click({ a: 'wcfx' });
-  b.el('wv').value = '700'; b.click({ a: 'wt' }); assert.equal(b.el('wv-err').textContent, 'Between 66.1 and 661.4 lb');
-  b.el('wv').value = '66'; b.click({ a: 'wt' }); assert.equal(b.el('wv-err').textContent, 'Between 66.1 and 661.4 lb');
+  b.el('wv').value = '700'; b.click({ a: 'wt' }); assert.equal(b.el('wv-err').textContent, 'Between 66.14 and 661.38 lb');
+  b.el('wv').value = '66'; b.click({ a: 'wt' }); assert.equal(b.el('wv-err').textContent, 'Between 66.14 and 661.38 lb');
 });
 await t('(c) Perfil weight: valid change within 5 kg saves on typing; over 5 kg waits for change, then asks', () => {
   const b = mk({ wt: { [iso(2)]: 80 } }); b.S().p.w = 80;
@@ -293,7 +296,7 @@ await t('(d) + New measurements opens a dialog on the first of 8 areas with date
   assert.ok(m.includes('data-a="mtip" data-k="chest"') && m.includes('id="tip-chest" hidden') && m.includes('aria-label="How to measure Chest"'), 'where to measure stays');
   b.click({ a: 'mtip', k: 'chest' }); assert.equal(b.el('tip-chest').hidden, false, 'the tip toggles');
   const es = mk({}, 'es'); es.click({ a: 'trk', v: 'body' }); es.click({ a: 'mnew' }); assert.ok(es.T.main.includes('>1 de 8<') && es.T.bodyView().includes('Skip area'));
-  assert.equal(es.T.ts('Skip area'), 'Saltar zona'); assert.equal(es.T.ts('New measurements'), 'Nuevas medidas');
+  assert.equal(es.T.ts('Skip area'), 'Saltar'); assert.equal(es.T.ts('New measurements'), 'Nuevas medidas');
 });
 await t('(d) invalid values block the step with the zone range and keep the dialog on the same area', () => {
   for (const k of ZONES) for (const v of ['0', '-4', '5000', 'abc', '1e9']) {
@@ -326,15 +329,15 @@ await t('(d) Skip saves only the valued areas, Previous goes back keeping values
   const d = mk({}); mOpen(d, 'mnew'); for (let i = 0; i < 7; i++) mStep(d, 'mwn'); d.click({ a: 'mwn' }); assert.equal(JSON.stringify(d.S().ms), '{}', 'empty Next is the same as Skip');
   assert.equal(mk({}, 'es').T.ts('No measurements entered. Nothing was saved'), 'No se anot\u00f3 ninguna medida. No se guard\u00f3 nada');
 });
-await t('(d) date: a future date is refused, a past one is used, an existing date is prefilled and replaced; edit keeps ids and prefills; Skip clears an area', () => {
+await t('(d) date: a future date is refused, a past one is used, an existing date is prefilled and replaced; edit keeps ids and prefills; Skip keeps the stored value of an area when editing', () => {
   const b = mk({ ms: { [iso(3)]: { chest: 100, waist: 90 } } }); mOpen(b, 'mnew');
   b.el('mdt').value = '2999-01-01'; b.el('mv').value = '99'; b.click({ a: 'mwn' }); assert.equal(b.T.mw.i, 0); assert.equal(b.el('toast').textContent, 'Pick a date up to today');
   b.el('mdt').value = iso(3); mStep(b, 'mwn', '99'); assert.equal(b.T.mw.dt, iso(3)); assert.equal(b.T.mw.vals.chest, '99', 'typed value wins'); assert.equal(b.T.mw.vals.waist, '90', 'existing zones are merged');
   mOpen(b, 'med', iso(3)); assert.deepEqual(JSON.parse(JSON.stringify(b.T.mw)), { dt: iso(3), i: 0, vals: { chest: '100', waist: '90' } });
   assert.ok(b.T.main.includes('value="100"'), 'edit prefills the first area');
-  mStep(b, 'mws'); assert.equal(b.T.mw.vals.chest, '', 'Skip leaves the area empty');
+  mStep(b, 'mws'); assert.equal(b.T.mw.vals.chest, '100', 'Skip while editing keeps the stored value (no data loss)');
   for (let i = 1; i < 3; i++) mStep(b, 'mwn'); mStep(b, 'mwn', '88'); for (let i = 4; i < 7; i++) mStep(b, 'mwn'); mStep(b, 'mwn');
-  assert.equal(JSON.stringify(b.S().ms[iso(3)]), JSON.stringify({ waist: 88 })); assert.equal(Object.keys(b.S().ms).length, 1);
+  assert.equal(JSON.stringify(b.S().ms[iso(3)]), JSON.stringify({ chest: 100, waist: 88 })); assert.equal(Object.keys(b.S().ms).length, 1);
   const c = mk({ ms: { [iso(3)]: { chest: 3, waist: 90 } } }); mOpen(c, 'med', iso(3)); assert.deepEqual(JSON.parse(JSON.stringify(c.T.mw.vals)), { waist: '90' }, 'a legacy invalid value is not prefilled');
   assert.equal(c.S().ms[iso(3)].chest, 3, 'and is not deleted');
 });
@@ -412,7 +415,7 @@ await t('(i) new strings: no emoji, no em dash, no exclamation; dialog markup an
 });
 await t('(i) every new visible English string has its Spanish form or is built per language', () => {
   const es = mk({}, 'es');
-  assert.equal(es.T.wValid('x', 'lb').err, 'Between 66.1 and 661.4 lb'.replace('Between', 'Entre').replace(' and ', ' y '));
+  assert.equal(es.T.wValid('x', 'lb').err, 'Between 66.14 and 661.38 lb'.replace('Between', 'Entre').replace(' and ', ' y '));
   assert.equal(es.T.bfValid('').err, 'Entre 3 y 60 %'); assert.equal(es.T.msValid('chest', 0).err, 'Entre 50 y 200 cm');
   const nb = mk({ wt: { [iso(1)]: 700 } }, 'es').T.weightView();
   assert.ok(nb.includes('1 registro está fuera de 30 a 300 kg. Se conserva, pero no se usa en tu plan ni en la gráfica.'), 'notice in Spanish');
@@ -561,7 +564,7 @@ await t('(i) measures copy: no emoji, no em dash, no exclamation, short labels w
   for (const k of ['New measurements', 'No measurements yet', 'Measurement (cm)', 'Skip area', 'Previous', 'Next', 'Save', 'Cancel', 'Measurements', 'Entries', 'Progress']) assert.notEqual(es.T.ts(k), k, 'untranslated: ' + k);
   for (const k of ['New measurements', 'No measurements yet', 'Measurement (cm)', 'Skip area', 'Next', 'Save']) assert.ok(!/\.$/.test(k));
   assert.ok(/class="btn p" data-a="mwn"/.test(src) && /class="btn" style="flex:1" data-a="mws"/.test(src) && !/class="btn s[ "][^>]*data-a="mw[nspx]"/.test(src), 'dialog actions are full .btn (44px floor), not small');
-  assert.equal(es.T.ts('Skip area'), 'Saltar zona');
+  assert.equal(es.T.ts('Skip area'), 'Saltar');
 });
 
 /* ---------- real boot of several sessions ---------- */
@@ -581,5 +584,10 @@ await t('boot: sessions with no data, kg and lb histories, measures, in en and e
     assert.deepEqual(b.errs, [], 'measures flows ' + lang);
     b.T.goSection('profile'); b.T.render(); b.T.go('tracking'); b.win.history.back(); b.win.history.back();
   }
+});
+await t('(d) lb limits in kg stay inside 30-300 kg; date change on the first area merges, then the save keeps both sets (no deletion)', () => {
+  const b = mk({ ms: { [iso(3)]: { chest: 100, waist: 90 } } }); mOpen(b, 'mnew'); assert.ok(b.T.wValid(66.14, 'lb').kg >= 30 && b.T.wValid(661.38, 'lb').kg <= 300);
+  b.el('mdt').value = iso(3); mStep(b, 'mwn', '99'); for (let i = 1; i < 7; i++) mStep(b, 'mwn'); mStep(b, 'mwn');
+  assert.equal(JSON.stringify(b.S().ms[iso(3)]), JSON.stringify({ chest: 99, waist: 90 }), 'existing zones of the target date survive the replace');
 });
 console.log('PASS tracking (' + n + ' tests)');

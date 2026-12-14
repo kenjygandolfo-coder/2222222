@@ -35,9 +35,9 @@ const html = new Function('LANG', 'r1', 'WHL', w + ';return whl')('en', x => Mat
 assert.ok(!html.includes('class="on"') && !html.includes('aria-selected="true"') && html.includes('Confirm 170 cm'));
 assert.ok(new Function('LANG', 'r1', 'WHL', w + ';return whl')('en', x => x, { h: { cm: [120, 230, 1, 170] } })('h', 'cm', 175).includes('aria-selected="true"'));
 console.log('ok wheel');
-/* lb endpoints are the 30 and 300 kg equivalents (66.1 and 661.4), the same as wValid in the tracking views */
-assert.equal(run('en', 4, { wu: 'lb', w: 66.1 }), '');
-assert.equal(run('en', 4, { wu: 'lb', w: 661.4 }), '');
+/* lb endpoints are the 30 and 300 kg equivalents (66.14 and 661.38), the same as wValid in the tracking views */
+assert.equal(run('en', 4, { wu: 'lb', w: 66.14 }), '');
+assert.equal(run('en', 4, { wu: 'lb', w: 661.38 }), '');
 assert.equal(run('en', 4, { wu: 'lb', w: 66 }), 'Enter a realistic weight');
 assert.equal(run('en', 4, { wu: 'kg', w: 301 }), 'Enter a realistic weight');
 assert.equal(run('es', 3, { hu: 'in', h: 39.4, w: '' }), '');
@@ -53,7 +53,7 @@ assert.equal(m.bodyMsg('w', 'kg'), 'Between 30 and 300 kg');
 assert.equal(mk('es', {}).bodyMsg('h', 'cm'), 'Entre 100 y 250 cm');
 assert.equal(mk('es', {}).bodyMsg('w', 'kg'), 'Entre 30 y 300 kg');
 assert.equal(m.bodyMsg('h', 'in'), 'Between 39.4 and 98.4 in');
-assert.equal(m.bodyMsg('w', 'lb'), 'Between 66.1 and 661.4 lb');
+assert.equal(m.bodyMsg('w', 'lb'), 'Between 66.14 and 661.38 lb');
 assert.ok(m.bodyBad('h', 'cm', 99) && m.bodyBad('h', 'cm', 251) && !m.bodyBad('h', 'cm', 170) && !m.bodyBad('h', 'cm', ''));
 assert.ok(m.bodyBad('w', 'kg', 29) && !m.bodyBad('w', 'kg', 300) && m.bodyBad('w', 'lb', 66));
 const h = m.bodyStep('h');
