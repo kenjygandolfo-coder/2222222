@@ -42,11 +42,13 @@ const { fn, konst, block } = extractor(src);
 
 const FNS = ['muscleOf', 'gvCredit', 'gvAdd', 'gvLog', 'gvPlan', 'gvStatus', 'gvFlags', 'gvReady', 'gMuscleSets'];
 const CONSTS = ['r1', 'fmt', 'GV', 'MUSG', 'MUSL', 'GVUP', 'GVL', 'gvLbl', 'gvDay', 'gvMon', 'gvMus', 'gvSets', 'gvAgg', 'gvRatio', 'gvNorm'];
+/* index.html bands come from MBAND via gvBand; gymapp.html is the older copy with GV.band */
+const NEWC = ['MBIG', 'MBAND', 'gvBand'];
 const code = [
   "const H='H',I='I';let LANG='en';",
   src.match(/^const gwDone=.*$/m)[0],
   block('MMAP'), block('MRX'), block('MRX_ES'),
-  ...CONSTS.map(konst), ...FNS.map(fn),
+  ...CONSTS.map(konst), ...NEWC.map(konst), ...FNS.map(fn),
   'return{' + [...FNS, ...CONSTS.filter(c => c != 'GVUP'), 'GVUP', 'GVLO', 'MMAP', 'MRX', 'MRX_ES', 'setLang:v=>{LANG=v}', 'setPlan:(p,m)=>{PLAN=p;MX=m||{}}'].join(',') + '}',
 ].join('\n');
 /* gMuscleSets reads gPlan/gday/gnm/gMethod: stubbed over a swappable plan */
@@ -203,15 +205,19 @@ t('plan: planned weekly matches gMuscleSets conventions', () => {
 t('status: band, above, red, cover rule, none', () => {
   assert.equal(G.gvStatus('chest', 9.5, 9.5, 0).k, 'low');
   assert.equal(G.gvStatus('chest', 10, 10, 0).k, 'ok');
-  assert.equal(G.gvStatus('chest', 14, 14, 0).k, 'ok');
-  assert.equal(G.gvStatus('chest', 14.5, 14.5, 0).k, 'high');
-  assert.equal(G.gvStatus('chest', 18, 18, 0).k, 'high');
-  assert.equal(G.gvStatus('chest', 18.5, 18.5, 0).k, 'red');
+  assert.equal(G.gvStatus('chest', 18, 18, 0).k, 'ok');
+  assert.equal(G.gvStatus('chest', 18.5, 18.5, 0).k, 'high');
+  assert.equal(G.gvStatus('back', 9.5, 9.5, 0).k, 'low');
+  assert.equal(G.gvStatus('biceps', 7.5, 7.5, 0).k, 'low');
+  assert.equal(G.gvStatus('biceps', 8, 8, 0).k, 'ok');
+  assert.equal(G.gvStatus('biceps', 16, 16, 0).k, 'ok');
+  assert.equal(G.gvStatus('biceps', 16.5, 16.5, 0).k, 'high');
   assert.equal(G.gvStatus('chest', 0, 0, 0).k, 'none');
   assert.equal(G.gvStatus('rear delts', 6, 0, 6).k, 'cover');
   assert.equal(G.gvStatus('front delts', 8, 0, 8).k, 'cover');
   assert.equal(G.gvStatus('rear delts', 5.5, 0, 5.5).k, 'low');
-  assert.equal(G.gvStatus('rear delts', 8, 2, 6).k, 'low');
+  assert.equal(G.gvStatus('rear delts', 8, 2, 6).k, 'ok');
+  assert.equal(G.gvStatus('rear delts', 7, 2, 5).k, 'low');
   assert.equal(G.gvStatus('side delts', 6, 0, 6).k, 'low');
   assert.equal(G.gvStatus('rear delts', 0, 0, 0).k, 'none');
 });
@@ -336,8 +342,9 @@ t('gymapp: logged week uses the session snapshot and ISO Monday', () => {
   assert.equal(GA.gvLog(wl, '2026-11-09', GA.gvCtx()).sessions.length, 0);
 });
 t('gymapp: ported helpers are identical to index.html', () => {
-  for (const f of ['gvCredit', 'gvAdd', 'gvLog', 'gvPlan', 'gvStatus', 'gvFlags', 'gvReady', 'muscleOf']) assert.equal(X.fn(f), fn(f), f);
-  for (const c of ['GV', 'gvSets', 'gvMon', 'gvMus', 'gvAgg', 'gvRatio']) assert.equal(X.konst(c), konst(c), c);
+  /* gvStatus and GV.band/red are intentionally different now (index.html uses MBAND); the rest stay identical */
+  for (const f of ['gvCredit', 'gvAdd', 'gvLog', 'gvPlan', 'gvFlags', 'gvReady', 'muscleOf']) assert.equal(X.fn(f), fn(f), f);
+  for (const c of ['gvSets', 'gvMon', 'gvMus', 'gvAgg', 'gvRatio']) assert.equal(X.konst(c), konst(c), c);
   assert.equal(X.block('MMAP'), block('MMAP'));
 });
 

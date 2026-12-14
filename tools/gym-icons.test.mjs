@@ -23,7 +23,7 @@ function line(name) { /* one-line const arrow helpers */
 }
 const parts = {
   gsetup: fn('gsetup'), myoLogBox: fn('myoLogBox'), gprCard: fn('gprCard'), gchart1: fn('gchart1'), gcharts: fn('gcharts'),
-  gsvg: fn('gsvg'), galhtml: fn('galhtml'), gvolCard: fn('gvolCard'), grecCard: fn('grecCard'), gMuscleSummary: fn('gMuscleSummary'),
+  gsvg: fn('gsvg'), galhtml: fn('galhtml'), gMuscleCard: fn('gMuscleCard'), grecCard: fn('grecCard'),
   gequipCard: fn('gequipCard'), gaddSearch: fn('gaddSearch'), gcalcView: fn('gcalcView'), gcalView: fn('gcalView'), gwcal: fn('gwcal'),
   gviewImpl: fn('gviewImpl'), rtDraw: fn('rtDraw'),
   gpcBtn: line('gpcBtn'), gprBadge: line('gprBadge'), gPRTxt: line('gPRTxt'),
@@ -58,7 +58,7 @@ for (const [n, code] of Object.entries(parts)) {
   }
 }
 for (const k of ['dumbbell', 'trophy', 'battery', 'chart', 'copy', 'timer', 'grip', 'chevron-up']) assert.ok(have.has(k), 'missing icon ' + k);
-for (const [n, k] of [['gsetup', 'dumbbell'], ['gprCard', 'trophy'], ['gprBadge', 'trophy'], ['gcharts', 'trend'], ['gvolCard', 'trend'], ['grecCard', 'battery'], ['gMuscleSummary', 'chart'],
+for (const [n, k] of [['gsetup', 'dumbbell'], ['gprCard', 'trophy'], ['gprBadge', 'trophy'], ['gcharts', 'trend'], ['grecCard', 'battery'], ['gMuscleCard', 'chart'],
   ['gequipCard', 'list'], ['gequipCard', 'copy'], ['gequipCard', 'grip'], ['gequipCard', 'chevron-up'], ['gequipCard', 'chevron-down'], ['gviewImpl', 'timer'], ['gviewImpl', 'pencil'],
   ['gviewImpl', 'plan'], ['gviewImpl', 'calc'], ['gviewImpl', 'info'], ['gcalView', 'chevron-left'], ['gcalcView', 'chevron-left'], ['galhtml', 'battery'], ['galhtml', 'alert'], ['gpcBtn', 'calc'], ['myoLogBox', 'dumbbell']]) {
   const code = parts[n] == null ? '' : (parts[n].includes("ic('" + k + "'") ? parts[n] : '');
@@ -79,13 +79,13 @@ assert.ok(gchs && !/histPush|navPush|go\(/.test(gchs), 'gchs handler does not pu
 assert.ok(/let gstimOpen=false,gchSel=null;/.test(src), 'gchSel is view state');
 
 /* weekly volume bars are all one colour, the state lives in the pill */
-assert.ok(!parts.gvolCard.includes('${fc}') && parts.gvolCard.includes('<span class="hst ${idle?\'\':s.cls}">'), 'bars have no state class, the pill carries it');
+assert.ok(!parts.gMuscleCard.includes('${fc}') && parts.gMuscleCard.includes('<span class="hst ${cls}">'), 'bars have no state class, the pill carries it');
 assert.ok(!/\.gvr \.bar i\.[wr]\{/.test(src), 'no amber or red bar fills');
 const hstr = src.split('\n').find(l => l.startsWith('.hst.r{'));
 assert.ok(hstr && !hstr.includes('box-shadow'), '.hst.r uses a border instead of an inset shadow');
 
 /* the muscle summary heading is still found by gSummaryRefresh */
-assert.ok(/weekly sets per muscle/i.test(parts.gMuscleSummary.replace(/<[^>]+>|\$\{[^}]*\}/g, '')), 'summary heading text is intact');
+assert.ok(/weekly sets per muscle/i.test(parts.gMuscleCard.replace(/<[^>]+>|\$\{[^}]*\}/g, '')), 'summary heading text is intact');
 
 /* dictionary: emoji keys of the strings this block touched are gone */
 const D0 = src.indexOf('const D={');
@@ -132,7 +132,7 @@ assert.ok(/\.dpw\{font:500 11px/.test(src), '.dpw weight 500');
 assert.ok(/\.gvx\{[^}]*border-top:1px solid/.test(src) && !/\.gvx\{[^}]*dashed/.test(src), '.gvx solid hairline');
 assert.ok(!/\.gtag\.p/.test(src), 'dead .gtag.p rules are gone');
 assert.ok(/\.gprb\{[^}]*padding:8px 12px/.test(src) && /\.gvp\{[^}]*padding:4px 8px/.test(src), 'off-scale paddings moved to the 4/8/12/16 scale');
-assert.ok(!/padding:10px/.test(parts.gMuscleSummary + parts.gvolCard), 'no 10px paddings in the volume and muscle cards');
+assert.ok(!/padding:10px/.test(parts.gMuscleCard), 'no 10px paddings in the volume and muscle cards');
 assert.ok((parts.gequipCard.match(/style="/g) || []).length <= 12, 'gequipCard inline styles reduced (was ~40)');
 /* Gym CSS rules carry no 700 weights */
 for (const m of src.matchAll(/(\.(?:gst|gset|gin|gsl|gcd|gvx|gprb|gvp|glx|skpill|gcm|gvw|gvr)\b[^{]*)\{([^}]*)\}/g)) assert.ok(!/font(?:-weight)?:[^;]*\b700\b/.test(m[2]), 'gym rule with 700: ' + m[1]);

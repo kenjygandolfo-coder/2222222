@@ -69,7 +69,7 @@ function boot(state, lang) {
   };
   const ctx = vm.createContext(Object.assign({ document: doc, window: win, console, Date, Math, JSON, Intl, Promise, URL, Blob: function () {}, MutationObserver: function () { this.observe = () => {} }, IntersectionObserver: function () { this.observe = () => {} }, Notification: undefined, fetch: () => Promise.resolve({}), alert() {}, confirm: () => true, prompt: () => '', screen: {}, getComputedStyle: () => ({ getPropertyValue: () => '' }), CSS: { supports: () => false }, performance: { now: () => 0 }, structuredClone }, win));
   ctx.self = ctx;
-  const probe = '\n;globalThis.__t={gPlan,gSnapDay,gday,save,gdl,galert,gLogRir,S:()=>S,goSection,go,render,navCur,get gSub(){return gSub},get glg(){return glg},get hd(){return hd},setLang:l=>{LANG=l;applyLang()},get LANG(){return LANG},ts,D,DK,R,gvolCard,gMuscleSummary,gview,gHomeToday,gHomeHtml,gsetup,gequipCard,gwcal,gprCard,grecCard,gcharts,galhtml,glgHtmlGet:()=>glgHtml,get glgX(){return glgX},get gdr(){return gdr},gDraftGet,get glgKey(){return glgKey},get main(){return document.getElementById("main").innerHTML},get gout(){return document.querySelector("#gout").innerHTML},hist:()=>history};';
+  const probe = '\n;globalThis.__t={gPlan,gSnapDay,gday,save,gdl,galert,gLogRir,S:()=>S,goSection,go,render,navCur,get gSub(){return gSub},get glg(){return glg},get hd(){return hd},setLang:l=>{LANG=l;applyLang()},get LANG(){return LANG},ts,D,DK,R,gMuscleCard,gMuscleWeek,gview,gHomeToday,gHomeHtml,gsetup,gequipCard,gwcal,gprCard,grecCard,gcharts,galhtml,glgHtmlGet:()=>glgHtml,get glgX(){return glgX},get gdr(){return gdr},gDraftGet,get glgKey(){return glgKey},get main(){return document.getElementById("main").innerHTML},get gout(){return document.querySelector("#gout").innerHTML},hist:()=>history};';
   try { vm.runInContext(js + probe, ctx, { filename: 'index.html' }) } catch (e) { errs.push(e) }
   try { ctx.__t.go('gym') } catch (e) { errs.push(e) }
   const click = (a, o = {}) => {
@@ -101,7 +101,7 @@ t('state is declared before `let S=` and joins navCur and popstate', () => {
 t('every moved handler and id is still rendered somewhere in the Gym views', () => {
   const view = js.slice(js.indexOf('function gviewImpl('), js.indexOf('function gres('));
   const all = view + js.slice(js.indexOf('function gHomeHtml('), js.indexOf('function gview('));
-  for (const k of ['gwcal()', 'gcharts()', 'gprCard()', 'gvolCard()', 'grecCard()', 'gMuscleSummary()', 'gequipCard()', 'galhtml(', 'data-a="gcalc"', 'data-a="gcal"', 'data-a="greconf"', 'data-a="gdel"', 'id="gch"', 'Method guide', 'Recent workouts', 'Gym stats', 'class="gst"'])
+  for (const k of ['gwcal()', 'gcharts()', 'gprCard()', 'gMuscleCard()', 'grecCard()', 'gequipCard()', 'galhtml(', 'data-a="gcalc"', 'data-a="gcal"', 'data-a="greconf"', 'data-a="gdel"', 'id="gch"', 'Method guide', 'Recent workouts', 'Gym stats', 'class="gst"'])
     assert.ok(all.includes(k), k);
   assert.ok(js.includes('data-a="gcpy"') && js.includes('data-restk=') && js.includes('data-a="gdlon"') && js.includes('data-a="gdloff"') && js.includes('data-a="gadis"'));
 });
@@ -181,7 +181,7 @@ t('weekly strip: seven days with trained check, planned dot, rest dimmed and tod
   assert.ok(/class="gwd pl[^"]*"[^>]*data-i="\d"/.test(st) || /class="gwd rs[^"]*"[^>]*data-d/.test(st));
 });
 
-const rowsOf = k => ({ cal: ['Calendar', ['id="gst"', 'Workout calendar', 'data-a="gwcp"', 'Recent workouts', 'data-a="glog"']], prog: ['Progress and records', ['Gym stats', 'id="gch"', 'Weekly volume', 'Recovery', 'Weekly sets per muscle', 'data-a="gcalc"', 'data-a="gcal"']], rout: ['My routine', ['Your week', 'Reconfigure', 'data-a="greconf"', 'Your sessions', 'data-a="gcpy"', 'data-restk=', 'Method guide']] }[k]);
+const rowsOf = k => ({ cal: ['Calendar', ['id="gst"', 'Workout calendar', 'data-a="gwcp"', 'Recent workouts', 'data-a="glog"']], prog: ['Progress and records', ['Gym stats', 'id="gch"', 'Recovery', 'Weekly sets per muscle', 'data-a="gcalc"', 'data-a="gcal"']], rout: ['My routine', ['Your week', 'Reconfigure', 'data-a="greconf"', 'Your sessions', 'data-a="gcpy"', 'data-restk=', 'Method guide']] }[k]);
 const wlSet = () => { const g = ROUT(true); g.wl = { [TD + '#1']: sess(TD, 'Upper A', items, { Bench: [[60, 8, 2]], Row: [[50, 8, 2]], Squat: [[80, 8, 2]], Curl: [[20, 10, 1]] }) }; return g };
 for (const k of ['cal', 'prog', 'rout']) {
   t('row ' + k + ' opens a sub-screen with title and Back, Back button and system Back return to the home', () => {
@@ -246,21 +246,21 @@ t('real boot: every state in English and Spanish opens home, each row, the log a
 });
 
 /* ---------- planned volume ---------- */
-t('weekly volume: nothing logged shows Planned: N, never On target; logged sets show the real state', () => {
+t('weekly volume: nothing logged shows Planned: N, never In range; logged sets show the real state', () => {
   const b = boot(base(ROUT(true)));
-  const v = b.T.gvolCard();
+  const v = b.T.gMuscleCard();
   assert.ok(/Planned: \d/.test(v), v.slice(0, 300));
-  assert.ok(!v.includes('On target') && !v.includes('Below target') && !/hst (ok|w|r)">/.test(v), 'no state pill without sets');
+  assert.ok(!v.includes('In range') && !v.includes('Below range') && !/hst (ok|w|r)">/.test(v), 'no state pill without sets');
   assert.ok(/<span class="hst ">Planned: [\d.]+<\/span>/.test(v), 'neutral pill');
   const g = ROUT(true), P = null;
   const done = {}; // log every planned lift of every session four sets, in this ISO week
   const ex = ['Barbell bench press', 'Incline dumbbell press', 'Lat pulldown'];
   g.wl = { [TD + '#1']: { d: TD, t: 'Upper A', ex: Object.fromEntries(ex.map(n => [n, [[60, 8, 1], [60, 8, 1], [60, 8, 1], [60, 8, 1], [60, 8, 1], [60, 8, 1]]])), sn: { t: 'Upper A', items: [] } } };
-  const v2 = boot(base(g)).T.gvolCard();
-  assert.ok(/class="hst (ok|w|r)?"?>?(On target|Below target|Above target)/.test(v2) || /(On target|Below target|Above target)/.test(v2), 'a muscle with sets done has a real state');
-  const s = boot(base(ROUT(true))).T.gMuscleSummary();
-  assert.ok(s.includes('Weekly sets per muscle') && /sets\/week/.test(s));
-  assert.ok(js.includes("/weekly sets per muscle|series semanales por m/i"), 'gSummaryRefresh heading match kept');
+  const v2 = boot(base(g)).T.gMuscleCard();
+  assert.ok(/(In range|Below range|Above range)/.test(v2), 'a muscle with sets done has a real state');
+  const s = boot(base(ROUT(true))).T.gMuscleCard();
+  assert.ok(s.includes('Weekly sets per muscle') && s.includes('class="card gvc'));
+  assert.ok(/function gSummaryRefresh\(\)\{const c=\$\('#gout \.gvc'\)/.test(js) && js.includes('tmp.innerHTML=gMuscleCard()'), 'gSummaryRefresh re-renders the unified card');
 });
 
 /* ---------- Spanish ---------- */
