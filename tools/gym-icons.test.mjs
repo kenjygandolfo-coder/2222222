@@ -99,6 +99,7 @@ for (const k of ['Strength progress', 'Records', 'Weekly sets per muscle', 'Rece
   assert.ok(new RegExp('"' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"\\s*:\\s*"').test(dict), 'missing translation key ' + k);
 }
 for (const re of ['^🏆 New PR', '^📅 Workout calendar', '^🧮 Plate calculator', '^⏱ Rest', '^📝 Log workout']) assert.ok(!dict.includes(re), 'emoji regex left: ' + re);
+assert.ok(dict.includes('^([\\d.]+) to ([\\d.]+) kg$'), 'ES regex for the "A to B kg" range in galhtml');
 for (const re of ['^New PR: (.+)$', '^Workout calendar$', '^Plate calculator$', '^Log workout: (.+)$']) assert.ok(dict.includes(re), 'missing regex ' + re);
 /* pass 3-5: figures, data entry, calendar and lists */
 const css = rule => { const l = src.split('\n').find(x => x.includes(rule)); assert.ok(l, 'css rule not found: ' + rule); return l.slice(l.indexOf(rule)); };
