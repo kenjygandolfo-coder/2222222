@@ -24,20 +24,21 @@ function make(opts = {}) {
     activeElement: null, contains: () => false, listeners: {},
     addEventListener(e, f) { (this.listeners[e] = this.listeners[e] || []).push(f) },
     querySelector: sel => (sel.includes('glgn') || sel.includes('glgfin')) ? (nodes[sel] = nodes[sel] || { clicks: 0, click() { this.clicks++ }, focus() { calls.focus.push(sel) }, scrollIntoView() {} }) : null,
-    getElementById: id => (id.startsWith('lw') || id.startsWith('lr')) ? (inputs[id] !== undefined ? { value: String(inputs[id]), focus() { calls.focus.push(id) }, scrollIntoView() {} } : null) : (id == 'restroot' || id == 'rtct' ? el(id) : els[id] || ((id == 'rtt' || id == 'rtmr' || id == 'rtma' || id == 'rtmdt' || id == 'rtml' || id == 'rtms' || id == 'rtmu' || id == 'rtmgo' || id == 'rtlv') && els.restroot && els.restroot.innerHTML ? el(id) : null)),
+    getElementById: id => (id.startsWith('lw') || id.startsWith('lr')) ? (inputs[id] !== undefined ? { value: String(inputs[id]), focus() { calls.focus.push(id) }, scrollIntoView() {} } : null) : (id == 'restroot' || id == 'rtct' ? el(id) : els[id] || ((id == 'rtt' || id == 'rtmr' || id == 'rtma' || id == 'rtmdt' || id == 'rtml' || id == 'rtms' || id == 'rtmu' || id == 'rtmgo' || id == 'rtlv' || id == 'rtsn') && els.restroot && els.restroot.innerHTML ? el(id) : null)),
   };
-  const calls = { hist: 0, lock: 0, save: 0, beep: 0, vib: [], focus: [] };
-  const S = { gym: { unit: 'kg', wl: {}, rest: opts.rest } };
+  const calls = { hist: 0, lock: 0, save: 0, beep: 0, vib: [], focus: [], ac: { made: 0, resumed: 0, osc: 0 }, raf: 0 };
+  const AC = class { constructor() { calls.ac.made++; this.currentTime = 0; this.destination = {} } resume() { calls.ac.resumed++ } createOscillator() { calls.ac.osc++; return { frequency: {}, connect() {}, start() {}, stop() {} } } createGain() { return { gain: {}, connect() {} } } };
+  const S = { gym: { unit: 'kg', wl: {}, rest: opts.rest, rsnd: opts.snd ? 1 : undefined } };
   const Dt = class extends Date { static now() { return clock.now } };
   const ctx = vm.createContext({
-    Date: Dt, Math, JSON, Number, document: doc, window: { addEventListener() {} },
+    Date: Dt, Math, JSON, Number, document: doc, window: { addEventListener() {}, AudioContext: opts.audio === false ? undefined : AC },
     $: s => el(s.slice(1)), S, save: () => { calls.save++ }, esc: x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;'),
     ic: n => '<i>' + n + '</i>', GUNIT: () => 'kg', gPlan: () => [[0, 'Upper A']], gsets: e => e.s, gLogRir: e => [1, 1, 1, 0], gLastSets: () => opts.last === undefined ? [[40, 9], [40, 9], [40, 8], [40, 8]] : opts.last,
     gcur: () => [{ j: 0, n: 'Bench press', e: { s: 4 } }, { j: 1, n: 'Row', e: { s: 3 } }], glg: 0, glgD: '2026-12-18', today: () => '2026-12-18',
     histPush: () => { calls.hist++ }, lockSync: () => { calls.lock++ }, matchMedia: () => ({ matches: !!opts.reduce }),
-    setInterval: () => 1, clearInterval() {}, setTimeout: () => 1, requestAnimationFrame: () => 7, navigator: { vibrate: p => { calls.vib.push(p) } },
+    setInterval: () => 1, clearInterval() {}, setTimeout: () => 1, requestAnimationFrame: () => { calls.raf++; return 7 }, navigator: opts.novib ? {} : { vibrate: p => { calls.vib.push(p) } },
   });
-  vm.runInContext(fmtLine + '\n' + block + '\n;globalThis.__r={rtStart,rtAdj,rtSkip,rtStop,rtView,rtDraw,rtCtx,rtLeft,rtGo,ringDot,rtResume,get RT(){return RT},get open(){return rtOpen}}', ctx);
+  vm.runInContext(fmtLine + '\n' + block + '\n;globalThis.__r={rtStart,rtAdj,rtSkip,rtStop,rtView,rtDraw,rtCtx,rtLeft,rtGo,ringDot,rtResume,rtSnd,rtBeep,rtSndOn,rtHtml,get RT(){return RT},get open(){return rtOpen}}', ctx);
   return { r: ctx.__r, clock, els, el, doc, calls, S, ctx, nodes };
 }
 const it = { j: 0, n: 'Bench press', e: { s: 4 } };
@@ -110,7 +111,7 @@ t('(b) never negative, ends once with GO and Set N of M, +15 s starts a new rest
   assert.equal(m.el('rtt').textContent, 'GO'); assert.equal(m.el('rtml').textContent, '');
   assert.equal(m.el('rtms').textContent, 'Set 2 of 4'); assert.equal(m.el('rtmgo').textContent, 'Start set 2');
   assert.ok(m.el('rtmr').cls.has('done'));
-  assert.equal(m.calls.vib.length, 1, 'vibrates once'); m.r.rtDraw(); assert.equal(m.calls.vib.length, 1);
+  assert.equal(m.calls.vib.length, 1, 'vibrates once'); assert.equal(JSON.stringify(m.calls.vib[0]), '[200,100,200]'); m.r.rtDraw(); assert.equal(m.calls.vib.length, 1);
   m.r.rtAdj(15); assert.equal(m.r.rtLeft(), 15); assert.ok(!m.el('rtmr').cls.has('done'));
   assert.equal(m.el('rtt').textContent, '0:15');
 });
@@ -220,6 +221,136 @@ t('(h) en/es strings, no emojis, brand exceptions scoped', () => {
   assert.ok(sweep.includes("new Set(['.rtmk', '.rtml'])"), 'allowlist in the sweep');
   assert.ok(!/rtm[a-z]*[^{}]*\{[^}]*!important/.test(css), 'no !important');
   assert.ok(!/\.rtml\{[^}]*font-weight:(7|8|9)00/.test(css));
+});
+
+t('(f) sound is off by default: no AudioContext at rest start, no beep at 0, vibration still fires', () => {
+  const m = make();
+  m.r.rtStart('Bench press', 30, true, null, m.r.rtCtx(it));
+  assert.equal(m.calls.ac.made, 0, 'no context unless the user enabled sound');
+  m.clock.now += 31000; m.r.rtDraw();
+  assert.equal(m.calls.ac.osc, 0, 'silent'); assert.equal(JSON.stringify(m.calls.vib), '[[200,100,200]]');
+});
+
+t('(f) switch on: context created and resumed in the tap, three beeps at 0, persisted in S.gym.rsnd', () => {
+  const m = make();
+  m.r.rtStart('Bench press', 30, true, null, m.r.rtCtx(it));
+  m.r.rtSnd(); assert.equal(m.S.gym.rsnd, 1); assert.equal(m.calls.ac.made, 1); assert.ok(m.calls.ac.resumed >= 1);
+  m.clock.now += 31000; m.r.rtDraw(); assert.equal(m.calls.ac.osc, 3); m.r.rtDraw(); assert.equal(m.calls.ac.osc, 3, 'once per rest');
+  const m2 = make({ snd: true }); m2.r.rtStart('Bench press', 30, true, null, m2.r.rtCtx(it));
+  assert.equal(m2.calls.ac.made, 1, 'created in the start tap when enabled'); assert.ok(m2.calls.ac.resumed >= 1);
+  assert.ok(m2.el('restroot').innerHTML.includes('aria-checked="true"'), 'switch shows on');
+  m2.r.rtSnd(); assert.equal(m2.S.gym.rsnd, 0); assert.equal(m2.el('rtsn').attrs['aria-checked'], 'false');
+  const sk = make({ snd: true }); sk.r.rtStart('Bench press', 30, true, null, sk.r.rtCtx(it)); sk.r.rtSkip(); assert.equal(sk.calls.ac.osc, 0, 'skip is silent');
+});
+
+t('(f) unsupported browsers: no AudioContext and no navigator.vibrate raise nothing', () => {
+  const m = make({ audio: false, novib: true, snd: true });
+  m.r.rtStart('Bench press', 30, true, null, m.r.rtCtx(it)); m.r.rtSnd(); m.r.rtSnd();
+  m.clock.now += 31000; m.r.rtDraw(); assert.equal(m.r.RT.fin, 1); assert.equal(m.calls.vib.length, 0);
+  const m2 = make({ snd: true }); m2.ctx.window.AudioContext = function () { throw new Error('blocked') };
+  m2.r.rtStart('Bench press', 30, true, null, m2.r.rtCtx(it)); m2.clock.now += 31000; m2.r.rtDraw(); assert.equal(m2.r.RT.fin, 1);
+  const m3 = make(); m3.ctx.navigator.vibrate = () => { throw new Error('denied') };
+  m3.r.rtStart('Bench press', 30, true, null, m3.r.rtCtx(it)); m3.clock.now += 31000; m3.r.rtDraw(); assert.equal(m3.r.RT.fin, 1);
+});
+
+t('(f) source: the switch is wired, bell icon registered, es string present, not on by default', () => {
+  assert.ok(js.includes("if(a=='rtsn'){rtSnd();return}") && /bell:'<path/.test(js), 'handler and bell icon');
+  assert.ok(js.includes('"Sound when rest ends":"Sonido al terminar el descanso"'));
+  assert.ok(!/rsnd\s*[:=]\s*1/.test(js.replace(/S\.gym\.rsnd=rtSndOn\(\)\?0:1/, '')), 'default stays off');
+});
+
+t('(g) reduced motion: no animation frame loop, one repaint per second, static end state, no entry transition', () => {
+  const m = make({ reduce: true });
+  m.r.rtStart('Bench press', 30, true, null, m.r.rtCtx(it));
+  assert.equal(m.calls.raf, 0, 'no rAF arc'); m.clock.now += 1000; m.r.rtResume(); assert.equal(m.calls.raf, 0);
+  const d0 = m.el('rtma').attrs['stroke-dasharray']; m.clock.now += 200; m.r.rtDraw(); assert.equal(m.el('rtma').attrs['stroke-dasharray'], d0, 'same second, same arc');
+  m.clock.now += 40000; m.r.rtDraw(); assert.equal(m.el('rtt').textContent, 'GO'); assert.ok(m.el('rtmr').cls.has('done')); assert.equal(m.el('rtma').attrs['stroke-dasharray'].split(' ')[0], '0');
+  assert.equal(m.calls.raf, 0);
+  const n = make(); n.r.rtStart('Bench press', 30, true, null, n.r.rtCtx(it)); assert.equal(n.calls.raf, 1, 'motion allowed: smooth arc uses rAF');
+  assert.ok(/prefers-reduced-motion:reduce\)\{[^]*animation-duration:1ms!important[^]*transition-duration:1ms!important/.test(css), 'entry animation and transitions neutralised');
+});
+
+t('(e) Back (popstate) and X close the view without losing the log, draft or timer; the chip reopens', () => {
+  const m = make({ inputs: { lw0_0: 40, lr0_0: 8 } });
+  m.S.gym.draft = { i: 0, v: { a: 1 } }; m.S.gym.wl = { k: { d: '2026-12-18' } };
+  m.r.rtStart('Bench press', 90, true, null, m.r.rtCtx(it));
+  assert.ok(m.r.open);
+  m.r.rtView(false);
+  assert.ok(!m.r.open && m.r.RT, 'closed, still running'); assert.equal(JSON.stringify(m.S.gym.draft), '{"i":0,"v":{"a":1}}'); assert.ok(m.S.gym.wl.k, 'log kept');
+  assert.equal(m.el('rt').hidden, false, 'chip shown'); m.r.rtView(true); assert.ok(m.r.open, 'chip reopens');
+  assert.ok(js.includes("[data-a=\"rtc\"],[data-a=\"gcancel\"]") && js.includes("a=='rtc'"), 'Back clicks the X of #restroot first, before the log');
+  assert.ok(!/function rtView[^\n]*(delete S\.gym\.draft|glg=null)/.test(block), 'closing never touches the log');
+});
+
+/* Real boot: the whole script of index.html runs in a vm with a permissive fake DOM, a fake clock and click/popstate/visibilitychange events dispatched to the real listeners. */
+function boot(lang) {
+  const clock = { now: Date.UTC(2026, 11, 18, 10, 0, 0), perf: 1000 }, errs = [], vib = [], ac = { osc: 0 };
+  const els = {}, lsd = {};
+  const mk = id => {
+    const st = { id, hidden: false, dataset: {}, style: {}, attrs: {}, innerHTML: '', textContent: '', value: '', className: '', nodeType: 1, childNodes: [], parentNode: null, tagName: 'DIV',
+      classList: { add() {}, remove() {}, toggle() {}, contains: () => false }, setAttribute(k, v) { st.attrs[k] = v }, getAttribute: k => st.attrs[k] ?? null, hasAttribute: () => false, removeAttribute() {},
+      addEventListener() {}, removeEventListener() {}, appendChild: x => x, append() {}, remove() {}, focus() {}, blur() {}, click() {}, scrollIntoView() {}, closest: () => null, matches: () => false, contains: () => false,
+      querySelector: () => null, querySelectorAll: () => [], getBoundingClientRect: () => ({ top: 0, left: 0, width: 0, height: 0, bottom: 0, right: 0 }), insertAdjacentHTML() {}, cloneNode: () => mk('c'), getContext: () => null };
+    return st;
+  };
+  const getEl = id => els[id] || (els[id] = mk(id));
+  const listeners = {}, wl = {};
+  const on = (o, e, f) => { (o[e] = o[e] || []).push(f) };
+  let hist = 0;
+  const doc = { hidden: false, body: mk('body'), documentElement: mk('html'), head: mk('head'), activeElement: null, readyState: 'complete', cookie: '', title: '',
+    addEventListener: (e, f) => on(listeners, e, f), removeEventListener() {}, getElementById: getEl, createElement: t => mk(t), createElementNS: () => mk('ns'), createTextNode: () => mk('t'), contains: () => false, querySelectorAll: () => [],
+    querySelector(sel) {
+      if (sel.startsWith('#restroot .glgm') && els.restroot && els.restroot.innerHTML) return Object.assign(mk('glgm'), { closest: () => null, querySelector: () => Object.assign(mk('x'), { click: () => press('rtc') }) });
+      return sel.startsWith('#') && !/[ .\[:]/.test(sel) ? getEl(sel.slice(1)) : mk(sel);
+    } };
+  const sb = { document: doc, console, Intl, Math, JSON, Number, String, Array, Object, Promise, URL, Map, Set, Symbol, RegExp, Error, parseInt, parseFloat, isNaN, structuredClone, Blob: class {}, FileReader: class {}, Image: class {}, Notification: undefined,
+    Date: class extends Date { static now() { return clock.now } }, performance: { now: () => clock.perf },
+    setTimeout: () => 1, clearTimeout() {}, setInterval: () => 1, clearInterval() {}, requestAnimationFrame: () => 1, cancelAnimationFrame() {},
+    localStorage: { getItem: k => k in lsd ? lsd[k] : null, setItem: (k, v) => { lsd[k] = String(v) }, removeItem: k => { delete lsd[k] }, clear() {} },
+    matchMedia: () => ({ matches: false, addEventListener() {}, addListener() {} }), innerWidth: 390, innerHeight: 800, scrollTo() {}, getComputedStyle: () => ({ getPropertyValue: () => '' }),
+    history: { pushState() { hist++ }, replaceState() {}, back() {}, state: null, length: 1 }, location: { href: 'http://x/', hash: '', search: '', pathname: '/', origin: 'http://x', reload() {} },
+    fetch: () => Promise.reject(new Error('offline')), alert() {}, confirm: () => true, prompt: () => null, CSS: { supports: () => false },
+    IntersectionObserver: class { observe() {} }, ResizeObserver: class { observe() {} }, MutationObserver: class { observe() {} },
+    AudioContext: class { constructor() { this.currentTime = 0; this.destination = {} } resume() {} createOscillator() { ac.osc++; return { frequency: {}, connect() {}, start() {}, stop() {} } } createGain() { return { gain: {}, connect() {} } } },
+    navigator: { language: lang, languages: [lang], userAgent: 'node', vibrate: p => { vib.push(JSON.stringify(p)); return true } },
+    addEventListener: (e, f) => on(wl, e, f), removeEventListener() {} };
+  sb.window = sb; sb.self = sb; sb.globalThis = sb;
+  const cx = vm.createContext(sb), ev = c => vm.runInContext(c, cx);
+  try { vm.runInContext(js, cx, { filename: 'index.html.js' }) } catch (e) { errs.push('boot: ' + e.stack.split('\n').slice(0, 3).join(' | ')) }
+  const fire = (target, type, e) => { for (const f of (target[type] || [])) { try { f(e) } catch (x) { errs.push(type + ': ' + x.stack.split('\n').slice(0, 3).join(' | ')) } } };
+  const press = (a, d = {}) => { const b = Object.assign(mk('b'), { dataset: Object.assign({ a }, d) }); b.closest = s => (s.includes('data-a') || s == 'button') ? b : null; fire(listeners, 'click', { target: b, composedPath: () => [], preventDefault() {}, stopPropagation() {} }) };
+  const tick = ms => { clock.now += ms; clock.perf += ms; ev('rtDraw()') };
+  return { ev, press, tick, errs, vib, ac, clock, doc, listeners, wl, fire, els, get hist() { return hist } };
+}
+for (const lang of ['en', 'es']) t('(boot ' + lang + ') real index.html: open log, rest, hide/show, +15 s, skip, 0, last set, Back and X, no errors', () => {
+  const b = boot(lang);
+  assert.deepEqual(b.errs, [], 'boot clean');
+  b.ev("LANG='" + lang + "'; S.gym=S.gym||{}; S.gym.unit='kg'; glg=0; glgD=today();");
+  b.press('glog', { i: '0', d: b.ev('today()') });
+  assert.deepEqual(b.errs, []); assert.equal(b.ev('glg'), 0, 'log open');
+  const j = b.ev('gcur()[0].j'), total = b.ev('gsets(gcur()[0].e)');
+  b.press('rts', { j: String(j) });
+  assert.ok(b.ev('rtOpen') && b.ev('RT.ctx.set') === 1 && b.ev('RT.ctx.total') === total, 'rest open on set 1');
+  assert.ok(b.els.restroot.innerHTML.includes('rtsn'), 'sound switch rendered');
+  b.tick(10000); assert.equal(b.ev('rtLeft()') > 0, true);
+  b.doc.hidden = true; b.fire(b.listeners, 'visibilitychange', {}); b.clock.now += 20000; b.doc.hidden = false; b.fire(b.listeners, 'visibilitychange', {});
+  const left = b.ev('rtLeft()'); b.press('rta', { v: '15' }); assert.equal(Math.round(b.ev('rtLeft()') - left), 15);
+  b.press('rtsn'); assert.equal(b.ev('S.gym.rsnd'), 1);
+  b.press('rtk'); assert.equal(b.ev('rtLeft()'), 0); assert.equal(b.vib.length, 0, 'skip is silent'); assert.equal(b.ac.osc, 0);
+  assert.equal(b.els.rtt.textContent, 'GO'); assert.equal(b.els.rtms.textContent, 'Set 2 of ' + total);
+  if (lang == 'es') { const ts = x => b.ev('ts(' + JSON.stringify(x) + ')'); assert.equal(ts('GO'), '¡VAMOS!'); assert.equal(ts('Set 2 of ' + total), 'Serie 2 de ' + total); assert.equal(ts('Start set 2'), 'Empezar serie 2'); assert.equal(ts('Skip rest'), 'Saltar descanso'); assert.equal(ts('Sound when rest ends'), 'Sonido al terminar el descanso'); assert.equal(ts('until your next set'), 'para tu siguiente serie') }
+  b.press('rtgo'); assert.ok(!b.ev('RT'), 'timer ended by Start set'); assert.ok(!b.ev('rtOpen'));
+  /* second rest: reach 0 for real, with sound on and vibration, then Back */
+  b.press('rts', { j: String(j) }); assert.equal(b.ev('RT.ctx.set'), 2);
+  b.tick(5000); b.clock.now += b.ev('RT.tot') * 1000; b.tick(0);
+  assert.equal(b.vib.join(), '[200,100,200]', 'vibrated once at 0'); assert.equal(b.ac.osc, 3, 'sound on: three beeps');
+  b.tick(1000); assert.equal(b.vib.length, 1);
+  b.fire(b.wl, 'popstate', { state: { modal: 0 } }); assert.ok(!b.ev('rtOpen'), 'Back closed the timer view'); assert.ok(b.ev('RT'), 'rest kept'); assert.equal(b.ev('glg'), 0, 'log still open');
+  b.ev('rtView(true)'); assert.ok(b.ev('rtOpen')); b.press('rtc'); assert.ok(!b.ev('rtOpen')); assert.equal(b.ev('glg'), 0);
+  /* last set of the exercise: rest 3..total, Next exercise offered */
+  for (let k = 3; k <= total; k++) { b.ev('rtStop()'); b.press('rts', { j: String(j) }); b.press('rtk') }
+  assert.equal(b.ev('RT.ctx.set'), total); assert.ok(['Next exercise', 'Finish'].includes(b.els.rtmgo.textContent), b.els.rtmgo.textContent);
+  assert.deepEqual(b.errs, [], 'no errors during the flow');
 });
 
 console.log('PASS rest-timer (' + n + ' checks)');
