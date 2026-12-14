@@ -279,6 +279,30 @@ for (const sch of ['light', 'dark']) {
   baseRow(`ob opt.on border vs page bg (${sch})`,   o.pri, SURF[sch].bg, AA_NON);
   baseRow(`ob progress fill vs track (${sch})`,     o.olv, o.line, AA_NON);
 }
+// forma-v162 portion screen (.por paints on --bg, tokens only): big kcal number (ink) and labels (mut) >= 4.5, the ruler needle (olv-t), ticks (mut) and the bubble fill (--pri) >= 3,
+// macro and Today bars sit on --card with the track drawn as a 1px --line-ui outline: fills (data-1/2/3, warn-fg) and the outline >= 3 against --card, card text >= 4.5, the over-goal text on its warn tint >= 4.5.
+// The soft preview segment is data-1 at 50% over --card: decorative (the kcal text and the over-goal note carry the same information), floor 1.5 as for the done line.
+{
+  const PL = { light: { ink: '#2B2C1A', mut: MUT_LIGHT, olv: '#4B4D2C', lineUi: '#8F8567', pri: '#5C1A22', d1: '#5C1A22', d2: '#7A8FB5', d3: '#6F7340', warn: '#775828' },
+               dark:  { ink: '#D2CBBC', mut: '#B7A4A6', olv: '#A6A684', lineUi: '#91787B', pri: '#A8404F', d1: '#BF4A5B', d2: '#8F9BB5', d3: '#DCD5B8', warn: '#CBA362' } };
+  for (const sch of ['light', 'dark']) {
+    const o = PL[sch], bg = SURF[sch].bg, card = SURF[sch].card, warnTint = mixHex('#CBA363', card, 0.12);
+    baseRow(`portion kcal number ink on bg (${sch})`, o.ink, bg, AA_TEXT);
+    baseRow(`portion labels mut on bg (${sch})`, o.mut, bg, AA_TEXT);
+    baseRow(`portion needle olv-t on bg (${sch})`, o.olv, bg, AA_NON);
+    baseRow(`portion ticks mut on bg (${sch})`, o.mut, bg, AA_NON);
+    baseRow(`portion bubble fill pri on bg (${sch})`, o.pri, bg, AA_NON);
+    baseRow(`portion card ink on card (${sch})`, o.ink, card, AA_TEXT);
+    baseRow(`portion card mut on card (${sch})`, o.mut, card, AA_TEXT);
+    baseRow(`portion bar outline line-ui on card (${sch})`, o.lineUi, card, AA_NON);
+    baseRow(`portion protein bar data-1 on card (${sch})`, o.d1, card, AA_NON);
+    baseRow(`portion carbs bar data-2 on card (${sch})`, o.d2, card, AA_NON);
+    baseRow(`portion fat bar data-3 on card (${sch})`, o.d3, card, AA_NON);
+    baseRow(`portion over-goal bar warn-fg on card (${sch})`, o.warn, card, AA_NON);
+    baseRow(`portion over-goal text warn-fg on tint (${sch})`, o.warn, warnTint, AA_TEXT);
+    baseRow(`portion soft segment data-1 50% on card, decorative (${sch})`, mixHex(o.d1, card, 0.5), card, 1.5);
+  }
+}
 console.log('\nUnslop base pass: focus ring, muted text, olive hero, active subtab (WCAG 2.2)\n');
 console.table(baseRows);
 
