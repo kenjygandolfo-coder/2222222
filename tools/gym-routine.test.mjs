@@ -73,7 +73,7 @@ function boot(state, lang) {
   const ctx = vm.createContext(Object.assign({ document: doc, window: win, console, Date, Math, JSON, Intl, Promise, URL, Blob: function () {}, MutationObserver: function () { this.observe = () => {} }, IntersectionObserver: function () { this.observe = () => {} }, Notification: undefined, fetch: () => Promise.resolve({}), alert() {}, confirm: () => true, prompt: () => '', screen: {}, getComputedStyle: () => ({ getPropertyValue: () => '' }), CSS: { supports: () => false }, performance: { now: () => 0 }, structuredClone }, win));
   ctx.self = ctx;
   ctxRef.c = ctx;
-  const probe = '\n;globalThis.__t={gPlan,gSnapDay,gday,save,gdl,galert,gLogRir,S:()=>S,goSection,go,render,navCur,get gSub(){return gSub},get glg(){return glg},get hd(){return hd},setLang:l=>{LANG=l;applyLang()},get LANG(){return LANG},ts,D,DK,R,gMuscleCard,gMuscleWeek,gview,gHomeToday,gHomeHtml,gsetup,gequipCard,gwcal,gprCard,grecCard,gcharts,galhtml,glgHtmlGet:()=>glgHtml,get glgX(){return glgX},get gdr(){return gdr},gDraftGet,get glgKey(){return glgKey},get main(){return document.getElementById("main").innerHTML},get gout(){return document.querySelector("#gout").innerHTML},hist:()=>history,get gDay(){return gDay},get gEx(){return gEx},get gOrd(){return gOrd},get gAnn(){return gAnn},get gaddOpen(){return gaddOpen},gRtL1,gRtL2,isProg,gRestSec,gnm,gMethod,gEquip,gsets,repWin,get gopen(){return gopen},setGopen:v=>{gopen=v},getGopen:()=>gopen,gMoveTo,gdn};';
+  const probe = '\n;globalThis.__t={gPlan,gSnapDay,gday,save,gdl,galert,gLogRir,S:()=>S,goSection,go,render,navCur,get gSub(){return gSub},get glg(){return glg},get hd(){return hd},setLang:l=>{LANG=l;applyLang()},get LANG(){return LANG},ts,D,DK,R,gMuscleCard,gMuscleWeek,gview,gHomeToday,gHomeHtml,gsetup,gequipCard,gwcal,gprCard,grecCard,gcharts,galhtml,glgHtmlGet:()=>glgHtml,get glgX(){return glgX},get gdr(){return gdr},gDraftGet,get glgKey(){return glgKey},get main(){return document.getElementById("main").innerHTML},get gout(){return document.querySelector("#gout").innerHTML},hist:()=>history,get gDay(){return gDay},get gEx(){return gEx},get gOrd(){return gOrd},get gAnn(){return gAnn},get gaddOpen(){return gaddOpen},gRtL1,gRtL2,isProg,gRestSec,gnm,gMethod,gEquip,gsets,repWin,gGoal,gsug,gprefill,get gopen(){return gopen},setGopen:v=>{gopen=v},getGopen:()=>gopen,gMoveTo,gdn};';
   try { vm.runInContext(js + probe, ctx, { filename: 'index.html' }) } catch (e) { errs.push(e) }
   try { ctx.__t.go('gym') } catch (e) { errs.push(e) }
   const click = (a, o = {}) => {
@@ -307,7 +307,7 @@ t('(d) level 3: equipment, series, rep goal and rest on top, Advanced closed wit
   assert.ok(!/\bopen\b/.test(adv.attrs), 'closed by default');
   for (const x of ['data-a="sgprog"', 'data-a="sgmx"', 'data-rirk="1:0:0"', 'data-a="sgwarm"']) assert.ok(adv.body.includes(x) && !h.slice(0, adv.at).includes(x), x + ' lives inside Advanced only');
   const top = h.slice(0, adv.at);
-  for (const x of ['data-a="sgeq"', 'data-setk="1:0"', 'data-rmin', 'data-rmax', 'data-restk="1:0"']) assert.ok(top.includes(x), x + ' is above Advanced');
+  for (const x of ['data-a="sgeq"', 'data-setk="1:0"', 'data-goalk="1:0"', 'data-restk="1:0"']) assert.ok(top.includes(x), x + ' is above Advanced');
   const bot = h.slice(adv.end);
   assert.ok(bot.includes('data-a="grm"') && bot.includes('>Remove<') && !h.slice(0, adv.end).includes('data-a="grm"'), 'Remove at the bottom');
   assert.ok(!/data-a="(gsave|save)"|>Save</.test(h), 'no Save button');
@@ -384,25 +384,53 @@ t('(f) every change autosaves at once: equipment, series, reps, rest, progress, 
   assert.deepEqual(b.errs, []);
 });
 
-t('(f) rep goal: min and max validate 1-30 and min <= max, valid values save e.r in the same format', () => {
-  const b = open1(ROUTN(4)); l3(b, 1, 0);
-  const mk = (lo, hi) => { const er = { textContent: '' }, a = inp({ value: lo }), z = inp({ value: hi }), c = { dataset: { g3r: '1:0' }, querySelector: q => q == '[data-rmin]' ? a : q == '[data-rmax]' ? z : er }; return { a, z, er, tgt: inp({ closest: q => q == '[data-g3r]' ? c : null }) } };
-  let s = b.saves();
-  for (const [lo, hi] of [['10', '5'], ['0', '8'], ['5', '31'], ['', '8'], ['6', '']]) { const m = mk(lo, hi); b.fire('change', m.tgt); assert.ok(m.er.textContent.length > 10, lo + '-' + hi + ' shows an error'); assert.equal(b.saves(), s, lo + '-' + hi + ' does not save') }
-  const m = mk('8', '12'); b.fire('change', m.tgt);
-  assert.equal(m.er.textContent, ''); assert.ok(b.saves() > s, 'valid range saves');
+t('(f) rep goal: one number input saves e.goal only (clamped 1-30), never e.r, and keeps the progression window', () => {
+  const b = open1(ROUTN(4)); const h = l3(b, 1, 0);
+  assert.ok(!/data-rmin|data-rmax|data-g3r=/.test(h), 'no range inputs');
+  assert.ok(/data-goalk="1:0"/.test(h) && />Rep range</.test(h), 'goal input plus read-only range');
+  const e0 = b.T.gPlan()[1][2][0], r0 = e0.r, n = b.T.gnm(1, 0, e0), win0 = b.T.repWin(1, n, e0);
+  const s = b.saves();
+  b.fire('change', inp({ value: '12', dataset: { goalk: '1:0' } }));
+  assert.ok(b.saves() > s, 'saves at once');
   const e = b.T.gPlan()[1][2][0];
-  assert.equal(e.r, '8–12'); assert.equal(e.goal, 12);
-  assert.equal(b.T.repWin(1, b.T.gnm(1, 0, e), e), '8–12', 'the saved range drives the rep window');
+  assert.equal(e.goal, 12); assert.equal(e.r, r0, 'range untouched'); assert.ok(!('ur' in e), 'no ur flag');
+  assert.equal(b.T.repWin(1, n, e), win0, 'rep window unchanged by a goal edit');
+  b.fire('change', inp({ value: '99', dataset: { goalk: '1:0' } })); assert.equal(b.T.gPlan()[1][2][0].goal, 30);
+  b.fire('change', inp({ value: '0', dataset: { goalk: '1:0' } })); assert.equal(b.T.gPlan()[1][2][0].goal, 1);
+  assert.deepEqual(b.errs, []);
+});
+
+t('(f) progression is identical with or without a goal edit except the goal gate; a stray ur or goal never changes repWin', () => {
+  const b = open1(ROUTN(4)); l3(b, 1, 0);
+  const e = b.T.gPlan()[1][2][0], n = b.T.gnm(1, 0, e), w = b.T.repWin(1, n, e);
+  for (const x of [{ ...e, ur: 1 }, { ...e, goal: 20 }]) assert.equal(b.T.repWin(1, n, x), w, 'repWin ignores ur and goal: ' + JSON.stringify([x.ur, x.r, x.goal]));
+  const top = +w.split('\u2013')[1], lo = +w.split('\u2013')[0];
+  b.T.S().gym.wl = { '2020-01-01': { ex: { [n]: [[50, top], [50, top]] } } };
+  const plain = { ...e }; delete plain.goal;
+  assert.equal(b.T.gGoal(1, n, plain), top, 'default goal is the top of the window');
+  const sg = b.T.gsug(n, plain, 1);
+  assert.equal(sg.reps, lo); assert.ok(sg.up, 'gsug gate stays on the window top');
+  assert.equal(JSON.stringify(b.T.gsug(n, { ...plain, goal: top + 5 }, 1)), JSON.stringify(sg), 'gsug does not read e.goal');
+  assert.equal(b.T.gprefill(n, plain, 1).reps, lo);
+  assert.equal(b.T.gprefill(n, { ...plain, goal: top + 1 }, 1).w, 50, 'a higher goal holds the weight');
+  assert.deepEqual(b.errs, []);
+});
+
+t('(f) a custom goal is shown in the input and survives navigation and re-render', () => {
+  const b = open1(ROUTN(4)); l3(b, 1, 0);
+  b.fire('change', inp({ value: '14', dataset: { goalk: '1:0' } }));
+  const h = l3(b, 1, 0);
+  assert.ok(/data-goalk="1:0" value="14"/.test(h), 'input shows the custom goal');
+  assert.equal(b.T.gPlan()[1][2][0].goal, 14);
   assert.deepEqual(b.errs, []);
 });
 
 t('(f) no per-keystroke re-render: number inputs have no data-a and level 3 is not rebuilt by input events', () => {
   const b = open1(ROUTN(4)); const h = l3(b, 1, 0);
-  for (const a of ['data-setk', 'data-rmin', 'data-rmax', 'data-rirk']) assert.ok(!new RegExp('<input[^>]*' + a + '[^>]*data-a=').test(h), a + ' is a plain input');
+  for (const a of ['data-setk', 'data-goalk', 'data-rirk']) assert.ok(!new RegExp('<input[^>]*' + a + '[^>]*data-a=').test(h), a + ' is a plain input');
   const before = b.T.gout; b.fire('input', inp({ value: '4', dataset: { setk: '1:0' } }));
   assert.equal(b.T.gout, before, 'typing does not re-render');
-  assert.ok(/inputmode="numeric"[^>]*data-setk/.test(h) && /inputmode="numeric"[^>]*data-rmin/.test(h));
+  assert.ok(/inputmode="numeric"[^>]*data-setk/.test(h) && /inputmode="numeric"[^>]*data-goalk/.test(h));
   assert.deepEqual(b.errs, []);
 });
 
@@ -416,7 +444,7 @@ t('(h) level 3 in English and Spanish: strings translated, no emoji, no em dash,
       const all = [...texts(h), ...[...h.matchAll(/(?:aria-label|title)="([^"]+)"/g)].map(m => m[1]), ...[...h.matchAll(/<summary>([^<]+)<\/summary>/g)].map(m => m[1]), ...[...h.matchAll(/<p class="note info hlpn"[^>]*>([^<]+)<\/p>/g)].map(m => m[1])];
       for (const x of all) { const es = b.T.ts(x); assert.ok(!words.test(es), 'untranslated: ' + x + ' -> ' + es) }
     }
-    for (const k of ['Equipment', 'Rep goal', 'Fewer series', 'More series', 'Min reps', 'Max reps', 'Method', 'Progress / Stimulus', 'Equipment and weight jump', 'Progression method', 'Progress and Stimulus']) assert.ok(b.T.ts(k) != k, 'es for ' + k);
+    for (const k of ['Equipment', 'Rep goal', 'Fewer series', 'More series', 'Rep range', 'Method', 'Progress / Stimulus', 'Equipment and weight jump', 'Progression method', 'Progress and Stimulus']) assert.ok(b.T.ts(k) != k, 'es for ' + k);
     assert.deepEqual(b.errs, [], lang || 'en');
   }
 });
