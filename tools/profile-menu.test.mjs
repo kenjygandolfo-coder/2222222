@@ -113,7 +113,7 @@ function boot(state, lang, q) {
   const body = js.replace(/\nconst buildMsg=[^\n]*/, m => m);
   const probe = '\n;globalThis.__t={S:()=>S,V,go,goSection,render,navCur,get pfSub(){return pfSub},get hd(){return hd},histPush,mppHtml,setDraft:d=>{mppDraft=d},get main(){return document.getElementById("main").innerHTML},click:(a,k)=>{const b={dataset:{a,k},closest:()=>null};return b},hist:()=>history,pfgo:k=>{pfSub=k;pfFoc=true;navPush();render()},pfback:()=>{const n=history.state&&history.state.nav;if(n&&n.pf&&hd==0){history.back();return}pfSub="";navPush();render()}};';
   try { vm.runInContext(body + probe, ctx, { filename: 'index.html' }) } catch (e) { errs.push(e); }
-  return { T: ctx.__t, errs, hist: () => ({ hi, len: hist.length, st: hist[hi].state }), win };
+  return { T: ctx.__t, errs, listeners, hist: () => ({ hi, len: hist.length, st: hist[hi].state }), win };
 }
 const base = (o = {}) => Object.assign({ p: { sex: 'm', w: 80, wu: 'kg', h: 180, hu: 'cm', age: 30, act: 1.55, goal: 'cut', pct: -10, kcal: 0, mode: 'pct', name: 'Ana' }, mods: { health: true, finance: true, planner: true }, sec: 'profile', done: true }, o);
 const b0 = boot(base());
@@ -196,10 +196,24 @@ t('numbers in the cut note match cutTarget and calc for 70 kg and maintenance 26
   const c = api.calc();
   assert.equal(c.target, api.cutTarget(70, 70, c.tdee, 'm', false).target);
   assert.ok(api.cutNote(c).includes('<b>' + c.target.toLocaleString('en-US') + '</b>'));
+  assert.ok(!api.cutNote(c).includes('manual adjustment'), 'no adjustment sentence without adj');
+  api.set({ p: { sex: 'm', w: 70, wu: 'kg', h: 175, hu: 'cm', age: 30, act: 1.55, goal: 'cut', adj: -100 } });
+  const ca = api.calc();
+  assert.equal(ca.adj, -100);
+  const rule = api.cutTarget(70, 70, ca.tdee, 'm', false).target;
+  const na = api.cutNote(ca);
+  assert.ok(na.includes('<b>' + rule.toLocaleString('en-US') + '</b> <span>kcal, at most') && na.includes('<span>With your manual adjustment:</span> <b>' + (rule - 100).toLocaleString('en-US') + '</b>'), na);
+});
+
+t('mpsave handler saves once through mppSave and keeps the updated N days toast', () => {
+  const h = js.slice(js.indexOf("else if(a=='mpsave')"), js.indexOf('\n', js.indexOf("else if(a=='mpsave')")));
+  assert.ok(h.includes('mppSave()') && h.includes("'Meal plan saved \u00b7 updated '") || h.includes("'Meal plan saved · updated '"), h);
+  assert.ok(!h.includes('data-mpq') && (h.match(/mpAutoRun\(/g) || []).length === 1 && !h.includes('mpSnap=JSON.parse(JSON.stringify(S.mplan||[]));S.mplan=S.mplan'), 'no second save block');
+  assert.ok(h.includes('mppCh'), 'uses the count from mppSave');
 });
 
 t('Spanish translations of the cut note and menu exist, and the new copy has no emoji or em dash', () => {
-  for (const k of ['The target is the higher of body weight \u00d7 24 kcal and maintenance minus a weekly limit, and never above maintenance. The limit is 1% of your body weight per week.', 'For you:', 'kcal, at most', 'kcal, floor', 'A safety floor of 1,500 kcal applies for men and 1,200 kcal for women.'])
+  for (const k of ['The target is the higher of body weight \u00d7 24 kcal and maintenance minus a weekly limit, and never above maintenance. The limit is 1% of your body weight per week.', 'For you:', 'With your manual adjustment:', 'kcal, at most', 'kcal, floor', 'A safety floor of 1,500 kcal applies for men and 1,200 kcal for women.'])
     assert.ok(js.includes('"' + k + '":"'), 'es key for ' + k);
   assert.ok(js.includes('El l\u00edmite es el 1 % de tu peso corporal por semana'), 'es text mentions the 1 % weekly limit');
   const mine = [plan, js.slice(js.indexOf('function cutNote('), js.indexOf('function calc('))].join('\n');
@@ -238,3 +252,18 @@ t('new user (no state) boots without errors and Profile opens', () => {
 });
 
 console.log('PASS profile-menu (' + n + ' checks)');
+
+t('saving the plan from the popup toasts once and keeps the previous plan for undo', () => {
+  const foods = [{ id: 1, name: 'Rice', b: 'g', k: 130, p: 3, c: 28, f: 0, cat: 'Other' }];
+  const toastEl = { textContent: '', className: '' };
+  const seen = [];
+  Object.defineProperty(toastEl, 'textContent', { get: () => '', set: v => seen.push(v) });
+  const b = boot(base({ foods, mplan: [{ i: 1, q: 100 }], mplanDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] }), undefined, s => s == '#toast' ? toastEl : undefined);
+  assert.deepEqual(b.errs, []);
+  b.T.setDraft([{ i: 1, q: 250 }]);
+  const btn = { dataset: { a: 'mpsave' }, closest: () => btn };
+  for (const f of b.listeners.click || []) { try { f({ target: btn, composedPath: () => [] }) } catch (e) {} }
+  const saved = seen.filter(m => /^Meal plan saved/.test(m));
+  assert.equal(saved.length, 1, JSON.stringify(seen));
+  assert.deepEqual(b.T.S().mplan, [{ i: 1, q: 250 }]);
+});

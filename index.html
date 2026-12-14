@@ -1215,7 +1215,7 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.className='on';clearTimeou
 /* ===== Build info: triple tap or long press on the Forma logo shows the last update time =====
    UPDATE BUILD_TS AND BUILD_VER ON EVERY CHANGE, together with the CACHE name in sw.js
    (BUILD_VER must equal sw.js CACHE). BUILD_TS is an ISO-8601 UTC string. */
-const BUILD_TS='2026-12-14T05:38:01Z',BUILD_VER='forma-v155';
+const BUILD_TS='2026-12-14T05:42:50Z',BUILD_VER='forma-v155';
 const buildMsg=(ts,ver,lang,lastMod)=>{const d=new Date(lastMod||ts),ok=!isNaN(d.getTime()),s=ok?d.toLocaleString(lang=='es'?'es':'en-US',{dateStyle:'medium',timeStyle:'short'}):String(ts);return(lang=='es'?'Última actualización: ':'Last updated: ')+s+' ('+ver+')'};
 function buildInfo(){const lg=typeof LANG!='undefined'?LANG:'en',show=lm=>toast(buildMsg(BUILD_TS,BUILD_VER,lg,lm));let done=0;const fin=lm=>{if(!done){done=1;show(lm)}};setTimeout(()=>fin(''),1500);try{fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>fin(r.ok?r.headers.get('Last-Modified'):'')).catch(()=>fin(''))}catch(e){fin('')}}
 (function(){const h=document.querySelector('header h1 .brand');if(!h)return;h.style.cssText+=';user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer';
@@ -1314,9 +1314,9 @@ if(lim>ref)return{target:Math.min(t,lim),formula:'Max 1% of body weight per week
 return{target:Math.min(t,ref),formula:r1(base)+' kg × 24 kcal',floor:0,floored:false}}
 let adjDraft=null;
 document.addEventListener('input',e=>{if(!e.target.dataset||!e.target.dataset.adj)return;adjDraft=e.target.value;res()});
-function cutNote(c){const n=v=>Math.round(v).toLocaleString('en-US');
-if(c.mini)return`<p class="cap">A safety floor of 1,500 kcal applies for men and 1,200 kcal for women.</p><p class="cap"><span>For you:</span> <b>${n(c.target)}</b> <span>kcal, floor</span> <b>${n(c.mfl)}</b> <span>kcal</span></p>`;
-return`<p class="cap">The target is the higher of body weight × 24 kcal and maintenance minus a weekly limit, and never above maintenance. The limit is 1% of your body weight per week.</p><p class="cap"><span>For you:</span> <b>${n(c.target)}</b> <span>kcal, at most</span> <b>\u2212${n(c.kg*0.01*7700/7)}</b> <span>kcal/day</span></p>`}
+function cutNote(c){const n=v=>Math.round(v).toLocaleString('en-US'),rt=c.target-(c.adj||0),ma=c.adj?`<p class="cap"><span>With your manual adjustment:</span> <b>${n(c.target)}</b> <span>kcal</span></p>`:'';/* same en-US thousands format as n0 on purpose */
+if(c.mini)return`<p class="cap">A safety floor of 1,500 kcal applies for men and 1,200 kcal for women.</p><p class="cap"><span>For you:</span> <b>${n(rt)}</b> <span>kcal, floor</span> <b>${n(c.mfl)}</b> <span>kcal</span></p>${ma}`;
+return`<p class="cap">The target is the higher of body weight × 24 kcal and maintenance minus a weekly limit, and never above maintenance. The limit is 1% of your body weight per week.</p><p class="cap"><span>For you:</span> <b>${n(rt)}</b> <span>kcal, at most</span> <b>\u2212${n(c.kg*0.01*7700/7)}</b> <span>kcal/day</span></p>${ma}`}
 function calc(){const p=S.p,kg=p.wu=='lb'?p.w/2.20462:p.w,cm=p.hu=='in'?p.h*2.54:p.h;
 const bmr=p.sex=='m'?88.362+13.397*kg+4.799*cm-5.677*p.age:447.593+9.247*kg+3.098*cm-4.33*p.age;
 const tdee=bmr*p.act,bf=+p.bf||0,ob=bf>=22&&cm>130,base=ob?Math.round(cm-100):kg;
@@ -4971,7 +4971,7 @@ function mppOpen(){mppSel=[];mppDraft=JSON.parse(JSON.stringify(S.mplan||[]));$(
 function mppClose(){$('#mpp').hidden=true;mppSel=[];mppDraft=[];render()}
 function mppRead(L,vals){let bad=0;vals.forEach((v,i)=>{const it=L[i],q=parseFloat(v);if(!it)return;if(q>0)it.q=q;else bad=1});return bad}
 function mppCommit(){const els=[...document.querySelectorAll('#mppb [data-mppq]')],L=mppDraft,vals=[];els.forEach(el=>vals[+el.dataset.mppq]=el.value);const bad=mppRead(L,vals);if(bad)els.forEach(el=>{const it=L[+el.dataset.mppq];if(it&&!(parseFloat(el.value)>0))el.value=it.q});return bad}
-function mppSave(){if(mppCommit()){toast('Enter an amount greater than 0');return false}if(JSON.stringify(mppDraft)!=JSON.stringify(S.mplan||[])){mpSnap=JSON.parse(JSON.stringify(S.mplan||[]));S.mplan=JSON.parse(JSON.stringify(mppDraft));save();mpAutoRun(1)}return true}
+let mppCh=null;function mppSave(){if(mppCommit()){toast('Enter an amount greater than 0');return false}if(JSON.stringify(mppDraft)!=JSON.stringify(S.mplan||[])){mpSnap=JSON.parse(JSON.stringify(S.mplan||[]));S.mplan=JSON.parse(JSON.stringify(mppDraft));save();mppCh=mpAutoRun(1)}else mppCh=null;return true}
 document.addEventListener('change',e=>{if(e.target.id=='mppf'){const f=S.foods.find(x=>x.id==+e.target.value),l=$('#mppql'),q=$('#mppq');if(f&&l&&q){l.textContent=f.b=='g'?'Amount (grams)':'Amount (units)';q.value=f.b=='g'?100:1;tr(l)}}else if(e.target.dataset&&e.target.dataset.mppq!==undefined)mppCommit()});
 function mpDirty(){return JSON.stringify(mppDraft)!=JSON.stringify(S.mplan||[])||[...document.querySelectorAll('#mppb [data-mppq]')].some(el=>{const it=mppDraft[+el.dataset.mppq];return it&&parseFloat(el.value)!==it.q})}
 function mpHint(){const h=$('#mpdirty');if(h)h.textContent=mpDirty()?'Unsaved changes':''}
@@ -5455,7 +5455,7 @@ else if(a=='lgma'){const i=+b.dataset.i,e=(S.log[day]||[])[i];if(!e)return;const
 else if(a=='lgme'){const i=+b.dataset.i,e=(S.log[day]||[])[i];if(!e)return;lgEd={d:day,i,f:e.i}}
 else if(a=='lgmc')lgEd=null;
 else if(a=='lgms'){const i=+b.dataset.i,e=(S.log[day]||[])[i];if(!lgEd||lgEd.d!=day||lgEd.i!=i||!e||e.i!=lgEd.f){lgEd=null;return render()}const q=parseFloat(($('#lgq')||{}).value);if(!(q>0))return toast('Enter an amount greater than 0');e.q=q;lgEd=null;toast('Meal updated')}
-else if(a=='mpsave'){if(!mppSave())return;let ch=0;mpSnap=JSON.parse(JSON.stringify(S.mplan||[]));S.mplan=S.mplan||[];S.mplanDays=S.mplanDays||[];ch=mpAutoRun(1);toast(ch?'Meal plan saved · updated '+ch+' days':'Meal plan saved');mppRender();mpHint();save();return}
+else if(a=='mpsave'){if(!mppSave())return;let ch=mppCh;S.mplan=S.mplan||[];S.mplanDays=S.mplanDays||[];if(ch===null){mpSnap=JSON.parse(JSON.stringify(S.mplan));ch=mpAutoRun(1)}toast(ch?'Meal plan saved · updated '+ch+' days':'Meal plan saved');mppRender();mpHint();save();return}
 else if(a=='mpauto'){mpOpen=(mpOpen||(S.mplanDays||[]).length)?0:1;if(!mpOpen)S.mplanDays=[];save();mppCommit();mppRender();return}
 else if(a=='mpday'){const k=b.dataset.v,l=S.mplanDays||[];S.mplanDays=l.includes(k)?l.filter(x=>x!=k):[...l,k];mpOpen=1;save();mppCommit();mppRender();return}
 else if(a=='mpload'){mppOpen();return}
@@ -5778,7 +5778,7 @@ const DXM={"Learn more":"Saber más","Tap a day to see what was missed.":"Toca u
 "The calculation weight is your height in cm minus 100, so excess fat does not inflate calories and protein.":"El peso de cálculo es tu estatura en cm menos 100, para que el exceso de grasa no infle las calorías ni la proteína.",
 "Fat loss: lose at most 1% of your body weight per week, protein 2 g/kg.":"Pérdida de grasa: como máximo el 1 % de tu peso corporal por semana, proteína 2 g/kg.",
 "The target is the higher of body weight × 24 kcal and maintenance minus a weekly limit, and never above maintenance. The limit is 1% of your body weight per week.":"El objetivo es el mayor entre peso corporal × 24 kcal y el mantenimiento menos un límite semanal, y nunca supera el mantenimiento. El límite es el 1 % de tu peso corporal por semana.",
-"For you:":"Para ti:","kcal, at most":"kcal, como máximo","kcal/day":"kcal/día","kcal, floor":"kcal, suelo",
+"For you:":"Para ti:","With your manual adjustment:":"Con tu ajuste manual:","kcal, at most":"kcal, como máximo","kcal/day":"kcal/día","kcal, floor":"kcal, suelo",
 "Aggressive minicut: maintenance minus 1,000 kcal, protein 2.5 g/kg.":"Minicut agresivo: mantenimiento menos 1.000 kcal, proteína 2,5 g/kg.",
 "A safety floor of 1,500 kcal applies for men and 1,200 kcal for women.":"Hay un suelo de seguridad de 1.500 kcal en hombres y 1.200 kcal en mujeres.",
 "Clean bulk: maintenance + 300 kcal, protein 1.6 g/kg.":"Volumen limpio: mantenimiento + 300 kcal, proteína 1,6 g/kg.",
