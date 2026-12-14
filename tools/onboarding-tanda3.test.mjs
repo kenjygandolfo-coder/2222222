@@ -115,6 +115,9 @@ assert.ok(!/gradient|blur\(|box-shadow:0 0 \d+px/i.test(ob('.ob-pv') + ob('.ob-w
   assert.ok(/overflow:hidden/.test(pv) && !/(^|[;{])(min-|max-)?height:\s*\d/.test(pv) && !/margin-top:auto/.test(pv), 'preview box: overflow hidden, no fixed pixel height');
   assert.ok(fl && /flex:1 1 0/.test(fl[0]) && /min-height:0/.test(fl[0]), 'preview fills the remaining height under Start');
   assert.ok(/\.ob-pv \.card\{[^}]*min-height:\d{3,}px/.test(css), 'card taller than the area, so the viewport edge crops it');
+  const pc = css.match(/\.ob-pv \.card\{[^}]*\}/)[0];
+  assert.ok(/align-content:(start|flex-start)/.test(pc) && !/align-content:center|justify-content:center/.test(pc), 'preview card content is top-aligned, not centered');
+  assert.ok(/padding:(20|21|22|23|24)px/.test(pc), 'preview card keeps normal 20-24px top padding');
   assert.ok(/@media\(max-height:\d+px\)\{\.ob-pv\{display:none\}\}/.test(css), 'hidden on short screens');
   assert.ok(/\.ob-wc:has\(input:focus\) \.ob-pv\{display:none\}/.test(css), "hidden while the name input is focused (keyboard)");
   assert.ok(/\.ob-mid\.ob-wc\{[^}]*padding-bottom:0/.test(css) && /\.obc\{[^}]*height:100%/.test(css) && /\.ob\{position:fixed;inset:0/.test(css), 'area reaches the bottom edge');
