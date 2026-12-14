@@ -72,7 +72,7 @@ function boot(state, lang) {
   };
   const ctx = vm.createContext(Object.assign({ document: doc, window: win, console, Date: CLK, Math, JSON, Intl, Promise, URL, Blob: function () {}, MutationObserver: function () { this.observe = () => {} }, IntersectionObserver: function () { this.observe = () => {} }, Notification: undefined, fetch: () => Promise.resolve({}), alert() {}, confirm: () => true, prompt: () => '', screen: {}, getComputedStyle: () => ({ getPropertyValue: () => '' }), CSS: { supports: () => false }, performance: { now: () => 0 }, structuredClone }, win));
   ctx.self = ctx;
-  const probe = '\n;globalThis.__t={wmBuild,wmSeq,wmEstSec,wmActive,wmOpen,wmItem,get wmUi(){return wmUi},wmHtml,gPlan,gSnapDay,gday,save,gdl,galert,gLogRir,S:()=>S,goSection,go,render,navCur,get gSub(){return gSub},get glg(){return glg},get hd(){return hd},setLang:l=>{LANG=l;applyLang()},get LANG(){return LANG},ts,D,DK,R,gMuscleCard,gMuscleWeek,gvPlanItems,gview,gHomeToday,gHomeHtml,gsetup,gequipCard,gwcal,gprCard,grecCard,gcharts,galhtml,glgHtmlGet:()=>glgHtml,get glgX(){return glgX},get gdr(){return gdr},gDraftGet,get glgKey(){return glgKey},get main(){return document.getElementById("main").innerHTML},get gout(){return document.querySelector("#gout").innerHTML},hist:()=>history,get RT(){return RT},rtLeft,wmSet,wmEntry,gPRNew,gFreeze,get wm(){return document.getElementById("wmroot").innerHTML}};';
+  const probe = '\n;globalThis.__t={wmTips,wmBuild,wmSeq,wmEstSec,wmActive,wmOpen,wmItem,get wmUi(){return wmUi},wmHtml,gPlan,gSnapDay,gday,save,gdl,galert,gLogRir,S:()=>S,goSection,go,render,navCur,get gSub(){return gSub},get glg(){return glg},get hd(){return hd},setLang:l=>{LANG=l;applyLang()},get LANG(){return LANG},ts,D,DK,R,gMuscleCard,gMuscleWeek,gvPlanItems,gview,gHomeToday,gHomeHtml,gsetup,gequipCard,gwcal,gprCard,grecCard,gcharts,galhtml,glgHtmlGet:()=>glgHtml,get glgX(){return glgX},get gdr(){return gdr},gDraftGet,get glgKey(){return glgKey},get main(){return document.getElementById("main").innerHTML},get gout(){return document.querySelector("#gout").innerHTML},hist:()=>history,get RT(){return RT},rtLeft,wmSet,wmEntry,gPRNew,gFreeze,get wm(){return document.getElementById("wmroot").innerHTML}};';
   try { vm.runInContext(js + probe, ctx, { filename: 'index.html' }) } catch (e) { errs.push(e) }
   try { ctx.__t.go('gym') } catch (e) { errs.push(e) }
   const click = (a, o = {}) => {
@@ -652,6 +652,37 @@ t('CSS of delivery 3: bar and row controls are at least 44px, no !important, no 
   const r = css.match(/\.rtmk\.wmbar\{[\s\S]*?\.wmact\{[^}]*\}/);
   assert.ok(r && !/!important|#[0-9a-f]{3,6}\b|rgb\(/i.test(r[0]), r && r[0]); assert.ok(/\.wmgrip\{[^}]*touch-action:none/.test(css));
   assert.ok(/\.btn,\.btn\.s,\.tab,\.seg \.btn[^{]*\{min-height:44px\}/.test(css));
+});
+
+/* ---------- Delivery 4: wake lock, technique hints, copy ---------- */
+const wakeStub = (b, o = {}) => { const log = { req: 0, rel: 0 }; b.win.navigator.wakeLock = { request: () => { log.req++; if (o.reject) return Promise.reject(new Error('no')); return Promise.resolve({ release: () => { log.rel++; return Promise.resolve() } }) } }; return log };
+const tick = () => new Promise(r => setTimeout(r, 0));
+await (async () => {
+  /* test 7: requested on start, released on leave, asked again when the page returns, released after Save */
+  const b = fresh(); const lg = wakeStub(b); startIt(b); await tick();
+  assert.equal(lg.req, 1, 'requested when the mode opens'); b.click('wmstart'); await tick(); assert.equal(lg.req, 1, 'not asked twice');
+  b.click('wmx'); b.click('wmleave'); await tick(); assert.equal(lg.rel, 1, 'released on leave'); assert.equal(b.errs.length, 0);
+  b.click('wmresume'); await tick(); assert.equal(lg.req, 2, 'requested again on resume');
+  b.ctx.document.hidden = false; for (const f of b.listeners.visibilitychange || []) f(); await tick(); assert.ok(lg.req >= 2 && b.errs.length == 0);
+  const c = two(); const lc = wakeStub(c); c.click('wmx'); c.click('wmleave'); c.click('wmresume'); await tick(); const w = W(c); w.q.forEach(x => { x.warm = [] }); c.click('wmgo'); walk(c); c.click('wmsave'); await tick();
+  assert.equal(c.T.wmUi, null); assert.equal(lc.rel, lc.req, 'every lock is released by the end');
+  const d = fresh(); wakeStub(d, { reject: true }); startIt(d); d.click('wmstart'); await tick(); assert.ok(d.T.wm.includes('Exercise 1 of') && d.errs.length == 0, 'a refused request changes nothing');
+  const e = fresh(); delete e.win.navigator.wakeLock; startIt(e); e.click('wmstart'); e.click('wmx'); e.click('wmleave'); await tick(); assert.equal(e.errs.length, 0, 'no wakeLock in the browser: no errors');
+  e.ctx.document.hidden = false; for (const f of e.listeners.visibilitychange || []) f(); assert.equal(e.errs.length, 0);
+  n++;
+})();
+t('test 8: technique hints in en and es, own text, no emoji, no em dash, no img, nothing for unknown lifts', () => {
+  const tech = js.slice(js.indexOf('const TECH='), js.indexOf('const wmTips='));
+  assert.ok(!/—|[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]|<img|https?:/u.test(tech));
+  const b = fresh(null, 'es'); const T = b.T; T.setLang('es');
+  const names = ['Barbell back squat', 'Flat barbell bench press', 'Conventional barbell deadlift', 'Barbell overhead press', 'Pull-ups', 'Seated cable row', 'Lat pulldown', 'Push-ups', 'EZ-bar curl'];
+  for (const k of names) { const tp = T.wmTips(k); assert.ok(tp.length >= 2 && tp.length <= 3, k); for (const x of tp) assert.ok(T.ts(x) != x && !/—/.test(T.ts(x)), 'es: ' + x) }
+  for (const k of ['Hack squat machine', 'Cable lateral raise', 'Dumbbell Romanian deadlift', 'Incline machine press', 'Chest-supported machine row']) assert.ok(T.wmTips(k).length >= 2, 'pattern fallback ' + k);
+  assert.equal(T.wmTips('Something unknown').length, 0); assert.equal(T.wmTips('Plank').length, 0);
+  const c = two(); c.T.S().gym.wm.q[0].n = 'Barbell back squat'; 
+  const h = c.T.wm; assert.ok(h.includes('class="wmanim"') && !/<img/.test(h));
+  const q = c.T.wmHtml(); assert.ok(q.includes('<ul class="wmh">') && q.includes('Brace your core'));
+  const e = two(null, 'es'); e.T.setLang('es'); e.T.S().gym.wm.q[0].n = 'Barbell back squat'; assert.ok(e.T.wmHtml().includes('wmh') && !/<img/.test(e.T.wmHtml()));
 });
 
 console.log('workout-mode ok (' + n + ' tests)');
