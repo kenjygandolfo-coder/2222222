@@ -93,7 +93,7 @@ function boot(state, lang, o = {}) {
   };
   const ctx = vm.createContext(Object.assign({ document: doc, window: win, console, Date, Math, JSON, Intl, Promise, URL, Blob: function () {}, MutationObserver: function () { this.observe = () => {} }, IntersectionObserver: function () { this.observe = () => {} }, Notification: undefined, fetch: () => Promise.resolve({}), alert() {}, confirm: m => { confirms.push(m); return o.confirm !== false }, prompt: () => '', screen: {}, getComputedStyle: () => ({ getPropertyValue: () => '' }), CSS: { supports: () => false }, performance: { now: () => 0 }, structuredClone }, win));
   ctx.self = ctx;
-  const probe = '\n;globalThis.__t={S:()=>S,save,render,go,goSection,tot,calc,dayGoal,ts,D,R,setLang:l=>{LANG=l;applyLang()},get por(){return por},set fsel(v){fsel=v},get fsel(){return fsel},get hd(){return hd},get logo(){return logo},get day(){return day},set day(v){day=v},portNext,portSnap,portParse,qtyBigOk,portLast,portCalc,portBase,portDigits,portHtml,portHtmlLive:()=>roots.portroot._h,esc,toastText:()=>document.getElementById("toast")&&0}';
+  const probe = '\n;globalThis.__t={portUL,S:()=>S,save,render,go,goSection,tot,calc,dayGoal,ts,D,R,setLang:l=>{LANG=l;applyLang()},get por(){return por},set fsel(v){fsel=v},get fsel(){return fsel},get hd(){return hd},get logo(){return logo},get day(){return day},set day(v){day=v},portNext,portSnap,portParse,qtyBigOk,portLast,portCalc,portBase,portDigits,portHtml,portHtmlLive:()=>roots.portroot._h,esc,toastText:()=>document.getElementById("toast")&&0}';
   try { vm.runInContext(js + probe, ctx, { filename: 'index.html' }) } catch (e) { errs.push(e) }
   const click = (a, extra = {}) => {
     const b = { dataset: Object.assign({ a }, extra), closest: () => b, parentNode: { querySelector: () => null, querySelectorAll: () => [] } };
@@ -157,9 +157,23 @@ t('(a) a unit food opens in units with the unit labels; double tap on the food o
   assert.equal(b.por, first, 'same screen, no second open');
   assert.equal(b.T.hd, 2, 'one history entry only');
   const h = b.portHtml();
-  assert.ok(h.includes('aria-label="Amount in units"') && h.includes('72 kcal per unit') && h.includes('1 units') && h.includes('Whole egg'));
+  assert.ok(h.includes('aria-label="Amount in units"') && h.includes('72 kcal per unit') && h.includes('1 unit<') && !h.includes('1 units') && h.includes('Whole egg'));
   assert.equal(b.por.q, 1);
   assert.deepEqual(b.errs, []);
+});
+
+t('(a) singular and plural units en and es (forma-v167): 1 unit / 2 units, 1 unidad / 2 unidades, grams unchanged', () => {
+  for (const [lang, one, many, frac] of [['en', '1 unit', '2 units', '1.5 units'], ['es', '1 unidad', '2 unidades', '1,5 unidades']]) {
+    const b = boot(base(), lang); b.T.goSection('health'); b.click('logo'); b.click('pick', { i: '3' }); b.click('pick', { i: '1' });
+    assert.ok(b.portHtml().includes('1 unit<') && !b.portHtml().includes('1 units'), 'source html is singular for 1');
+    const ts = lang == 'es' ? b.T.ts : x => x, f = b.por.f;
+    assert.equal(ts(b.T.portUL(f, 1)), one, lang + ' singular');
+    assert.equal(ts(b.T.portUL(f, 2)), many, lang + ' plural');
+    assert.equal(ts(b.T.portUL(f, 1.5)), frac, lang + ' 1.5 is plural');
+    assert.equal(ts(b.T.portUL(f, 0)), lang == 'en' ? '0 units' : '0 unidades', lang + ' zero is plural');
+    assert.equal(b.T.portUL({ b: 'g' }, 1), '1 g', 'grams unchanged');
+    assert.equal(ts('11 units'), lang == 'en' ? '11 units' : '11 unidades', lang + ' 11 stays plural');
+  }
 });
 
 t('(a) the date in the header is the day being edited and a past day shows no Today prefix', () => {

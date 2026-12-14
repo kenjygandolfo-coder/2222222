@@ -250,7 +250,8 @@ input,.ddb{border-radius:16px;padding:16px 16px;background:color-mix(in srgb,var
 body{font-size:14px}.wat{gap:16px}.g2{align-items:start}
 .wd summary{cursor:pointer;font-weight:600;color:var(--olv-t);list-style:none;padding:8px 0}.wd summary::-webkit-details-marker{display:none}.wd summary::before{content:"▸ ";transition:.2s}.wd[open] summary::before{content:"▾ "}
 .wat .note{margin:0}.wat .how b{font-size:20px}
-body{font-variant-numeric:lining-nums}
+/* figures: lining + tabular everywhere. The font shorthand resets font-variant-numeric, so the OpenType features are also set on html and inherited */
+html{font-feature-settings:"lnum" 1,"tnum" 1}body{font-variant-numeric:lining-nums tabular-nums}
 .ring b{font-size:40px;gap:8.0px;line-height:1}.ring b span{font-size:11px!important;letter-spacing:.08em;text-transform:uppercase;line-height:1}
 .mdl{position:fixed;inset:0;z-index:70;background:rgba(20,15,12,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:24px}.mdl[hidden]{display:none}.mdl .card{width:min(380px,100%);text-align:center;margin:0}
 .wkw{overflow-x:auto;padding:4px 0 8.0px}.wkg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}main.wide{max-width:1380px}@media(max-width:1000px){.wkg{grid-template-columns:repeat(7,minmax(130px,1fr))}}
@@ -709,7 +710,7 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.className='on';clearTimeou
 /* ===== Build info: triple tap or long press on the Forma logo shows the last update time =====
    UPDATE BUILD_TS AND BUILD_VER ON EVERY CHANGE, together with the CACHE name in sw.js
    (BUILD_VER must equal sw.js CACHE). BUILD_TS is an ISO-8601 UTC string. */
-const BUILD_TS='2026-12-14T19:00:00Z',BUILD_VER='forma-v166';
+const BUILD_TS='2026-12-14T22:20:00Z',BUILD_VER='forma-v167';
 const buildMsg=(ts,ver,lang,lastMod)=>{const d=new Date(lastMod||ts),ok=!isNaN(d.getTime()),s=ok?d.toLocaleString(lang=='es'?'es':'en-US',{dateStyle:'medium',timeStyle:'short'}):String(ts);return(lang=='es'?'Última actualización: ':'Last updated: ')+s+' ('+ver+')'};
 function buildInfo(){const lg=typeof LANG!='undefined'?LANG:'en',show=lm=>toast(buildMsg(BUILD_TS,BUILD_VER,lg,lm));let done=0;const fin=lm=>{if(!done){done=1;show(lm)}};setTimeout(()=>fin(''),1500);try{fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>fin(r.ok?r.headers.get('Last-Modified'):'')).catch(()=>fin(''))}catch(e){fin('')}}
 (function(){const h=document.querySelector('header h1');if(!h)return;h.style.cssText+=';user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:default';let n=0,tt=0,lp=0,fired=0;

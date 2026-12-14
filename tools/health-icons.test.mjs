@@ -52,7 +52,7 @@ for (const n of svgs) {
   assert.ok(!/font:[^;"']*\b(600|700)\b/.test(parts[n]), n + ' has SVG font weight above 500');
 }
 /* the shared SVG text classes are 11px/500 */
-assert.ok(/\.ax,\.axv\{font:500 11px Montserrat/.test(src), '.ax/.axv are 500 11px');
+assert.ok(/\.ax,\.axv\{font:500 12px Montserrat/.test(src), '.ax/.axv are 500 12px (forma-v167 type scale)');
 
 /* ICN: every icon referenced by ic('...') exists */
 const icn = src.slice(src.indexOf('const ICN={'), src.indexOf('function ic(n,c)'));

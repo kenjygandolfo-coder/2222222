@@ -48,7 +48,7 @@ assert.ok(parts.gsvg.includes('viewBox="0 0 ${W} ${Ht}"') && /W=288,Ht=160,L=40,
 assert.ok(!parts.gsvg.includes('<polygon') && !parts.gsvg.includes('<defs'), 'gsvg has no area fill');
 assert.ok(/r="\$\{i==pr\?5:3\}"/.test(parts.gsvg) && parts.gsvg.includes("'var(--olv-t)'"), 'PR dot is r=5 in --olv-t');
 assert.ok(parts.gsvg.includes(' to ${x.v} kg') && !parts.gsvg.includes('\u2192'), 'tooltip says "to"');
-assert.ok(/\.ax,\.axv\{font:500 11px Montserrat/.test(src), '.ax/.axv are 500 11px');
+assert.ok(/\.ax,\.axv\{font:500 12px Montserrat/.test(src), '.ax/.axv are 500 12px (forma-v167 type scale)');
 
 /* ICN: every icon referenced by ic('...') exists, and the 8 new gym icons are there */
 const icn = src.slice(src.indexOf('const ICN={'), src.indexOf('function ic(n,c)'));
@@ -119,13 +119,13 @@ assert.ok(!src.includes("content:' \u2713 Saved'") && !src.includes("content:' â
 const glx = css('.glx{border-radius');
 assert.ok(glx.includes('.glx{border-radius:12px') && /\.glx\.done\{background:var\(--done-bg\);border:1px solid var\(--done-line\);box-shadow:none;padding:12px 16px\}/.test(glx), '.glx and .glx.done');
 assert.ok(!/font:700|font-weight:700/.test(glx), 'no 700 in the Gym log CSS block');
-assert.ok(/\.skpill\{[^}]*font:500 11px/.test(glx) && /\.glx\.done \.mt\{font-weight:600\}/.test(glx), 'skpill 500, done title 600');
+assert.ok(/\.skpill\{[^}]*font:500 12px/.test(glx) && /\.glx\.done \.mt\{font-weight:600\}/.test(glx), 'skpill 500, done title 600');
 assert.ok(/\.glgm \.gx\{[^}]*box-shadow:none;border:1px solid color-mix\(in srgb,var\(--ink\) 8%,transparent\)/.test(src), 'modal close has a hairline, no shadow');
 assert.ok(/\.rt\{[^}]*border-radius:16px/.test(src) && /\.rtmq\{[^}]*border-radius:16px/.test(src), 'rest chip and up-next card radius 16');
 assert.ok(/\.chip:disabled\{opacity:\.4\}/.test(src) && !/disabled style=/.test(parts.gequipCard), 'locked INC chips use .chip:disabled, no double style');
 /* calendar and lists */
 assert.ok(/\.gcd\{[^}]*border-radius:8px/.test(src) && /\.gcd\.sel\{outline:2px solid var\(--olv-t\);outline-offset:-2px\}/.test(src), '.gcd radius 8 and 2px inset selection');
-assert.ok(/\.dpw\{font:500 11px/.test(src), '.dpw weight 500');
+assert.ok(/\.dpw\{font:500 12px/.test(src), '.dpw weight 500');
 assert.ok(/\.gvx\{[^}]*border-top:1px solid/.test(src) && !/\.gvx\{[^}]*dashed/.test(src), '.gvx solid hairline');
 assert.ok(!/\.gtag\.p/.test(src), 'dead .gtag.p rules are gone');
 assert.ok(/\.gprb\{[^}]*padding:8px 12px/.test(src) && /\.gvp\{[^}]*padding:4px 8px/.test(src), 'off-scale paddings moved to the 4/8/12/16 scale');

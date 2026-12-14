@@ -40,7 +40,7 @@ for (const [n, code] of Object.entries(parts)) {
   for (const m of code.matchAll(/\bic\(([^)]*)\)/g)) for (const q of m[1].matchAll(/'([\w-]+)'/g)) if (q[1] != 'ib') assert.ok(have.has(q[1]), n + ': missing icon ' + q[1]);
 }
 for (const k of ['user', 'sliders-horizontal', 'bell', 'target', 'save', 'download', 'upload', 'undo']) assert.ok(plan.includes("ic('" + k + "'"), 'plan uses the ' + k + ' icon');
-assert.ok(chip.includes("ic('smartphone')"), 'install chip uses the smartphone icon');
+assert.ok(plan.includes("ic('smartphone')") && plan.includes('data-a="inst"'), 'install row in Profile uses the smartphone icon');
 
 /* remTypes: keys in order, tuple form, valid ICN names */
 const types = new Function(parts.remTypes + '\nreturn remTypes()')();
@@ -69,11 +69,10 @@ assert.ok(parts.plan.includes("'cap',\"pf-bf\")") && src.includes('<div class="m
 /* Onboarding keeps its own heading and its switches */
 assert.ok(!src.includes("<h4>${ic('bell')}Reminders</h4>"), 'forma-v166: onboarding has no reminders screen, they live in Settings');
 
-/* install chip sits above the nav (25px + 54px) */
-const m = chip.match(/bottom:calc\((\d+)px \+ (\d+)px \+ (\d+)px/);
-assert.ok(m && +m[1] + +m[2] >= 79 && +m[3] >= 12, 'chip bottom clears the nav');
-assert.ok(/z-index:39/.test(chip), 'chip is under the nav z-index');
-assert.ok(!chip.includes('textContent'), 'chip no longer sets textContent with an emoji');
+/* forma-v167: the install pill is no longer a fixed layer, it is a Profile row */
+assert.ok(!/position:fixed/.test(chip) && !chip.includes('createElement') && !chip.includes('instChip'), 'no fixed install pill');
+assert.ok(plan.includes('window.__instEv') && plan.includes('Instalar app') && plan.includes('Install app'), 'Profile install row is conditional and en/es');
+assert.ok(chip.includes('window.__instEv=e') && chip.includes('preventDefault'), 'beforeinstallprompt keeps the event for the row');
 
 /* backup-due dot: accessible text on the tab, not an aria-label on the empty <i> */
 assert.ok(!/<i class="ndot"[^>]*aria-label/.test(src) && src.includes('<span class="sr">Backup due</span>'), 'ndot has hidden text');

@@ -477,7 +477,7 @@ await t('(e) weekly chart averages valid weeks (Monday to Sunday) and keeps the 
   const c = b.T.wchart(b.T.wSeries('all'));
   assert.ok(c.includes('class="spk"') && c.includes('stroke="var(--data-1)"') && c.includes('class="gl"') && c.includes('class="ax"') && !/gradient/i.test(c) && !c.includes('NaN'));
   assert.equal(b.T.wchart([[iso(0), 80]]), '');
-  assert.ok(/\.ax,\.axv\{font:500 11px/.test(html));
+  assert.ok(/\.ax,\.axv\{font:500 12px/.test(html));
 });
 await t('(e) history shows the last 10 with readable dates, View all for the rest, edit and delete; hidden with no data', () => {
   const many = {}; for (let i = 0; i < 14; i++) many[iso(i)] = 80 + i / 10;
