@@ -220,7 +220,7 @@ t('(a) no sessions at all: only the empty state, no tabs, no cards', () => {
   assert.deepEqual(b.errs, []);
   assert.equal(b.T.gSub, 'prog');
   assert.ok(h.includes('No workouts yet') && h.includes('Log your first session and your progress shows up here.'));
-  assert.ok(/<button class="btn p gtb" data-a="glog" data-i="\d" data-d="[\d-]+">Start<\/button>/.test(h), 'Start opens the same workout as the home button');
+  assert.ok(/<button class="btn p gtb" data-a="wmopen" data-i="\d" data-d="[\d-]+">Start<\/button>/.test(h), 'Start opens the same workout as the home button');
   for (const k of ['role="tablist"', 'role="tab"', 'id="gch"', 'id="gpsel"', 'Weekly sets per muscle', 'Recovery', 'data-a="gcalc"', 'data-a="gcal"', 'data-a="gptab"', 'this month']) assert.ok(!h.includes(k), 'empty state hides ' + k);
   assert.ok(/class="card gem"/.test(h) && h.includes('data-a="gback"'));
   const es = prog(ROUT(), 'es');
@@ -355,7 +355,7 @@ t('(e) Records with no counted data: one message and Start, no All, no cards', (
   const h = b.T.gout;
   assert.deepEqual(b.errs, []);
   assert.deepEqual(plain(b.T.gprCard()).filter(x => !/^Start$/.test(x)), ['No records yet']);
-  assert.ok(/data-a="glog" data-i="\d" data-d="[\d-]+">Start<\/button>/.test(h) && !h.includes('All (') && !h.includes('Recent records'));
+  assert.ok(/data-a="wmopen" data-i="\d" data-d="[\d-]+">Start<\/button>/.test(h) && !h.includes('All (') && !h.includes('Recent records'));
   const nr = boot(base({ yrs: .5, days: 4, min: 65, wl: g.wl }));
   assert.ok(nr.T.gprCard().includes('data-a="greconf">Create your routine'), 'no routine: Create your routine');
 });

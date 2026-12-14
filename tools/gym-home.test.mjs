@@ -132,7 +132,7 @@ t('home: Start state shows the session, exercise count, minutes and a Start butt
   const m = b.T.main, h = b.T.gout;
   assert.ok(m.includes('<h2>Gym planner</h2>') && m.includes('id="gout"'));
   assert.ok(h.includes("Today's workout") && /\d+ exercises? · ~65 min/.test(h), h.slice(0, 300));
-  assert.ok(/<button class="btn p gtb" data-a="glog" data-i="\d" data-d="\d{4}-\d\d-\d\d">Start workout<\/button>/.test(h));
+  assert.ok(/<button class="btn p gtb" data-a="wmopen" data-i="\d" data-d="\d{4}-\d\d-\d\d">Start workout<\/button>/.test(h));
   assert.equal((h.match(/data-a="ggo"/g) || []).length, 3, 'three rows');
   assert.ok(!h.includes('id="gch"') && !h.includes('Workout calendar') && !h.includes('Gym stats'), 'cards moved to sub-screens');
 });
