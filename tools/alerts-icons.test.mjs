@@ -96,6 +96,7 @@ for (const g of ['\u{1F389}', '\u{1F4A7}', '\u{1F4CF}', '\u21b6']) assert.ok(!di
 for (const k of ['Daily steps goal reached', 'Daily water goal reached', 'Undo history', 'Add an account first', 'Enter a valid amount']) assert.ok(dict.includes('"' + k + '":"'), 'D key ' + k);
 
 /* 9. theme button has no static glyph */
-assert.ok(/class="btn s thb" data-a="theme"[^>]*data-icx="sun"><\/button>/.test(src), 'header theme button is empty until thSync');
+assert.ok(!/<header>[\s\S]*?<\/header>/.test(src) || !/<header>[\s\S]*?<\/header>/.exec(src)[0].includes('thb'), 'the header no longer carries the theme button (forma-v155)');
+assert.ok(/class="btn s thb" data-a="theme" aria-label="Toggle light or dark"><\/button><\/div><\/section>/.test(src), 'Appearance theme button is empty until thSync');
 assert.ok(!src.includes('\u{1F317}'), 'no moon glyph');
 console.log('PASS alerts-icons');

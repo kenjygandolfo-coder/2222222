@@ -31,7 +31,7 @@ assert.ok(foodsLine.length > 200, 'foods() found');
 parts.foods = foodsLine;
 const planFrom = src.indexOf("<h3>${ic('target')}Goal</h3>");
 assert.ok(planFrom > 0, 'Goal card has no emoji heading');
-parts.planCard = src.slice(planFrom, src.indexOf('<div id="res"></div>', planFrom));
+parts.planCard = src.slice(planFrom, src.indexOf('${wkcard(day)}', planFrom)); /* Goal card, #res and the Advanced block (minicut) of the My data and goal subscreen */
 
 for (const [n, code] of Object.entries(parts)) {
   const m = code.match(EMOJI);
