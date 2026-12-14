@@ -116,7 +116,7 @@ assert.ok(!/gradient|blur\(|box-shadow:0 0 \d+px/i.test(ob('.ob-pv') + ob('.ob-w
   assert.ok(fl && /flex:1 1 0/.test(fl[0]) && /min-height:0/.test(fl[0]), 'preview fills the remaining height under Start');
   assert.ok(/\.ob-pv \.card\{[^}]*min-height:\d{3,}px/.test(css), 'card taller than the area, so the viewport edge crops it');
   assert.ok(/@media\(max-height:\d+px\)\{\.ob-pv\{display:none\}\}/.test(css), 'hidden on short screens');
-  assert.ok(/\.ob-wc:focus-within \.ob-pv\{display:none\}/.test(css), 'hidden while the name field is focused (keyboard)');
+  assert.ok(/\.ob-wc:has\(input:focus\) \.ob-pv\{display:none\}/.test(css), "hidden while the name input is focused (keyboard)");
   assert.ok(/\.ob-mid\.ob-wc\{[^}]*padding-bottom:0/.test(css) && /\.obc\{[^}]*height:100%/.test(css) && /\.ob\{position:fixed;inset:0/.test(css), 'area reaches the bottom edge');
 }
 assert.ok(!/class="ob-brand"[^>]*>[^<]*<em|<i>/.test(fn('obr')), 'no italic markup');
@@ -199,6 +199,22 @@ assert.ok(/\.ob \.opt\.on\{border-color:var\(--pri\);border-width:1\.5px;box-sha
 for (const L of ['en', 'es']) for (const m of subsets) for (const ph of [0, 1]) for (const red of [false, true]) {
   const d = mk(L, Object.assign(full(), { mods: m }), { red });
   for (const n of [11, 9, 1, 2, 3, 4, 5, 6, 10, 7]) { d.f.go(n, ph); d.f.stop(); assert.ok(!/undefined|NaN|\u2014/.test(d.out.v), `${L} ${n}: ${d.out.v.slice(0, 120)}`); assert.ok(!/!/.test(d.out.v.match(/<h1[^>]*>.*?<\/h1>/)[0])); }
+}
+/* forma-v172: the welcome preview hides only while the name input has focus, never because the heading (#oh1) holds programmatic focus */
+{
+  const hide = css.match(/[^{}]*\.ob-pv\s*\{display:none\}/g).map((x) => x.replace(/^.*\*\//, '').trim());
+  const rules = hide.filter((x) => x.startsWith('.ob-wc'));
+  assert.ok(rules.length >= 1, 'a hide rule for .ob-wc .ob-pv exists');
+  for (const r of rules) { assert.ok(!/:focus-within/.test(r) || /input/.test(r), 'hide rule must not use bare :focus-within: ' + r); }
+  assert.ok(rules.some((r) => /:has\(input:focus\)/.test(r)), ':has(input:focus) rule');
+  assert.ok(rules.some((r) => /\.ob-wc\.kb /.test(r)), '.kb fallback rule');
+  const kb = new Function('document', fn('obKb') + ';return obKb');
+  const mkw = () => { const s = new Set(); return { s, classList: { toggle: (c, on) => (on ? s.add(c) : s.delete(c)) } }; };
+  const w = mkw(), inp = { id: 'onm', closest: () => w }, h1 = { id: 'oh1', closest: () => w };
+  const f = kb({});
+  f({ type: 'focusin', target: h1 }); assert.ok(!w.s.has('kb'), 'focusing the heading does not hide the preview');
+  f({ type: 'focusin', target: inp }); assert.ok(w.s.has('kb'), 'focusing the name input hides it');
+  f({ type: 'focusout', target: inp }); assert.ok(!w.s.has('kb'), 'blur shows it again');
 }
 console.log('onboarding-tanda3: OK');
 process.exit(0);
