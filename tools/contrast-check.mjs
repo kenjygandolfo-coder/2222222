@@ -137,7 +137,7 @@ wineRow('btn.p text', '#5C1A22', '#F3EAD9', AA_TEXT);
 // the tile border all paint directly on the #5C1A22 tile surface, so validate each pair.
 wineRow('tile num',   '#F3EAD9', WINE_LIGHT, AA_TEXT);  // .tile b cream number
 wineRow('tile label', '#E3D6C2', WINE_LIGHT, AA_TEXT);  // .tile span cream-muted label
-wineRow('tile accent','#A8AE78', WINE_LIGHT, AA_NON);   // .tile::before green accent bar
+// (the .tile::before accent stripe was removed in the unslop base pass)
 wineRow('tile border','#B88A92', WINE_LIGHT, AA_NON);   // .tile border
 console.log('\nLight .wine card locals vs #5C1A22 surface (WCAG 2.2)\n');
 console.table(wineLightRows);
@@ -179,6 +179,39 @@ darkWineRows.push({
 });
 console.log('\nDark wine surface tokens vs #2F181B card (WCAG 2.2; card luminosity ceiling 17%)\n');
 console.table(darkWineRows);
+
+// --- unslop base pass: global focus ring, muted text, flat olive hero, active subtab ---
+function hslHex(h, s, l) {
+  s /= 100; l /= 100;
+  const k = (n) => (n + h / 30) % 12;
+  const a = s * Math.min(l, 1 - l);
+  const f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return '#' + [f(0), f(8), f(4)].map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
+}
+const baseRows = [];
+function baseRow(label, fg, bg, min) {
+  const r = ratio(fg, bg);
+  const ok = r >= min;
+  if (!ok) failed = true;
+  baseRows.push({ element: label, fg, bg, [`vs(>=${min})`]: R(r), result: ok ? 'PASS' : 'FAIL' });
+}
+const MUT_LIGHT = hslHex(63, 26, 26);   // --mut light: hsl(63 26% 26%)
+// --olv-t is the global :focus-visible outline (2px, 1.4.11 needs >=3:1) and the h1/h2 colour
+baseRow('olv-t on bg light',   '#4B4D2C', SURF.light.bg,   AA_TEXT);
+baseRow('olv-t on card light', '#4B4D2C', SURF.light.card, AA_TEXT);
+baseRow('olv-t on bg dark',    '#A6A684', SURF.dark.bg,    AA_TEXT);
+baseRow('olv-t on card dark',  '#A6A684', SURF.dark.card,  AA_TEXT);
+baseRow('mut on card light',   MUT_LIGHT, SURF.light.card, AA_TEXT);
+baseRow('mut on bg light',     MUT_LIGHT, SURF.light.bg,   AA_TEXT);
+baseRow('cream text on wine card', '#F3EAD9', WINE_LIGHT, AA_TEXT);
+// .hero/.phero/.rt are now a flat --olv-s (light #4B4D2C) with cream text
+baseRow('cream on olive hero light', '#F3EAD9', '#4B4D2C', AA_TEXT);
+baseRow('cream on olive hero dark',  '#F3EAD9', hslHex(64, 18, 20), AA_TEXT);
+// active .stb: light = --onpri on --pri; dark = wine text on cream fill
+baseRow('stb.on light',        '#F8F2E7', '#5C1A22', AA_TEXT);
+baseRow('stb.on dark',         '#5C1A22', '#F3EAD9', AA_TEXT);
+console.log('\nUnslop base pass: focus ring, muted text, olive hero, active subtab (WCAG 2.2)\n');
+console.table(baseRows);
 
 if (failed) {
   console.error('\nFAIL: one or more contrast checks did not meet the thresholds.');
