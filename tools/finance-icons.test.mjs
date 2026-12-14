@@ -86,7 +86,7 @@ assert.ok(parts.finRlRow.includes('data-a="rltog"') && /class="chip /.test(parts
 assert.ok(src.includes("body=subRow(info.subs,sub)+'<div class=\"fin\">'+") && src.includes("finView())+'</div>'}"), 'finance body is wrapped in .fin');
 assert.ok(/\.fin b,#finroot b\{font-weight:600\}/.test(src), '.fin b is 600');
 assert.ok(/\.fin,#finroot\{--div:color-mix\(in srgb,var\(--ink\) 10%,transparent\)\}/.test(src), '--div token (light)');
-assert.equal((src.match(/--div:color-mix\(in srgb,var\(--ink\) 14%,transparent\)/g) || []).length, 2, '--div dark pair is identical in both selectors');
+assert.equal(src.split('\n').filter(l => l.includes('#finroot') && /--div:color-mix\(in srgb,var\(--ink\) 14%,transparent\)/.test(l)).length, 2, '--div dark pair is identical in both selectors');
 assert.ok(/:is\(\.fin,#finroot\) :is\(\.li,\.fbr,\.fbg,\.fbx\)\{border-bottom-color:var\(--div\)\}/.test(src), 'row dividers use --div');
 assert.ok(/#finroot input\[inputmode=decimal\]\{font-variant-numeric:tabular-nums\}/.test(src), 'amount inputs use tabular figures');
 assert.ok(/\.fc\{margin-bottom:12px\}/.test(src) && /\.fdot\{flex:none;width:40px;height:44px;/.test(src), '.fc and .fdot rules');

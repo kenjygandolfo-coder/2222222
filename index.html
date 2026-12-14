@@ -1071,6 +1071,30 @@ justify-content:flex-start;align-items:stretch;align-self:stretch;gap:8px;paddin
 .fin b,#finroot b{font-weight:600}
 #finroot input[inputmode=decimal]{font-variant-numeric:tabular-nums}
 .fc{margin-bottom:12px}.fxs{font-size:var(--fs-xs)}.fdh{font-weight:500}
+/* forma-v141 unslop Planner 6a: .pl container, calm bold, hairline dividers, priority dot, state colours, header/action rows */
+.pl{--div:color-mix(in srgb,var(--ink) 10%,transparent)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .pl{--div:color-mix(in srgb,var(--ink) 14%,transparent)}}
+:root[data-theme="dark"] .pl{--div:color-mix(in srgb,var(--ink) 14%,transparent)}
+.pl .li{border-bottom-color:var(--div)}
+.pl b{font-weight:600}
+.pl>.card+.card{margin-top:8px}
+.pl-hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pl-end{justify-content:flex-end}
+.pl-hd>.btn{flex:none}
+.pl-act{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.pl-act>.btn{flex:none}
+.pl-t{min-width:0;overflow-wrap:anywhere}
+.pl-sub{display:block}
+.pl-gh{margin:8px 0 4px}
+.pl .dot{margin-right:8px;vertical-align:baseline}
+.pl .dot.pl-low{background:var(--ok-fg)}.pl .dot.pl-med{background:var(--warn-fg)}.pl .dot.pl-high{background:var(--err-fg)}
+.pl-pr{color:var(--ink);white-space:nowrap;font-size:13px}
+.pl .st-err{color:var(--err-fg);font-weight:500}.pl .st-warn{color:var(--warn-fg);font-weight:500}.pl .st-mut{color:var(--mut);font-weight:500}
+.pl .done-t{text-decoration:line-through;color:var(--mut)}
+.pl .done-t .ic{color:var(--olv-t);margin-right:4px}
+.pl .chip .ic,.pl .btn .ic{margin:0 4px 0 0;width:18px;color:currentColor}
+.pl .chip{display:inline-flex;align-items:center}
+.pl .mood-v{font-weight:500}
 /* forma-v140 unslop Finanzas 5b: budget, reports, forecast, schedules, debts, importer, payment dialogs */
 .fbb:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}.fbh b{font-weight:500}.fwc{color:var(--warn-fg)}.fwn{color:var(--warn-fg);font-weight:600}
 .fwr{overflow-wrap:anywhere;text-align:right}.fck{flex-direction:row;align-items:center;gap:8px}.fstk{display:flex;flex-direction:column;gap:8px}
@@ -1268,7 +1292,7 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.className='on';clearTimeou
 /* ===== Build info: triple tap or long press on the Forma logo shows the last update time =====
    UPDATE BUILD_TS AND BUILD_VER ON EVERY CHANGE, together with the CACHE name in sw.js
    (BUILD_VER must equal sw.js CACHE). BUILD_TS is an ISO-8601 UTC string. */
-const BUILD_TS='2026-12-14T02:21:44Z',BUILD_VER='forma-v140';
+const BUILD_TS='2026-12-14T02:32:47Z',BUILD_VER='forma-v141';
 const buildMsg=(ts,ver,lang,lastMod)=>{const d=new Date(lastMod||ts),ok=!isNaN(d.getTime()),s=ok?d.toLocaleString(lang=='es'?'es':'en-US',{dateStyle:'medium',timeStyle:'short'}):String(ts);return(lang=='es'?'Última actualización: ':'Last updated: ')+s+' ('+ver+')'};
 function buildInfo(){const lg=typeof LANG!='undefined'?LANG:'en',show=lm=>toast(buildMsg(BUILD_TS,BUILD_VER,lg,lm));let done=0;const fin=lm=>{if(!done){done=1;show(lm)}};setTimeout(()=>fin(''),1500);try{fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>fin(r.ok?r.headers.get('Last-Modified'):'')).catch(()=>fin(''))}catch(e){fin('')}}
 (function(){const h=document.querySelector('header h1');if(!h)return;h.style.cssText+=';user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer';
@@ -2925,10 +2949,10 @@ stats(){return`<h2>Your progress</h2>${V.weekSec()}<h3 class="sxt mt24 mb8">Hist
 gym(){return`<h2>Gym planner</h2><div id="gout"></div>`},
 
 tasks(){
-const pchip=p=>`<span class="chip" style="font-weight:600;color:var(${PFG[p]})">${PLBL[p]}</span>`;
-const subRows=t=>t.subtasks&&t.subtasks.length?`<div class="tsubs">${t.subtasks.map((s,i)=>`<label class="tsub"><input type="checkbox" data-a="tstog" data-id="${t.id}" data-i="${i}" ${s.done?'checked':''} aria-label="Toggle subtask"><span${s.done?' style="text-decoration:line-through;color:var(--mut)"':''}>${esc(s.t)}</span></label>`).join('')}</div>`:'';
-const meta=t=>{const b=[];if(t.due)b.push(`<span class="chip">\uD83D\uDCC5 ${esc(fmtD(t.due))}</span>`);if(t.remind)b.push(`<span class="chip">\u23F0 ${esc(t.remind.replace('T',' '))}</span>`);const n=t.subtasks?t.subtasks.length:0;if(n)b.push(`<span class="chip">\u2713 ${t.subtasks.filter(s=>s.done).length}/${n}</span>`);return b.length?`<div class="chips" style="margin:8px 0 0">${b.join('')}</div>`:''};
-const row=t=>`<div class="card" style="margin-bottom:8px"><div class="li" style="border:0;padding:0;align-items:flex-start"><label style="flex:none;padding-top:2px"><input type="checkbox" data-a="ttog" data-id="${t.id}" ${t.done?'checked':''} aria-label="Toggle task complete"></label><div style="flex:1;min-width:0"><div class="row" style="justify-content:space-between;gap:8px"><b style="${t.done?'text-decoration:line-through;color:var(--mut)':''}">${esc(t.title)}</b>${pchip(t.prio)}</div>${t.desc?`<p class="mut" style="margin:4px 0 0">${esc(t.desc)}</p>`:''}${meta(t)}${subRows(t)}<div class="row" style="margin-top:8px"><button class="btn s" style="flex:none" data-a="tedit" data-id="${t.id}">Edit</button><button class="btn s t" style="flex:none" data-a="tdel" data-id="${t.id}">Delete</button></div></div></div></div>`;
+const pchip=p=>`<span class="pl-pr"><span class="dot pl-${p}" aria-hidden="true"></span>${PLBL[p]}</span>`;
+const subRows=t=>t.subtasks&&t.subtasks.length?`<div class="tsubs">${t.subtasks.map((s,i)=>`<label class="tsub"><input type="checkbox" data-a="tstog" data-id="${t.id}" data-i="${i}" ${s.done?'checked':''} aria-label="Toggle subtask"><span${s.done?' class="done-t"':''}>${s.done?ic('circle-check','ib'):''}${esc(s.t)}</span></label>`).join('')}</div>`:'';
+const meta=t=>{const b=[];if(t.due)b.push(`<span class="chip">${ic('plan','ib')}${esc(fmtD(t.due))}</span>`);if(t.remind)b.push(`<span class="chip">${ic('bell','ib')}${esc(t.remind.replace('T',' '))}</span>`);const n=t.subtasks?t.subtasks.length:0;if(n)b.push(`<span class="chip">${ic('check','ib')}${t.subtasks.filter(s=>s.done).length}/${n}</span>`);return b.length?`<div class="chips mt8">${b.join('')}</div>`:''};
+const row=t=>`<div class="card"><div class="li" style="border:0;padding:0;align-items:flex-start"><label style="flex:none;padding-top:2px"><input type="checkbox" data-a="ttog" data-id="${t.id}" ${t.done?'checked':''} aria-label="Toggle task complete"></label><div class="pl-t" style="flex:1"><div class="pl-hd"><b${t.done?' class="done-t"':''}>${t.done?ic('circle-check','ib'):''}${esc(t.title)}</b>${pchip(t.prio)}</div>${t.desc?`<p class="mut" style="margin:4px 0 0">${esc(t.desc)}</p>`:''}${meta(t)}${subRows(t)}<div class="pl-act"><button class="btn s" data-a="tedit" data-id="${t.id}">${ic('pencil','ib')}Edit</button><button class="btn s t" data-a="tdel" data-id="${t.id}">Delete</button></div></div></div></div>`;
 const pending=S.tasks.filter(t=>!t.done).sort((a,b)=>{if(PORD[a.prio]!=PORD[b.prio])return PORD[a.prio]-PORD[b.prio];if(!!a.due!=!!b.due)return a.due?-1:1;if(a.due&&b.due&&a.due!=b.due)return a.due<b.due?-1:1;return a.created-b.created});
 const done=S.tasks.filter(t=>t.done).sort((a,b)=>b.created-a.created);
 let editor='';
@@ -2941,11 +2965,11 @@ editor=`<div class="card"><h3>${tedit=='new'?'New task':'Edit task'}</h3>
 ${d.due?'':'<p class="cap" style="margin:-8px 0 8px">Pick a date above to set a due date (optional).</p>'}
 <label class="f">Reminder<input id="tk_remind" type="datetime-local" value="${esc(d.remind)}" aria-label="Reminder date and time"></label>
 <div class="f" style="margin-top:8px">Subtasks</div>
-${d.subtasks.map((s,i)=>`<div class="row" style="flex-wrap:nowrap;margin-bottom:8px"><input id="tk_sub${i}" value="${esc(s.t)}" placeholder="Subtask"><button class="btn s t" style="flex:none" data-a="tsubdel" data-i="${i}" aria-label="Remove subtask">\u2715</button></div>`).join('')}
+${d.subtasks.map((s,i)=>`<div class="row" style="flex-wrap:nowrap;margin-bottom:8px"><input id="tk_sub${i}" value="${esc(s.t)}" placeholder="Subtask"><button class="btn s t" style="flex:none" data-a="tsubdel" data-i="${i}" aria-label="Remove subtask">${ic('x','ib')}</button></div>`).join('')}
 <div class="row" style="flex-wrap:nowrap"><input id="tk_newsub" value="${esc(d.newsub)}" placeholder="New subtask"><button class="btn s" style="flex:none" data-a="tsubadd">Add subtask</button></div>
 <div class="row" style="margin-top:16px"><button class="btn p" data-a="tsave">Save task</button><button class="btn t" data-a="tcancel">Cancel</button></div></div>`;}
 return`<h2>Tasks</h2>
-${tedit==null?`<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Tasks</h3><button class="btn p" style="flex:none" data-a="tnew">New task</button></div></div>`:''}
+${tedit==null?`<div class="card"><div class="pl-hd pl-end"><button class="btn p" data-a="tnew">New task</button></div></div>`:''}
 ${editor}
 <h3 style="margin:16px 0 8px">Pending</h3>
 ${pending.length?pending.map(row).join(''):'<p class="mut">No tasks yet</p>'}
@@ -2955,7 +2979,7 @@ ${done.length?done.map(row).join(''):'<p class="mut">No tasks yet</p>'}`},
 notes(){
 const nlist=S.notes.slice().sort((a,b)=>(b.updated||0)-(a.updated||0));
 const prev=b=>{const t=mdStrip(b||'');return t.length>120?t.slice(0,120)+'…':t};
-const row=n=>`<div class="card" style="margin-bottom:8px"><div class="row" style="justify-content:space-between;gap:8px;align-items:flex-start"><b style="min-width:0;overflow-wrap:anywhere">${n.title&&n.title.trim()?esc(n.title):'(Untitled)'}</b></div>${prev(n.body)?`<p class="mut" style="margin:4px 0 0;overflow-wrap:anywhere">${esc(prev(n.body))}</p>`:''}<p class="cap" style="margin:6px 0 0">Updated ${esc(fmtD(fmt(new Date(n.updated||n.created||Date.now()))))}</p><div class="row" style="margin-top:8px"><button class="btn s" style="flex:none" data-a="nedit" data-id="${n.id}">Edit</button><button class="btn s t" style="flex:none" data-a="ndel" data-id="${n.id}">Delete</button></div></div>`;
+const row=n=>`<div class="card"><div class="pl-hd"><b class="pl-t">${n.title&&n.title.trim()?esc(n.title):'(Untitled)'}</b></div>${prev(n.body)?`<p class="mut pl-t mt4 m0">${esc(prev(n.body))}</p>`:''}<p class="cap mt8">Updated ${esc(fmtD(fmt(new Date(n.updated||n.created||Date.now()))))}</p><div class="pl-act"><button class="btn s" data-a="nedit" data-id="${n.id}">${ic('pencil','ib')}Edit</button><button class="btn s t" data-a="ndel" data-id="${n.id}">Delete</button></div></div>`;
 let editor='';
 if(nedit!=null){const d=ndraft;
 editor=`<div class="card"><h3>${nedit=='new'?'New note':'Edit note'}</h3>
@@ -2965,7 +2989,7 @@ editor=`<div class="card"><h3>${nedit=='new'?'New note':'Edit note'}</h3>
 ${d.mode=='preview'?`<div class="md">${mdToHtml(d.body||'')}</div>`:`<label class="f"><textarea id="nk_body" rows="12" placeholder="Write in Markdown…" aria-label="Note">${esc(d.body)}</textarea></label><p class="cap" style="margin:-8px 0 8px">Markdown supported</p>`}
 <div class="row" style="margin-top:16px"><button class="btn p" data-a="nsave">Save note</button><button class="btn t" data-a="ncancel">Cancel</button>${nedit!='new'?`<button class="btn t" data-a="ndel" data-id="${nedit}">Delete</button>`:''}</div></div>`;}
 return`<h2>Notes</h2>
-${nedit==null?`<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Notes</h3><button class="btn p" style="flex:none" data-a="nnew">New note</button></div></div>`:''}
+${nedit==null?`<div class="card"><div class="pl-hd pl-end"><button class="btn p" data-a="nnew">New note</button></div></div>`:''}
 ${editor}
 ${nedit==null?(nlist.length?nlist.map(row).join(''):'<p class="mut">No notes yet</p>'):''}`},
 
@@ -3030,11 +3054,11 @@ const list=S.bookmarks.slice().sort((a,b)=>(b.updated||0)-(a.updated||0)||(b.cre
    title/desc/tag are esc()'d so injected HTML renders as inert text. */
 const attrEsc=u=>String(u).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const row=bm=>{const host=urlHost(bm.url),disp=bm.title&&bm.title.trim()?esc(bm.title):(host?esc(host):'(Untitled)'),href=attrEsc(bm.url);
-return`<div class="card" style="margin-bottom:8px"><div class="row" style="justify-content:space-between;gap:8px;align-items:flex-start"><b style="min-width:0;overflow-wrap:anywhere">${disp}</b></div>
-<p style="margin:4px 0 0;overflow-wrap:anywhere"><a href="${href}" target="_blank" rel="noopener noreferrer" style="color:var(--ink);text-decoration:underline">${esc(bm.url)}</a></p>
-${bm.desc&&bm.desc.trim()?`<p class="mut" style="margin:6px 0 0;overflow-wrap:anywhere">${esc(bm.desc)}</p>`:''}
-${bm.tag&&bm.tag.trim()?`<div class="chips" style="margin:8px 0 0"><span class="chip">${esc(bm.tag)}</span></div>`:''}
-<div class="row" style="margin-top:8px"><a class="btn s" style="flex:none" href="${href}" target="_blank" rel="noopener noreferrer">Open</a><button class="btn s" style="flex:none" data-a="bmedit" data-id="${bm.id}">Edit</button><button class="btn s t" style="flex:none" data-a="bmdel" data-id="${bm.id}">Delete</button></div></div>`};
+return`<div class="card"><div class="pl-hd"><b class="pl-t">${disp}</b></div>
+<p class="pl-t mt4 m0"><a href="${href}" target="_blank" rel="noopener noreferrer" style="color:var(--ink);text-decoration:underline">${esc(bm.url)}</a></p>
+${bm.desc&&bm.desc.trim()?`<p class="mut pl-t mt8 m0">${esc(bm.desc)}</p>`:''}
+${bm.tag&&bm.tag.trim()?`<div class="chips mt8"><span class="chip">${esc(bm.tag)}</span></div>`:''}
+<div class="pl-act"><a class="btn s" href="${href}" target="_blank" rel="noopener noreferrer">Open</a><button class="btn s" data-a="bmedit" data-id="${bm.id}">${ic('pencil','ib')}Edit</button><button class="btn s t" data-a="bmdel" data-id="${bm.id}">Delete</button></div></div>`};
 let editor='';
 if(bmedit!=null){const d=bmdraft;
 editor=`<div class="card"><h3>${bmedit=='new'?'New bookmark':'Edit bookmark'}</h3>
@@ -3044,7 +3068,7 @@ editor=`<div class="card"><h3>${bmedit=='new'?'New bookmark':'Edit bookmark'}</h
 <label class="f">Tag<input id="bm_tag" value="${esc(d.tag)}" placeholder="Tag"></label>
 <div class="row" style="margin-top:16px"><button class="btn p" data-a="bmsave">Save bookmark</button><button class="btn t" data-a="bmcancel">Cancel</button>${bmedit!='new'?`<button class="btn t" data-a="bmdel" data-id="${bmedit}">Delete</button>`:''}</div></div>`;}
 return`<h2>Bookmarks</h2>
-${bmedit==null?`<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Bookmarks</h3><button class="btn p" style="flex:none" data-a="bmnew">New bookmark</button></div></div>`:''}
+${bmedit==null?`<div class="card"><div class="pl-hd pl-end"><button class="btn p" data-a="bmnew">New bookmark</button></div></div>`:''}
 ${editor}
 ${bmedit==null?(list.length?list.map(row).join(''):'<p class="mut">No bookmarks yet</p>'):''}`},
 
@@ -3057,32 +3081,32 @@ dashboard(){
 const tk=today();
 /* TASKS: triage via the pure dashboardTasks() helper; reuse the priority chip. */
 const dt=dashboardTasks(S.tasks,tk);
-const pchip=p=>`<span class="chip" style="font-weight:600;color:var(${PFG[p]})">${PLBL[p]}</span>`;
-const trow=(t,col)=>`<div class="li"><span style="min-width:0;overflow-wrap:anywhere">${esc(t.title)}${t.due?`<span class="cap" style="display:block;color:var(${col})">${esc(fmtD(t.due))}</span>`:''}</span>${pchip(t.prio)}</div>`;
+const pchip=p=>`<span class="pl-pr"><span class="dot pl-${p}" aria-hidden="true"></span>${PLBL[p]}</span>`;
+const trow=(t,col)=>`<div class="li"><span class="pl-t">${esc(t.title)}${t.due?`<span class="cap pl-sub ${col}">${esc(fmtD(t.due))}</span>`:''}</span>${pchip(t.prio)}</div>`;
 let tasksBody;
 if(!dt.pendingCount)tasksBody='<p class="mut">No pending tasks</p>';
-else{let b=`<p class="cap" style="margin:0 0 8px">${dt.pendingCount} <span>Pending tasks</span></p>`;
-if(dt.overdue.length)b+=`<div class="cap" style="color:var(--err-fg);font-weight:700;margin:8px 0 4px">Overdue</div>`+dt.overdue.map(t=>trow(t,'--err-fg')).join('');
-if(dt.dueToday.length)b+=`<div class="cap" style="color:var(--warn-fg);font-weight:700;margin:8px 0 4px">Due today</div>`+dt.dueToday.map(t=>trow(t,'--warn-fg')).join('');
-if(dt.upcoming.length)b+=`<div class="cap" style="color:var(--mut);font-weight:700;margin:8px 0 4px">Upcoming</div>`+dt.upcoming.slice(0,3).map(t=>trow(t,'--mut')).join('');
+else{let b=`<p class="cap m0 mb8">${dt.pendingCount} <span>Pending tasks</span></p>`;
+if(dt.overdue.length)b+=`<div class="cap st-err pl-gh">Overdue</div>`+dt.overdue.map(t=>trow(t,'st-err')).join('');
+if(dt.dueToday.length)b+=`<div class="cap st-warn pl-gh">Due today</div>`+dt.dueToday.map(t=>trow(t,'st-warn')).join('');
+if(dt.upcoming.length)b+=`<div class="cap st-mut pl-gh">Upcoming</div>`+dt.upcoming.slice(0,3).map(t=>trow(t,'st-mut')).join('');
 tasksBody=b}
-const tasksCard=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Tasks</h3><button class="btn s" style="flex:none" data-sub="tasks">View all</button></div>${tasksBody}</div>`;
+const tasksCard=`<div class="card"><div class="pl-hd"><h3 class="m0">Tasks</h3><button class="btn s" data-sub="tasks">View all</button></div>${tasksBody}</div>`;
 /* HABITS: list habits NOT done today, each a native checkbox wired to htog. */
 const total=S.habits.length,doneToday=S.habits.filter(h=>h.log[tk]).length,notDone=S.habits.slice().filter(h=>!h.log[tk]).sort((a,b)=>a.created-b.created);
 let habitsBody;
 if(!total)habitsBody='<p class="mut">No habits yet</p>';
-else if(!notDone.length)habitsBody=`<p class="cap" style="margin:0 0 8px">${doneToday}/${total}</p><p class="mut">All done for today</p>`;
-else habitsBody=`<p class="cap" style="margin:0 0 8px">${doneToday}/${total}</p>`+notDone.map(h=>`<label class="li" style="cursor:pointer"><span style="min-width:0;overflow-wrap:anywhere">${esc(h.icon&&h.icon.trim()?h.icon:'✅')} ${esc(h.name)}</span><input type="checkbox" data-a="htog" data-id="${h.id}" aria-label="Toggle habit for today" style="width:auto;flex:none"></label>`).join('');
-const habitsCard=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Habits today</h3><button class="btn s" style="flex:none" data-sub="habits">View all</button></div>${habitsBody}</div>`;
+else if(!notDone.length)habitsBody=`<p class="cap m0 mb8">${doneToday}/${total}</p><p class="mut">All done for today</p>`;
+else habitsBody=`<p class="cap m0 mb8">${doneToday}/${total}</p>`+notDone.map(h=>`<label class="li" style="cursor:pointer"><span style="min-width:0;overflow-wrap:anywhere">${esc(h.icon&&h.icon.trim()?h.icon:'✅')} ${esc(h.name)}</span><input type="checkbox" data-a="htog" data-id="${h.id}" aria-label="Toggle habit for today" style="width:auto;flex:none"></label>`).join('');
+const habitsCard=`<div class="card"><div class="pl-hd"><h3 class="m0">Habits today</h3><button class="btn s" data-sub="habits">View all</button></div>${habitsBody}</div>`;
 /* EVENTS: next three upcoming, mirroring the calendar row's date · time format. */
 const evs=upcomingEvents(S.events,tk).slice(0,3);
-const eventsBody=evs.length?evs.map(ev=>`<div class="li"><span style="min-width:0;overflow-wrap:anywhere">${esc(ev.title)}<span class="cap" style="display:block">${esc(fmtD(ev.date))}${ev.time?' · '+esc(ev.time):''}</span></span></div>`).join(''):'<p class="mut">No upcoming events</p>';
-const eventsCard=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Upcoming events</h3><button class="btn s" style="flex:none" data-sub="calendar">View all</button></div>${eventsBody}</div>`;
+const eventsBody=evs.length?evs.map(ev=>`<div class="li"><span class="pl-t">${esc(ev.title)}<span class="cap pl-sub">${esc(fmtD(ev.date))}${ev.time?' · '+esc(ev.time):''}</span></span></div>`).join(''):'<p class="mut">No upcoming events</p>';
+const eventsCard=`<div class="card"><div class="pl-hd"><h3 class="m0">Upcoming events</h3><button class="btn s" data-sub="calendar">View all</button></div>${eventsBody}</div>`;
 /* MOOD: today's logged mood (emoji+label+color) or a CTA to log it. */
 const jm=S.journal[tk],mt=jm&&jm.mood?moodMeta(jm.mood):null;
-const moodBody=mt?`<div class="li"><span>Today's mood</span><span style="flex:none;color:${moodColor(jm.mood)};font-weight:700"><span aria-hidden="true">${mt[2]}</span> ${mt[1]}</span></div>`:`<p class="mut" style="margin:0 0 8px">How are you feeling?</p><button class="btn p" data-sub="journal">Log mood</button>`;
+const moodBody=mt?`<div class="li"><span>Today's mood</span><span class="mood-v" style="flex:none;color:${moodColor(jm.mood)}"><span aria-hidden="true">${mt[2]}</span> ${mt[1]}</span></div>`:`<p class="mut" style="margin:0 0 8px">How are you feeling?</p><button class="btn p" data-sub="journal">Log mood</button>`;
 const moodCard=`<div class="card"><h3 style="margin:0 0 8px">Mood</h3>${moodBody}</div>`;
-return`<h2>Dashboard</h2><p class="cap" style="margin:-4px 0 12px"><span>Today</span> · ${esc(fmtD(tk))}</p>${tasksCard}${habitsCard}${eventsCard}${moodCard}`},
+return`<h2>Dashboard</h2><p class="cap m0 mb12"><span>Today</span> · ${esc(fmtD(tk))}</p>${tasksCard}${habitsCard}${eventsCard}${moodCard}`},
 
 calendar(){
 /* Upcoming events (today or later), sorted ascending by date then time. */
@@ -3092,10 +3116,10 @@ const list=upcomingEvents(S.events,today());
 const past=pastEvents(S.events,today());
 /* title/desc are esc()'d so injected HTML renders as inert text. */
 const row=ev=>{const when=esc(fmtD(ev.date))+(ev.time?' · '+esc(ev.time):'');
-return`<div class="card" style="margin-bottom:8px"><div class="row" style="justify-content:space-between;gap:8px;align-items:flex-start"><b style="min-width:0;overflow-wrap:anywhere">${esc(ev.title)}</b></div>
-<p class="mut" style="margin:4px 0 0;overflow-wrap:anywhere">${when}</p>
-${ev.desc&&ev.desc.trim()?`<p class="mut" style="margin:6px 0 0;overflow-wrap:anywhere">${esc(ev.desc)}</p>`:''}
-<div class="row" style="margin-top:8px"><button class="btn s" style="flex:none" data-a="evedit" data-id="${ev.id}">Edit</button><button class="btn s t" style="flex:none" data-a="evdel" data-id="${ev.id}">Delete</button></div></div>`};
+return`<div class="card"><div class="pl-hd"><b class="pl-t">${esc(ev.title)}</b></div>
+<p class="mut pl-t mt4 m0">${when}</p>
+${ev.desc&&ev.desc.trim()?`<p class="mut pl-t mt8 m0">${esc(ev.desc)}</p>`:''}
+<div class="pl-act"><button class="btn s" data-a="evedit" data-id="${ev.id}">${ic('pencil','ib')}Edit</button><button class="btn s t" data-a="evdel" data-id="${ev.id}">Delete</button></div></div>`};
 let editor='';
 if(evedit!=null){const d=evdraft;
 editor=`<div class="card"><h3>${evedit=='new'?'New event':'Edit event'}</h3>
@@ -3105,7 +3129,7 @@ editor=`<div class="card"><h3>${evedit=='new'?'New event':'Edit event'}</h3>
 <label class="f">Description<textarea id="ev_desc" rows="2">${esc(d.desc)}</textarea></label>
 <div class="row" style="margin-top:16px"><button class="btn p" data-a="evsave">Save event</button><button class="btn t" data-a="evcancel">Cancel</button>${evedit!='new'?`<button class="btn t" data-a="evdel" data-id="${evedit}">Delete</button>`:''}</div></div>`;}
 return`<h2>Calendar</h2>
-${evedit==null?`<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Events</h3><button class="btn p" style="flex:none" data-a="evnew">New event</button></div></div>`:''}
+${evedit==null?`<div class="card"><div class="pl-hd pl-end"><button class="btn p" data-a="evnew">New event</button></div></div>`:''}
 ${editor}
 ${evedit==null?`<h3 style="margin:16px 0 8px">Upcoming</h3>${list.length?list.map(row).join(''):'<p class="mut">No events yet</p>'}`:''}
 ${evedit==null&&past.length?`<h3 style="margin:16px 0 8px">Past</h3>${past.map(row).join('')}`:''}`}};
@@ -4366,7 +4390,7 @@ let ef=null,lm='pick',nf={},dqv='';
    or a task id=editing. tdraft holds transient editor fields so add/remove subtask
    re-renders do not lose typed text (capture-then-rerender, like the food editor). */
 let tedit=null,tdraft={title:'',desc:'',prio:'med',due:'',remind:'',subtasks:[],newsub:''};
-const PCL={low:'ok',med:'warn',high:'err'},PLBL={low:'Low',med:'Medium',high:'High'},PFG={low:'--ok-fg',med:'--warn-fg',high:'--err-fg'},PORD={high:0,med:1,low:2};
+const PCL={low:'ok',med:'warn',high:'err'},PLBL={low:'Low',med:'Medium',high:'High'},PORD={high:0,med:1,low:2};
 /* Capture whatever is currently typed in the open task editor into tdraft so a
    re-render (add/remove subtask, change priority) keeps the user's input. */
 function tcap(){if(tedit==null)return;const g=id=>{const el=$('#'+id);return el?el.value:''};
@@ -5041,7 +5065,7 @@ if(sec=='profile'){legacy='plan';body=V.plan()}
 else if(sec=='health'){
 if(foodsMode){legacy='foods';body=V.foods()}
 else{const sub=subOf.health=='week'?'stats':(subOf.health||'today');legacy=sub;const vk={today:'today',tracking:'tracking',gym:'gym',stats:'stats'}[sub]||'today';body=subRow(info.subs,sub)+V[vk]()}}
-else if(sec=='planner'){const sub=subOf.planner||'dashboard';legacy=sub;body=subRow(info.subs,sub)+(sub=='dashboard'?V.dashboard():sub=='notes'?V.notes():sub=='habits'?V.habits():sub=='journal'?V.journal():sub=='bookmarks'?V.bookmarks():sub=='calendar'?V.calendar():V.tasks())}
+else if(sec=='planner'){const sub=subOf.planner||'dashboard';legacy=sub;body='<div class="pl">'+subRow(info.subs,sub)+(sub=='dashboard'?V.dashboard():sub=='notes'?V.notes():sub=='habits'?V.habits():sub=='journal'?V.journal():sub=='bookmarks'?V.bookmarks():sub=='calendar'?V.calendar():V.tasks())+'</div>'}
 else if(sec=='finance'){const sub=['transactions','budget','schedules','rules','reports','forecast'].includes(subOf.finance)?subOf.finance:'accounts';legacy=sub;body=subRow(info.subs,sub)+'<div class="fin">'+(sub=='budget'||sub=='reports'||sub=='forecast'?'':sub=='schedules'?`<div class="row" style="justify-content:flex-end;margin:0 0 8px;gap:8px"><button class="btn s" style="flex:none" data-a="dbadd">Add debt</button><button class="btn p s" style="flex:none" data-a="scadd" aria-label="Add scheduled payment">+</button></div>`:sub=='rules'?`<div class="row" style="justify-content:flex-end;margin:0 0 8px"><button class="btn p s" style="flex:none" data-a="rladd" aria-label="Add rule">+</button></div>`:`<div class="row" style="justify-content:flex-end;margin:0 0 8px"><button class="btn p s" style="flex:none" data-a="txadd" aria-label="Add transaction">+</button></div>`)+(sub=='transactions'?finTxView():sub=='budget'?finBudgetView():sub=='schedules'?finScView():sub=='rules'?finRlView():sub=='reports'?finRepView():sub=='forecast'?finForecastView():finView())+'</div>'}
 else{/* provisional */const line=SOON[sec]||'';body=`<div class="cs"><div class="csi" aria-hidden="true">${info.icon}</div><h2>${info.label}</h2><div class="cst">Coming soon</div><p>${line}</p></div>`}
 tab=legacy;
@@ -5547,7 +5571,7 @@ const D={
 "Habits":"Hábitos","New habit":"Nuevo hábito","Edit habit":"Editar hábito","Habit name":"Nombre del hábito","Icon":"Icono","Done today":"Hecho hoy","Mark done":"Marcar hecho","Streak":"Racha","Best":"Mejor","Current streak":"Racha actual","Best streak":"Mejor racha","Current streak · Best streak":"Racha actual · Mejor racha","No habits yet":"Aún no hay hábitos","Save habit":"Guardar hábito","Habit saved":"Hábito guardado","Habit deleted":"Hábito eliminado","Toggle habit for today":"Alternar hábito de hoy","Mark day":"Marcar día","Add a name":"Agrega un nombre",
 "Journal":"Diario","Mood":"Estado de ánimo","How are you feeling?":"¿Cómo te sientes?","Great":"Muy bien","Good":"Bien","Okay":"Normal","Bad":"Mal","Awful":"Muy mal","Journal entry":"Entrada de diario","Write about your day…":"Escribe sobre tu día…","Mood summary":"Resumen de ánimo","Average mood":"Ánimo medio","Last 30 days":"Últimos 30 días","Save entry":"Guardar entrada","Entry saved":"Entrada guardada","Log more days to see your mood summary.":"Registra más días para ver tu resumen de ánimo.",
 "Bookmarks":"Marcadores","New bookmark":"Nuevo marcador","Edit bookmark":"Editar marcador","URL":"URL","Open":"Abrir","Tag":"Etiqueta","No bookmarks yet":"Aún no hay marcadores","Save bookmark":"Guardar marcador","Bookmark saved":"Marcador guardado","Bookmark deleted":"Marcador eliminado","Enter a valid URL":"Escribe una URL válida",
-"Calendar":"Calendario","Events":"Eventos","New event":"Nuevo evento","Edit event":"Editar evento","Event title":"Título del evento","Time":"Hora","No events yet":"Aún no hay eventos","Upcoming":"Próximos","Past":"Pasados","Save event":"Guardar evento","Event saved":"Evento guardado","Event deleted":"Evento eliminado",
+"Calendar":"Calendario","New event":"Nuevo evento","Edit event":"Editar evento","Event title":"Título del evento","Time":"Hora","No events yet":"Aún no hay eventos","Upcoming":"Próximos","Past":"Pasados","Save event":"Guardar evento","Event saved":"Evento guardado","Event deleted":"Evento eliminado",
 "Dashboard":"Panel","Pending tasks":"Tareas pendientes","Due today":"Vence hoy","Overdue":"Vencidas","No pending tasks":"Sin tareas pendientes","Habits today":"Hábitos de hoy","All done for today":"Todo hecho por hoy","Upcoming events":"Próximos eventos","No upcoming events":"Sin eventos próximos","Today's mood":"Ánimo de hoy","View all":"Ver todo","Log mood":"Registrar ánimo",
 "🏠 Today":"🏠 Hoy","📏 Body":"📏 Cuerpo","📊 Tracking":"📊 Seguimiento","Tracking":"Seguimiento","Gym":"Gimnasio","Week":"Semana","Stats":"Estadísticas","Settings":"Ajustes","Set up your plan":"Configura tu plan","Reconfigure plan":"Reconfigurar plan","Reconfigure":"Reconfigurar","Config plan":"Configurar plan","Config routine":"Configurar rutina","Reset config settings":"Restablecer configuración","This resets your plan and routine settings to default. Your workout history and calibrations are kept. Continue?":"Esto restablece tu plan y rutina a los valores por defecto. Tu historial de entrenamientos y tus calibraciones se conservan. ¿Continuar?","Config reset":"Configuración restablecida","How do you train?":"¿Cómo entrenas?","Days per week":"Días por semana","Time per session":"Tiempo por sesión","3 days":"3 días","4 days":"4 días","5 days":"5 días","Full body, 6 key movement patterns — Mon / Wed / Fri.":"Cuerpo completo, 6 patrones clave — Lun / Mié / Vie.","Upper / Lower, two hits per muscle, the system\u2019s main structure.":"Torso / Pierna, dos estímulos por músculo, la estructura principal del sistema.","PHAT: 2 strength days + 3 hypertrophy days.":"PHAT: 2 días de fuerza + 3 de hipertrofia.","Create my routine":"Crear mi rutina","Save and rebuild":"Guardar y reconstruir","Cancel":"Cancelar","This session will be":"Esta sesión será","short, compounds only":"corta, solo compuestos","long, everything + accessories":"larga, todo + accesorios","standard, the full session":"estándar, la sesión completa","Under ~55 min keeps only the heavy compounds (the lifts you progress). Over ~85 min adds the optional accessories. In between runs the full session.":"Menos de ~55 min deja solo los compuestos pesados (los que progresas). Más de ~85 min añade los accesorios opcionales. En medio corre la sesión completa.","days/week":"días/sem","min/session":"min/sesión","short · compounds only":"corta · solo compuestos","standard · full session":"estándar · sesión completa","long · + accessories":"larga · + accesorios","Which days?":"¿Qué días?","days chosen":"días elegidos","keep a rest day between sessions":"deja un día de descanso entre sesiones","Mon":"Lun","Tue":"Mar","Wed":"Mié","Thu":"Jue","Fri":"Vie","Sat":"Sáb","Sun":"Dom","Full body, 6 key movement patterns. One rest day between sessions.":"Cuerpo completo, 6 patrones clave. Un día de descanso entre sesiones.","Pick exactly":"Elige exactamente","training days":"días de entrenamiento","Full body needs a rest day between sessions":"Cuerpo completo necesita un día de descanso entre sesiones","RIR is required for every set. Tap Rest after a set for the recommended timer.":"El RIR es obligatorio en cada serie. Toca Descansar tras una serie para el cronómetro recomendado.","rest":"descanso","Routine ready":"Rutina lista","Enter minutes between 20 and 150":"Escribe minutos entre 20 y 150","1RM calculator":"Calculadora 1RM","One-rep max calculator":"Calculadora de una repetición máxima","Estimate your one-rep max (1RM) for any lift — the most you could lift for a single rep — from a weight and the reps you did. Uses the Epley formula.":"Calcula tu repetición máxima (1RM) para cualquier levantamiento — el peso máximo que puedes levantar en una sola repetición — a partir de un peso y las reps que hiciste. Usa la fórmula de Epley.","Weight lifted":"Peso levantado","Reps":"Repeticiones","Calculate one-rep max":"Calcular una repetición máxima","Estimated 1RM":"1RM estimado","Weight":"Peso","Use":"Uso","High reps — the estimate is rough":"Muchas reps — la estimación es aproximada","Past 12 reps the estimate drifts":"Tras 12 reps la estimación pierde precisión","1 rep max":"máximo 1 rep","2 reps":"2 reps","~4 reps · heavy strength":"~4 reps · fuerza pesada","~6 reps · strength":"~6 reps · fuerza","~8 reps · strength–hypertrophy":"~8 reps · fuerza–hipertrofia","~10 reps · hypertrophy":"~10 reps · hipertrofia","~12 reps · hypertrophy":"~12 reps · hipertrofia","~14 reps":"~14 reps","~16 reps · endurance":"~16 reps · resistencia","~18 reps":"~18 reps","~20 reps · endurance":"~20 reps · resistencia","Log maxes":"Registrar pesos","Log your maxes":"Registrar tus pesos","One-off calibration":"Calibración única","Weight (kg)":"Peso (kg)","Reps to failure":"Reps al fallo","Save":"Guardar","Compound":"Compuesto","Isolation":"Aislado","Back to plan":"Volver al plan","Target working set":"Serie objetivo","reps":"reps","1RM ≈":"1RM ≈","work set":"serie de trabajo","from your max":"desde tu máximo","high reps, rough estimate":"muchas reps, estimación aproximada","estimate drifts past 12 reps":"la estimación pierde precisión tras 12 reps","Enter the weight you lifted":"Escribe el peso que levantaste","Enter reps between 1 and 40":"Escribe reps entre 1 y 40","Check the weight and reps":"Revisa el peso y las reps","Saved · 1RM ≈":"Guardado · 1RM ≈","For each lift, enter a weight and the reps you can do":"Para cada ejercicio, escribe un peso y las reps que logras","to failure":"al fallo"," (RIR 0) — any rep count, e.g. 6 heavy or 20 light. This is just to estimate your strength; your daily sessions still keep heavy compounds 1–2 reps from failure.":" (RIR 0) — cualquier número de reps, p. ej. 6 pesadas o 20 ligeras. Es solo para estimar tu fuerza; tus sesiones diarias mantienen los compuestos pesados a 1–2 reps del fallo.","exercise":"ejercicio","exercises":"ejercicios",
 "Not counting steps today":"Hoy no cuento pasos","Not today":"Hoy no","Steps":"Pasos","Measurements":"Medidas","Scheduled payments":"Pagos programados","Backup":"Respaldo","Time for a backup":"Hora de un respaldo","Morning until":"Mañana hasta","Creatine from":"Creatina desde","🔔 Reminders":"🔔 Recordatorios","Choose which reminders appear in Pending today.":"Elige qué recordatorios aparecen en Pendientes de hoy.","Pick what you want to be reminded about.":"Elige de qué quieres que te recordemos.","Water reminders are set on the water card in Today.":"Los recordatorios de agua se ajustan en la tarjeta de agua en Hoy.","Keep":"Mantener","Pending today":"Pendientes de hoy","Monthly measurements":"Medidas mensuales","Daily weigh-in":"Pesaje diario","You have not logged your weight today.":"Hoy no has registrado tu peso.","Log now":"Registrar ahora","Later":"Más tarde","Not weighing today":"Hoy no me peso","Sleep log":"Registro de sueño","You have not logged last night's sleep.":"No has registrado el sueño de anoche.","Didn't track sleep":"Hoy no lo registro","Creatine":"Creatina","You have not marked your creatine today.":"Hoy no has marcado tu creatina.","Not taking it today":"Hoy no la tomo","Measure now":"Medir ahora","Tomorrow":"Mañana","Monthly measurements":"Medidas mensuales","Log steps":"Registrar pasos","Open":"Abrir","Dismiss":"Descartar",
