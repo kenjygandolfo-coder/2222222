@@ -92,7 +92,7 @@ const sess = (d, title, items, ex, extra) => ({ d, t: title, ex, sn: { t: title,
 /* ---------- static checks ---------- */
 t('state is declared before `let S=` and joins navCur and popstate', () => {
   assert.ok(js.indexOf("gSub=''") > 0 && js.indexOf("gSub=''") < js.indexOf('\nlet S={'), 'gSub declared before let S=');
-  assert.ok(js.includes('pf:pfSub,gs:gSub}}'), 'navCur carries gSub');
+  assert.ok(js.includes('pf:pfSub,gs:gSub,gw:gWiz}}'), 'navCur carries gSub');
   assert.ok(/gSub=n\.gs\|\|''/.test(js), 'popstate restores gSub');
   for (const f of ['goSection(k)', 'goSub(k)']) assert.ok(new RegExp('function ' + f.replace(/[()]/g, '\\$&') + '\\{[^\\n]*gSub=\'\'').test(js), f + ' resets the Gym sub-screen');
   assert.ok(js.includes("if(b.dataset.t){gSub='';go("), 'data-t links reset the sub-screen');
@@ -294,7 +294,7 @@ for (const k of ['cal', 'prog', 'rout']) { b.click('ggo', { k }); push(k);
  if (k == 'prog') { b.click('gcal'); push('cal'); b.click('gcalclose'); b.click('gcalc'); push('calc'); b.click('gcalcclose'); b.click('gvm', { m: 'chest' }); push('prog-open'); b.click('gvmu',{n:P[0][2][0].n}); push('prog-pick'); b.click('gvw',{v:'-1'}); push('prog-prev'); b.click('gvw',{v:'0'}); b.click('gstim'); }
  if (k == 'rout') { b.click('gsw', { k: '0:0' }); push('rout-swap'); b.click('gadd', { i: '0' }); push('rout-add'); }
  b.click('gback') }
-b.click('ggo', { k: 'rout' }); b.click('greconf'); push('setup'); b.click('gcfgtab', { v: 'routine' }); push('setup-routine'); b.click('gcfgtab', { v: 'plan' }); b.click('sgcancel'); b.click('gback');
+b.click('ggo', { k: 'rout' }); b.click('greconf'); push('setup'); b.click('sgcancel'); b.click('gback');
 S.gym.dl = { s: TD, e: TD }; b.T.go('gym'); push('deload');
 
 const b2 = boot(base({ yrs: .5, days: 4, min: 65 }), 'es'); b2.T.setLang('es'); outs.push(['norout', b2.T.gout, '']); b2.click('greconf'); outs.push(['first', b2.T.gout, '']);
@@ -472,6 +472,93 @@ t('log (d): Spanish for the new log texts', () => {
   const E = { 'Exercise 2 of 5': 'Ejercicio 2 de 5', Previous: 'Anterior', Next: 'Siguiente', Finish: 'Terminar', 'All exercises': 'Todos los ejercicios', 'Workout in progress': 'Entrenamiento en curso', Discard: 'Descartar', 'Draft discarded': 'Borrador descartado', 'Choose the equipment': 'Elige el equipamiento', 'Suggested: 62.5 kg × 8': 'Sugerido: 62.5 kg × 8', 'Last time: 60 kg × 8, 8, 7 · Mar 3': 'Última vez: 60 kg × 8, 8, 7 · Mar 3' };
   for (const [k, v] of Object.entries(E)) assert.equal(T.ts(k), v, k);
   for (const v of Object.values(E)) assert.equal(T.ts(v), v, 'idempotent ' + v);
+});
+
+/* ---------- (g) simplified wizard ---------- */
+const jeq = (a, b, m) => assert.equal(JSON.stringify(a), JSON.stringify(b), m);
+const wizParts = h => { const i = h.indexOf('<details class="wd" data-more="gadv"'); return { vis: h.slice(0, i), adv: h.slice(i) } };
+
+t('wizard (g): only days per week and which days are visible; everything else sits in a closed Advanced', () => {
+  const b = boot(base({ yrs: .5, days: 4, min: 65 }));
+  b.click('greconf');
+  assert.deepEqual(b.errs, []);
+  const { vis, adv } = wizParts(b.T.gout);
+  assert.ok(vis.includes('Days per week') && vis.includes('Which days?') && (vis.match(/data-a="sgd"/g) || []).length === 3, 'three day counts');
+  assert.equal((vis.match(/data-a="sgday"/g) || []).length, 7, 'Mon to Sun chips');
+  assert.ok(vis.includes('Upper / Lower'), 'short description of the choice');
+  for (const k of ['Time per session', 'id="gmin"', 'Gym weight unit', 'microplates', 'Default progression', 'data-a="sgunit"', 'data-a="sginc"', 'data-a="sgmic"']) { assert.ok(!vis.includes(k), 'hidden: ' + k); assert.ok(adv.includes(k), 'in Advanced: ' + k) }
+  assert.ok(/<details class="wd" data-more="gadv"><summary>Advanced<\/summary>/.test(b.T.gout), 'closed by default');
+  assert.ok(vis.includes('data-a="gsgo"') || adv.includes('data-a="gsgo"'), 'create button present');
+  assert.ok(!b.T.gout.includes('data-a="gcfgtab"'), 'no plan/routine tabs');
+  const es = boot(base({ yrs: .5, days: 4, min: 65 }), 'es'); es.T.setLang('es'); es.click('greconf');
+  const eh = es.T.ts(es.T.gout);
+  assert.ok(eh.includes('Avanzado') && eh.includes('Días por semana') && eh.includes('Se aplican valores predefinidos') && eh.includes('Mi rutina'), 'Spanish');
+});
+
+t('wizard (g): the Advanced open state survives a re-render', () => {
+  const b = boot(base({ yrs: .5, days: 4, min: 65 }));
+  b.click('greconf');
+  assert.ok(js.includes("moreOpen.gadv?' open':''"));
+});
+
+t('wizard (g): creating with the defaults gives the plan the previous logic gives', () => {
+  const old = { yrs: .5, days: 4, min: 65, set: 1, sched: ['Mon', 'Tue', 'Thu', 'Fri'] };
+  const ref = boot(base(old)), want = JSON.stringify(ref.T.gPlan());
+  const b = boot(base({ yrs: .5, days: 4, min: 65 }));
+  b.click('greconf'); b.click('gsgo');
+  assert.deepEqual(b.errs, []);
+  const g = b.T.S().gym;
+  assert.equal(g.set, 1); assert.equal(g.min, 65); assert.equal(g.days, 4);
+  jeq(g.sched, old.sched);
+  assert.ok(!g.reconf && !g.hasmicro && !g.unit && !g.inc, 'unit, microplates and progression untouched (defaults: kg, none, by equipment)');
+  assert.equal(JSON.stringify(b.T.gPlan()), want, 'same plan');
+  for (const d of [3, 5]) {
+    const o = Object.assign({}, old, { days: d, sched: { 3: ['Mon', 'Wed', 'Fri'], 5: ['Mon', 'Tue', 'Thu', 'Fri', 'Sat'] }[d] });
+    const c = boot(base({ yrs: .5, days: 4, min: 65 }));
+    c.click('greconf'); c.click('sgd', { v: String(d) }); c.click('gsgo');
+    jeq(c.T.S().gym.sched, o.sched, d + ' days default schedule');
+    assert.equal(JSON.stringify(c.T.gPlan()), JSON.stringify(boot(base(o)).T.gPlan()), d + ' days plan');
+  }
+});
+
+t('wizard (g): a wrong number of days is refused, the number of chips decides nothing silently', () => {
+  const b = boot(base({ yrs: .5, days: 4, min: 65 }));
+  b.click('greconf'); b.click('sgday', { v: 'Mon' });
+  b.click('gsgo');
+  assert.ok(b.T.S().gym.reconf == 1 && !b.T.S().gym.set, 'still in the wizard, nothing created');
+});
+
+t('wizard (g): reopening from My routine preselects the saved values and keeps the data', () => {
+  const g = ROUT(true); g.eq = { Bench: 'barbell' }; g.min = 50; g.unit = 'lb'; g.inc = 'micro'; g.hasmicro = true; g.plates = { 2.5: 2 };
+  const b = boot(base(g));
+  b.click('ggo', { k: 'rout' }); b.click('greconf');
+  const { vis, adv } = wizParts(b.T.gout);
+  for (const d of g.sched) assert.ok(new RegExp('chip on" data-a="sgday" data-v="' + d + '"').test(vis), d + ' preselected');
+  assert.ok(/btn on" data-a="sgd" data-v="4"/.test(vis));
+  assert.ok(adv.includes('value="50"') && /btn on" data-a="sgunit" data-v="lb"/.test(adv) && /btn on" data-a="sginc" data-v="micro"/.test(adv));
+  b.click('gsgo');
+  const r = b.T.S().gym;
+  jeq(r.eq, { Bench: 'barbell' }); assert.equal(r.unit, 'lb'); assert.equal(r.inc, 'micro'); jeq(r.sched, g.sched);
+  assert.deepEqual(b.errs, []);
+});
+
+t('wizard (g): Back (system and Cancel) leaves the wizard and returns where it was opened', () => {
+  const b = boot(base({ yrs: .5, days: 4, min: 65 }));
+  b.click('greconf');
+  assert.ok(b.hist().st.nav.gw == 1, 'history entry for the wizard');
+  b.back();
+  assert.ok(!b.T.S().gym.reconf && b.T.gout.includes('Create your routine') && !b.T.gout.includes('data-a="gsgo"'), 'home after popstate');
+  const c = boot(base(ROUT(true)));
+  c.click('ggo', { k: 'rout' }); c.click('greconf');
+  c.back();
+  assert.ok(!c.T.S().gym.reconf && c.T.gSub == 'rout' && !c.T.gout.includes('data-a="gsgo"'), 'back from reopened wizard shows My routine');
+  c.back();
+  assert.equal(c.T.gSub, '', 'second Back shows the home');
+  c.click('ggo', { k: 'rout' }); c.click('greconf'); c.click('sgcancel');
+  assert.ok(!c.T.S().gym.reconf && c.hist().st.nav.gw == 0 && c.T.gSub == 'rout', 'Cancel pops the wizard entry');
+  c.click('greconf'); c.click('gsgo');
+  assert.ok(!c.T.S().gym.reconf && c.hist().st.nav.gw == 0, 'Save pops the wizard entry');
+  assert.deepEqual(c.errs.concat(b.errs), []);
 });
 
 console.log('PASS gym-home (' + n + ' checks)');

@@ -1089,7 +1089,7 @@ return{current,best}}
 const MODS=['health','finance','planner'];
 /* Getting started card (forma-v154). Step keys per module, in the order they are offered. Declared here (before `let S=`) because fsMigrate() runs at load. */
 /* Profile subscreen ('' = menu, else data|mods|rem|cust|bk|app) and a one-shot flag to focus its title after render. Declared before `let S=` like the other state read by render paths. */
-let pfSub='',pfFoc=false,gSub='',gFoc=false;
+let pfSub='',pfFoc=false,gSub='',gFoc=false,gWiz=0;
 const FS_STEPS={health:['meal','weight','routine'],finance:['account','expense','budget'],planner:['task','habit','note']};
 const FS_KEYS=MODS.flatMap(m=>FS_STEPS[m]),FS_MOD=Object.fromEntries(MODS.flatMap(m=>FS_STEPS[m].map(k=>[k,m])));
 let S={p:{sex:'',w:'',wu:'',h:'',hu:'',age:'',act:0,goal:'',pct:0,kcal:0,mode:'pct'},
@@ -1694,7 +1694,7 @@ return`<div class="glgm" role="dialog" aria-modal="true"><div class="card glgc">
 function napMount(on){const r=document.getElementById('napsroot');if(!r)return;if(!on){napo=false;supo=null}const m=r.querySelector('.glgm'),t=m?m.scrollTop:0;r.innerHTML=napo?napHtml(day):supo!=null?supHtml(supo):'';const n=r.querySelector('.glgm');if(n&&m)n.scrollTop=t;if(n&&!m)histPush();lockSync()}
 function lockSync(){document.documentElement.classList.toggle('glgo',!!document.querySelector('#glgroot .glgm,#lgmroot .glgm,#skproot .glgm,#napsroot .glgm,#finroot .glgm,#logroot .glgm,#wdl:not([hidden]),#sdl:not([hidden]),#cdl:not([hidden]),#wadl:not([hidden]),#stdl:not([hidden]),#srdl:not([hidden]),#bkdl:not([hidden]),#udl:not([hidden]),#rsdl:not([hidden])'))}
 var hd=0,hskip=0;
-function navCur(){return{sec:sec,subOf:Object.assign({},subOf),foodsMode:foodsMode,pf:pfSub,gs:gSub}}
+function navCur(){return{sec:sec,subOf:Object.assign({},subOf),foodsMode:foodsMode,pf:pfSub,gs:gSub,gw:gWiz}}
 function histPush(){hd++;history.pushState({modal:hd,nav:navCur()},'')}
 function navPush(){if(hd>0)return;const c=navCur(),o=history.state&&history.state.nav;if(o&&JSON.stringify(o)==JSON.stringify(c))return;history.pushState({modal:0,nav:c},'')}
 function histOpen(){return document.querySelectorAll('#glgroot .glgm,#lgmroot .glgm,#skproot .glgm,#napsroot .glgm,#finroot .glgm,#logroot .glgm,.mdl:not([hidden])').length}
@@ -1702,7 +1702,7 @@ var histT=0;
 function histSync(){clearTimeout(histT);histT=setTimeout(function(){const k=hd-histOpen();if(k>0&&k<=hd){hd-=k;hskip++;history.go(-k)}},60)}
 window.addEventListener('popstate',function(e){const st=e.state||{},nd=st.modal||0;if(hskip>0){hskip--;hd=nd;return}
 if(nd<hd){hd=nd;const glgm=document.querySelector('#glgroot .glgm,#lgmroot .glgm,#skproot .glgm,#napsroot .glgm,#finroot .glgm,#logroot .glgm');if(glgm&&!(glgm.closest('#logroot')&&document.querySelector('#mpp:not([hidden])'))){const x=glgm.querySelector('[data-a="gcancel"],[data-a="lgmx"],[data-a="skpx"],[data-a="napx"],[data-a="finx"],[data-a="logx"]');if(x){x.click();return}}const mdl=document.querySelector('.mdl:not([hidden])');if(mdl){const x=mdl.querySelector('[data-a$="x"],[data-a="cfmno"],.gx');if(x){x.click();return}mdl.hidden=true;lockSync()}}
-if(nd==0&&st.nav&&typeof sec!='undefined'){const n=st.nav,c=navCur();if(JSON.stringify(n)!=JSON.stringify(c)){sec=modsSecOk(n.sec,S)?n.sec:modsFirst(S);S.sec=sec;Object.assign(subOf,n.subOf);S.subOf=subOf;foodsMode=!!n.foodsMode;pfSub=n.pf||'';pfFoc=!!pfSub;gSub=n.gs||'';gFoc=!!gSub;save();navBar();render()}}});
+if(nd==0&&st.nav&&typeof sec!='undefined'){const n=st.nav,c=navCur();if(JSON.stringify(n)!=JSON.stringify(c)){sec=modsSecOk(n.sec,S)?n.sec:modsFirst(S);S.sec=sec;Object.assign(subOf,n.subOf);S.subOf=subOf;foodsMode=!!n.foodsMode;pfSub=n.pf||'';pfFoc=!!pfSub;gSub=n.gs||'';gFoc=!!gSub;gWiz=n.gw||0;if(typeof S.gym=='object'&&S.gym){if(gWiz)S.gym.reconf=1;else{delete S.gym.reconf;delete S.gym.schedPick}}save();navBar();render()}}});
 new MutationObserver(function(){if(hd>0)histSync()}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
 document.addEventListener('click',function(){if(hd>0)histSync()},true);
 /* Log a meal bottom sheet (#logroot, same overlay pattern as the other .glgm roots). Re-rendered by render(); typed amount, search, meal and focus are carried over so it never loses input. */
@@ -3334,7 +3334,7 @@ return`<div class="mut" style="font-size:9px">per side · bar ${bar} lb</div>${p
 function plateLegend(L=PLATE_LB){return`<div class="mut" style="font-size:9px;display:flex;flex-wrap:wrap;gap:6px;margin-top:2px" aria-label="Plate color reference">`+
 L.map(([w,color])=>`<span style="display:inline-flex;align-items:center;gap:3px"><i style="width:9px;height:9px;border-radius:2px;background:${color};display:inline-block"></i>${w}</span>`).join('')+
 `</div>`}
-let glg=null,gopen=null,gcfgtab='plan';
+let glg=null,gopen=null;
 /* Log-panel editing state for reopening an ALREADY-SAVED session (FEAT-002).
    glgKey  = the S.gym.wl key being viewed/edited when the tapped session already
              has a saved workout TODAY (null = fresh log, insert a new entry).
@@ -3435,7 +3435,7 @@ $('#cfmx').checked=false;const xw=$('#cfmxw');if(xw)xw.style.display='none';$('#
 function gResetConfig(){const g=S.gym;
 ['days','min','sched','schedPick','unit','hasmicro','plates','inc',
  'plan','ch','eq','mx','mj','jmp','prog','noexpert','set','reconf','draft'].forEach(k=>{delete g[k]});
-g.days=4;g.min=65;gcfgtab='plan';save()}
+g.days=4;g.min=65;save()}
 /* Confirmation for the destructive full reset. Unlike confirmExpert it ALWAYS
    shows (ignores S.gym.noexpert — which is one of the keys being reset) and
    hides the "don't ask again" checkbox since it must not be skippable. */
@@ -4115,16 +4115,15 @@ function galmini(){if(gdl())return'';const A=galert();if(!A)return'';return`<div
 /* First run (or an explicit "Reconfigure"): ask for days/week and minutes per
    session, then build the plan from the KB routine that matches. */
 function gsetup(first){const g=S.gym,d=gdn(),min=+g.min||65,
-dopt=[[3,'3 days','Full body'],[4,'4 days','Upper / Lower'],[5,'5 days','PHAT']];
-const tab=gcfgtab=='routine'?'routine':'plan';
+dopt=[[3,'3 days'],[4,'4 days'],[5,'5 days']];
 return`<h2>${first?'Set up your plan':'Reconfigure plan'}</h2>
-${tab=='plan'?`<div style="max-width:560px;margin-bottom:16px"><button class="btn s t" data-a="grst">Reset config settings</button></div>`:''}
-<div class="seg" style="max-width:560px;margin-bottom:16px"><button class="btn ${tab=='plan'?'on':''}" data-a="gcfgtab" data-v="plan">Config plan</button><button class="btn ${tab=='routine'?'on':''}" data-a="gcfgtab" data-v="routine">Config routine</button></div>
-${tab=='routine'?gequipCard():`<div class="card" style="max-width:560px"><h3>${ic('dumbbell')}How do you train?</h3>
-<label class="f gmt8">Days per week</label><div class="seg gmb16">${dopt.map(([v,l,s])=>`<button class="btn ${d==v?'on':''}" data-a="sgd" data-v="${v}">${l}</button>`).join('')}</div>
+<div class="card" style="max-width:560px"><h3>${ic('dumbbell')}How do you train?</h3>
+<label class="f gmt8">Days per week</label><div class="seg gmb16">${dopt.map(([v,l])=>`<button class="btn ${d==v?'on':''}" data-a="sgd" data-v="${v}">${l}</button>`).join('')}</div>
 <p class="cap" style="margin:-8px 0 16px">${{3:'Full body, 6 key movement patterns. One rest day between sessions.',4:'Upper / Lower, two hits per muscle, the system\u2019s main structure.',5:'PHAT: 2 strength days + 3 hypertrophy days.'}[d]}</p>
 <label class="f">Which days?</label><div class="chips gmb4">${DOWK.map(x=>{const on=(g.schedPick||gsched()).includes(x);return`<button class="chip ${on?'on':''}" data-a="sgday" data-v="${x}">${x}</button>`}).join('')}</div>
 <p class="cap gm016" data-gdaymsg>${(g.schedPick||gsched()).length}/${d} <span>days chosen</span>${d==3?' · <span>keep a rest day between sessions</span>':''}</p>
+<div class="more"><details class="wd" data-more="gadv"${moreOpen.gadv?' open':''}><summary>Advanced</summary>
+<p class="cap gm016">Ready-made values apply unless you change them: 65 min per session, kilograms, no microplates, progression by equipment.</p>
 <label class="f">Time per session<div class="row" style="flex-wrap:nowrap;align-items:center;gap:8px"><input id="gmin" type="number" min="20" max="150" step="5" inputmode="numeric" value="${min}" style="max-width:120px"><span class="mut">min</span></div></label>
 <p class="cap gm80"><span>This session will be</span> <b data-gtier>${TIER(min)=='short'?'short, compounds only':TIER(min)=='long'?'long, everything + accessories':'standard, the full session'}</b><span>.</span></p>
 <p class="cap gm40">Under ~55 min keeps only the heavy compounds (the lifts you progress). Over ~85 min adds the optional accessories. In between runs the full session.</p>
@@ -4135,8 +4134,11 @@ ${tab=='routine'?gequipCard():`<div class="card" style="max-width:560px"><h3>${i
 ${g.hasmicro?`<div class="note gmb16"><b class="sxt">Which microplates</b><div class="mut gm48">How many you own of each size (${GUNIT()}). One per side = that jump \u00d72.</div><div class="row" style="flex-wrap:wrap;gap:8px">${MICRO_SIZES[GUNIT()].map(sz=>`<label class="f" style="margin:0;min-width:72px">${sz} ${GUNIT()}<input type="number" min="0" max="20" step="1" inputmode="numeric" data-plate="${sz}" value="${(g.plates||{})[sz]||''}" placeholder="0"></label>`).join('')}</div>${gstep()?`<p class="cap gm80"><span>Smallest jump</span>: <b>+${gstep()} ${GUNIT()}</b> <span>per session on platable lifts</span></p>`:'<p class="cap gm80">Add at least one microplate above.</p>'}</div>`:''}
 <label class="f">Default progression</label><div class="seg gsg gmb4">${Object.entries(INC).map(([k,v])=>{const lock=k=='micro'&&!gHasMicro();return`<button class="btn ${(g.inc||'equip')==k?'on':''}" data-a="sginc" data-v="${k}" ${lock?'disabled style="opacity:.45"':''}>${v[0]}</button>`}).join('')}</div>
 <p class="cap gm016">${INC[g.inc||'equip'][1]} <span>Applied to every lift; you can override it per lift below.</span>${!gHasMicro()?' <span>Microplates needs plates registered above.</span>':''}</p>
+<p class="cap gm016">Equipment for each exercise is chosen in My routine or while you log.</p>
+<button class="btn s t" data-a="grst">Reset config settings</button>
+</details></div>
 <button class="btn p gmt8" data-a="gsgo">${first?'Create my routine':'Save and rebuild'}</button>
-${first?'':'<button class="btn t" style="margin-left:8px" data-a="sgcancel">Cancel</button>'}</div>`}`}
+${first?'':'<button class="btn t" style="margin-left:8px" data-a="sgcancel">Cancel</button>'}</div>`}
 /* Per-exercise equipment + method editor, shown under the main setup card.
    Equipment is required before an exercise can be logged (unless its method is
    microplates). Method defaults to the global pick but can be overridden here. */
@@ -4405,6 +4407,8 @@ const strip=DWK.split(' ').map((nm,i)=>{const dt=new Date(mon);dt.setDate(mon.ge
 da=tn?`data-k="${esc(ks[ks.length-1])}"`:pl?`data-i="${pi}"`:'';
 return`<button type="button" class="gwd ${cls}${d==td?' tod':''}" data-a="glog" ${da} data-d="${d}"${d==td?' aria-current="date"':''} aria-label="${dt.toLocaleDateString(LOC,{weekday:'long',day:'numeric'})}, ${lb}"><small>${nm}</small><b>${dt.getDate()}</b>${tn?ic('check'):'<i></i>'}</button>`}).join('');
 return`${galhtml(1)}${card}<div class="gwk" role="group" aria-label="This week">${strip}</div><div class="card"><div class="seg pf-sw">${[['cal','plan','Calendar'],['prog','trophy','Progress and records'],['rout','sliders-horizontal','My routine']].map(([k,i,l])=>`<button class="btn pf-b pf-row" data-a="ggo" data-k="${k}">${ic(i)}<span>${l}</span><span class="pf-st">${ic('chevron-right')}</span></button>`).join('')}</div></div>`}
+/* Leaving the wizard by Save or Cancel: pop the history entry greconf pushed, so the system Back stack matches. */
+function gWizExit(){const n=history.state&&history.state.nav;gWiz=0;if(n&&n.gw&&hd==0)history.back()}
 function gview(){glgHtml='';gviewImpl();glgMount();dd();}
 document.addEventListener('input',e=>{if(skp&&e.target&&e.target.id=='skpk')skp.v=e.target.value});
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target&&e.target.id=='skpk'){const x=document.querySelector('#skproot [data-a=skps]');if(x){e.preventDefault();x.click()}return}if(e.key=='Enter'&&e.target&&e.target.id=='lgq'){const x=document.querySelector('#lgmroot [data-a=lgms]');if(x){e.preventDefault();x.click()}return}if(e.key=='Escape'&&lgEd&&document.querySelector('#lgmroot .glgm')){e.preventDefault();lgEd=null;render();return}if(e.key!='Escape'||document.querySelector('.dd.open'))return;const x=document.querySelector('#glgroot [data-a=gcancel],#lgmroot [data-a=lgmx],#skproot [data-a=skpx],#napsroot [data-a=napx],#finroot [data-a=finx],#logroot [data-a=logx]'),mp=document.querySelector('#logroot .glgm')&&document.querySelector('#mpp:not([hidden]) [data-a=mppx]');if(mp){e.preventDefault();mp.click();return}if(x)x.click()});
@@ -5577,11 +5581,10 @@ else if(a=='gsgo'){const mi=$('#gmin'),m=Math.round(+(mi&&mi.value)||65),n=gdn()
 if(!(m>=20&&m<=150))return toast('Enter minutes between 20 and 150');
 if(days.length!==n)return toast('Pick exactly '+n+' training days');
 if(!schedOK(days,n))return toast('Full body needs a rest day between sessions');
-S.gym.min=m;S.gym.sched=days;delete S.gym.schedPick;S.gym.set=1;delete S.gym.reconf;toast('Routine ready')}
-else if(a=='gcfgtab'){gcfgtab=b.dataset.v=='routine'?'routine':'plan'}
-else if(a=='grst'){confirmReset(()=>{gResetConfig();const y=scrollY;$('#gout')&&$('#gout').classList.add('q');gview();scrollTo(0,y);toast('Config reset')});return}
-else if(a=='greconf'){S.gym.reconf=1;gcfgtab='plan'}
-else if(a=='sgcancel'){delete S.gym.reconf;delete S.gym.schedPick}
+S.gym.min=m;S.gym.sched=days;delete S.gym.schedPick;S.gym.set=1;delete S.gym.reconf;gWizExit();toast('Routine ready')}
+else if(a=='grst'){confirmReset(()=>{gResetConfig();gWizExit();const y=scrollY;$('#gout')&&$('#gout').classList.add('q');gview();scrollTo(0,y);toast('Config reset')});return}
+else if(a=='greconf'){S.gym.reconf=1;gWiz=1;navPush()}
+else if(a=='sgcancel'){delete S.gym.reconf;delete S.gym.schedPick;gWizExit()}
 else if(a=='gcal'){S.gym.cal_open=1}
 else if(a=='gcalclose'){delete S.gym.cal_open}
 else if(a=='gcalc'){gcr=null;S.gym.calc_open=1}
@@ -5695,7 +5698,7 @@ else if(a=='evedit'){const ev=S.events.find(x=>x.id==+b.dataset.id);if(!ev)retur
 else if(a=='evcancel'){evedit=null;render();return}
 else if(a=='evsave'){evcap();const title=(evdraft.title||'').trim();if(!title)return toast('Add a title');const fields={title,date:evdraft.date||today(),time:(evdraft.time||'').trim(),desc:(evdraft.desc||'').trim()};if(evedit=='new')S.events.push({id:S.nid++,...fields,created:Date.now()});else{const ev=S.events.find(x=>x.id==evedit);if(ev)Object.assign(ev,fields)}evedit=null;save();render();toast('Event saved');return}
 else if(a=='evdel'){S.events=S.events.filter(x=>x.id!=+b.dataset.id);evedit=null;save();render();toast('Event deleted');return}
-else return;save();if(['gsw','gpick','sgd','sgday','sgunit','sginc','sgmic','sgeq','sgmx','sgmj','sgwarm','sgprog','gmv','gaddclose','gsgo','greconf','sgcancel','gcfgtab','gcal','gcalclose','gcalc','gcalcclose','gcalcgo','glogedit','gplo','gwcp','gwcx','gedx','gsx','glgp','glgn','glgfin','gresume','gsk','gunsk','gvw','gvm','gvmu','gvmp','grx','gdel','gdelm'].includes(a)&&$('#gout')){const y=scrollY;$('#gout').classList.add('q');gview();if(glg!=null)gdrestore();scrollTo(0,y);return}go(tab)});
+else return;save();if(['gsw','gpick','sgd','sgday','sgunit','sginc','sgmic','sgeq','sgmx','sgmj','sgwarm','sgprog','gmv','gaddclose','gsgo','greconf','sgcancel','gcal','gcalclose','gcalc','gcalcclose','gcalcgo','glogedit','gplo','gwcp','gwcx','gedx','gsx','glgp','glgn','glgfin','gresume','gsk','gunsk','gvw','gvm','gvmu','gvmp','grx','gdel','gdelm'].includes(a)&&$('#gout')){const y=scrollY;$('#gout').classList.add('q');gview();if(glg!=null)gdrestore();scrollTo(0,y);return}go(tab)});
 function ap(){const r=document.documentElement;if(r.dataset.th)delete r.dataset.th;if(S.th){delete S.th;save()}if(S.mode)r.dataset.theme=S.mode}ap();thSync();
 let LANG='en',LOC='en-US',DOW='MTWTFSS',DWK='Mon Tue Wed Thu Fri Sat Sun';
 const D={
@@ -5827,7 +5830,7 @@ const DX5={"Records":"Récords","Recent PRs":"Récords recientes","All-time reco
 const DX6={"Previous":"Anterior","Next":"Siguiente","Undo history":"Historial de deshacer","Tap Undo to bring back that item and everything deleted after it.":"Toca Deshacer para recuperar ese elemento y todo lo borrado después.","Nothing to undo":"Nada que deshacer","Undone:":"Deshecho:","Removed from log":"Quitado del registro","Deleted food":"Alimento eliminado","Removed from meal plan":"Quitado del plan de comidas","Deleted weigh-in":"Pesaje eliminado","Deleted measurement":"Medición eliminada","Cleared nap":"Siesta borrada","Deleted workout":"Entrenamiento eliminado","Deleted bookmark":"Marcador eliminado","Deleted event":"Evento eliminado","Deleted habit":"Hábito eliminado","Deleted journal entry":"Entrada de diario eliminada","Deleted note":"Nota eliminada","Deleted task":"Tarea eliminada","Deleted routine":"Rutina eliminada"};for(const k in DX6)if(D[k]===undefined)D[k]=DX6[k];
 const DX7={"Customize Today": "Personalizar Hoy", "Water": "Agua", "Steps": "Pasos", "Night sleep": "Sueño nocturno", "Creatine": "Creatina", "Supplements panel": "Panel de suplementos", "Shown": "Visible", "Hidden": "Oculto", "Supplements": "Suplementos", "+ Add supplement": "+ Agregar suplemento", "Add supplement": "Agregar suplemento", "Edit supplement": "Editar suplemento", "Delete supplement": "Eliminar suplemento", "No supplements yet": "Aún no hay suplementos", "taken": "tomados", "Name": "Nombre", "Dose (optional)": "Dosis (opcional)", "Icon (optional)": "Icono (opcional)", "Save": "Guardar", "Add a name": "Escribe un nombre", "Supplement saved": "Suplemento guardado", "Supplement deleted": "Suplemento eliminado", "Deleted supplement": "Suplemento eliminado"};for(const k in DX7)if(D[k]===undefined)D[k]=DX7[k];
 const DXG={"Reps in reserve (RIR)":"Repeticiones en reserva (RIR)","How many more reps you could still do when you stop a set. RIR 2 means you could have done 2 more.":"Cuántas repeticiones más podrías hacer al terminar una serie. RIR 2 significa que te quedaban 2 repeticiones.","One-rep max (1RM)":"Repetición máxima (1RM)","The heaviest weight you could lift once with good form. The app estimates it from a set you did.":"El peso más alto que podrías levantar una sola vez con buena técnica. La app lo estima a partir de una serie que hiciste.","Activation sets (Myo-reps)":"Series de activación (Myo-reps)","One hard set, then short mini-sets of a few reps with 15 to 20 seconds of rest. It gives a similar stimulus in less time.":"Una serie dura y después mini-series cortas de pocas repeticiones con 15 a 20 segundos de descanso. Da un estímulo parecido en menos tiempo.","Resting calories (BMR)":"Calorías en reposo (TMB)","Calories your body burns just staying alive, with no activity. It is estimated from your sex, age, height and weight.":"Calorías que tu cuerpo gasta solo por estar vivo, sin actividad. Se estiman con tu sexo, edad, estatura y peso.","Total daily burn (TDEE)":"Gasto total del día (GET)","Calories you burn in a whole day, including activity. It is your resting calories adjusted for your activity level.":"Calorías que gastas en un día completo, con la actividad incluida. Son tus calorías en reposo ajustadas a tu nivel de actividad.","Resting calories formula":"Fórmula de calorías en reposo","A standard formula (Harris-Benedict) that estimates your resting calories from your sex, age, height and weight. It is an estimate, not a measurement.":"Una fórmula estándar (Harris-Benedict) que estima tus calorías en reposo con tu sexo, edad, estatura y peso. Es una estimación, no una medición.","Effort rating (RPE)":"Nivel de esfuerzo (RPE)","How hard a set felt on a scale of 1 to 10. RPE 8 is about 2 reps in reserve.":"Qué tan dura se sintió una serie en una escala de 1 a 10. RPE 8 equivale a unas 2 repeticiones en reserva.","Effective sets":"Series efectivas","Hard sets that count toward muscle growth: stopped within 4 reps of failure. Easy sets far from failure are not counted.":"Series duras que cuentan para el crecimiento muscular: terminadas a 4 repeticiones o menos del fallo. Las series fáciles, lejos del fallo, no cuentan."};for(const k in DXG)D[k]=DXG[k];
-const DXM={"Learn more":"Saber más","Tap a day to see what was missed.":"Toca un día para ver qué faltó.",
+const DXM={"Learn more":"Saber más","Ready-made values apply unless you change them: 65 min per session, kilograms, no microplates, progression by equipment.":"Se aplican valores predefinidos si no los cambias: 65 min por sesión, kilogramos, sin microdiscos, progresión por equipamiento.","Equipment for each exercise is chosen in My routine or while you log.":"El equipamiento de cada ejercicio se elige en Mi rutina o mientras registras.","Tap a day to see what was missed.":"Toca un día para ver qué faltó.",
 "On target means calories within 10% of budget, the right side of maintenance for your goal (deficit, balance or surplus), protein at 90%+ of target, and carbs and fat within 25%.":"En objetivo significa calorías dentro del 10 % del presupuesto, el lado correcto del mantenimiento según tu meta (déficit, equilibrio o superávit), proteína al 90 % o más de la meta, y carbos y grasa dentro del 25 %.",
 "Choose the weekdays your meal plan is added to the day automatically.":"Elige los días de la semana en que tu plan de comidas se agrega solo al día.",
 "It is added once per day. Past days are never filled in. Untouched upcoming days within the next 14 days are kept in sync with your plan, and days you edited are never changed.":"Se agrega una vez por día. Los días pasados nunca se rellenan. Los próximos 14 días que no has tocado se mantienen sincronizados con tu plan, y los días que editaste nunca se modifican.",
