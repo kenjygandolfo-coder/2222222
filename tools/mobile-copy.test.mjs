@@ -138,7 +138,7 @@ t('(d) no long visible .mut/.cap paragraph in Profile and Stats (text inside Lea
 });
 
 t('(d) Progress and records subscreen: no long visible paragraph, explanations behind ? (hlp)', () => {
-  const view = between('\ncProg=()=>', '\ncTools=()=>'), parts = [['cProg', view], ['gprCard', fn('gprCard')], ['gcharts', fn('gcharts')], ['gchart1', fn('gchart1')], ['gchBL', fn('gchBL')], ['gMuscleCard', fn('gMuscleCard')]];
+  const view = between('\ncProg=()=>', '\ncRtn=()=>'), parts = [['cProg', view], ['gprCard', fn('gprCard')], ['gcharts', fn('gcharts')], ['gchart1', fn('gchart1')], ['gchBL', fn('gchBL')], ['gMuscleCard', fn('gMuscleCard')]];
   for (const [name, code] of parts) {
     const vis = stripMore(code);
     const re = /<p class="(?:mut|cap)[^"]*"[^>]*>([^<]*(?:<(?:b|span)[^>]*>[^<]*<\/(?:b|span)>[^<]*)*)<\/p>/g;
@@ -158,7 +158,7 @@ t('(d) Progress and records subscreen: no long visible paragraph, explanations b
 
 t('(d) Progress and records subscreen: touch targets and no desktop wording', () => {
   assert.ok(/\.subtabs \.stb\{[^}]*min-height:44px/.test(src), 'tabs are 44px');
-  assert.ok(between('\ncProg=()=>', '\ncTools=()=>').includes('role="tablist"'), 'tablist');
+  assert.ok(between('\ncProg=()=>', '\ncRtn=()=>').includes('role="tablist"'), 'tablist');
 });
 
 console.log('mobile-copy ok (' + n + ')');

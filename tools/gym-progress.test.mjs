@@ -1,7 +1,7 @@
 /* Dev-only test for Gym > Progress and records (forma-v159): delivery 1 one muscle criterion, delivery 2 summary, tabs, Strength select, Records.
    Real boot of the page script in a vm with a small DOM stub (no browser needed). Run: node tools/gym-progress.test.mjs
    (d) gMuscleWeek is the single source: coherent numbers, ordering, "Ver todos", no second card with other numbers.
-   (a) empty state, (b) summary line and tabs, (c) Strength select with Best and Last, (e) Records recent and All, (h) Spanish and short visible text. */
+   (f) recovery on the Gym home only with data, (g) 1RM and Log max inside the exercise log. (a) empty state, (b) summary line and tabs, (c) Strength select with Best and Last, (e) Records recent and All, (h) Spanish and short visible text. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -11,6 +11,7 @@ let n = 0;
 const t = (name, f) => { try { f(); n++; console.log('ok  ' + name) } catch (e) { e.message = name + ': ' + e.message; throw e } };
 
 function boot(state, lang) {
+  const ins = {};
   const store = { forma1: state ? JSON.stringify(state) : null };
   const hist = [{ state: null }];
   let hi = 0;
@@ -47,7 +48,7 @@ function boot(state, lang) {
     body: stub,
     addEventListener(e, f) { (listeners[e] = listeners[e] || []).push(f) },
     getElementById: id => id == 'main' ? main : id == 'glgroot' ? glgroot : null,
-    querySelector: s => s == '#gout' ? (main.innerHTML.includes('id="gout"') ? gout : null) : s == '#main' ? main : s == 'header h1 .brand' ? null : stub,
+    querySelector: s => s == '#gout' ? (main.innerHTML.includes('id="gout"') ? gout : null) : s == '#main' ? main : s == 'header h1 .brand' ? null : s[0] == '#' && s.slice(1) in ins ? { value: ins[s.slice(1)] } : stub,
     querySelectorAll: () => [],
     createElement: () => stub,
     createTextNode: () => stub,
@@ -69,7 +70,7 @@ function boot(state, lang) {
   };
   const ctx = vm.createContext(Object.assign({ document: doc, window: win, console, Date, Math, JSON, Intl, Promise, URL, Blob: function () {}, MutationObserver: function () { this.observe = () => {} }, IntersectionObserver: function () { this.observe = () => {} }, Notification: undefined, fetch: () => Promise.resolve({}), alert() {}, confirm: () => true, prompt: () => '', screen: {}, getComputedStyle: () => ({ getPropertyValue: () => '' }), CSS: { supports: () => false }, performance: { now: () => 0 }, structuredClone }, win));
   ctx.self = ctx;
-  const probe = '\n;globalThis.__t={gPlan,gSnapDay,gday,save,gdl,galert,gLogRir,S:()=>S,goSection,go,render,navCur,get gSub(){return gSub},get glg(){return glg},get hd(){return hd},setLang:l=>{LANG=l;applyLang()},get LANG(){return LANG},ts,D,DK,R,gMuscleCard,gMuscleWeek,gvPlanItems,gvSort,gvDay,today,GVUP,GVLO,GLOSS,gview,gHomeToday,gHomeHtml,gsetup,gequipCard,gwcal,gprCard,grecCard,gcharts,gchView,gpts,gchartList,galhtml,get gchSel(){return gchSel},get gpTab(){return gpTab},glgHtmlGet:()=>glgHtml,get glgX(){return glgX},get gdr(){return gdr},gDraftGet,get glgKey(){return glgKey},get main(){return document.getElementById("main").innerHTML},get gout(){return document.querySelector("#gout").innerHTML},hist:()=>history};';
+  const probe = '\n;globalThis.__t={gPlan,gSnapDay,gday,save,gdl,galert,gLogRir,S:()=>S,goSection,go,render,navCur,get gSub(){return gSub},get glg(){return glg},get hd(){return hd},setLang:l=>{LANG=l;applyLang()},get LANG(){return LANG},ts,D,DK,R,gMuscleCard,gMuscleWeek,gvPlanItems,gvSort,gvDay,today,GVUP,GVLO,GLOSS,gview,gHomeToday,gHomeHtml,gcalcPanel,oneRM,get gcr(){return gcr},gsetup,gequipCard,gwcal,gprCard,grecCard,gcharts,gchView,gpts,gchartList,galhtml,get gchSel(){return gchSel},get gpTab(){return gpTab},glgHtmlGet:()=>glgHtml,get glgX(){return glgX},get gdr(){return gdr},gDraftGet,get glgKey(){return glgKey},get main(){return document.getElementById("main").innerHTML},get gout(){return document.querySelector("#gout").innerHTML},hist:()=>history};';
   try { vm.runInContext(js + probe, ctx, { filename: 'index.html' }) } catch (e) { errs.push(e) }
   try { ctx.__t.go('gym') } catch (e) { errs.push(e) }
   const click = (a, o = {}) => {
@@ -78,7 +79,7 @@ function boot(state, lang) {
     const ev = { target: { closest: s => (s == 'button' ? b : null), classList: { contains: () => false } }, preventDefault() {}, composedPath: () => [] };
     for (const f of listeners.click || []) { try { f(ev) } catch (e) { errs.push(e) } }
   };
-  return { T: ctx.__t, errs, click, win, listeners, hist: () => ({ hi, len: hist.length, st: hist[hi].state }), back: () => win.history.back() };
+  return { T: ctx.__t, errs, ins, click, win, listeners, hist: () => ({ hi, len: hist.length, st: hist[hi].state }), back: () => win.history.back() };
 }
 
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -397,6 +398,144 @@ t('(h) Spanish real boot: every Progress state renders without errors and with S
   b.back();
   assert.equal(b.T.gSub, '');
   assert.deepEqual(b.errs, []);
+});
+
+/* ---- delivery 3: recovery on the home, 1RM and Log max inside the exercise ---- */
+const dAgoS = k => dAgo(k);
+const withSleep = (g, hrs, days) => { const o = base(g); o.slp = {}; for (let i = 0; i < days; i++) o.slp[dAgoS(i)] = hrs; return o };
+const home = (o, lang) => { const b = boot(o, lang); if (lang) b.T.setLang(lang); b.T.go('gym'); return b };
+
+t('(f) recovery: nothing on the home or Progress without enough sleep or stress data', () => {
+  for (const o of [base(hist6(ROUT())), withSleep(hist6(ROUT()), 5, 1)]) {
+    const b = home(o);
+    assert.deepEqual(b.errs, []);
+    assert.ok(!b.T.gHomeHtml().includes('grec') && !b.T.gHomeHtml().includes('Recovery'), 'no recovery card on the home');
+    assert.equal(b.T.grecCard(), '');
+  }
+});
+
+t('(f) recovery: one compact line with state and ? on the Gym home when there is data, never in Progress', () => {
+  for (const [hrs, st] of [[5, 'Watch recovery'], [8, 'Recovery OK']]) {
+    const b = home(withSleep(hist6(ROUT()), hrs, 4)), h = b.T.gHomeHtml();
+    assert.deepEqual(b.errs, []);
+    assert.ok(h.includes('class="card gmb16 grec"') && h.includes('>' + st + '<'), st);
+    assert.ok(h.includes('data-a="hlp"') && h.includes('id="hlp-recov-home"') && /id="hlp-recov-home" hidden/.test(h), 'explanation behind ?');
+    const card = b.T.grecCard();
+    assert.ok(!/<p class="(mut|cap)/.test(card.replace(/<div class="note info hlpn".*$/s, '')), 'only the line is visible');
+    assert.ok(h.indexOf('grec') < h.indexOf('data-a="ggo"'), 'above the three rows');
+    b.click('ggo', { k: 'prog' });
+    for (const k of ['str', 'mus', 'rec']) { b.click('gptab', { k }); const o = b.T.gout; assert.ok(!o.includes('Recovery') && !o.includes('grec') && !o.includes('gdlon'), 'Progress ' + k + ' has no recovery'); }
+  }
+});
+
+t('(f) recovery: Spanish line and real boot without errors', () => {
+  const b = home(withSleep(hist6(ROUT()), 5, 4), 'es');
+  assert.deepEqual(b.errs, []);
+  assert.ok(b.T.gHomeHtml().includes('Watch recovery'));
+  assert.equal(b.T.ts('Watch recovery'), b.T.D['Watch recovery']);
+  assert.equal(b.T.ts('Recovery'), 'Recuperación');
+  assert.ok(b.T.GLOSS.recov && b.T.D[b.T.GLOSS.recov[1]], 'recov help has a Spanish text');
+});
+
+/* the log only shows set inputs once the lift has equipment: give every planned lift of day 0 one */
+const withEq = o => { const h = openLogRaw(o).T.glgHtmlGet(); o.gym.eq = {}; for (const m of h.matchAll(/data-a="sgeq" data-n="([^"]*)"/g)) o.gym.eq[m[1].replace(/&amp;/g, '&')] = 'machine'; return o };
+const openLogRaw = o => { const b = boot(JSON.parse(JSON.stringify(o))); b.click('glog', { i: '0', d: TD }); return b };
+const openLog = (g, lang) => { const o = withEq(base(g)); const b = boot(o, lang); if (lang) b.T.setLang(lang); b.click('glog', { i: '0', d: TD }); return b };
+const firstEx = h => { const m = /data-a="glgtool" data-k="rm" data-j="(\d+)" data-n="([^"]*)"/.exec(h); return { j: m[1], n: m[2].replace(/&amp;/g, '&') } };
+
+t('(g) the exercise log has 1RM and Log max actions, panels closed by default, one open at a time', () => {
+  const b = openLog(hist6(ROUT()));
+  assert.deepEqual(b.errs, []);
+  let h = b.T.glgHtmlGet();
+  assert.ok(b.T.glg != null && h.includes('data-a="glgtool" data-k="rm"') && h.includes('data-a="glgtool" data-k="mx"'));
+  assert.ok(!h.includes('id="rmw"') && !h.includes('data-a="gcset"') && h.includes('aria-expanded="false"'));
+  const { j, n } = firstEx(h);
+  b.click('glgtool', { k: 'rm', j, n });
+  h = b.T.glgHtmlGet();
+  assert.ok(h.includes('id="rmw"') && h.includes('id="rmr"') && h.includes('data-a="gcalcgo"') && h.includes("Epley") && h.includes('id="hlp-1rm-calc"') && !h.includes('data-a="gcset"'));
+  b.click('glgtool', { k: 'mx', j, n });
+  h = b.T.glgHtmlGet();
+  assert.ok(h.includes('data-a="gcset"') && h.includes('id="cw' + j + '"') && !h.includes('id="rmw"'), 'Log max replaces the 1RM panel');
+  b.click('glgtool', { k: 'mx', j, n });
+  assert.ok(!b.T.glgHtmlGet().includes('data-a="gcset"'), 'toggles closed');
+  assert.deepEqual(b.errs, []);
+});
+
+t('(g) 1RM panel starts from the last set, Epley result, percentage table and copy text', () => {
+  const g = hist6(ROUT()), nm = /data-a="sgeq" data-n="([^"]*)"/.exec(openLogRaw(base(g)).T.glgHtmlGet())[1].replace(/&amp;/g, '&');
+  const b = openLog(g), { j, n } = firstEx(b.T.glgHtmlGet());
+  assert.equal(n, nm);
+  b.click('glgtool', { k: 'rm', j, n });
+  let h = b.T.glgHtmlGet();
+  const last = [...h.matchAll(new RegExp('<input id="lw' + j + '_\\d+"[^>]*>', 'g'))].map(m => /value="([\d.]+)"/.exec(m[0])).filter(Boolean).map(m => [0, 0, m[1]]).pop();
+  assert.ok(last, 'the exercise has a prefilled set');
+  assert.equal(last[2], '75');
+  assert.ok(new RegExp('id="rmw"[^>]*value="75"').test(h) && /id="rmr"[^>]*value="7"/.test(h), 'weight and reps come from the last set');
+  b.ins.rmw = '80'; b.ins.rmr = '5';
+  b.click('gcalcgo');
+  assert.deepEqual(b.errs, []);
+  h = b.T.glgHtmlGet();
+  const r = b.T.oneRM(80, 5);
+  assert.ok(Math.abs(r.oneRM - 80 * (1 + 5 / 30)) < .6, 'Epley: ' + r.oneRM);
+  assert.ok(h.includes('Estimated 1RM') && h.includes('<div class="pbig"') && h.includes('>' + r.oneRM + '<small>'), 'result');
+  assert.ok(h.includes('<td>100%</td>') && h.includes('<td>50%</td>') && h.includes('1 rep max'), 'full 100% to 50% table');
+  const cp = /data-a="gcalccopy" data-t="([^"]*)"/.exec(h);
+  assert.ok(cp && cp[1].includes('1RM ≈ ' + r.oneRM + ' kg') && cp[1].includes('80 × 5') && cp[1].includes('Epley'), 'copy text');
+  b.ins.rmw = '0'; b.click('gcalcgo');
+  assert.ok(b.T.glgHtmlGet().includes('id="rmw"'), 'invalid input keeps the panel');
+});
+
+t('(g) Log max saves to S.gym.cal like the old screen and a myo lift reads it', () => {
+  const b = openLog(hist6(ROUT())), { j, n } = firstEx(b.T.glgHtmlGet());
+  b.click('glgtool', { k: 'mx', j, n });
+  b.ins['cw' + j] = '100'; b.ins['cr' + j] = '5';
+  b.click('gcset', { i: j, n, h: '1' });
+  assert.deepEqual(b.errs, []);
+  const r = b.T.oneRM(100, 5), c = b.T.S().gym.cal[n];
+  assert.ok(c && c.rm == r.oneRM && c.pw == 100 && c.pr == 5 && c.t == TD, JSON.stringify(c));
+  assert.ok(b.T.glgHtmlGet().includes('value="100"'), 'the panel shows the saved weight');
+  b.ins['cw' + j] = '0'; b.click('gcset', { i: j, n, h: '1' });
+  assert.equal(b.T.S().gym.cal[n].pw, 100, 'invalid input does not overwrite');
+});
+
+t('(g) the old screens and buttons are gone, nothing from the calculator was lost, Spanish labels', () => {
+  for (const k of ["a=='gcalc'", "a=='gcal'", 'gcalcView', 'gcalView', 'cTools', 'calc_open=1', 'cal_open=1']) assert.ok(!js.includes(k), k + ' removed');
+  for (const k of ['data-a="gcalcgo"', 'data-a="gcset"', 'data-a="gcalccopy"', 'RMUSE', 'Epley', 'calLine(', 'oneRM(pw,pr)', 'id="rmw"', 'id="rmr"']) assert.ok(js.includes(k), k + ' kept');
+  const b = openLog(hist6(ROUT()), 'es'), { j, n } = firstEx(b.T.glgHtmlGet());
+  assert.deepEqual(b.errs, []);
+  for (const k of ['Log max', 'Copied', 'Could not copy', 'Copy']) assert.ok(b.T.D[k] && b.T.D[k] != k, 'es ' + k);
+  b.click('glgtool', { k: 'mx', j, n });
+  assert.deepEqual(b.errs, []);
+  assert.ok(b.T.glgHtmlGet().includes('data-a="gcset"'));
+});
+
+t('(i) real boot matrix: states x languages, Progress, every tab, selector, See all, Back, home, and the exercise panels', () => {
+  const states = [['no workouts', () => base(ROUT())], ['routine without sessions', () => base({ yrs: .5, days: 4, min: 65 })], ['several weeks with PRs', () => base(hist6(ROUT()))], ['sleep and stress data', () => { const o = withSleep(hist6(ROUT()), 5, 5); o.str = {}; for (let i = 0; i < 4; i++) o.str[dAgo(i)] = 4; return o }]];
+  for (const lang of [undefined, 'es']) for (const [nm, mk] of states) {
+    const b = boot(mk(), lang);
+    if (lang) b.T.setLang(lang);
+    b.T.go('gym');
+    const at = nm + ' ' + (lang || 'en');
+    assert.deepEqual(b.errs, [], at + ' home');
+    b.click('ggo', { k: 'prog' });
+    for (const k of ['mus', 'rec', 'str']) { b.click('gptab', { k }); assert.deepEqual(b.errs, [], at + ' ' + k); }
+    for (const f of b.listeners.change || []) f({ target: { id: 'gpsel', value: 'Lat pulldown' } });
+    b.T.gview();
+    const h0 = b.hist().hi;
+    b.back();
+    assert.equal(b.T.gSub, '', at + ' back to home');
+    assert.deepEqual(b.errs, [], at + ' back');
+    assert.ok(b.hist().hi < h0 || h0 == 0, at + ' history went back');
+    if (nm == 'sleep and stress data') assert.ok(b.T.gHomeHtml().includes('grec'), at + ' recovery on home');
+    b.click('glog', { i: '0', d: TD });
+    assert.deepEqual(b.errs, [], at + ' log');
+  }
+  const b = openLog(hist6(ROUT()), 'es'), { j, n } = firstEx(b.T.glgHtmlGet());
+  b.click('glgtool', { k: 'rm', j, n }); b.ins.rmw = '100'; b.ins.rmr = '3'; b.click('gcalcgo');
+  assert.ok(b.T.glgHtmlGet().includes('id="rmw"'));
+  b.click('glgtool', { k: 'mx', j, n }); b.ins['cw' + j] = '90'; b.ins['cr' + j] = '6'; b.click('gcset', { i: j, n, h: '1' });
+  assert.deepEqual(b.errs, []);
+  assert.ok(b.T.S().gym.cal[n]);
 });
 
 console.log('\n' + n + ' tests passed');

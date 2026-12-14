@@ -24,7 +24,7 @@ function line(name) { /* one-line const arrow helpers */
 const parts = {
   gsetup: fn('gsetup'), myoLogBox: fn('myoLogBox'), gprCard: fn('gprCard'), gchart1: fn('gchart1'), gcharts: fn('gcharts'),
   gsvg: fn('gsvg'), galhtml: fn('galhtml'), gMuscleCard: fn('gMuscleCard'), grecCard: fn('grecCard'),
-  gequipCard: fn('gequipCard'), gaddSearch: fn('gaddSearch'), gcalcView: fn('gcalcView'), gcalView: fn('gcalView'), gwcal: fn('gwcal'),
+  gequipCard: fn('gequipCard'), gaddSearch: fn('gaddSearch'), gcalcPanel: fn('gcalcPanel'), gcalPanel: fn('gcalPanel'), gwcal: fn('gwcal'),
   gviewImpl: fn('gviewImpl'), rtDraw: fn('rtDraw'),
   gpcBtn: line('gpcBtn'), gprBadge: line('gprBadge'), gPRTxt: line('gPRTxt'),
 };
@@ -60,7 +60,7 @@ for (const [n, code] of Object.entries(parts)) {
 for (const k of ['dumbbell', 'trophy', 'battery', 'chart', 'copy', 'timer', 'grip', 'chevron-up']) assert.ok(have.has(k), 'missing icon ' + k);
 for (const [n, k] of [['gsetup', 'dumbbell'], ['gprCard', 'trophy'], ['gprBadge', 'trophy'], ['grecCard', 'battery'], ['gMuscleCard', 'chart'],
   ['gequipCard', 'list'], ['gequipCard', 'copy'], ['gequipCard', 'grip'], ['gequipCard', 'chevron-up'], ['gequipCard', 'chevron-down'], ['gviewImpl', 'timer'], ['gviewImpl', 'pencil'],
-  ['gviewImpl', 'plan'], ['gviewImpl', 'calc'], ['gviewImpl', 'info'], ['gcalView', 'chevron-left'], ['gcalcView', 'chevron-left'], ['galhtml', 'battery'], ['galhtml', 'alert'], ['gpcBtn', 'calc'], ['myoLogBox', 'dumbbell']]) {
+  ['gviewImpl', 'plan'], ['gviewImpl', 'calc'], ['gviewImpl', 'info'], ['gcalPanel', 'dumbbell'], ['gcalcPanel', 'calc'], ['galhtml', 'battery'], ['galhtml', 'alert'], ['gpcBtn', 'calc'], ['myoLogBox', 'dumbbell']]) {
   const code = parts[n] == null ? '' : (parts[n].includes("ic('" + k + "'") ? parts[n] : '');
   assert.ok(code, n + ' uses the ' + k + ' icon');
 }
