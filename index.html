@@ -1067,6 +1067,8 @@ const set=new Set(nums),tn=dnum(today());
 let start=set.has(tn)?tn:(set.has(tn-1)?tn-1:null),current=0;
 if(start!=null){let c=start;while(set.has(c)){current++;c--}}
 return{current,best}}
+/* MODS must be declared before the load-time modsMigrate(S) call below: a const used earlier is in its temporal dead zone and throws, which blanks the whole app for anyone whose saved state already has S.mods. */
+const MODS=['health','finance','planner'];
 let S={p:{sex:'',w:'',wu:'',h:'',hu:'',age:'',act:0,goal:'',pct:0,kcal:0,mode:'pct'},
 foods:[{id:1,name:'Chicken breast (raw)',cat:'Protein',b:'g',k:120,p:23,c:0,f:2.6},{id:2,name:'White rice (cooked)',cat:'Carbs',b:'g',k:130,p:2.7,c:28,f:.3},{id:3,name:'Whole egg',cat:'Protein',b:'u',k:72,p:6.3,c:.4,f:4.8},{id:4,name:'Oats (dry)',cat:'Carbs',b:'g',k:389,p:16.9,c:66,f:6.9}],
 log:{},wa:{},rec:[],cats:['Protein','Carbs','Fats','Dairy','Fruit & Veg','Snacks','Drinks'],wt:{},ms:{},gym:{yrs:.5,days:4,min:65},nid:10};
@@ -1196,7 +1198,7 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.className='on';clearTimeou
 /* ===== Build info: triple tap or long press on the Forma logo shows the last update time =====
    UPDATE BUILD_TS AND BUILD_VER ON EVERY CHANGE, together with the CACHE name in sw.js
    (BUILD_VER must equal sw.js CACHE). BUILD_TS is an ISO-8601 UTC string. */
-const BUILD_TS='2026-12-14T04:45:00Z',BUILD_VER='forma-v151';
+const BUILD_TS='2026-12-14T05:01:00Z',BUILD_VER='forma-v152';
 const buildMsg=(ts,ver,lang,lastMod)=>{const d=new Date(lastMod||ts),ok=!isNaN(d.getTime()),s=ok?d.toLocaleString(lang=='es'?'es':'en-US',{dateStyle:'medium',timeStyle:'short'}):String(ts);return(lang=='es'?'Última actualización: ':'Last updated: ')+s+' ('+ver+')'};
 function buildInfo(){const lg=typeof LANG!='undefined'?LANG:'en',show=lm=>toast(buildMsg(BUILD_TS,BUILD_VER,lg,lm));let done=0;const fin=lm=>{if(!done){done=1;show(lm)}};setTimeout(()=>fin(''),1500);try{fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>fin(r.ok?r.headers.get('Last-Modified'):'')).catch(()=>fin(''))}catch(e){fin('')}}
 (function(){const h=document.querySelector('header h1 .brand');if(!h)return;h.style.cssText+=';user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer';
@@ -1508,7 +1510,6 @@ ${spill(fin?{left:fin.left,ws:c.ws}:c)}</div>`}
    measurements, weight, and steps that would otherwise pop up as blocking modals.
    S._tod[today()].{wdis,stdis,mdis} = dismissed for today. */
 /* ===== Modules: S.mods = {health,finance,planner} booleans. A missing S.mods means everything on (people who already use the app keep it all). Turning a module off only hides it: no data is removed. Study is not a module yet; its screen code stays but nothing links to it. All of these are pure so tools/modules.test.mjs can run them. ===== */
-const MODS=['health','finance','planner'];
 function modOn(k,s){s=s||S;const m=s&&s.mods;return !(m&&typeof m=='object'&&m[k]===false)}
 function modsActive(s){return MODS.filter(k=>modOn(k,s))}
 function modsFirst(s){return modsActive(s)[0]||'profile'}
