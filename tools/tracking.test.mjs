@@ -438,7 +438,7 @@ await t('(e) last value is the newest valid entry in the user unit with a readab
 await t('(e) weekly change = average of the last 7 days minus the average of the 7 days before, signed with the unit', () => {
   const b = mk({ wt: { ...wk4 } });
   assert.equal(Math.round(b.T.wDelta() * 100) / 100, -0.8, '80.4 minus 81.2');
-  let v = b.T.weightView(); assert.ok(v.includes('<span class="chip wch ok">\u22120.8 kg this week <span aria-hidden="true">\u25BC</span></span>'), 'cut goal: a drop is ok');
+  let v = b.T.weightView(); assert.ok(/<span class="chip wch ok">\u22120\.8 kg this week <span class="ic ib" aria-hidden="true"><svg[^>]*><path d="M12 5v14"\/>/.test(v), 'cut goal: a drop is ok');
   b.S().p.goal = 'bulk'; v = b.T.weightView(); assert.ok(v.includes('chip wch warn">\u22120.8 kg this week'), 'bulk goal: a drop is a warning');
   b.S().p.goal = 'maint'; v = b.T.weightView(); assert.ok(v.includes('chip wch">\u22120.8 kg this week'), 'maintenance is neutral');
   const up = mk({ wt: { [iso(1)]: 82, [iso(9)]: 81 } }).T.weightView(); assert.ok(up.includes('+1 kg this week'), 'positive sign, trailing zero dropped');

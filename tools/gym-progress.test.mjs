@@ -252,7 +252,7 @@ t('(b) one-line summary and three tabs (tablist, aria-selected, 44px, Strength f
   assert.deepEqual(tb.map(x => /aria-selected="(\w+)"/.exec(x)[1]), ['true', 'false', 'false']);
   assert.deepEqual([...h.matchAll(/role="tab"[^>]*>([^<]+)</g)].map(m => m[1]), ['Strength', 'Muscles', 'Records']);
   assert.ok(/role="tabpanel" aria-labelledby="gpt-str"/.test(h) && /id="gpt-str"[^>]*aria-controls="gpp"/.test(h));
-  assert.ok(/\.subtabs \.stb\{[^}]*min-height:44px/.test(html), 'tabs are at least 44px tall');
+  assert.ok(/\.subtabs\.subtabs \.stb\.stb\{[^}]*min-height:44px/.test(html), 'tabs are at least 44px tall');
   assert.ok(!h.includes('Gym stats') && !h.includes('class="gst"') && !html.includes('.gst{'), 'old stat tiles are gone');
   const one = prog((() => { const g = ROUT(); g.wl = { [TD + '#1']: { d: TD, t: 'U', ex: { 'Flat bench press (barbell or machine)': [[60, 8, 2]] }, sn: { t: 'U', items: [] } } }; return g })());
   assert.ok(plain(one.T.gout).some(x => /^1 session · 1 this month · last: /.test(x)), 'singular');

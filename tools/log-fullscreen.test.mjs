@@ -23,7 +23,7 @@ t('(a) the panel is full screen: visible-viewport height, no 90dvh, no rounded t
 
 t('(b) the search is pinned under the header and the list is not capped at 192px in this panel', () => {
   assert.ok(/position:sticky/.test(rule('.tdsh .lfq')) && /top:calc\(44px/.test(rule('.tdsh .lfq')) && /background:var\(--card\)/.test(rule('.tdsh .lfq')));
-  assert.ok(/<label class="f lfq">Search foods<input id="fq">/.test(fn('logHtml')), 'search label carries .lfq');
+  assert.ok(/<label class="f lfq lfs">.*<input id="fq" type="search" placeholder="Search foods"/.test(fn('logHtml')), 'search label carries .lfq');
   assert.ok(/max-height:none/.test(rule('.tdsh .fl')), 'list uses the available height');
   assert.ok(/\.fl\{max-height:192px\}/.test(css), 'other lists keep their cap');
   assert.equal((html.match(/class="[^"]*\btdsh\b/g) || []).length, 1, 'only #logroot uses .tdsh');

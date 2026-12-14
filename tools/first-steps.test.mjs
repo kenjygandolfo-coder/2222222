@@ -35,7 +35,7 @@ function make(S, o = {}) {
   const body = [
     line(/const MODS=.*/), line(/const FS_STEPS=.*/), line(/const FS_KEYS=.*/),
     ...['modOn', 'modsActive', 'modsFirst', 'fsPick', 'fsHasData', 'fsDone', 'fsValid', 'fsMigrate', 'fsInit', 'fsVis', 'fsTick', 'fsCard', 'fsHome', 'fsGo', 'fsHide', 'fsReopen', 'fsProfile'].map(fn),
-    line(/const FS_ROW=.*/), 'let fsHold=false;',
+    line(/const FS_ROW=.*/), 'let fsHold=false,fsOpen=false;',
     'return {fsPick,fsHasData,fsDone,fsValid,fsMigrate,fsInit,fsVis,fsTick,fsCard,fsHome,fsGo,fsHide,fsReopen,fsProfile,FS_KEYS,FS_STEPS,FS_MOD,MODS,hold:()=>fsHold,setHold:v=>{fsHold=v}}',
   ].join('\n');
   const F = new Function(...Object.keys(env), body)(...Object.values(env));
@@ -66,7 +66,7 @@ t('(b) pinning: steps are picked once and survive S.mods changes; a step of a mo
   const S = fresh({ mods: { health: true, finance: true, planner: true } });
   const F = make(S);
   const h = F.fsCard('health');
-  assert.ok(h.includes('class="card fs"'), 'card shown for a new user');
+  assert.ok(h.includes('class="card fs shut"'), 'card shown for a new user');
   assert.deepEqual(S.fs, { steps: ['meal', 'account', 'task'], dismissed: false, done: false, seen: '2026-12-20' });
   S.mods = { health: true, finance: false, planner: true };
   assert.deepEqual(S.fs.steps, ['meal', 'account', 'task'], 'unchanged after turning Finance off');

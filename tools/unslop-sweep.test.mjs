@@ -41,7 +41,7 @@ t('(b) no linearGradient in JS, no hue-to-hue linear-gradient in CSS', () => {
   assert.equal((css.match(/(?<!repeating-)radial-gradient/g) || []).length, 1, 'only the .wnt dot texture');
   assert.ok(/\.wnt\{[^}]*radial-gradient/.test(css), 'radial-gradient lives in .wnt');
   assert.ok(/\.hb i\.mid::after\{background:repeating-linear-gradient/.test(css), 'repeating gradient lives in .hb i.mid::after');
-  assert.equal((css.match(/\.subtabs\{[^}]*background:linear-gradient\(var\(--bg\) 70%,transparent\)/g) || []).length, 3, '.subtabs fade: base rule + its two dark-theme pair rules');
+  assert.equal((css.match(/\.subtabs\{[^}]*background:linear-gradient\(var\(--bg\) 70%,transparent\)/g) || []).length, 2, '.subtabs fade: only its two dark-theme pair rules remain (tanda 4 made the base a segmented control)');
 });
 
 /* (c) weights and uppercase */
@@ -160,7 +160,7 @@ t('(l) --done-bg / --done-line are defined and used by .glx.done, .li.ate and .c
     assert.ok(!/inset 8px/.test(body), sel + ' has no stripe');
   }
   assert.ok(!/inset 8px 0 0/.test(css), 'no inset stripe left');
-  assert.ok(/\.goal-done h3::after\{content:'\\2713';[^}]*color:var\(--olv-t\);font:600 /.test(css) && !/\.goal-done h3::after\{[^}]*(background|border-radius|padding)/.test(css), 'olive check, no filled pill');
+  assert.ok(/\.goal-done h3::after\{content:none\}/.test(css), 'tanda 4: the Done today glyph is gone, the h3 carries an inline SVG icon');
   assert.ok(!/--edge\b/.test(code), '--edge token removed');
   assert.ok(/\.wd summary::before\{content:"";/.test(css) && !/[▸▾]/.test(code), 'CSS chevron on .wd summary');
   assert.ok(!/id="wgr"|url\(#wgr\)/.test(code) && /id="wpa"[^>]*stroke="var\(--olv-t\)"/.test(code), 'water gauge is a solid olive stroke');

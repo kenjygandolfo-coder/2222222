@@ -170,7 +170,7 @@ t('(d) My routine levels: no long visible paragraph, explanations behind ? (hlp)
 });
 
 t('(d) Progress and records subscreen: touch targets and no desktop wording', () => {
-  assert.ok(/\.subtabs \.stb\{[^}]*min-height:44px/.test(src), 'tabs are 44px');
+  assert.ok(/\.subtabs\.subtabs \.stb\.stb\{[^}]*min-height:44px/.test(src), 'tabs are 44px');
   assert.ok(between('\ncProg=()=>', '\ncRec=()=>').includes('role="tablist"'), 'tablist');
 });
 

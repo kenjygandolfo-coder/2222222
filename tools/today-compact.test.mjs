@@ -59,7 +59,7 @@ t('(a) block order: date, getting started, pending, compact summary, Log meal bu
 });
 
 t('(b) Log meal opens #logroot: handler and every overlay list know the new root', () => {
-  assert.ok(src.includes("else if(a=='logo')logo=true;") && src.includes("else if(a=='logx')logo=false;"), 'open/close handlers');
+  assert.ok(src.includes("else if(a=='logo'){logo=true;fsel=null}") && src.includes("else if(a=='logx')logo=false;"), 'open/close handlers');
   assert.ok(html.includes('<div id="logroot"></div>'), 'root div');
   for (const [nm, code] of [['lockSync', fn('lockSync')], ['histOpen', fn('histOpen')]]) assert.ok(code.includes('#logroot .glgm'), nm);
   const pop = src.slice(src.indexOf("window.addEventListener('popstate'"), src.indexOf("new MutationObserver(function(){if(hd>0)histSync()"));

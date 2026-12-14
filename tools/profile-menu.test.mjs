@@ -168,7 +168,7 @@ t('Spanish menu labels exist', () => {
 
 t('weekly plan card is in Stats and the meal plan editor is in the Plan popup, not in Profile', () => {
   const stats = js.slice(js.indexOf('\nstats(){'), js.indexOf('\n', js.indexOf('\nstats(){') + 2));
-  assert.ok(stats.includes('${wkcard(day)}'), 'stats() renders wkcard');
+  assert.ok(stats.includes('wkcard(day'), 'stats() renders wkcard');
   assert.ok(!plan.includes('wkcard(') && !plan.includes('mpCard') && !js.includes('function mpCard'), 'plan() has neither card');
   const mpp = js.slice(js.indexOf('function mppHtml('), js.indexOf('function mppRender('));
   assert.ok(mpp.includes('${mpAutoUi()}') && js.slice(js.indexOf('function mpAutoUi('), js.indexOf('let day=today()')).includes('data-a="mpday"'), 'Plan popup holds the auto-add UI');
