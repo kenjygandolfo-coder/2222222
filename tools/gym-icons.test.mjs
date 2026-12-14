@@ -136,3 +136,14 @@ assert.ok((parts.gequipCard.match(/style="/g) || []).length <= 12, 'gequipCard i
 /* Gym CSS rules carry no 700 weights */
 for (const m of src.matchAll(/(\.(?:gst|gset|gin|gsl|gcd|gvx|gprb|gvp|glx|skpill|gcm|gvw|gvr)\b[^{]*)\{([^}]*)\}/g)) assert.ok(!/font(?:-weight)?:[^;]*\b700\b/.test(m[2]), 'gym rule with 700: ' + m[1]);
 console.log('gym-icons ok');
+
+/* i18n: gym dictionary keys carry no emoji, and the retired orphan entries are gone */
+for (const k of ['Auto-start rest', 'Heavy 3:30', 'Isolation 2:00', 'Equipment & progression per lift', 'Main structure: Upper / Lower, 4 days a week', 'On target']) {
+  assert.ok(!new RegExp('"[^"\\w]+ ?' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '":').test(src), 'orphan emoji key left: ' + k);
+}
+assert.ok(!/"[^"]*\u{1F3CB}[^"]*":"/u.test(src), 'no emoji gym keys in the dictionary');
+/* no em dash in the copy of the gym setup and equipment cards */
+for (const n of ['gsetup', 'gequipCard']) {
+  const c = parts[n].split('\n').filter(l => !/^\s*\/\*|^\s*\*|^\s*\/\//.test(l)).join('\n');
+  assert.ok(!c.includes('\u2014'), n + ' has an em dash in its copy');
+}
