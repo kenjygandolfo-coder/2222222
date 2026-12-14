@@ -62,6 +62,7 @@ function boot(state, lang, o = {}) {
     if ((m = /^#(\w+) \.glgm$/.exec(sel))) return roots[m[1]] && roots[m[1]]._h.includes('glgm') ? { closest: () => null, querySelector: () => null } : null;
     if ((m = /^#(\w+) \[data-a=(\w+)\]$/.exec(sel))) { const h = roots[m[1]] && roots[m[1]]._h + Object.values(dyn).join(''); return h && h.includes('data-a="' + m[2] + '"') ? { focus() { focused = m[2] }, click() { click(m[2]) } } : null }
     if (sel == '#portroot .porb') return (roots.portroot._h + Object.values(dyn).join('')).includes('class="porb"') ? { focus() { focused = 'porb' } } : null;
+    if (/^#logroot \.fo\[data-i="\d+"\]$/.test(sel)) return (roots.logroot._h + Object.values(dyn).join('')).includes('data-i="' + /\d+/.exec(sel)[0] + '"') ? { focus() { focused = 'fo' } } : null;
     if (sel == '#logroot .fo.on') return (roots.logroot._h + Object.values(dyn).join('')).includes('class="fo on"') ? { focus() { focused = 'fo' } } : null;
     if (/glgm/.test(sel)) { const hit = sel.split(',').some(s => { const r = /^#(\w+) \.glgm$/.exec(s.trim()); return r && roots[r[1]] && roots[r[1]]._h.includes('glgm') }); return hit ? { closest: () => null, querySelector: s2 => { for (const m2 of s2.matchAll(/data-a="(\w+)"/g)) if (allHtml().includes('data-a="' + m2[1] + '"')) return { click() { click(m2[1]) } }; return null } } : null }
     return stub;
@@ -92,7 +93,7 @@ function boot(state, lang, o = {}) {
   };
   const ctx = vm.createContext(Object.assign({ document: doc, window: win, console, Date, Math, JSON, Intl, Promise, URL, Blob: function () {}, MutationObserver: function () { this.observe = () => {} }, IntersectionObserver: function () { this.observe = () => {} }, Notification: undefined, fetch: () => Promise.resolve({}), alert() {}, confirm: m => { confirms.push(m); return o.confirm !== false }, prompt: () => '', screen: {}, getComputedStyle: () => ({ getPropertyValue: () => '' }), CSS: { supports: () => false }, performance: { now: () => 0 }, structuredClone }, win));
   ctx.self = ctx;
-  const probe = '\n;globalThis.__t={S:()=>S,save,render,go,goSection,tot,calc,dayGoal,ts,D,R,setLang:l=>{LANG=l;applyLang()},get por(){return por},get hd(){return hd},get logo(){return logo},get day(){return day},set day(v){day=v},portNext,portSnap,portParse,portLast,portCalc,portBase,portDigits,portHtml,portHtmlLive:()=>roots.portroot._h,esc,toastText:()=>document.getElementById("toast")&&0}';
+  const probe = '\n;globalThis.__t={S:()=>S,save,render,go,goSection,tot,calc,dayGoal,ts,D,R,setLang:l=>{LANG=l;applyLang()},get por(){return por},set fsel(v){fsel=v},get fsel(){return fsel},get hd(){return hd},get logo(){return logo},get day(){return day},set day(v){day=v},portNext,portSnap,portParse,qtyBigOk,portLast,portCalc,portBase,portDigits,portHtml,portHtmlLive:()=>roots.portroot._h,esc,toastText:()=>document.getElementById("toast")&&0}';
   try { vm.runInContext(js + probe, ctx, { filename: 'index.html' }) } catch (e) { errs.push(e) }
   const click = (a, extra = {}) => {
     const b = { dataset: Object.assign({ a }, extra), closest: () => b, parentNode: { querySelector: () => null, querySelectorAll: () => [] } };
@@ -353,17 +354,13 @@ t('(d) comma decimals work in Spanish and units accept halves and quarters; the 
   b.el('porin').value = '1.25'; b.key('Enter', 'porin'); assert.equal(b.por.q, 1.25);
 });
 
-t('(d) an amount above the limit is accepted in the field but asks for confirmation when logging, like Add to day', () => {
+t('(d) the maximum amount is logged without a confirm (the confirm of qtyBigOk only triggers above it, as in Add to day)', () => {
   const b = opened({}, 'en', 1, { confirm: false });
-  b.click('porte'); b.el('porin').value = '6000'; b.key('Enter', 'porin');
-  assert.equal(b.por.q, 6000);
+  b.click('porte'); b.el('porin').value = '5000'; b.key('Enter', 'porin');
   b.click('portreg');
-  assert.deepEqual(b.confirms, ['6000 g is a lot. Are you sure?']);
-  assert.equal(b.por.logged, null); assert.equal(b.S().log[TD], undefined, 'nothing logged when declined');
-  const c = opened({}, 'es', 3); c.S().lang = 'es';
-  c.click('porte'); c.el('porin').value = '51'; c.key('Enter', 'porin'); c.click('portreg');
-  assert.equal(c.confirms.length, 1); assert.ok(c.confirms[0].startsWith('51 units'));
-  assert.equal(c.S().log[TD].length, 1, 'accepted confirm logs it');
+  assert.deepEqual(b.confirms, []);
+  assert.equal(b.S().log[TD][0].q, 5000);
+  assert.equal(b.T.qtyBigOk(FOODS[0], 5001), false, 'Add to day limit unchanged');
 });
 
 /* ---------------------------------------------------------------- (e) macros and Today bar */
@@ -523,7 +520,8 @@ t('(f) closing after logging keeps the entry and returns to the Log meal sheet',
 
 t('(f) Add to day still works as the alternate path with the same limits and messages', () => {
   const b = boot(base(), 'en'); b.T.goSection('health'); b.click('logo'); b.click('pick', { i: '1' }); b.click('portx');
-  b.el('qty').value = '75'; b.click('add');
+  assert.equal(b.T.fsel, null, 'closing restores the panel selection'); b.click('add'); assert.equal(b.el('toast').textContent, 'Pick a food first');
+  b.T.fsel = 1; b.el('qty').value = '75'; b.click('add');
   assert.deepEqual(JSON.parse(JSON.stringify(b.S().log[TD])), [{ i: 1, q: 75, m: 'Breakfast' }]); assert.equal(b.el('toast').textContent, 'Meal added');
   b.el('qty').value = '0'; b.click('add'); assert.equal(b.el('toast').textContent, 'Enter an amount greater than 0'); assert.equal(b.S().log[TD].length, 1);
   b.el('qty').value = '9000'; b.click('add'); assert.deepEqual(b.confirms, ['9000 g is a lot. Are you sure?']);
@@ -656,6 +654,76 @@ t('(j) other overlays keep working: opening and closing Logged meals / Add to da
   assert.equal(b.T.logo, false);
   b.click('logo'); b.click('pick', { i: '2' }); assert.equal(b.por.q, 100); assert.equal(b.por.f.id, 2);
   assert.deepEqual(b.errs, []);
+});
+
+
+/* ---------------------------------------------------------------- (v162 follow-up) panel state, meal select, limits */
+const openedWith = (qty, ml, id = 1) => { const b = boot(base(), 'en'); b.T.goSection('health'); b.click('logo'); b.el('qty').value = qty; b.el('ml').value = ml; b.click('pick', { i: String(id) }); return b };
+
+t('(i) closing with Back / Escape without logging restores #qty and #ml of the panel to their values before opening', () => {
+  for (const close of [b => b.click('portx'), b => b.key('Escape', 'porr')]) {
+    const b = openedWith('42', 'Dinner');
+    b.click('portp'); b.click('portp'); b.drag(-60);
+    assert.notEqual(b.el('qty').value, '42');
+    close(b);
+    assert.equal(b.por, null);
+    assert.equal(b.el('qty').value, '42'); assert.equal(b.el('ml').value, 'Dinner');
+    assert.equal(b.S().log[TD], undefined);
+    assert.deepEqual(b.errs, []);
+  }
+});
+
+t('(i) after Log, closing also restores the panel, so a later Add to day cannot repeat the logged amount by accident', () => {
+  const b = openedWith('42', 'Dinner');
+  b.click('portp'); b.click('portreg'); assert.equal(b.S().log[TD].length, 1);
+  b.click('portx');
+  assert.equal(b.el('qty').value, '42'); assert.equal(b.el('ml').value, 'Dinner');
+  assert.equal(b.S().log[TD].length, 1);
+});
+
+t('(j) after Log the meal select is disabled and changing it does not touch the entry; Undo enables it again', () => {
+  const b = opened({}, 'en', 1);
+  b.fire('change', { id: 'pml', value: 'Lunch' }, {});
+  b.click('portreg');
+  const sl = b.el('pml');
+  assert.equal(sl.disabled, true); assert.equal(sl.attrs['aria-disabled'], 'true');
+  b.fire('change', { id: 'pml', value: 'Dinner' }, {});
+  assert.equal(b.S().log[TD][0].m, 'Lunch'); assert.equal(b.por.m, 'Lunch');
+  b.click('portu');
+  assert.equal(b.el('pml').disabled, false); assert.equal(b.el('pml').attrs['aria-disabled'], 'false');
+});
+
+t('(k) a typed value above the absolute maximum is rejected with an error; the maximum itself is accepted', () => {
+  const b = opened({}, 'en', 1);
+  for (const v of ['5001', '1000000', '99999']) {
+    b.click('porte'); b.el('porin').value = v; b.key('Enter', 'porin');
+    assert.equal(b.por.q, 100, v); assert.notEqual(b.por.ed, null);
+    assert.equal(b.el('porer').textContent, 'Enter an amount up to 5000 g');
+    b.key('Escape');
+  }
+  b.click('porte'); b.el('porin').value = '5000'; b.key('Enter', 'porin');
+  assert.equal(b.por.q, 5000);
+  const u = opened({}, 'en', 3);
+  u.click('porte'); u.el('porin').value = '51'; u.key('Enter', 'porin');
+  assert.equal(u.el('porer').textContent, 'Enter an amount up to 50 units');
+});
+
+t('(k) aria-valuenow never exceeds aria-valuemax and a drag after a large exact value does not jump', () => {
+  const b = opened({}, 'en', 1);
+  b.click('porte'); b.el('porin').value = '4321.5'; b.key('Enter', 'porin');
+  const r = b.el('porr');
+  assert.equal(r.attrs['aria-valuenow'], '4321.5');
+  assert.ok(+r.attrs['aria-valuenow'] <= +/aria-valuemax="(\d+)"/.exec(b.portHtml())[1]);
+  b.drag(-12, { steps: 1 });
+  assert.ok(Math.abs(b.por.q - 4321.5) <= 10, String(b.por.q));
+  assert.ok(+b.el('porr').attrs['aria-valuenow'] <= 5000);
+});
+
+t('(k) Spanish error for the maximum', () => {
+  const b = opened({}, 'es', 1);
+  b.click('porte'); b.el('porin').value = '9000'; b.key('Enter', 'porin');
+  assert.equal(b.T.ts(b.el('porer').textContent), 'Escribe una cantidad de hasta 5000 g');
+  assert.equal(b.T.ts('Enter an amount up to 50 units'), 'Escribe una cantidad de hasta 50 unidades');
 });
 
 console.log('portion ok, ' + n + ' tests');
