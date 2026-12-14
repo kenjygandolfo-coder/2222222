@@ -46,7 +46,7 @@ assert.ok(/class="opt[^`]*aria-pressed="\$\{p\.goal==v\}"/.test(obr), 'goal opti
 assert.ok(obr.includes("ic('check','opt-ck')"), 'selected option shows the check');
 
 /* groups: sex, units+body (3, 4), activity, goal */
-assert.ok(/oi>0&&oi!=2&&oi!=7\?' id="ogrp" role="group" aria-labelledby="oh1"'/.test(obr), 'steps 1,3,4,5,6 are role=group labelled by the heading');
+assert.ok(obr.includes("oi>0&&oi!=2&&oi!=7?` role=\"group\" aria-labelledby=\"oh1\"${oi==1||oi==5||oi==6?' id=\"ogrp\"':''}`:''"), 'steps 1,3,4,5,6 are role=group labelled by the heading; only 1,5,6 carry #ogrp (typed steps 3,4 must not get the sticky .inv outline)');
 assert.ok(obr.includes('<h1 id="oh1" tabindex="-1">'), 'heading is programmatically focusable');
 
 /* reminders heading has the bell, not the emoji, and the orphan dictionary key is gone */
