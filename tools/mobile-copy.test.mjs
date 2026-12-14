@@ -72,7 +72,7 @@ t('(a) the Logged meals empty state keeps a short, location-free line', () => {
 t('(a) the gym reorder hint matches the real UI (up/down arrows)', () => {
   assert.ok(src.includes('reorder with the arrows, or remove / add lifts'), 'English hint');
   assert.ok(/gmvb[^`]*data-d="-1"/.test(src), 'rows really have arrow buttons');
-  assert.ok(src.includes('reorder with the arrows, or remove / add lifts. A lift with no equipment can’t be logged (unless it uses microplates).":"') , 'Spanish key matches the English source');
+  assert.ok(src.includes('reorder with the arrows, or remove / add lifts. A lift with no equipment can also be set inside the log.":"') , 'Spanish key matches the English source');
 });
 
 t('(b) Stats legend says Tap a day, in both languages', () => {

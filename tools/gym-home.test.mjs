@@ -69,7 +69,7 @@ function boot(state, lang) {
   };
   const ctx = vm.createContext(Object.assign({ document: doc, window: win, console, Date, Math, JSON, Intl, Promise, URL, Blob: function () {}, MutationObserver: function () { this.observe = () => {} }, IntersectionObserver: function () { this.observe = () => {} }, Notification: undefined, fetch: () => Promise.resolve({}), alert() {}, confirm: () => true, prompt: () => '', screen: {}, getComputedStyle: () => ({ getPropertyValue: () => '' }), CSS: { supports: () => false }, performance: { now: () => 0 }, structuredClone }, win));
   ctx.self = ctx;
-  const probe = '\n;globalThis.__t={gPlan,gSnapDay,gday,save,gdl,galert,gLogRir,S:()=>S,goSection,go,render,navCur,get gSub(){return gSub},get glg(){return glg},get hd(){return hd},setLang:l=>{LANG=l;applyLang()},get LANG(){return LANG},ts,D,DK,R,gvolCard,gMuscleSummary,gview,gHomeToday,gHomeHtml,gsetup,gequipCard,gwcal,gprCard,grecCard,gcharts,galhtml,glgHtmlGet:()=>glgHtml,get main(){return document.getElementById("main").innerHTML},get gout(){return document.querySelector("#gout").innerHTML},hist:()=>history};';
+  const probe = '\n;globalThis.__t={gPlan,gSnapDay,gday,save,gdl,galert,gLogRir,S:()=>S,goSection,go,render,navCur,get gSub(){return gSub},get glg(){return glg},get hd(){return hd},setLang:l=>{LANG=l;applyLang()},get LANG(){return LANG},ts,D,DK,R,gvolCard,gMuscleSummary,gview,gHomeToday,gHomeHtml,gsetup,gequipCard,gwcal,gprCard,grecCard,gcharts,galhtml,glgHtmlGet:()=>glgHtml,get glgX(){return glgX},get gdr(){return gdr},gDraftGet,get glgKey(){return glgKey},get main(){return document.getElementById("main").innerHTML},get gout(){return document.querySelector("#gout").innerHTML},hist:()=>history};';
   try { vm.runInContext(js + probe, ctx, { filename: 'index.html' }) } catch (e) { errs.push(e) }
   try { ctx.__t.go('gym') } catch (e) { errs.push(e) }
   const click = (a, o = {}) => {
@@ -343,6 +343,135 @@ t('No emoji, no em dash and no exclamation in the new Gym strings', () => {
   const seg = js.slice(a, z);
   assert.ok(!/[\u2014\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u.test(seg), 'no em dash or emoji');
   for (const s of texts(boot(base(wlSet())).T.gout)) assert.ok(!/[!\u2014]|\.$/.test(s) || s.length > 40, s);
+});
+
+
+/* ---------- Training log: one exercise at a time, saved draft, inline equipment (forma-v156) ---------- */
+const logState = (withEq, hist) => {
+  const g = ROUT(true), b0 = boot(base(g)), si = +/data-a="glog" data-i="(\d)"/.exec(b0.T.gout)[1], its = b0.T.gSnapDay(si).items, nm = its.map(i => i.n);
+  if (withEq) g.eq = Object.fromEntries(nm.map(n => [n, 'machine']));
+  if (hist) { const d = new Date(now); d.setDate(d.getDate() - 7); g.wl = { [ymd(d) + '#1']: { d: ymd(d), t: b0.T.gPlan()[si][1], ex: { [nm[0]]: [[60, 8, 1], [60, 8, 1], [60, 7, 1]] }, sn: b0.T.gSnapDay(si) } } }
+  return { g, si, nm };
+};
+const shown = h => (h.match(/<div class="glx [^"]*"( hidden)?>/g) || []).filter(x => !x.includes('hidden')).length;
+const typeIn = b => { for (const f of b.listeners.input || []) { try { f({ target: { closest: s => s == '#glgroot' ? {} : null, id: 'lw0_0', dataset: {}, value: '1', type: 'number' } }) } catch (e) { b.errs.push(e) } } };
+
+t('log (d): one exercise at a time with N of M, progress, Previous and Next, all inputs kept in the DOM', () => {
+  const { g, si, nm } = logState(true, true), b = boot(base(g));
+  b.click('glog', { i: String(si), d: TD });
+  assert.deepEqual(b.errs, []);
+  let h = b.T.glgHtmlGet();
+  assert.equal((h.match(/<div class="glx /g) || []).length, nm.length, 'every exercise stays in the DOM');
+  assert.equal(shown(h), 1, 'only one visible');
+  assert.ok(h.includes('role="status" aria-live="polite">Exercise 1 of ' + nm.length + '</span>'), 'N of M announced');
+  assert.ok(/role="progressbar"[^>]*aria-valuenow="1"/.test(h) && h.includes('width:' + Math.round(100 / nm.length) + '%'));
+  assert.ok(h.includes('data-a="glgp" disabled>Previous<') && h.includes('data-a="glgn">Next<') && !h.includes('data-a="glgfin"'));
+  for (let j = 0; j < nm.length; j++) assert.ok(h.includes('id="lw' + j + '_0"') && h.includes('id="lr' + j + '_0"'), 'inputs of exercise ' + j);
+  assert.ok(/<select id="glgsel">/.test(h) && h.includes('All exercises'), 'jump selector');
+  b.click('glgn'); assert.equal(b.T.glgX, 1);
+  h = b.T.glgHtmlGet();
+  assert.ok(h.includes('Exercise 2 of ' + nm.length) && !h.includes('data-a="glgp" disabled'));
+  for (let k = 2; k < nm.length; k++) b.click('glgn');
+  h = b.T.glgHtmlGet();
+  assert.equal(b.T.glgX, nm.length - 1);
+  assert.ok(h.includes('data-a="glgfin">Finish<') && !h.includes('data-a="glgn"'), 'Finish on the last');
+  b.click('glgn'); assert.equal(b.T.glgX, nm.length - 1, 'clamped');
+  for (let k = 0; k < nm.length + 2; k++) b.click('glgp');
+  assert.equal(b.T.glgX, 0);
+  for (const f of b.listeners.change || []) f({ target: { id: 'glgsel', value: '2' } });
+  assert.equal(b.T.glgX, 2, 'selector jumps');
+  assert.deepEqual(b.errs, []);
+});
+
+t('log (d): last session data with date, rest button and buttons of at least 44px', () => {
+  const { g, si, nm } = logState(true, true), b = boot(base(g));
+  b.click('glog', { i: String(si), d: TD });
+  const h = b.T.glgHtmlGet(), c = h.slice(h.indexOf('<div class="glx '), h.indexOf('<div class="glx ', h.indexOf('<div class="glx ') + 5));
+  assert.ok(/Last time: 60 kg × 8, 8, 7 · \w+ \d+/.test(c) || /Last time: 60 × 8, 60 × 8, 60 × 7 kg/.test(c) || /Last time: 60 (kg|lb) × 8, 8, 7/.test(c), c.slice(c.indexOf('Last time'), c.indexOf('Last time') + 80));
+  assert.ok(/data-a="rts" data-j="0">[^<]*<svg[\s\S]*?<\/svg> Rest \d:\d\d<\/button>/.test(c) || /data-a="rts" data-j="0"/.test(c), 'rest button');
+  assert.ok(/\.glgb\{[^}]*min-height:44px/.test(css));
+  assert.equal((c.match(/Last time:/g) || []).length, 1, 'one last-time line');
+  b.click('glgp'); b.click('glgn'); b.click('glgn');
+  assert.ok(!b.T.glgHtmlGet().slice(b.T.glgHtmlGet().indexOf('<div class="glx ', 10)).includes('undefined'));
+  assert.deepEqual(b.errs, []);
+});
+
+t('log (e): closing keeps a draft with the exercise index, Resume restores it, Discard asks and deletes it', () => {
+  const { g, si, nm } = logState(true, false), b = boot(base(g));
+  b.click('glog', { i: String(si), d: TD });
+  b.click('glgn');
+  b.T.gdr['lw1_0'] = '72.5'; typeIn(b);
+  b.click('gcancel');
+  assert.equal(b.T.glg, null, 'closed');
+  let d = b.T.S().gym.draft;
+  assert.ok(d && d.i == si && d.x == 1 && d.v.lw1_0 == '72.5' && d.d == TD, JSON.stringify(d));
+  const h = b.T.gout;
+  assert.ok(h.includes('Workout in progress') && h.includes('Exercise 2 of ' + nm.length) && h.includes('data-a="gresume">Resume workout<') && h.includes('data-a="gdrdisc">Discard<') && !h.includes('>Start workout<'), h.slice(0, 500));
+  const raw = JSON.parse(b.win.localStorage.getItem('forma1'));
+  assert.ok(raw.gym.draft && raw.gym.draft.x == 1, 'persisted in the saved state, so it survives a reload and travels in backups');
+  const b2 = boot(raw);
+  assert.ok(b2.T.gout.includes('data-a="gresume"'), 'after a reload the home still offers Resume');
+  b2.click('gresume');
+  assert.equal(b2.T.glg, si); assert.equal(b2.T.glgX, 1); assert.equal(b2.T.gdr.lw1_0, '72.5');
+  assert.ok(b2.T.glgHtmlGet().includes('Exercise 2 of '));
+  b2.click('gcancel');
+  b2.click('gdrdisc');
+  assert.ok(b2.T.S().gym.draft, 'Discard waits for the confirmation');
+  b2.click('cfmyes');
+  assert.equal(b2.T.S().gym.draft, undefined, 'discarded');
+  assert.ok(b2.T.gout.includes('>Start workout<') && !b2.T.gout.includes('gresume'));
+  assert.deepEqual([...b.errs, ...b2.errs], []);
+});
+
+t('log (e): no typing means no draft; tab change and page hide also keep it; a fully saved session leaves none', () => {
+  const { g, si } = logState(true, false), b = boot(base(g));
+  b.click('glog', { i: String(si), d: TD }); b.click('gcancel');
+  assert.equal(b.T.S().gym.draft, undefined, 'untouched log leaves nothing');
+  b.click('glog', { i: String(si), d: TD }); b.click('glgn'); typeIn(b);
+  b.T.go('today');
+  assert.ok(b.T.S().gym.draft && b.T.S().gym.draft.x == 1, 'tab change keeps it');
+  b.T.go('gym'); b.click('gdrdisc'); b.click('cfmyes');
+  b.click('glog', { i: String(si), d: TD }); typeIn(b);
+  for (const f of b.listeners['w:pagehide'] || []) f();
+  assert.ok(b.T.S().gym.draft, 'page hide keeps it');
+  assert.ok(js.includes("'plan','ch','eq','mx','mj','jmp','prog','noexpert','set','reconf','draft']"), 'config reset clears a draft that no longer matches the plan');
+  assert.deepEqual(b.errs, []);
+});
+
+t('log (e): Finish waits for unsaved exercises, system Back and X both keep the draft', () => {
+  const { g, si, nm } = logState(true, false), b = boot(base(g));
+  b.click('glog', { i: String(si), d: TD });
+  for (let k = 1; k < nm.length; k++) b.click('glgn');
+  b.click('glgfin');
+  assert.equal(b.T.glgX, 0, 'jumps to the first exercise still to save');
+  assert.ok(b.T.glg == si, 'still open');
+  typeIn(b); b.back();
+  assert.equal(b.T.glg, null, 'system Back closes the log');
+  assert.ok(b.T.S().gym.draft, 'and keeps the draft');
+  assert.deepEqual(b.errs, []);
+});
+
+t('log (f): a lift without equipment is chosen inside the exercise and saved where the routine saves it', () => {
+  const { g, si, nm } = logState(false, false), b = boot(base(g));
+  b.click('glog', { i: String(si), d: TD });
+  let h = b.T.glgHtmlGet();
+  assert.ok(h.includes('Choose the equipment') && !h.includes('Set the equipment first') && !h.includes('Reconfigure before logging'), 'no blocking note');
+  assert.ok(new RegExp('data-a="sgeq" data-n="' + nm[0].replace(/[()]/g, '\\$&') + '" data-v="machine"').test(h.replace(/&amp;/g, '&')) || h.includes('data-a="sgeq"'), 'inline chips');
+  assert.ok(!h.includes('id="lw0_0"'), 'inputs wait for the equipment');
+  b.click('sgeq', { n: nm[0], v: 'dumbbell' });
+  assert.equal(b.T.S().gym.eq[nm[0]], 'dumbbell', 'saved in S.gym.eq, as the routine does');
+  h = b.T.glgHtmlGet();
+  assert.ok(h.includes('id="lw0_0"') && h.includes('id="lr0_0"'), 'inputs appear');
+  assert.ok(b.T.glg == si, 'log stays open on the same exercise');
+  assert.equal(b.T.gequipCard().includes('can also be set inside the log'), true);
+  assert.deepEqual(b.errs, []);
+});
+
+t('log (d): Spanish for the new log texts', () => {
+  const T = b0.T;
+  const E = { 'Exercise 2 of 5': 'Ejercicio 2 de 5', Previous: 'Anterior', Next: 'Siguiente', Finish: 'Terminar', 'All exercises': 'Todos los ejercicios', 'Workout in progress': 'Entrenamiento en curso', Discard: 'Descartar', 'Draft discarded': 'Borrador descartado', 'Choose the equipment': 'Elige el equipamiento', 'Suggested: 62.5 kg × 8': 'Sugerido: 62.5 kg × 8', 'Last time: 60 kg × 8, 8, 7 · Mar 3': 'Última vez: 60 kg × 8, 8, 7 · Mar 3' };
+  for (const [k, v] of Object.entries(E)) assert.equal(T.ts(k), v, k);
+  for (const v of Object.values(E)) assert.equal(T.ts(v), v, 'idempotent ' + v);
 });
 
 console.log('PASS gym-home (' + n + ' checks)');
