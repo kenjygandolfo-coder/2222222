@@ -145,7 +145,7 @@ input:focus,select:focus,button:focus-visible{border-color:var(--olv-t)}
 .li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
 .li:last-child{border:0}
 .mq84{width:84px;flex:none}
-.ring{position:relative;margin:auto}.ring b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:500 28px 'Cormorant Garamond',serif}
+.ring{position:relative;margin:auto}.ring b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:500 28px 'Cormorant Garamond',serif;}
 .chip{display:inline-block;border-radius:999px;padding:4px 16px;}
 #toast{position:fixed;left:50%;bottom:calc(95px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);background:var(--ink);color:var(--bg);width:max-content;max-width:calc(100vw - 32px);text-align:center;font-size:14px;line-height:20px;border-radius:12px;opacity:0;pointer-events:none;z-index:230}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -204,7 +204,7 @@ button.chip:hover{box-shadow:var(--sh)}.chip.on{color:var(--onpri)}
 .fo:hover{background:color-mix(in srgb,var(--olv-t) 14%,var(--card))}
 .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));}.g2 .card{margin:0}
 .split{display:grid;grid-template-columns:auto 1fr;align-items:center}@media(max-width:560px){.split{grid-template-columns:1fr}}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:16px}.stats b{display:block;font:600 28px 'Cormorant Garamond',Georgia,serif}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:16px}.stats b{display:block;font:600 28px 'Cormorant Garamond',Georgia,serif;}
 .hero .bar{background:rgba(243,234,217,.22)}.scr{max-height:400px;overflow:auto}.mt{font-weight:600;margin:16px 0 0}
 .ftog{display:flex;justify-content:space-between;align-items:center;width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:8px 16px;cursor:pointer;margin-bottom:8px;position:relative;transition:border var(--d1),box-shadow var(--d1)}
 .ftog:hover{border-color:var(--olv-t)}.ftog span:last-of-type{margin-right:24px}
@@ -254,10 +254,10 @@ input[type=checkbox]{-webkit-appearance:checkbox;appearance:checkbox;accent-colo
 .phero .gt{border-radius:999px;padding:4px 16px;opacity:1;font-weight:600}
 .pbar{display:flex;margin:24px 0 16px;}.pbar i{display:block;}.mac3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .mac3>div{padding:16px}
-.mac3 b{display:block;font:600 28px 'Cormorant Garamond',Georgia,serif;}.mac3 span{display:flex;align-items:center;gap:8px;}
+.mac3 b{display:block;font:600 28px 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums tabular-nums;}.mac3 span{display:flex;align-items:center;gap:8px;}
 .mac3 span::before{content:"";width:9px;height:9px;border-radius:50%;}.mac3 em{display:block;font-style:normal;}
 .how{margin-top:16px}.how>div{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:8px 0;border-bottom:1px solid var(--line)}.how>div:last-child{border:0}
-.how small{display:block;color:var(--mut);}.how b{font:600 20px 'Cormorant Garamond',Georgia,serif;white-space:nowrap}.how>div:last-child b{color:var(--olv-t)}
+.how small{display:block;color:var(--mut);}.how b{font:600 20px 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}.how>div:last-child b{color:var(--olv-t)}
 @media(max-width:440px){.mac3{grid-template-columns:1fr}}
 
 /* ===== Forma v2 redesign ===== */
@@ -306,7 +306,7 @@ input,.ddb{border-radius:12px;background:color-mix(in srgb,var(--bg) 65%,var(--c
 .ob-hd{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:24px}.ob-hd .btn{flex:none}
 .ob-st{margin:0 0 8px}
 #oh1:focus{outline:none}
-.ob-brand{margin:0 0 16px;font:italic 500 1.25rem/1.3 'Cormorant Garamond',Georgia,serif;color:var(--olv-t)}
+.ob-brand{margin:0 0 16px;font:italic 500 1.25rem/1.3 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums tabular-nums;color:var(--olv-t)}
 .ob-pts{list-style:none;margin:0 0 24px;padding:0;display:flex;flex-direction:column;gap:12px}
 .ob-pts li{display:flex;align-items:center;gap:12px;font-size:1rem;font-weight:500;color:var(--ink)}
 .ob-pts .ic{width:20px;height:20px;margin:0;color:var(--olv-t)}.ob-pts .ic svg{width:20px;height:20px}
@@ -327,7 +327,7 @@ input,.ddb{border-radius:12px;background:color-mix(in srgb,var(--bg) 65%,var(--c
 @keyframes obburst{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(1)}100%{opacity:0;transform:rotate(var(--a)) translateY(-52px) scale(.4)}}
 .ob-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
 .ob-stat{display:flex;flex-direction:column;gap:2px;padding:16px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}.ob-stat.wide{grid-column:1/-1}
-.ob-stat b{font:600 1.75rem/1.1 'Cormorant Garamond',Georgia,serif;color:var(--ink)}.ob-stat.wide b{font-size:1.75rem}.ob-stat span{font-size:14px;color:var(--mut)}.ob-stat .cap{margin:0}
+.ob-stat b{font:600 1.75rem/1.1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums tabular-nums;color:var(--ink)}.ob-stat.wide b{font-size:1.75rem}.ob-stat span{font-size:14px;color:var(--mut)}.ob-stat .cap{margin:0}
 .ob-pj{margin-bottom:16px}.ob-pj h4{margin-top:0}.ob-ch{width:100%;height:auto;display:block;margin:8px 0}
 .ob-gr{stroke:var(--line);stroke-width:1}.ob-ln{fill:none;stroke:var(--olv-t);stroke-width:3;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;animation:obdraw .9s var(--ease) 1}.ob-dt{fill:var(--pri)}
 .ob-tx{fill:var(--ink);font:600 12px Montserrat,system-ui,sans-serif}.ob-ax{fill:var(--mut);font:12px Montserrat,system-ui,sans-serif}
@@ -350,7 +350,7 @@ html.glgo,html.glgo body{overflow:hidden}.glgm{position:fixed;inset:0;z-index:20
 .wkh{font:500 12px Montserrat,sans-serif;letter-spacing:0;text-align:center;color:var(--mut);margin-bottom:8px}
 .wkd{border-radius:12px;padding:16px 8px;font-size:12px;display:flex;flex-direction:column;gap:4px;border:1.5px solid transparent;transition:border var(--d1)}
 .wkd.today{background:color-mix(in srgb,var(--gold) 14%,var(--bg))}
-.wkn{background:none;border:0;padding:0;cursor:pointer;text-align:left;font:italic 500 28px/1 'Cormorant Garamond',Georgia,serif;}.wkd .e{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted var(--mut);padding:0;word-break:break-word}.wkd .e span:last-child{color:var(--mut);flex:none}
+.wkn{background:none;border:0;padding:0;cursor:pointer;text-align:left;font:italic 500 28px/1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums tabular-nums;}.wkd .e{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted var(--mut);padding:0;word-break:break-word}.wkd .e span:last-child{color:var(--mut);flex:none}
 .wkd .m{font-weight:500;font-size:12px;letter-spacing:0;text-transform:none;color:var(--mut);margin-top:8px}
 .wnt{width:100%;resize:vertical;border:0;background:radial-gradient(circle at 1px 27px,var(--mut) .8px,transparent 1.3px) 0 0/6px 28px;line-height:28px;padding:0;font:14px/28px Montserrat,sans-serif;color:var(--ink);text-transform:none;letter-spacing:0;border-radius:0}.wnt:focus{outline:0;box-shadow:none}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%}
@@ -409,7 +409,7 @@ html.glgo,html.glgo body{overflow:hidden}.glgm{position:fixed;inset:0;z-index:20
 .rtmk.rtmz{min-width:0;margin-right:auto;overflow:hidden;text-overflow:ellipsis}
 .rtmx{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid color-mix(in srgb,var(--ink) 8%,transparent);background:var(--card);color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center}
 .rtmp{text-align:center}
-.rtmn{margin:0;font:600 28px/1.2 'Cormorant Garamond',Georgia,serif}
+.rtmn{margin:0;font:600 28px/1.2 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
 .rtmd{margin:4px 0 0;color:var(--mut);font-size:16px}
 .rtmr{position:relative;width:min(300px,78vw);aspect-ratio:1;margin:auto}
 .rtmr svg{display:block;width:100%;height:100%;transition:filter var(--d3) var(--ease)}
@@ -419,7 +419,7 @@ html.glgo,html.glgo body{overflow:hidden}.glgm{position:fixed;inset:0;z-index:20
 .rtmr.done svg{filter:drop-shadow(0 0 16px color-mix(in srgb,var(--olv-t) 40%,transparent))}
 .rtmi{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0 48px;text-align:center}
 .rtml{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
-.rtmt{font:600 64px/1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:tabular-nums}
+.rtmt{font:600 64px/1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
 .rtmr.done .rtmt{font-style:italic;color:var(--olv-t)}
 .rtml:empty{display:none}
 .rtmu{font-size:14px;color:var(--mut)}
@@ -430,7 +430,7 @@ html.glgo,html.glgo body{overflow:hidden}.glgm{position:fixed;inset:0;z-index:20
 .rtmsn{width:100%;min-height:44px}
 .wmst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
 .wmst>div{display:flex;flex-direction:column;gap:4px;padding:12px 4px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
-.wmst b{font:600 28px/1.2 'Cormorant Garamond',Georgia,serif}
+.wmst b{font:600 28px/1.2 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
 .wmst span{font-size:12px;color:var(--mut)}
 .wml{margin:0;padding:0;list-style:none}
 .wmi{display:flex;flex-direction:column;gap:4px;padding:12px 0;border-top:1px solid var(--line)}
@@ -446,7 +446,7 @@ html.glgo,html.glgo body{overflow:hidden}.glgm{position:fixed;inset:0;z-index:20
 .wmfw{display:flex;flex-direction:column;align-items:center;gap:4px}
 .wmbig{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
 .wmbig .wmf .gin{width:88px;font-size:28px}
-.wmad{margin:0;text-align:center;font:600 28px/1.3 'Cormorant Garamond',Georgia,serif}
+.wmad{margin:0;text-align:center;font:600 28px/1.3 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
 .wmanim{aspect-ratio:16/9;border:1px dashed var(--line-ui);border-radius:16px}
 .wmh{margin:0;padding-left:24px;color:var(--mut);font-size:14px}
 .rtmk.wmbar{min-height:44px;background:var(--card);color:var(--ink);cursor:pointer}
@@ -727,7 +727,7 @@ body.sov-open{overflow:hidden}
 .sov-s{margin-top:24px}
 .sov-row{flex-wrap:nowrap;align-items:center}.sov-row input{min-height:44px;flex:1 1 auto;min-width:0}.sov-row .btn{flex:none}.sov-nap{margin-top:8px;align-self:flex-start}
 .sov-s:first-child{margin-top:0}
-.sov-s>h4{font:600 1rem/1.2 'Cormorant Garamond',Georgia,serif;margin:0 0 8px;color:var(--olv-t)}
+.sov-s>h4{font:600 1rem/1.2 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums tabular-nums;margin:0 0 8px;color:var(--olv-t)}
 .sov-p .note{margin-bottom:0}
 .sov-p .how{margin-bottom:0}
 .sov-p:focus-visible{outline:none}
@@ -803,7 +803,7 @@ scrollbar-width:none;-ms-overflow-style:none;background:transparent}
 .whl li{height:40px;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;
 font:500 1rem/1 Montserrat,system-ui,sans-serif;color:var(--mut);cursor:pointer;
 transition:color var(--t-micro) var(--ease),font-size var(--t-micro) var(--ease)}
-.whl li.on{color:var(--pri);font:italic 500 1.75rem/1 'Cormorant Garamond',Georgia,serif}
+.whl li.on{color:var(--pri);font:italic 500 1.75rem/1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
 .whl-u{position:absolute;right:16px;top:50%;transform:translateY(-50%);z-index:2;
 font-size:var(--fs-sm);font-weight:600;color:var(--mut);pointer-events:none}
 
@@ -907,7 +907,7 @@ input,.ddb,.ftog,.card{border-color:var(--line-ui)}
 .porh select{width:auto;min-height:44px;border-radius:999px;padding:4px 16px;font-weight:600}
 .pord{margin-left:auto;color:var(--mut);font-size:var(--fs-sm);text-align:right}
 .porp{text-align:center}
-.porn{margin:0;font:600 28px/1.2 'Cormorant Garamond',Georgia,serif}
+.porn{margin:0;font:600 28px/1.2 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
 .pors{margin:4px 0 0;color:var(--mut)}
 .porv{display:flex;align-items:flex-end;justify-content:center;gap:8px}
 .pkc{display:inline-flex;font:italic 600 80px/1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums tabular-nums;color:var(--ink)}
@@ -1055,7 +1055,7 @@ html.glgo .rt{z-index:210}html.glgo #mpp{z-index:210}html.glgo #toast{z-index:23
 :is(.fin,#finroot) .btn .ic{color:currentColor}
 .pend h3{display:flex;align-items:center}
 /* forma-v133 unslop touch-ups (Today): focus ring, tabular figures, calmer weights, pending rows */
-.big,.stats b,.ring b,.kpi .big,.tile b,.pbig,.pgn,.fbr,.fbn,.dph b,.hb .cur,.crd,.kpi,.stats,table td,table th,.ttg,#toast,.wkd,.tiles,.how,.li{font-variant-numeric:tabular-nums}
+.big,.stats b,.ring b,.kpi .big,.tile b,.pbig,.pgn,.fbr,.fbn,.dph b,.hb .cur,.crd,.kpi,.stats,table td,table th,.ttg,#toast,.wkd,.tiles,.how,.li{font-variant-numeric:lining-nums tabular-nums}
 .pend .li{padding:8px 0}
 .card.pend{margin:16px 0}
 .mdl .cfm-x{flex-wrap:nowrap;align-items:center;gap:8px;justify-content:center;font-size:14px;color:var(--mut);margin-bottom:8px}.mdl .udl-h{margin-top:0;display:flex;align-items:center;gap:8px}.mdl .udl-r{flex-wrap:nowrap;align-items:center;gap:8px;margin-bottom:6px}.mdl .udl-l{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}.mdl .udl-t{font-size:12px}.pend .pend-hd{justify-content:space-between;align-items:center;flex-wrap:nowrap;margin-bottom:8px}.pend .li.pend-ask{flex-direction:column;align-items:stretch;gap:8px}.pend .li.pend-row{justify-content:space-between}.pend .pend-btns{display:flex;gap:8px}.pend .pend-btns.nx{flex:none}.pend .pend-ask .pend-btns .btn{flex:1}.pend .pend-btns.nx .btn{flex:none}
@@ -1138,7 +1138,7 @@ html.glgo .rt{z-index:210}html.glgo #mpp{z-index:210}html.glgo #toast{z-index:23
 .tdh{display:flex;flex-direction:column;gap:4px;width:100%;min-width:0;min-height:44px;padding:0;border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-appearance:none;appearance:none}
 .tdl{display:flex;align-items:center;gap:8px;min-width:0;font-size:var(--fs-sm);font-weight:600;overflow-wrap:anywhere}
 .tdv{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;min-width:0}
-.tdv b{color:var(--olv-t);font:600 28px/1.1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:tabular-nums}
+.tdv b{color:var(--olv-t);font:600 28px/1.1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
 .tdv .mut{font-size:var(--fs-xs);overflow-wrap:anywhere}
 .goal-done .tdl::after{content:'\2713';display:inline-block;flex:none;margin-left:8px;color:var(--olv-t);font:600 14px/1 Montserrat,system-ui,sans-serif;vertical-align:middle}
 .tdh .bar{height:6px;margin:4px 0 0}
@@ -1345,7 +1345,7 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.className='on';clearTimeou
 /* ===== Build info: triple tap or long press on the Forma logo shows the last update time =====
    UPDATE BUILD_TS AND BUILD_VER ON EVERY CHANGE, together with the CACHE name in sw.js
    (BUILD_VER must equal sw.js CACHE). BUILD_TS is an ISO-8601 UTC string. */
-const BUILD_TS='2026-12-14T22:20:00Z',BUILD_VER='forma-v167';
+const BUILD_TS='2026-12-14T22:23:00Z',BUILD_VER='forma-v168';
 const buildMsg=(ts,ver,lang,lastMod)=>{const d=new Date(lastMod||ts),ok=!isNaN(d.getTime()),s=ok?d.toLocaleString(lang=='es'?'es':'en-US',{dateStyle:'medium',timeStyle:'short'}):String(ts);return(lang=='es'?'Última actualización: ':'Last updated: ')+s+' ('+ver+')'};
 function buildInfo(){const lg=typeof LANG!='undefined'?LANG:'en',show=lm=>toast(buildMsg(BUILD_TS,BUILD_VER,lg,lm));let done=0;const fin=lm=>{if(!done){done=1;show(lm)}};setTimeout(()=>fin(''),1500);try{fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>fin(r.ok?r.headers.get('Last-Modified'):'')).catch(()=>fin(''))}catch(e){fin('')}}
 (function(){const h=document.querySelector('header h1 .brand');if(!h)return;h.style.cssText+=';user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer';
@@ -1625,7 +1625,7 @@ return`<div class="sov-s"><h4>Last 7 days</h4>${hmini(d,x=>(S.nap||{})[x],2,v=>v
 <div class="sov-s"><div class="note info"><b class="sxt">How naps fit in</b><div class="mut" style="margin-top:4px">Naps count towards recovery but not towards your 7–9 h night target. Keep them before mid-afternoon so they do not push back your bedtime.</div></div></div>`}
 function creDetail(d){const h=habd(d);
 return`<div class="sov-s"><h4>Last 7 days</h4><div class="crd" style="margin-top:0">${l7(d).map(x=>`<div class="${x==d?'cur':''}"><i class="${(S.cre||{})[x]?'on':''}"></i><span>${dl(x)}</span></div>`).join('')}</div></div>
-<div class="sov-s"><div class="tiles" style="grid-template-columns:repeat(2,1fr);margin:0"><div class="tile"><b style="font:600 28px 'Cormorant Garamond',Georgia,serif;display:block">${h.cs}</b><span class="mut">Day streak</span></div><div class="tile"><b style="font:600 28px 'Cormorant Garamond',Georgia,serif;display:block">${l7(d).filter(x=>(S.cre||{})[x]).length}/7</b><span class="mut">This week</span></div></div></div>
+<div class="sov-s"><div class="tiles" style="grid-template-columns:repeat(2,1fr);margin:0"><div class="tile"><b style="font:600 28px 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums tabular-nums;display:block">${h.cs}</b><span class="mut">Day streak</span></div><div class="tile"><b style="font:600 28px 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums tabular-nums;display:block">${l7(d).filter(x=>(S.cre||{})[x]).length}/7</b><span class="mut">This week</span></div></div></div>
 <div class="sov-s"><div class="note info"><b class="sxt">How to take it</b><div class="mut" style="margin-top:4px">Creatine monohydrate, 3\u20135 g daily. Consistency matters more than timing.</div></div></div>`}
 
 /* ---- Weekly plan card: the Finish day control ----
@@ -4955,7 +4955,7 @@ function wgoal(d){const c=calc(),base=c.kg?c.kg*32.5*(S.p.sex=='m'?1.1:1):2000,c
 function wsched(){const w=S.wr;if(!w||!w.on||!w.wake||!w.bed)return[];const a=pT(w.wake),bd=pT(w.bed),st=a+15;let en=(bd<=a?bd+1440:bd)-60;const n=Math.max(1,Math.ceil(wgoal(today()).goal/wgs()));if(en<=st)en=st+60;return n==1?[st]:Array.from({length:n},(_,i)=>Math.round((st+i*(en-st)/(n-1))/5)*5)}
 function wnext(d){const g=wgoal(d),gs=wgs(),w=S.wa[d]||0,left=Math.ceil((g.goal-w*gs)/gs);let t=left>0?`${left} glass${left>1?'es':''} to go`:'Goal reached';const sc=wsched();if(d==today()&&sc.length&&w<sc.length)t+=` · next at ${fT(sc[w])}`;return t}
 function wgauge(d){const g=wgoal(d),gs=wgs(),w=S.wa[d]||0,gg=g.goal/gs,mx=Math.max(4,Math.ceil(gg*1.5)),t=g.goal>0?Math.min(1,w*gs/g.goal):0,ok=g.goal>0&&w*gs>=g.goal,A='M20 120A100 100 0 0 1 220 120';
-return`<svg id="wsv" viewBox="8 8 224 132" data-mx="${mx}" role="img" aria-label="${n0(w*gs)} of ${n0(g.goal)} ml logged, ${w} of ${Math.round(gg)} glasses" style="width:100%;max-width:360px;display:block;margin:0 auto"><path d="${A}" pathLength="100" fill="none" stroke="var(--line)" stroke-width="16" stroke-linecap="round"/><path id="wpa" d="${A}" pathLength="100" fill="none" stroke="var(--olv-t)" stroke-width="16" stroke-linecap="round" stroke-dasharray="${t*100} 100"/><text id="wtx" x="120" y="92" text-anchor="middle" style="font:italic 600 40px 'Cormorant Garamond',serif;fill:var(--olv-t)">${w}</text><text x="120" y="110" text-anchor="middle" style="font:500 12px Montserrat,sans-serif;fill:var(--mut)">glasses</text><text id="wt2" x="120" y="132" text-anchor="middle" style="font:600 12px Montserrat,sans-serif;fill:var(--ink)">${n0(w*gs)} / ${n0(g.goal)} ml${ok?' ✓':''}</text></svg>`}
+return`<svg id="wsv" viewBox="8 8 224 132" data-mx="${mx}" role="img" aria-label="${n0(w*gs)} of ${n0(g.goal)} ml logged, ${w} of ${Math.round(gg)} glasses" style="width:100%;max-width:360px;display:block;margin:0 auto"><path d="${A}" pathLength="100" fill="none" stroke="var(--line)" stroke-width="16" stroke-linecap="round"/><path id="wpa" d="${A}" pathLength="100" fill="none" stroke="var(--olv-t)" stroke-width="16" stroke-linecap="round" stroke-dasharray="${t*100} 100"/><text id="wtx" x="120" y="92" text-anchor="middle" style="font:italic 600 40px 'Cormorant Garamond',serif;font-variant-numeric:lining-nums tabular-nums;fill:var(--olv-t)">${w}</text><text x="120" y="110" text-anchor="middle" style="font:500 12px Montserrat,sans-serif;fill:var(--mut)">glasses</text><text id="wt2" x="120" y="132" text-anchor="middle" style="font:600 12px Montserrat,sans-serif;fill:var(--ink)">${n0(w*gs)} / ${n0(g.goal)} ml${ok?' ✓':''}</text></svg>`}
 function wcard(d){const wg=wgoal(d),gs=wgs(),w=S.wa[d]||0,gl=Math.max(1,Math.round(wg.goal/gs));
 return tdt('water','water','Water',wg.goal>0&&w*gs>=wg.goal,w,'of '+gl+' glasses',wg.goal>0?w*gs/wg.goal*100:0,`<button class="btn s tdm" data-a="wm" aria-label="Remove one glass">${ic('minus','ib')}</button><button class="btn p" data-a="wp">+1 glass</button>`)}
 function wremind(d){const gs=wgs(),w=S.wa[d]||0,r=S.wr,sc=wsched(),ti=(id,v)=>`<input id="${id}" type="time" value="${v}" style="width:auto;flex:1">`;

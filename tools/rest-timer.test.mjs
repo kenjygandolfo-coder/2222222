@@ -143,7 +143,7 @@ t('source: restroot wiring (Back, Escape, lock, no prompts) and CSS', () => {
   assert.ok(js.includes('#restroot [data-a=rtc],#glgroot [data-a=gcancel]'), 'Escape closes the timer first');
   assert.ok(html.indexOf('<div id="restroot"></div>') > 0 && html.indexOf('<div id="restroot"></div>') < html.indexOf('<div id="glgroot"></div>'), 'restroot precedes glgroot in the DOM, so Back closes it first');
   assert.ok(/\.rtmx\{[^}]*width:44px;height:44px/.test(css), 'close target is 44px');
-  assert.ok(/\.rtmt\{[^}]*font-variant-numeric:tabular-nums/.test(css), 'tabular time');
+  assert.ok(/\.rtmt\{[^}]*font-variant-numeric:lining-nums tabular-nums/.test(css), 'tabular time');
   assert.ok(!/\.rt (\.rb|\.rtl|\.rtt|\.rp)/.test(css), 'old .rt CSS removed');
   assert.ok(!/rtmk[^{}]*\{[^}]*!important/.test(css));
 });
