@@ -214,11 +214,12 @@ t('(h) en/es strings, no emojis, brand exceptions scoped', () => {
     assert.ok(js.includes(k), 'es string ' + k);
   const seg = block + css.slice(css.indexOf('.rtm{'), css.indexOf('.rtmv{'));
   assert.ok(!/\p{Extended_Pictographic}/u.test(seg + js.slice(js.indexOf("const DXT2"), js.indexOf('\n', js.indexOf("const DXT2")))), 'no emojis');
-  /* Uppercase with .08em tracking lives only in these two component classes; the sweep allowlist names them. */
-  const up = [...css.matchAll(/([^{}]*)\{([^}]*text-transform:uppercase[^}]*)\}/g)].filter(x => /letter-spacing:\.08em/.test(x[2])).map(x => x[1].trim());
-  for (const c of ['.rtmk', '.rtml']) assert.ok(up.includes(c), c + ' tracked uppercase');
+  /* forma-v177: the rest and workout labels are sentence case with normal tracking; no uppercase exception is left in the sweep. */
+  const up = [...css.matchAll(/([^{}]*)\{([^}]*text-transform:uppercase[^}]*)\}/g)].filter(x => /rtm|wm/.test(x[1])).map(x => x[1].trim());
+  assert.deepEqual(up, [], 'no uppercase in the rest or workout classes');
+  for (const c of ['.rtmk', '.rtml']) assert.ok(!new RegExp('\\' + c + '\\{[^}]*letter-spacing').test(css), c + ' normal tracking');
   const sweep = fs.readFileSync(new URL('./unslop-sweep.test.mjs', import.meta.url), 'utf8');
-  assert.ok(sweep.includes("new Set(['.rtmk', '.rtml'])"), 'allowlist in the sweep');
+  assert.ok(sweep.includes('new Set([])'), 'sweep allowlist is empty');
   assert.ok(!/rtm[a-z]*[^{}]*\{[^}]*!important/.test(css), 'no !important');
   assert.ok(!/\.rtml\{[^}]*font-weight:(7|8|9)00/.test(css));
 });

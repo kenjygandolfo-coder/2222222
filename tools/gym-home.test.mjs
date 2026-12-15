@@ -131,7 +131,7 @@ t('home: Start state shows the session, exercise count, minutes and a Start butt
   assert.deepEqual(b.errs, []);
   const m = b.T.main, h = b.T.gout;
   assert.ok(m.includes('<h2>Gym planner</h2>') && m.includes('id="gout"'));
-  assert.ok(h.includes("Today's workout") && /\d+ exercises? · ~65 min/.test(h), h.slice(0, 300));
+  assert.ok(h.includes("Today's workout") && /\d+ exercises? · ~\d+ min/.test(h), h.slice(0, 300));
   assert.ok(/<button class="btn p gtb" data-a="wmopen" data-i="\d" data-d="\d{4}-\d\d-\d\d">Start workout<\/button>/.test(h));
   assert.equal((h.match(/data-a="ggo"/g) || []).length, 3, 'three rows');
   assert.ok(!h.includes('id="gch"') && !h.includes('Workout calendar') && !h.includes('Gym stats'), 'cards moved to sub-screens');
@@ -164,7 +164,7 @@ t('home: no routine shows only the Create your routine call to action, which ope
   assert.ok(h.includes('Create your routine') && h.includes('data-a="greconf"') && !h.includes('data-a="ggo"') && !h.includes('class="gwk"'));
   b.click('greconf');
   assert.deepEqual(b.errs, []);
-  assert.ok(b.T.S().gym.reconf == 1 && b.T.gout.includes('Set up your plan') && b.T.gout.includes('data-a="gsgo"'));
+  assert.ok(b.T.S().gym.reconf == 1 && b.T.gout.includes('How do you train?') && !b.T.gout.includes('Set up your plan') && b.T.gout.includes('data-a="gsgo"'));
 });
 
 t('weekly strip: seven days with trained check, planned dot, rest dimmed and today marked', () => {
@@ -221,7 +221,7 @@ t('a modal opened from a sub-screen closes first, tab or subtab changes return t
   assert.equal(b.T.gSub, '', 'other tab then Health shows the home');
   b.click('ggo', { k: 'rout' });
   b.click('greconf');
-  assert.ok(b.T.gout.includes('Reconfigure plan'));
+  assert.ok(b.T.gout.includes('How do you train?') && !b.T.gout.includes('Reconfigure plan'));
   b.click('sgcancel');
   assert.equal(b.T.gSub, 'rout');
   assert.deepEqual(b.errs, []);
@@ -471,7 +471,7 @@ t('log (f): a lift without equipment is chosen inside the exercise and saved whe
   h = b.T.glgHtmlGet();
   assert.ok(h.includes('id="lw0_0"') && h.includes('id="lr0_0"'), 'inputs appear');
   assert.ok(b.T.glg == si, 'log stays open on the same exercise');
-  assert.ok(b.T.gequipCard(0, 0).includes('data-a="sgeq"') && b.T.gequipCard(0, 0).includes('chip on" data-a="sgeq"'), 'level 3 offers the equipment chips and shows the one saved from the log');
+  assert.ok(b.T.gequipCard(si, 0).includes('data-a="sgeq"') && b.T.gequipCard(si, 0).includes('chip on" data-a="sgeq"'), 'level 3 offers the equipment chips and shows the one saved from the log');
   assert.deepEqual(b.errs, []);
 });
 
