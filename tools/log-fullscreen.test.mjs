@@ -26,7 +26,8 @@ t('(b) the search is pinned under the header and the list is not capped at 192px
   assert.ok(/<label class="f lfq lfs">.*<input id="fq" type="search" placeholder="Search foods"/.test(fn('logHtml')), 'search label carries .lfq');
   assert.ok(/max-height:none/.test(rule('.tdsh .fl')), 'list uses the available height');
   assert.ok(/\.fl\{max-height:192px\}/.test(css), 'other lists keep their cap');
-  assert.equal((html.match(/class="[^"]*\btdsh\b/g) || []).length, 1, 'only #logroot uses .tdsh');
+  assert.equal((html.match(/class="[^"]*\btdsh\b/g) || []).length, 2, 'only #logroot uses .tdsh (Log a meal and Quick log, forma-v189)');
+  assert.ok(fn('qlHtml').includes('glgm tdsh') && fn('qlMount').includes("getElementById('logroot')"), 'Quick log draws into #logroot');
 });
 
 const run = (vv) => {

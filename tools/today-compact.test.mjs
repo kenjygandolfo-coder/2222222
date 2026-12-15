@@ -37,7 +37,7 @@ function render(S, o = {}) {
     tot: d => ({ k: 800, p: 40, c: 90, f: 20 }),
     galmini: () => '', fsCard: () => '<div class="card fs"></div>', todoPendCard: () => '<div class="card pend"></div>',
     finOn: () => !!o.closed, wkfin: () => '<div class="bt-wk" data-fin="1"></div>',
-    wgoal: () => ({ goal: 2000 }), wgs: () => 250,
+    wgoal: () => ({ goal: 2000 }), wgs: () => 250, dashModals: () => '',
   };
   const names = ['habd', 'tdt', 'hab', 'wcard', 'supCard', 'supMigrate', 'supSummary', 'todayVis', 'todayLast'];
   const body = [line(/const meter=.*/), line(/const TV_KEYS=.*/), ...names.map(fn), 'const V={' + todaySrc + '};', 'return V.today()'].join('\n');
