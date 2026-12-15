@@ -119,10 +119,10 @@ for (const n of b5) {
   for (const m2 of code.matchAll(/role="alert"[^>]*>(<span class="sxt">)?(\$\{ic\('alert'\)\})?/g)) assert.ok(m2[1] && m2[2], n + ' alert note lacks the alert icon');
   for (const m2 of code.matchAll(/margin(?:-[a-z]+)?:[^;"`]*\b(?:6|10|14|22)px|gap:(?:6|10|14)px|padding(?:-[a-z]+)?:[^;"`]*\b(?:6|10|14)px/g)) assert.fail(n + ' has an off-scale spacing: ' + m2[0]);
 }
-for (const [n, k] of [['finBGHead', 'chevron-right'], ['finBGHead', 'chevron-down'], ['finBGHead', 'plus'], ['finBudgetView', 'chevron-left'], ['finBudgetView', 'chevron-right'], ['finBudgetView', 'plus'],
+for (const [n, k] of [['finBGHead', 'chevron-right'], ['finBGHead', 'chevron-down'], ['finBudgetView', 'chevron-left'], ['finBudgetView', 'chevron-right'], ['finBudgetView', 'plus'],
   ['finFcEvRow', 'card'], ['finFcEvRow', 'bank'], ['finFcEvRow', 'handshake'], ['finFcEvRow', 'swap'], ['finFcEvRow', 'plan'], ['finScRow', 'card'], ['finScRow', 'swap'], ['finScRow', 'bank'], ['finScRow', 'handshake'],
   ['finDdHtml', 'check'], ['finForecastView', 'alert'], ['finForecastView', 'circle-check']]) assert.ok(parts[n].includes("'" + k + "'"), n + ' uses the ' + k + ' icon');
-assert.ok(parts.finBGHead.includes('aria-label="Add category"') && parts.finBGHead.includes('data-a="fgaddb"') && parts.finBGHead.includes('data-a="fingtog"'), 'finBGHead keeps data-a and aria-label');
+assert.ok(parts.finBGHead.includes('data-a="fingtog"') && !parts.finBGHead.includes('fgaddb'), 'finBGHead keeps the toggle; add category lives in the Categories dialog');
 assert.ok(parts.finBudgetView.includes('data-a="finbm" data-v="-1" aria-label="Previous month"') && parts.finBudgetView.includes('data-a="finbm" data-v="1" aria-label="Next month"'), 'month arrows keep data-a and aria-label');
 assert.ok(/"Previous month"\s*:\s*"/.test(dict0()) && /"Next month"\s*:\s*"/.test(dict0()), 'month arrow labels are translated');
 /* budget */
@@ -131,7 +131,6 @@ assert.ok(!/font-weight:\s*600/.test(parts.finBudgetView), 'Overbudgeted weight 
 assert.ok(/\.fgb\{[^}]*height:8px;border-radius:4px;background:color-mix\(in srgb,var\(--ink\) 12%,transparent\)/.test(src), 'goal bars are 8px on an ink 12% track');
 assert.ok(/\.fbh\{[^}]*font-weight:500;color:var\(--mut\)\}/.test(src), 'budget header row is lighter than the body');
 assert.ok(/\.fbb:hover\{background:color-mix\(in srgb,var\(--ink\) 8%,transparent\)\}/.test(src), 'budget buttons show a hover tint');
-assert.ok(/data-a="fgaddb"[^>]*>\$\{ic\('plus','ib'\)\}<\/button>/.test(parts.finBGHead) && /class="fbb fba ibtn"/.test(parts.finBGHead), 'add category is a plus icon button');
 /* reports: one main bar chart, compact net worth line, single accent, no donut */
 assert.ok(!src.includes('function finRepDonut') && !src.includes('FIN_RPC') && !src.includes('finRepCol') && !src.includes('finRepDonut('), 'donut and rainbow palette removed');
 assert.ok(!parts.finRepBars.includes('stroke-dasharray') && /class="gl"/.test(parts.finRepBars), 'bar chart grid is a muted solid .gl');

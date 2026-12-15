@@ -270,9 +270,15 @@ for (const lang of ['en', 'es']) {
     assert.ok(h.includes(es ? '<b>Diciembre de 2026</b>' : '<b>December 2026</b>'), 'month title');
     assert.ok(/Amounts in COP/.test(h));
     const r = css.match(/\.fbr\{[^}]*\}/)[0];
-    assert.ok(/min-height:56px/.test(r) && /grid-template-columns:minmax\(0,1fr\) 80px 64px 72px/.test(r));
+    assert.ok(/min-height:56px/.test(r) && /grid-template-columns:minmax\(0,1fr\) 64px 52px 60px/.test(r) && /gap:4px/.test(r), 'shared tracks');
+    const tr = r.match(/minmax\(0,1fr\) (\d+)px (\d+)px (\d+)px/), nameW = 360 - 32 - 2 - 24 - (+tr[1] + +tr[2] + +tr[3]) - 12;
+    assert.ok(nameW >= 112, 'name cell is at least 112px at 360px, got ' + nameW);
+    assert.ok(/\.fbr \.fbn\{[^}]*overflow-wrap:normal[^}]*word-break:normal[^}]*hyphens:manual/.test(css) && /\.fbb\{[^}]*overflow-wrap:normal[^}]*hyphens:manual/.test(css) && !/\.fbb\{[^}]*anywhere/.test(css), 'names wrap only at spaces');
+    assert.ok(/\.fbcard\{[^}]*padding-left:12px/.test(css) && h.includes('class="card fc fbcard"'), 'budget card uses 12px side padding');
+    assert.ok(/\.fbg \.fbn \.fbb\{display:inline-flex;align-items:center/.test(css), 'chevron inline with the group name');
+    assert.ok(!/class="fbr fbg"[^]*?fgaddb/.test(h.slice(h.indexOf('class="fbr fbg"'), h.indexOf('class="fbr fbg"') + 600).split('</div>')[0]), 'no add button in the group name cell');
     assert.ok(/\.fbc\{[^}]*white-space:nowrap[^}]*tabular-nums/.test(css), 'money column does not wrap');
-    assert.ok(/\.fbb\.fbp\{[^}]*gap:8px[^}]*min-width:44px/.test(css) && /\.fbb\{[^}]*min-height:44px/.test(css), '44px targets');
+    assert.ok(/\.fbb\.fbp\{[^}]*gap:4px[^}]*min-width:44px/.test(css) && /\.fbb\{[^}]*min-height:44px/.test(css), '44px targets');
     assert.ok(!/@media\(max-width:420px\)\{\.fbr/.test(css), 'single table on narrow screens');
     assert.equal(b.T.finBare(-1575400, 'COP'), es ? '-15.754' : '-15,754');
     assert.equal(b.T.fmtMoney(-1575400, 'COP'), es ? '-$ 15.754' : '-COP 15,754');
@@ -296,7 +302,7 @@ for (const lang of ['en', 'es']) {
     assert.ok(/<button type="button" class="fbb fbp" data-a="finbedit"[^>]*><span class="ic ib"[\s\S]*?<\/span>|<button type="button" class="fbb fbp" data-a="finbedit"[^>]*><svg/.test(bh) || /class="fbb fbp" data-a="finbedit"[^>]*>(?:(?!<\/button>)[\s\S])*<\/button>/.test(bh), 'pencil inside the Budgeted button');
     assert.ok(/\.fbb\.fbp\{[^}]*justify-content:space-between/.test(css) && /\.fbb\.fbp\{width:100%\}/.test(css), 'pencil sits inside the cell');
     assert.ok(/\.fbr:not\(\.fbg\) \.fbc b\{font-weight:inherit\}/.test(css), 'zero balance is not bold');
-    assert.ok(/\.fbg \.fba\{[^}]*padding:10px[^}]*width:24px[^}]*height:24px/.test(css) && /\.fbg \.fbn\{display:flex/.test(css), 'plus is a 24px icon with 44px hit area in the name cell');
+    assert.ok(/\.fbg \.fba\{[^}]*padding:10px[^}]*width:24px[^}]*height:24px/.test(css) && /\.fbg \.fbn\{display:flex/.test(css), 'income header plus keeps its 44px hit area');
     assert.ok(/\.pf-act\.pf-bkb\{[^}]*grid-template-columns:1fr;gap:12px/.test(css), 'backup buttons stacked 12px apart');
   });
 }
