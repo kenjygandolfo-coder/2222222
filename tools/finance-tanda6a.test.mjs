@@ -270,12 +270,34 @@ for (const lang of ['en', 'es']) {
     assert.ok(h.includes(es ? '<b>Diciembre de 2026</b>' : '<b>December 2026</b>'), 'month title');
     assert.ok(/Amounts in COP/.test(h));
     const r = css.match(/\.fbr\{[^}]*\}/)[0];
-    assert.ok(/min-height:56px/.test(r) && /grid-template-columns:minmax\(72px,1fr\) repeat\(3,auto\)/.test(r));
+    assert.ok(/min-height:56px/.test(r) && /grid-template-columns:minmax\(0,1fr\) 80px 64px 72px/.test(r));
     assert.ok(/\.fbc\{[^}]*white-space:nowrap[^}]*tabular-nums/.test(css), 'money column does not wrap');
     assert.ok(/\.fbb\.fbp\{[^}]*gap:8px[^}]*min-width:44px/.test(css) && /\.fbb\{[^}]*min-height:44px/.test(css), '44px targets');
     assert.ok(!/@media\(max-width:420px\)\{\.fbr/.test(css), 'single table on narrow screens');
     assert.equal(b.T.finBare(-1575400, 'COP'), es ? '-15.754' : '-15,754');
     assert.equal(b.T.fmtMoney(-1575400, 'COP'), es ? '-$ 15.754' : '-COP 15,754');
+  });
+
+  t('A60 (' + lang + '): stat rows use one non-wrapping grid, budget grid tracks are shared, selects and backup buttons stack', () => {
+    const fst = css.match(/\.fst\{[^}]*\}/)[0], fstb = css.match(/\.fst b\{[^}]*\}/)[0];
+    assert.ok(/grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/.test(fst) && /white-space:nowrap/.test(fstb) && /tabular-nums/.test(fstb) && /font-size:16px/.test(fstb), 'two-column stat grid, nowrap, tabular');
+    const T = js.slice(js.indexOf('function finTxList'), js.indexOf('function finTxList') + 6000);
+    assert.ok(T.includes('<div class="fst"><div><div class="mut">Inflow'), 'transactions summary uses .fst');
+    const rp = b => b.T.finRepView();
+    const br = open(FIN(), lang, 'reports'); br.T.finRPSet({ range: 'all' });
+    const rh = rp(br);
+    assert.ok(rh.includes('<div class="fst"><div><div class="mut">Income'), 'reports summary uses .fst');
+    assert.ok(!/class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><div><div class="mut">(Income|Inflow|Budgeted)/.test(js), 'no wrapping flex stat rows left');
+    assert.ok(/\.fsel2\{[^}]*flex-direction:column/.test(css) && /\.fsel2 select\{[^}]*white-space:nowrap/.test(css), 'selects stacked, no wrapped text');
+    const bb = open(FIN(), lang, 'budget');
+    const bh = bb.T.finBudgetView();
+    assert.ok(bh.includes('<div class="fst"><div><div class="mut">Budgeted'), 'budget summary uses .fst');
+    assert.ok(bh.indexOf('class="fbr fbg"') > 0 && bh.indexOf('class="fbr fbh"') > 0, 'header and group rows share .fbr');
+    assert.ok(/<button type="button" class="fbb fbp" data-a="finbedit"[^>]*><span class="ic ib"[\s\S]*?<\/span>|<button type="button" class="fbb fbp" data-a="finbedit"[^>]*><svg/.test(bh) || /class="fbb fbp" data-a="finbedit"[^>]*>(?:(?!<\/button>)[\s\S])*<\/button>/.test(bh), 'pencil inside the Budgeted button');
+    assert.ok(/\.fbb\.fbp\{[^}]*justify-content:space-between/.test(css) && /\.fbb\.fbp\{width:100%\}/.test(css), 'pencil sits inside the cell');
+    assert.ok(/\.fbr:not\(\.fbg\) \.fbc b\{font-weight:inherit\}/.test(css), 'zero balance is not bold');
+    assert.ok(/\.fbg \.fba\{[^}]*padding:10px[^}]*width:24px[^}]*height:24px/.test(css) && /\.fbg \.fbn\{display:flex/.test(css), 'plus is a 24px icon with 44px hit area in the name cell');
+    assert.ok(/\.pf-act\.pf-bkb\{[^}]*grid-template-columns:1fr;gap:12px/.test(css), 'backup buttons stacked 12px apart');
   });
 }
 

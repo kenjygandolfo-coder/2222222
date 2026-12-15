@@ -123,7 +123,7 @@ for (const lang of ['en', 'es']) {
     assert.ok(!/<h3>[^<]*(<[^>]*>)*[^<]*Backup<\/h3>/.test(h), 'no Backup card title');
     assert.ok(h.includes('class="pf-act pf-bkb"') && h.indexOf('data-a="exp"') > 0 && h.includes('id="imp"'));
     const g = rule(/\.pf-act\.pf-bkb\{[^}]*\}/, 'grid');
-    assert.ok(/grid-template-columns:1fr 1fr/.test(g) && /gap:12px/.test(g));
+    assert.ok(/grid-template-columns:1fr;/.test(g) && /gap:12px/.test(g));
     assert.ok(/<button class="btn p" data-a="exp">/.test(h) && h.includes('id="bkpr"'), 'primary Export backup when never backed up');
     const i = h.indexOf('class="card pf-danger"'), j = h.indexOf('data-a="reset"');
     assert.ok(i > h.indexOf('id="bkpl"') && j > i, 'reset sits in a separate card after the backup card');
@@ -207,7 +207,7 @@ t('P13: textareas get a 2px --acc focus ring and no free resize', () => {
 t('version is forma-v178 everywhere', () => {
   const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   const gym = fs.readFileSync(new URL('../gymapp.html', import.meta.url), 'utf8');
-  assert.ok(sw.includes("CACHE = 'forma-v178'") && html.includes("BUILD_VER='forma-v178'") && gym.includes("BUILD_VER='forma-v178'"));
+  assert.ok(sw.includes("CACHE = 'forma-v179'") && html.includes("BUILD_VER='forma-v179'") && gym.includes("BUILD_VER='forma-v179'"));
 });
 
 console.log('profile-tanda6a: ' + n + ' checks passed');
