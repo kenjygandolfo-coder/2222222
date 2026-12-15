@@ -66,7 +66,7 @@ for (const f of ['index.html', 'gymapp.html']) {
 
 t('index.html: selected toggle ring is 1.5px in --acc', () => {
   const css = rd('index.html');
-  assert.ok(/\.seg \.btn\.on,\.seg \.btn\.on:hover,\.seg \.btn\.on:focus-visible\{box-shadow:0 0 0 1\.5px var\(--acc\)\}/.test(css));
+  assert.ok(/\.seg \.btn\.on,\.seg \.btn\.on:focus-visible\{box-shadow:0 0 0 1\.5px var\(--acc\)\}@media\(hover:hover\)\{\.seg \.btn\.on:hover\{box-shadow:0 0 0 1\.5px var\(--acc\)\}\}/.test(css));
   assert.ok(/\.opt\.on\{[^}]*0 0 0 1\.5px var\(--acc\)/.test(css));
 });
 

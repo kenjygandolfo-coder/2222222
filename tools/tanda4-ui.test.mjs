@@ -33,14 +33,14 @@ t('A3 Getting started: collapsed by default, expands on tap, 44px dismiss', () =
   assert.ok(f.includes('class="fs-n mut">${ok}/${v.length}') && f.includes("ic(op?'chevron-up':'chevron-down','ib')"));
   assert.ok(/\.fs-hd\{min-height:56px\}/.test(css) && /\.fs\.shut\{padding:0 16px\}/.test(css));
   assert.ok(/\.fs-x\{[^}]*width:44px;height:44px/.test(css));
-  assert.ok(src.includes("if(a=='fsxp'){fsOpen=!fsOpen;render();return}"));
+  assert.ok(src.includes("if(a=='fsxp'){fsOpen=S.fsx=!fsOpen;save();render();return}"));
   assert.ok(src.includes('"Expand getting started":"Expandir primeros pasos"'));
 });
 
 t('A20 Stats: empty week, verdict gating, Finish day removal, 12px gaps', () => {
   const stats = line(/\nstats\(\)\{[^\n]*/);
   assert.ok(stats.includes('wkcard(day,1)') && stats.includes('class="stx"'));
-  assert.ok(stats.includes("const e=wkd(wk0).L.length==0") && stats.includes("${e?'':`${wkcard"));
+  assert.ok(stats.includes("const e=wkd(wk0).L.length==0") && stats.includes("${e?'':wkcard(day,1)}"));
   const w = src.slice(src.indexOf('\nweekSec(){'), src.indexOf('\nstats(){'));
   assert.ok(w.includes('Log a meal to see your week') && w.includes('data-a="stlog"') && w.includes("${n?'':`<div class=\"card wkempty\">"));
   assert.ok(w.includes('${n>=3?`<div class="card ${w.ok?\'hero\':\'\'}"><h3>Weekly goal reached?') && w.includes('Keep logging: ${n} of 3 days'));
@@ -60,7 +60,7 @@ t('A20 Stats: diary snap strip never clips mid-word, calories chart largest with
   assert.ok(/\.wkd \.mut,\.wkd \.e span\{white-space:normal;overflow-wrap:break-word/.test(css));
   const b = fnSrc('wbars');
   assert.ok(b.includes('x.d==td&&x.l') && b.includes('fill="var(--data-1)"') && b.includes('class="${t?\'wbt\':\'wbo\'}"'));
-  assert.ok(/\.cpd \.wbs\{min-height:220px\}/.test(css));
+  assert.ok(/\.cpd \.wbs\{[^}]*min-height:220px\}/.test(css));
   const w = src.slice(src.indexOf('\nweekSec(){'), src.indexOf('\nstats(){'));
   assert.ok(w.indexOf('class="card cpd"') < w.indexOf('<h3>Macro split</h3>'), 'chart first, sections keep order');
 });

@@ -12,7 +12,7 @@ function fn(name) {
   }
   throw new Error('unbalanced: ' + name);
 }
-const N = ['undoSnap', 'undoApply', 'undoChanged', 'undoPushTo', 'undoTrim', 'undoRestoreTo'];
+const N = ['undoSnap', 'undoApply', 'undoChanged', 'undoPushTo', 'undoTrim', 'undoRestoreTo', 'undoTokIdx'];
 const U = new Function(N.map(fn).join('\n') + '\nreturn{' + N.join(',') + '}')();
 
 // snapshot / restore of a deleted day entry, absent keys and nested paths
@@ -66,6 +66,24 @@ assert.deepEqual(R.tasks, [1, 2, 3], 'older entry restored after the newer one')
 assert.equal(r.list.length, 0);
 assert.equal(U.undoRestoreTo(R, [], 0).done.length, 0);
 
+// undo tokens: each delete owns its history entry id; Undo restores exactly that entry or does nothing
+{
+  const D = { tasks: [1, 2, 3] };
+  let h = [];
+  h = U.undoPushTo(h, { id: 'a1', l: 'first', s: U.undoSnap(D, ['tasks']) }, 30); D.tasks = [1, 2];
+  assert.equal(U.undoTokIdx(h, 'a1'), 0, 'the newest entry is restorable with its own token');
+  h = U.undoPushTo(h, { id: 'a2', l: 'second', s: U.undoSnap(D, ['tasks']) }, 30); D.tasks = [1];
+  assert.equal(U.undoTokIdx(h, 'a1'), -1, 'two quick deletes: the first token is stale after the second');
+  assert.equal(U.undoTokIdx(h, 'a2'), 1, 'the second token still works');
+  const r2 = U.undoRestoreTo(D, h, U.undoTokIdx(h, 'a2'));
+  assert.deepEqual(D.tasks, [1, 2], 'token restore puts the item back at its position, only that one');
+  assert.deepEqual(r2.done.map(e => e.l), ['second']);
+  assert.equal(U.undoTokIdx(r2.list, 'a2'), -1, 'a used token is gone');
+  assert.equal(U.undoTokIdx([], 'a1'), -1);
+  assert.equal(U.undoTokIdx(h, ''), -1, 'no token, no restore');
+  assert.equal(U.undoTokIdx(h, undefined), -1);
+}
+
 // wiring: handlers and hooks are present in the app
-for (const a of ["case'del'", "case'delf'", "case'mpdel'", 'undoBegin(a,b)', "a=='udone'", "a=='udx'", 'id="udl"']) assert.ok(src.includes(a), 'missing ' + a);
+for (const a of ["case'del'", "case'delf'", "case'mpdel'", 'undoBegin(a,b)', "a=='udone'", "a=='udx'", 'id="udl"', 'data-tok=', 'undoTokIdx(UNDO,b.dataset.tok)']) assert.ok(src.includes(a), 'missing ' + a);
 console.log('undo-history ok');

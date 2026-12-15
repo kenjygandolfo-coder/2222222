@@ -98,7 +98,7 @@ for (const lang of ['en', 'es']) {
     const bt = boot(full(), lang); const m = open(bt, lang, 'habits');
     assert.equal((m.match(/class="pl-day/g) || []).length, 14, 'seven day controls per habit');
     assert.ok(m.includes('<span class="pl-dw">') && m.includes('<span class="pl-dn">') && m.includes('aria-pressed="true"') && m.includes('aria-pressed="false"'));
-    assert.ok(m.includes(L('3-day streak · best 3', 'Racha 3 · mejor 3')), 'streak label');
+    assert.ok(m.includes(L('3-day streak', 'Racha de 3 días')), 'streak label');
     assert.ok(m.includes('class="btn s pl-mark on" data-a="htog" data-id="3" aria-pressed="true"') && m.includes('class="btn p pl-mark" data-a="htog" data-id="4" aria-pressed="false"'), 'Mark done is a state button');
     assert.ok(!/type="checkbox"[^>]*data-a="(htog|hday)"/.test(m), 'no bare checkbox');
     assert.ok(/\.pl \.pl-day\{[^}]*min-height:44px/.test(css) && /\.pl-day\.cur \.pl-dc\{[^}]*box-shadow/.test(css) && /\.pl-day\.on \.pl-dc\{[^}]*background:var\(--olv-t\)/.test(css));
@@ -200,7 +200,7 @@ await ta('Delete shows a toast with Undo for 6 seconds and Undo restores the ite
     assert.equal(bt.reg.toast.className, 'on act', a + ' toast has an action');
     assert.ok(bt.reg.toast.innerHTML.includes('data-a="tundo"') && bt.reg.toast.innerHTML.includes(lang == 'es' ? 'Deshacer' : 'Undo'), a + ' Undo button');
     assert.ok(bt.T.UNDO().length >= 1, a + ' kept in Undo history');
-    bt.click('tundo'); assert.equal(JSON.stringify(get(bt.T.S())), before, a + ' restored in place');
+    bt.click('tundo', { tok: (/data-tok="([^"]+)"/.exec(bt.reg.toast.innerHTML) || [])[1] }); assert.equal(JSON.stringify(get(bt.T.S())), before, a + ' restored in place');
     assert.deepEqual(bt.errs, [], a);
   }
 });

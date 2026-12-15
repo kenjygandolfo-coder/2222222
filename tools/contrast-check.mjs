@@ -269,6 +269,10 @@ for (const sch of ['light', 'dark']) {
   baseRow(`ob opt.on check olive on tint (${sch})`, o.olv, tint, AA_NON);
   baseRow(`ob opt.on border vs page bg (${sch})`,   o.pri, SURF[sch].bg, AA_NON);
   baseRow(`ob progress fill vs track (${sch})`,     o.olv, o.line, AA_NON);
+  // tanda 7 (forma-v185): Building your plan rows. Pending rows are fully opaque --mut label and value on --card; the hollow --mut ring is a non-text cue.
+  baseRow(`ob pending row label and value mut on card (${sch})`, o.mut, SURF[sch].card, AA_TEXT);
+  baseRow(`ob pending row hollow ring mut on card (${sch})`, o.mut, SURF[sch].card, AA_NON);
+  baseRow(`ob done row ink on card (${sch})`, o.ink, SURF[sch].card, AA_TEXT);
 }
 // forma-v162 portion screen (.por paints on --bg, tokens only): big kcal number (ink) and labels (mut) >= 4.5, the ruler needle (olv-t), ticks (mut) and the bubble fill (--pri) >= 3,
 // macro and Today bars sit on --card with the track drawn as a 1px --line-ui outline: fills (data-1/2/3, warn-fg) and the outline >= 3 against --card, card text >= 4.5, the over-goal text on its warn tint >= 4.5.

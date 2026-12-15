@@ -49,7 +49,7 @@ t('(a) no desktop-only wording in visible strings (HTML, templates, dictionaries
   const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
   /* Allowlist: CSS :hover rules and .onclick/.click() calls are code, not copy. */
   const bad = [
-    [/(?<![:.\w-])hover(?![\w-])/gi, 'Hover'],
+    [/(?<![:.(\w-])hover(?![\w-])/gi, 'Hover'],
     [/pasa el cursor/gi, 'pasa el cursor'],
     [/cursor(?!\s*[:=])/gi, 'cursor'],
     [/\bon the (left|right)\b/gi, 'on the left/right'],

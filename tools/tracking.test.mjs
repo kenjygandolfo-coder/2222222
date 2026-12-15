@@ -550,7 +550,7 @@ await t('(g) the measures view, chart axis, tooltips, dialog and reminders never
     assert.ok(b.T.main.includes('Latest: ' + b.T.dayLbl(iso(2))) || b.T.main.includes('\u00daltimo: ' + b.T.dayLbl(iso(2))) || b.T.ts('Latest: x') === '\u00daltimo: x', 'latest title');
     const ch = b.T.mchart('waist'); assert.ok(!/\d{4}-\d{2}-\d{2}/.test(ch.replace(/<[^>]*>/g, ' ')), 'axis and tooltips'); assert.ok(ch.includes('<title>' + b.T.dayLbl(iso(70)) + ': 92 cm</title>') && ch.includes('>' + b.T.dayLbl(iso(70)) + '</text>') && ch.includes('>' + b.T.dayLbl(iso(2)) + '</text>'));
     b.click({ a: 'mnew' }); assert.ok(!/\d{4}-\d{2}-\d{2}/.test(plain(b.T.main).replace(/value="[^"]*"/g, '')), 'dialog'); b.el('mdt').value = today; b.click({ a: 'mws' }); b.click({ a: 'mws' });
-    assert.ok(b.T.main.includes('<p class="mut m0 mb8">' + b.T.dayLbl(today) + '</p>'), 'later areas show the date readably');
+    assert.ok(!b.T.main.includes('id="mdt"') && !/\d{4}-\d{2}-\d{2}/.test(plain(b.T.main).replace(/value="[^"]*"/g, '')), 'tanda 7: later areas carry no date row and no ISO date');
   }
   assert.equal(mk({}, 'es').T.ts('Latest: 3 dic'), '\u00daltimo: 3 dic'); assert.equal(mk({}, 'es').T.ts('2 areas'), '2 zonas');
   assert.ok(!/<title>\$\{pts\[i\]\[0\]\}|y="190">\$\{pts\[0\]\[0\]\}|Latest: '\+l\b/.test(js), 'no raw date left in the templates');

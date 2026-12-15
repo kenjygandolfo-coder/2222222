@@ -78,6 +78,21 @@ eq('old block only (current 0)', habitStreaks(logOf(-30, -29, -28)), { current: 
 // today + a stale run that does not touch yesterday -> current 1 (only today), best = stale run
 eq('today plus stale run', habitStreaks(logOf(-10, -9, -8, 0)), { current: 1, best: 3 });
 
+// ---- MIRROR of index.html streakLabel() (fmtNum = String here) ----
+function streakLabel(st, es) { const c = st.current, b = st.best, f = String;
+  if (!c) return b ? (es ? `Sin racha · mejor ${f(b)}` : `No streak yet · best ${f(b)}`) : (es ? 'Sin racha' : 'No streak yet');
+  const m = es ? `Racha de ${f(c)} ${c == 1 ? 'día' : 'días'}` : `${f(c)}-day streak`; return b > c ? m + (es ? ` · mejor ${f(b)}` : ` · best ${f(b)}`) : m; }
+const sl = (label, got, want) => { if (got === want) { passed++; console.log('  PASS  ' + label); } else { failed++; console.error(`  FAIL  ${label}: got "${got}" want "${want}"`); } };
+sl('chip en 0 current', streakLabel({ current: 0, best: 3 }, false), 'No streak yet · best 3');
+sl('chip es 0 current', streakLabel({ current: 0, best: 3 }, true), 'Sin racha · mejor 3');
+sl('chip en 1', streakLabel({ current: 1, best: 1 }, false), '1-day streak');
+sl('chip es 1 singular', streakLabel({ current: 1, best: 1 }, true), 'Racha de 1 día');
+sl('chip es plural', streakLabel({ current: 5, best: 5 }, true), 'Racha de 5 días');
+sl('chip en with higher best', streakLabel({ current: 2, best: 5 }, false), '2-day streak · best 5');
+sl('chip es with higher best', streakLabel({ current: 2, best: 5 }, true), 'Racha de 2 días · mejor 5');
+const src = (await import('node:fs')).readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+sl('index.html mirrors streakLabel body', src.includes("return b>c?m+(es?` · mejor ${f(b)}`:` · best ${f(b)}`):m}"), true);
+
 console.log(`\n${passed} passed, ${failed} failed.`);
 if (failed) { console.error('STREAK TEST FAILED'); process.exit(1); }
 console.log('PASS: all habitStreaks edge cases hold.');
