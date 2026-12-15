@@ -547,7 +547,7 @@ t('(g) Back button closes the screen without saving and leaves the Log meal shee
   b.click('portp'); b.click('portx');
   assert.equal(b.por, null); assert.equal(b.S().log[TD], undefined); assert.equal(b.S().rec.length, 0);
   assert.equal(b.T.logo, true); assert.ok(b.logHtml().includes('id="qty"'));
-  assert.equal(b.focused(), 'fo', 'focus returns to the food');
+  assert.notEqual(b.focused(), 'fo', 'with the list hidden (empty search, All) there is no food row to focus');
 });
 
 t('(g) Escape closes without saving (and only the portion screen, not the sheet under it)', () => {

@@ -1599,7 +1599,7 @@ const toastUndo=m=>{const t=$('#toast'),es=LANG=='es';UNDO_TT=UNDO_TOK;t.innerHT
 /* ===== Build info: triple tap or long press on the Forma logo shows the last update time =====
    UPDATE BUILD_TS AND BUILD_VER ON EVERY CHANGE, together with the CACHE name in sw.js
    (BUILD_VER must equal sw.js CACHE). BUILD_TS is an ISO-8601 UTC string. */
-const BUILD_TS='2026-12-17T12:00:00Z',BUILD_VER='forma-v189';
+const BUILD_TS='2026-12-17T14:00:00Z',BUILD_VER='forma-v190';
 const buildMsg=(ts,ver,lang,lastMod)=>{const d=new Date(lastMod||ts),ok=!isNaN(d.getTime()),s=ok?d.toLocaleString(lang=='es'?'es':'en-US',{dateStyle:'medium',timeStyle:'short'}):String(ts);return(lang=='es'?'Última actualización: ':'Last updated: ')+s+' ('+ver+')'};
 function buildInfo(){const lg=typeof LANG!='undefined'?LANG:'en',show=lm=>toast(buildMsg(BUILD_TS,BUILD_VER,lg,lm));let done=0;const fin=lm=>{if(!done){done=1;show(lm)}};setTimeout(()=>fin(''),1500);try{fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>fin(r.ok?r.headers.get('Last-Modified'):'')).catch(()=>fin(''))}catch(e){fin('')}}
 (function(){const h=document.querySelector('header h1 .brand');if(!h)return;h.style.cssText+=';user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer';
@@ -5599,7 +5599,7 @@ function flist(){const l=$('#fl');if(!l)return;$('#fw').classList.toggle('open',
 $('#fc2').innerHTML=cs.map(x=>`<button class="chip ${x==fcat?'on':''}" data-a="cat" data-v="${esc(x)}">${esc(x)}</button>`).join('');
 const fs=S.foods.filter(f=>!f.del).filter(f=>fcat=='All'||(fcat=='Recent'?S.rec.includes(f.id):(f.cat||'Other')==fcat)).filter(f=>f.name.toLowerCase().includes(q));
 if(fcat=='Recent')fs.sort((a,b)=>S.rec.indexOf(a.id)-S.rec.indexOf(b.id));
-l.innerHTML=fs.map(f=>`<button class="fo ${f.id==fsel?'on':''}" data-a="pick" data-i="${f.id}"><span>${esc(f.name)}</span><span class="mut">${fmtNum(f.k,1)} kcal/${f.b=='g'?'100g':'unit'}</span></button>`).join('')||NOFM}
+const hid=fcat=='All'&&!q;l.hidden=hid;l.innerHTML=hid?'':fs.map(f=>`<button class="fo ${f.id==fsel?'on':''}" data-a="pick" data-i="${f.id}"><span>${esc(f.name)}</span><span class="mut">${fmtNum(f.k,1)} kcal/${f.b=='g'?'100g':'unit'}</span></button>`).join('')||NOFM}
 /* Workout mode (forma-v163), delivery 1: the Summary screen and the today-session state. S.gym.wm = {v:1, date, i (plan day index), name, start, t (last change, ms), phase ('prep' once started), cur (queue index), q, rest:null, pausedMs, undo:null, done}. Each queue item q[k] = {n (exercise name after swaps), j, e (a COPY of the exercise), bar, rs (rest seconds), warm:[{w,r}] approach sets, work:[{w,r,rir}] work sets, wd, sd (done approach and work sets), skipped, later}. Everything is deep-copied from the plan when the Summary opens, so nothing here can reach S.gym.plan, ch, eq or prog: those are only written by the My routine screens. S.gym.wm is "active" for 12 hours after its last change (WM_FRESH); after that the Gym home offers a new Start and the old one is replaced. Approach sets live only in q[k].warm and wd, never in the saved workout's ex, so records and volume (which read ex) ignore them. */
 const WM_SET_SEC=45,WM_FRESH=12*3600000;
 let wmUi=null,wmDrag=null;
