@@ -16,11 +16,11 @@ const fnSrc = name => {
 };
 const line = re => src.match(re)[0];
 
-t('A3 pending rows: nowrap label, 44px filled Done, quiet 44px Not today', () => {
+t('A3 pending rows: wrapping label, 44px filled Done, quiet 44px Not today', () => {
   const card = fnSrc('todoPendCard');
   assert.ok(card.includes('class="li pend-row"><span class="pend-lb">'));
   assert.ok(card.includes('class="btn s p" data-a="remdone"') && card.includes('class="btn s t" data-a="remno"'));
-  assert.ok(/\.pend-lb\{[^}]*white-space:nowrap/.test(css));
+  assert.ok(/\.pend-lb\{[^}]*white-space:normal[^}]*line-height:20px/.test(css) && !/\.pend-row>\.pend-lb\{[^}]*ellipsis/.test(css) && /\.card\.pend \.pend-row\{min-height:56px/.test(css));
   assert.ok(/\.card\.pend \.pend-btns \.btn\{[^}]*min-height:44px/.test(css));
   assert.ok(/\.card\.pend \.pend-btns \.btn\.t\{[^}]*border:0;[^}]*background:transparent/.test(css));
   assert.ok(/"Not today":"Hoy no"/.test(src));

@@ -1018,8 +1018,11 @@ html.glgo .rt{z-index:210}html.glgo #mpp{z-index:210}html.glgo #toast{z-index:23
 .pl-mc{display:block;width:100%;margin-bottom:8px}
 .pl input[type=checkbox]:not([data-a=hday]){-webkit-appearance:none;appearance:none;width:18px;height:18px;border:1.5px solid var(--line-ui);border-radius:4px;background:transparent no-repeat center/14px;margin:3px}
 .pl input[type=checkbox]:not([data-a=hday]):checked{background-color:var(--olv-t);border-color:var(--olv-t);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235C1A22' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5L20 7'/%3E%3C/svg%3E")}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .pl input[type=checkbox]:not([data-a=hday]):checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232F181B' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5L20 7'/%3E%3C/svg%3E")}}
-:root[data-theme="dark"] .pl input[type=checkbox]:not([data-a=hday]):checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232F181B' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5L20 7'/%3E%3C/svg%3E")}
+/* forma-v186: dark theme checked boxes. The dark `.card input` reset (background shorthand, 0,6,1) used to wipe the olive fill and the tick, so a checked box looked hollow. These selectors out-rank it: cream fill (--onpd) with a dark tick, 3:1+ against the card; the unchecked outline stays --line-ui. Native boxes and switch tracks get the same cream/accent treatment. */
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .pl .card:not(.hero):not(.bt-hero):not(.phero) input[type=checkbox]:not([data-a=hday]):checked,:root:not([data-theme="light"]) .pl input[type=checkbox]:not([data-a=hday]):checked{background-color:var(--onpd);border-color:var(--onpd);background-repeat:no-repeat;background-position:center;background-size:14px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232F181B' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5L20 7'/%3E%3C/svg%3E")}}
+:root[data-theme="dark"] .pl .card:not(.hero):not(.bt-hero):not(.phero) input[type=checkbox]:not([data-a=hday]):checked,:root[data-theme="dark"] .pl input[type=checkbox]:not([data-a=hday]):checked{background-color:var(--onpd);border-color:var(--onpd);background-repeat:no-repeat;background-position:center;background-size:14px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232F181B' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5L20 7'/%3E%3C/svg%3E")}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) input[type=checkbox]{accent-color:var(--onpd)}:root:not([data-theme="light"]) .swr .swi:checked+.swt,:root:not([data-theme="light"]) .mpsw[aria-checked="true"] .swt{background:var(--acc-d)}}
+:root[data-theme="dark"] input[type=checkbox]{accent-color:var(--onpd)}:root[data-theme="dark"] .swr .swi:checked+.swt,:root[data-theme="dark"] .mpsw[aria-checked="true"] .swt{background:var(--acc-d)}
 /* forma-v140 unslop Finanzas 5b: budget, reports, forecast, schedules, debts, importer, payment dialogs */
 @media(hover:hover){.fbb:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}}.fbh b{font-weight:500}.fwc{color:var(--warn-fg)}.fwn{color:var(--warn-fg);font-weight:600}
 .fwr{overflow-wrap:anywhere;text-align:right}.fck{flex-direction:row;align-items:center;gap:8px}.fstk{display:flex;flex-direction:column;gap:8px}
@@ -1103,7 +1106,6 @@ html.glgo .rt{z-index:210}html.glgo #mpp{z-index:210}html.glgo #toast{z-index:23
 /* native time icon: not verified on a device. The card is dark wine in both themes, so the picker is dark too */
 .card:not(.hero):not(.bt-hero):not(.phero) input[type=time]{color-scheme:dark}
 .gsr,.tab .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-.card.pend .pend-row>.pend-lb{text-overflow:ellipsis}
 /* ===== v151: compact Today. Colours come only from variables, so light and dark follow the card/hero rules above ===== */
 .tdy{display:flex;flex-direction:column;gap:12px;min-width:0}
 .tdy.tdy>*,.tdy.tdy>.tdcl>*,.tdy.tdy>.tdcr>*{margin:0}
@@ -1186,8 +1188,10 @@ html.glgo .rt{z-index:210}html.glgo #mpp{z-index:210}html.glgo #toast{z-index:23
 .fs-r.on .fs-s{color:var(--olv-t)}
 /* forma-v175 tanda 4 (forma-v176: section tabs .subtabs .stb stay burgundy pills, only .seg.seg2 sub-levels are quiet, diary strip fades at the right edge): Pending today rows, collapsed Getting started, Stats, quiet segmented sub-levels */
 .card.pend .pend-row,.card.pend .pend-ask{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;padding:4px 0}
+.card.pend .pend-row{min-height:56px}
 .card.pend .pend-ask{flex-wrap:wrap}
-.pend-lb{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden}
+/* forma-v186: the label wraps at spaces onto as many lines as it needs (never an ellipsis, never mid-word); Done and Not today keep 44px and stay centred */
+.pend-lb{flex:1 1 auto;min-width:0;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal;word-break:normal;line-height:20px}
 .pend-lb .ic{margin-right:8px;vertical-align:middle}
 .pend-ask .pend-lb{white-space:normal}
 .pend-btns{flex:none;display:flex;align-items:center;gap:4px}
@@ -1586,7 +1590,7 @@ const toastUndo=m=>{const t=$('#toast'),es=LANG=='es';UNDO_TT=UNDO_TOK;t.innerHT
 /* ===== Build info: triple tap or long press on the Forma logo shows the last update time =====
    UPDATE BUILD_TS AND BUILD_VER ON EVERY CHANGE, together with the CACHE name in sw.js
    (BUILD_VER must equal sw.js CACHE). BUILD_TS is an ISO-8601 UTC string. */
-const BUILD_TS='2026-12-16T22:00:00Z',BUILD_VER='forma-v185';
+const BUILD_TS='2026-12-17T01:00:00Z',BUILD_VER='forma-v186';
 const buildMsg=(ts,ver,lang,lastMod)=>{const d=new Date(lastMod||ts),ok=!isNaN(d.getTime()),s=ok?d.toLocaleString(lang=='es'?'es':'en-US',{dateStyle:'medium',timeStyle:'short'}):String(ts);return(lang=='es'?'Última actualización: ':'Last updated: ')+s+' ('+ver+')'};
 function buildInfo(){const lg=typeof LANG!='undefined'?LANG:'en',show=lm=>toast(buildMsg(BUILD_TS,BUILD_VER,lg,lm));let done=0;const fin=lm=>{if(!done){done=1;show(lm)}};setTimeout(()=>fin(''),1500);try{fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>fin(r.ok?r.headers.get('Last-Modified'):'')).catch(()=>fin(''))}catch(e){fin('')}}
 (function(){const h=document.querySelector('header h1 .brand');if(!h)return;h.style.cssText+=';user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer';

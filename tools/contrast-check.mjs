@@ -317,6 +317,22 @@ baseRow('fat segment vs card dark',           '#787B5A', SURF.dark.card, AA_NON)
 }
 console.table(baseRows);
 
+// --- forma-v186: dark checked states (checkbox fill and tick, switch track and thumb) vs the dark card ---
+{
+  const rowsC = [];
+  const c = (label, fg, bg, min) => { const r = ratio(fg, bg); const ok = r >= min; if (!ok) failed = true; rowsC.push({ element: label, fg, bg, [`vs(>=${min})`]: R(r), result: ok ? 'PASS' : 'FAIL' }); };
+  const K = SURF.dark.card;
+  c('checkbox unchecked outline (--line-ui) vs card', DARK_LINE, K, AA_NON);
+  c('checkbox checked fill (--onpd) vs card', DARK_INK, K, AA_NON);
+  c('checkbox checked tick (#2F181B) vs fill (--onpd)', '#2F181B', DARK_INK, AA_NON);
+  c('native checkbox accent (--onpd) vs card', DARK_INK, K, AA_NON);
+  c('switch off track (--line-ui) vs card', DARK_LINE, K, AA_NON);
+  c('switch on track (--acc-d) vs card', '#7E815F', K, AA_NON);
+  c('switch on thumb (card) vs track (--acc-d)', K, '#7E815F', AA_NON);
+  console.log('\nDark checked-state controls (WCAG 2.2 1.4.11)\n');
+  console.table(rowsC);
+}
+
 if (failed) {
   console.error('\nFAIL: one or more contrast checks did not meet the thresholds.');
   process.exit(1);
