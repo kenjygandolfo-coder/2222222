@@ -900,6 +900,7 @@ input,.ddb,.ftog,.card{border-color:var(--line-ui)}
 .porh{display:flex;align-items:center;gap:8px}
 .porx{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid color-mix(in srgb,var(--ink) 8%,transparent);background:var(--card);color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center}
 .porh select{width:auto;min-height:44px;border-radius:999px;padding:4px 16px;font-weight:600}
+.porh .dd{flex:none}.porh .ddb{width:auto;min-height:44px;border-radius:999px;font-weight:600}.dd.dis .ddb{opacity:.6;cursor:default;pointer-events:none}
 .pord{margin-left:auto;color:var(--mut);font-size:var(--fs-sm);text-align:right}
 .porp{text-align:center}
 .porn{margin:0;font:600 28px/1.2 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
@@ -1600,7 +1601,7 @@ const toastUndo=m=>{const t=$('#toast'),es=LANG=='es';UNDO_TT=UNDO_TOK;t.innerHT
 /* ===== Build info: triple tap or long press on the Forma logo shows the last update time =====
    UPDATE BUILD_TS AND BUILD_VER ON EVERY CHANGE, together with the CACHE name in sw.js
    (BUILD_VER must equal sw.js CACHE). BUILD_TS is an ISO-8601 UTC string. */
-const BUILD_TS='2026-12-18T12:00:00Z',BUILD_VER='forma-v191';
+const BUILD_TS='2026-12-18T18:00:00Z',BUILD_VER='forma-v192';
 const buildMsg=(ts,ver,lang,lastMod)=>{const d=new Date(lastMod||ts),ok=!isNaN(d.getTime()),s=ok?d.toLocaleString(lang=='es'?'es':'en-US',{dateStyle:'medium',timeStyle:'short'}):String(ts);return(lang=='es'?'Última actualización: ':'Last updated: ')+s+' ('+ver+')'};
 function buildInfo(){const lg=typeof LANG!='undefined'?LANG:'en',show=lm=>toast(buildMsg(BUILD_TS,BUILD_VER,lg,lm));let done=0;const fin=lm=>{if(!done){done=1;show(lm)}};setTimeout(()=>fin(''),1500);try{fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>fin(r.ok?r.headers.get('Last-Modified'):'')).catch(()=>fin(''))}catch(e){fin('')}}
 (function(){const h=document.querySelector('header h1 .brand');if(!h)return;h.style.cssText+=';user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer';
@@ -5580,7 +5581,7 @@ ${mpAutoUi()}
 <div style="margin-top:16px"><span class="cap">Other days this week</span><div class="chips" style="margin:6px 0 0">${wk.map((d,i)=>{const off=d==day||d<t,on=mppSel.includes(d);return`<button class="chip ${on?'on':''}" data-a="mppday" data-d="${d}" aria-pressed="${on}"${off?' disabled':''}>${dl[i]} ${+d.slice(8)}</button>`}).join('')}</div></div>
 <button class="btn s" style="width:100%;margin-top:12px" data-a="mppo"${nok&&mppSel.length?'':' disabled'}>Apply to selected days</button>
 <button class="btn t" style="width:100%;margin-top:8px" data-a="mppx">Cancel</button>`}
-function mppRender(){const b=$('#mppb');if(!b)return;b.innerHTML=mppHtml();tr(b)}
+function mppRender(){const b=$('#mppb');if(!b)return;b.innerHTML=mppHtml();tr(b);dd()}
 function mppOpen(){mppSel=[];mppDraft=JSON.parse(JSON.stringify(S.mplan||[]));$('#mppt').innerHTML=ic('plan')+'Meal plan';mppRender();$('#mpp').hidden=false;histPush();tr($('#mpp'))}
 function mppClose(){$('#mpp').hidden=true;mppSel=[];mppDraft=[];render()}
 function mppRead(L,vals){let bad=0;vals.forEach((v,i)=>{const it=L[i],q=parseFloat(v);if(!it)return;if(q>0)it.q=q;else bad=1});return bad}
@@ -5876,9 +5877,9 @@ const w=E('porwn');if(w)w.innerHTML=over?`<span class="sxt">${ic('alert','ib')}T
 const cl=E('porcl');if(cl)cl.innerHTML=p.was&&!p.logged?'<span class="sxt">This day is closed. Logging reopens it.</span>':'';
 const a=E('poract'),ak=(p.logged?'1':'0')+p.m;if(a&&p.actKey!=ak){a.innerHTML=portAct();p.actKey=ak}
 const e=E('porer');if(e)e.textContent=p.err||'';
-const sl=E('pml');if(sl){sl.disabled=!!p.logged;sl.setAttribute('aria-disabled',p.logged?'true':'false')}
+const sl=E('pml');if(sl){sl.disabled=!!p.logged;sl.setAttribute('aria-disabled',p.logged?'true':'false');const dw=sl.nextElementSibling;if(dw&&dw.classList&&dw.classList.contains('dd')){dw.classList.toggle('dis',!!p.logged);const db=dw.firstChild;if(db){db.disabled=!!p.logged;db.setAttribute('aria-disabled',p.logged?'true':'false')}}}
 if(live)T('porlv',Math.round(c.k)+' kcal')}
-function portMount(){const r=document.getElementById('portroot');if(!r||!por)return;por.actKey=(por.logged?'1':'0')+por.m;r.innerHTML=portHtml();portPaint(true)}
+function portMount(){const r=document.getElementById('portroot');if(!r||!por)return;por.actKey=(por.logged?'1':'0')+por.m;r.innerHTML=portHtml();dd();portPaint(true)}
 function portOpen(f,pv){const r=document.getElementById('portroot');if(!r||!f||por)return;por={f,d:day,q:portLast(f.id,S.log,f,today()),m:mealByTime(new Date()),ed:null,err:'',logged:null,was:(S.skip||{})[day]||null,dg:dayGoal(day),base:portBase(day),drag:null,pv:pv||null};portMount();histPush();lockSync();const h=document.getElementById('port');if(h)h.focus({preventScroll:true})}
 function portStop(){if(porRaf&&typeof cancelAnimationFrame=='function')cancelAnimationFrame(porRaf);porRaf=0}
 function portClose(){if(!por)return;portStop();const pv=por.pv,fid=por.f.id;por=null;if(pv){fsel=pv.fsel;flist()}const r=document.getElementById('portroot');if(r)r.innerHTML='';lockSync();const x=document.querySelector('#logroot .fo[data-i="'+fid+'"]');if(x)x.focus({preventScroll:true})}

@@ -51,6 +51,15 @@ function boot(state, lang, o = {}) {
       querySelectorAll(sel) { if (sel != '.pdc') return []; const k = (this._h.match(/class="pdc"/g) || []).length; if (!this._cols || this._cols.length != k) this._cols = Array.from({ length: k }, () => ({ style: {} })); return this._cols },
       closest(s) { return s == '#porr' && id == 'porr' ? el : null },
     };
+    if (id == 'pml') {
+      /* the CSS rule select{display:none} hides every native select: only a .dd widget built by dd() makes it usable. Model that: a select is "visible" only when dd() has put a widget after it. */
+      const names = [...(/<select id="pml"[^>]*>([\s\S]*?)<\/select>/.exec(roots.portroot._h) || [, ''])[1].matchAll(/<option[^>]*>([^<]*)<\/option>/g)].map(x => ({ text: x[1], value: x[1] }));
+      el.options = names; el.widget = null;
+      Object.defineProperty(el, 'selectedIndex', { get() { return Math.max(0, names.findIndex(o => o.value == el.value)) }, set(i) { el.value = names[i].value } });
+      Object.defineProperty(el, 'nextElementSibling', { get() { return el.widget } });
+      el.after = w => { el.widget = w };
+      el.dispatchEvent = ev => { for (const f of listeners[ev.type] || []) { try { f(Object.assign({ target: el }, ev)) } catch (e) { errs.push(e) } } };
+    }
     if (id == 'porkc') { Object.defineProperty(el, '_h', { value: roots.portroot._h.match(/<span class="pkc"[^>]*>([\s\S]*?)<\/span><span class="pku">/)[1], writable: true }) }
     return el;
   };
@@ -67,13 +76,21 @@ function boot(state, lang, o = {}) {
     if (/glgm/.test(sel)) { const hit = sel.split(',').some(s => { const r = /^#(\w+) \.glgm$/.exec(s.trim()); return r && roots[r[1]] && roots[r[1]]._h.includes('glgm') }); return hit ? { closest: () => null, querySelector: s2 => { for (const m2 of s2.matchAll(/data-a="(\w+)"/g)) if (allHtml().includes('data-a="' + m2[1] + '"')) return { click() { click(m2[1]) } }; return null } } : null }
     return stub;
   };
-  const qa = (sel) => { if (/glgm/.test(sel)) { const k = sel.split(',').filter(s => { const r = /^#(\w+) \.glgm$/.exec(s.trim()); return r && roots[r[1]] && roots[r[1]]._h.includes('glgm') }).length; return Array.from({ length: k }, () => ({})) } return [] };
+  const qa = (sel) => { if (sel == 'select') { const e = mkEl('pml'); return e ? [e] : [] }  if (/glgm/.test(sel)) { const k = sel.split(',').filter(s => { const r = /^#(\w+) \.glgm$/.exec(s.trim()); return r && roots[r[1]] && roots[r[1]]._h.includes('glgm') }).length; return Array.from({ length: k }, () => ({})) } return [] };
+  /* minimal div for dd(): innerHTML builds the .ddb button and the .ddl list (items parsed from the markup), like the real widget */
+  const mkDiv = () => {
+    const cls = new Set(), btn = { disabled: false, attrs: {}, onclick: null, firstChild: { textContent: '' }, setAttribute(k, v) { this.attrs[k] = String(v) } };
+    const items = []; const list = { onclick: null, querySelectorAll: () => items };
+    const w = { classList: { toggle: (c, on) => { on === undefined ? (cls.has(c) ? cls.delete(c) : cls.add(c)) : on ? cls.add(c) : cls.delete(c) }, add: c => cls.add(c), remove: c => cls.delete(c), contains: c => cls.has(c) }, cls, className: '', firstChild: btn, lastChild: list, items, btn, list,
+      set innerHTML(v) { this._h = v; btn.firstChild.textContent = (/<span>([^<]*)<\/span>/.exec(v) || [, ''])[1]; items.length = 0; for (const m of v.matchAll(/<div class="ddo ([^"]*)" data-i="(\d+)">([^<]*)<\/div>/g)) { const it = { dataset: { i: m[2] }, textContent: m[3], on: !!m[1].trim(), classList: { toggle: (c, on) => { it.on = on } }, closest: s2 => s2 == '.ddo' ? it : null }; items.push(it) } }, get innerHTML() { return this._h } };
+    return new Proxy(w, { get: (o, k) => k in o ? o[k] : stub, set: (o, k, v) => { if (k == 'className') for (const c of String(v).split(' ')) if (c) cls.add(c); o[k] = v; return true } });
+  };
   const doc = new Proxy({
     documentElement: { dataset: {}, classList: cl, style: {}, lang: 'en' }, body: stub, hidden: false,
     addEventListener(e, f) { (listeners[e] = listeners[e] || []).push(f) },
     getElementById: id => roots[id] || mkEl(id) || (/^(por|pm|pml|qty|ml|fq|fl|fw|ft|fc2|ql|dq|logt)/.test(id) ? null : stub),
     querySelector: s => q(s), querySelectorAll: s => qa(s),
-    createElement: () => stub, createTextNode: () => stub, createTreeWalker: () => ({ nextNode: () => null }),
+    createElement: () => mkDiv(), createTextNode: () => stub, createTreeWalker: () => ({ nextNode: () => null }),
     get activeElement() { return null },
   }, { get: (o, k) => k in o ? o[k] : stub });
   const win = {
@@ -92,7 +109,7 @@ function boot(state, lang, o = {}) {
     go(k) { hi = Math.max(0, hi + k); for (const f of listeners['w:popstate'] || []) f({ state: hist[hi].state }) },
   };
   const hour = o.hour ?? 8, PDate = class extends Date { constructor(...a) { if (a.length) super(...a); else { super(); this.setHours(hour, 30, 0, 0) } } };
-  const ctx = vm.createContext(Object.assign({ document: doc, window: win, console, Date: PDate, Math, JSON, Intl, Promise, URL, Blob: function () {}, MutationObserver: function () { this.observe = () => {} }, IntersectionObserver: function () { this.observe = () => {} }, Notification: undefined, fetch: () => Promise.resolve({}), alert() {}, confirm: m => { confirms.push(m); return o.confirm !== false }, prompt: () => '', screen: {}, getComputedStyle: () => ({ getPropertyValue: () => '' }), CSS: { supports: () => false }, performance: { now: () => 0 }, structuredClone }, win));
+  const ctx = vm.createContext(Object.assign({ document: doc, window: win, console, Date: PDate, Math, JSON, Intl, Promise, URL, Blob: function () {}, MutationObserver: function () { this.observe = () => {} }, IntersectionObserver: function () { this.observe = () => {} }, Event: class { constructor(type, o) { this.type = type; Object.assign(this, o) } }, Notification: undefined, fetch: () => Promise.resolve({}), alert() {}, confirm: m => { confirms.push(m); return o.confirm !== false }, prompt: () => '', screen: {}, getComputedStyle: () => ({ getPropertyValue: () => '' }), CSS: { supports: () => false }, performance: { now: () => 0 }, structuredClone }, win));
   ctx.self = ctx;
   const probe = '\n;globalThis.__t={portUL,S:()=>S,save,render,go,goSection,tot,calc,dayGoal,ts,D,R,setLang:l=>{LANG=l;applyLang()},get por(){return por},set fsel(v){fsel=v},get fsel(){return fsel},get hd(){return hd},get logo(){return logo},get day(){return day},set day(v){day=v},portNext,portSnap,portParse,qtyBigOk,portLast,portCalc,portBase,portDigits,portHtml,portHtmlLive:()=>roots.portroot._h,esc,toastText:()=>document.getElementById("toast")&&0}';
   try { vm.runInContext(js + probe, ctx, { filename: 'index.html' }) } catch (e) { errs.push(e) }
@@ -113,6 +130,8 @@ function boot(state, lang, o = {}) {
     ruler: () => mkEl('porr'),
     drag: (dx, o2 = {}) => { const r = mkEl('porr'), pid = o2.pid ?? 1, t0 = o2.t0 ?? 1000; fire('pointerdown', r, { pointerId: pid, clientX: 200, timeStamp: t0 }); const steps = o2.steps || 4; for (let i = 1; i <= steps; i++) fire('pointermove', r, { pointerId: pid, clientX: 200 + dx * i / steps, timeStamp: t0 + i * (o2.dt ?? 16) }); fire('pointerup', r, { pointerId: pid, clientX: 200 + dx, timeStamp: t0 + steps * (o2.dt ?? 16) + 1 }) },
     key: (key, id = 'porr') => fire('keydown', { id }, { key }),
+    ddWidget: () => { const e = mkEl('pml'); return e && e.widget },
+    ddPick: i => { const e = mkEl('pml'), w = e.widget; w.list.onclick({ target: w.items[i], stopPropagation() {} }) },
     open: (id) => { b.click('logo'); b.click('pick', { i: String(id) }) },
     digits: () => { const h = roots.portroot._h, m = /id="porkc"[^>]*>([\s\S]*?)<\/span><span class="pku"/.exec(h); return null },
   };
@@ -755,6 +774,38 @@ t('(k) Spanish error for the maximum', () => {
   b.click('porte'); b.el('porin').value = '9000'; b.key('Enter', 'porin');
   assert.equal(b.T.ts(b.el('porer').textContent), 'Escribe una cantidad de hasta 5000 g');
   assert.equal(b.T.ts('Enter an amount up to 50 units'), 'Escribe una cantidad de hasta 50 unidades');
+});
+
+/* ---------------------------------------------------------------- dd widget for #pml (forma-v192) */
+/* select{display:none} hides the native #pml; only dd() makes the meal selector usable. Opening through the real pick action must build the widget. */
+t('(dd) opening the portion screen through the real pick handler builds a .dd widget for #pml', () => {
+  const b = opened({ rec: [3] }, 'en', 3), w = b.ddWidget();
+  assert.ok(w, 'no .dd widget was built after #pml'); assert.ok(w.cls.has('dd')); assert.equal(w.items.length, 4);
+  assert.equal(w.btn.firstChild.textContent, 'Breakfast'); assert.equal(b.errs.length, 0);
+  assert.equal(b.el('pml').dataset.dd, 1);
+});
+t('(dd) picking another meal in the widget changes por.m, the Log button label and the logged meal', () => {
+  const b = opened({}, 'en', 3);
+  b.ddPick(2);
+  assert.equal(b.por.m, 'Dinner'); assert.equal(b.ddWidget().btn.firstChild.textContent, 'Dinner');
+  assert.ok(/Log dinner/i.test(b.el('poract').innerHTML), b.el('poract').innerHTML);
+  b.click('portreg'); assert.equal(b.S().log[TD][0].m, 'Dinner'); assert.equal(b.errs.length, 0);
+});
+t('(dd) the widget is disabled once the entry is logged and enabled again after undo', () => {
+  const b = opened({}, 'en', 3), w = b.ddWidget();
+  assert.equal(w.btn.disabled, false); assert.equal(w.cls.has('dis'), false);
+  b.click('portreg'); assert.equal(w.btn.disabled, true); assert.equal(w.cls.has('dis'), true); assert.equal(w.btn.attrs['aria-disabled'], 'true'); assert.equal(b.el('pml').disabled, true);
+  b.ddPick(1); assert.equal(b.S().log[TD][0].m, 'Breakfast', 'a logged entry keeps its meal');
+  b.click('portu'); assert.equal(w.btn.disabled, false); assert.equal(w.cls.has('dis'), false);
+});
+t('(dd) reopening builds a fresh widget for the new #pml, and the other entry (Foods library style pv) also gets one', () => {
+  const b = opened({}, 'en', 3); b.click('portx'); assert.equal(b.ddWidget(), null);
+  b.open(1); assert.ok(b.ddWidget()); b.ddPick(1); assert.equal(b.por.m, 'Lunch');
+});
+t('(dd) source guard: portMount calls dd() after drawing the markup and before portPaint', () => {
+  const m = /function portMount\(\)\{[^\n]*\}/.exec(js)[0];
+  assert.ok(m.indexOf('r.innerHTML=portHtml()') < m.indexOf('dd()') && m.indexOf('dd()') < m.indexOf('portPaint(true)'), m);
+  const r = /function mppRender\(\)\{[^\n]*\}/.exec(js)[0]; assert.ok(r.includes('dd()'), r);
 });
 
 console.log('portion ok, ' + n + ' tests');
