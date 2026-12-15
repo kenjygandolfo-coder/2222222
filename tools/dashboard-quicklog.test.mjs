@@ -164,7 +164,7 @@ t('(a) Log meal still opens the meal sheet with one tap and closes with X (uncha
   const b = home(); const hi0 = b.hist();
   b.click('logo'); b.flush();
   assert.equal(b.T.logo, true); assert.equal(b.T.qlo, false);
-  assert.ok(b.log().includes('Log a meal') && b.log().includes('id="qty"'));
+  assert.ok(b.log().includes('Log a meal') && b.log().includes('id="fq"'));
   oneEntry(b, hi0);
   b.click('logx'); b.flush();
   assert.equal(b.T.logo, false); assert.equal(b.log(), ''); closedClean(b, hi0); noErr(b);
@@ -557,7 +557,7 @@ t('(j) Tracking code paths are not given the Dashboard behavior', () => {
 });
 t('(k) version bumped together: sw.js CACHE, BUILD_VER in both pages, BUILD_TS later than the previous build', () => {
   const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), gym = fs.readFileSync(new URL('../gymapp.html', import.meta.url), 'utf8');
-  assert.ok(sw.includes("const CACHE = 'forma-v190'") && html.includes("BUILD_VER='forma-v190'") && gym.includes("BUILD_VER='forma-v190'"));
+  assert.ok(sw.includes("const CACHE = 'forma-v191'") && html.includes("BUILD_VER='forma-v191'") && gym.includes("BUILD_VER='forma-v191'"));
   const a = /BUILD_TS='([^']+)'/.exec(html)[1], g = /BUILD_TS='([^']+)'/.exec(gym)[1];
   assert.equal(a, g); assert.ok(Date.parse(a) > Date.parse('2026-12-17T06:00:00Z'));
 });

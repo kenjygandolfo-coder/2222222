@@ -68,7 +68,8 @@ t('(d) focusing #fq pins the search under the header and scrolls the field into 
 t('(e) ids, handlers and closing are intact', () => {
   const h = fn('logHtml');
   for (const id of ['logt', 'fq', 'fl', 'ft', 'fw', 'qty', 'ml', 'dq']) assert.ok(h.includes('id="' + id + '"'), id);
-  for (const a of ['logx', 'mpload', 'lm', 'ftog', 'est', 'lsave', 'add']) assert.ok(h.includes('data-a="' + a + '"'), a);
+  for (const a of ['logx', 'mpload', 'lm', 'ftog', 'est', 'lsave']) assert.ok(h.includes('data-a="' + a + '"'), a);
+  assert.ok(!h.includes('data-a="add"'), 'Pick has no Add to day');
   assert.ok(js.includes("else if(a=='logx')logo=false;"));
   for (const f of ['lockSync', 'histOpen']) assert.ok(fn(f).includes('#logroot .glgm'), f);
   assert.ok(js.includes("[data-a=logx]") && js.includes('#logroot [data-a=logx]'), 'Back / Escape click the X');

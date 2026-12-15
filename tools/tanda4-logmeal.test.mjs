@@ -42,14 +42,22 @@ t('Log meal: modes are one segmented row, Meal plan and My foods are quiet text 
   assert.ok(/\.lm-links \.btn\{[^}]*min-height:44px/.test(css));
 });
 
-t('Pick: search first with icon and placeholder, no row preselected, Amount 100 stays', () => {
+t('Pick: search first with icon and placeholder, no row preselected, no Amount, Meal or Add to day', () => {
   const h = mk().logHtml();
-  assert.ok(h.indexOf('id="fq"') < h.indexOf('id="fl"') && h.indexOf('id="fq"') < h.indexOf('id="ql"'));
+  assert.ok(h.indexOf('id="fq"') < h.indexOf('id="fl"') && h.indexOf('id="fq"') < h.indexOf('id="flt"'));
   assert.ok(/<label class="f lfq lfs"><i data-ic="search"><\/i><input id="fq" type="search" placeholder="Search foods"/.test(h));
-  assert.ok(/id="qty" type="number" min="0" value="100"/.test(h));
+  assert.ok(!/id="(qty|ml|ql)"/.test(h) && !h.includes('data-a="add"'));
+  assert.ok(/id="qty" type="number" min="0" value="100"/.test(mk({ lm: 'new' }).logHtml()), 'Create keeps Amount');
   assert.ok(/flist\(\)|function flist/.test(js) && /class="fo \$\{f\.id==fsel\?'on':''\}"/.test(js));
   assert.ok(src.includes("else if(a=='logo'){logo=true;fsel=null}"), 'opening the sheet clears the selection');
-  assert.ok(/<button class="btn p" data-a="add" >Add to day/.test(h));
+});
+
+t('Pick markup: Recent title above the list, no Amount, Meal or Add to day; Describe keeps them with the Add to day button', () => {
+  const h = mk().logHtml();
+  assert.ok(/<h4 class="flt" id="flt" hidden>Recent<\/h4><div class="fl" id="fl">/.test(h));
+  assert.ok(!/id="(qty|ml|ql)"/.test(h) && !h.includes('>Meal<') && !/data-a="add"/.test(h));
+  const d = mk({ lm: 'desc', nf: { est: 1, name: 'Chicken', k: 200, q: 200, b: 'g' } }).logHtml();
+  assert.ok(d.includes('id="qty"') && d.includes('id="ml"') && d.includes('id="ql"') && />Add to day<\/button>/.test(d) && d.includes('data-a="lsave"'));
 });
 
 t('Describe: short placeholder, Amount hidden and Add to day disabled until an estimate exists', () => {
@@ -68,8 +76,8 @@ t('Create: empty number fields with placeholder 0, one primary Save and add to d
   assert.ok(h.includes('placeholder="New category"'));
   assert.ok(h.includes('>Save and add to day</button>') && !h.includes('Save food &amp; use it') && !h.includes('use it'));
   assert.ok(h.indexOf('id="lk"') < h.indexOf('id="qty"') && h.indexOf('id="qty"') < h.indexOf('data-a="lsave"') && h.indexOf('id="ml"') < h.indexOf('data-a="lsave"'));
-  assert.equal((h.match(/class="btn p"/g) || []).length, 2, 'add (hidden) and lsave, never both visible');
-  assert.ok(/data-a="add" hidden/.test(h));
+  assert.equal((h.match(/class="btn p"/g) || []).length, 1, 'only lsave, there is no add button any more');
+  assert.ok(!h.includes('data-a="add"'));
 });
 
 t('Create: save validates amount first, saves the food, logs it with Meal and resets to Pick', () => {

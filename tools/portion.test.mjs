@@ -91,7 +91,8 @@ function boot(state, lang, o = {}) {
     back() { if (hi > 0) { hi--; for (const f of listeners['w:popstate'] || []) f({ state: hist[hi].state }) } },
     go(k) { hi = Math.max(0, hi + k); for (const f of listeners['w:popstate'] || []) f({ state: hist[hi].state }) },
   };
-  const ctx = vm.createContext(Object.assign({ document: doc, window: win, console, Date, Math, JSON, Intl, Promise, URL, Blob: function () {}, MutationObserver: function () { this.observe = () => {} }, IntersectionObserver: function () { this.observe = () => {} }, Notification: undefined, fetch: () => Promise.resolve({}), alert() {}, confirm: m => { confirms.push(m); return o.confirm !== false }, prompt: () => '', screen: {}, getComputedStyle: () => ({ getPropertyValue: () => '' }), CSS: { supports: () => false }, performance: { now: () => 0 }, structuredClone }, win));
+  const hour = o.hour ?? 8, PDate = class extends Date { constructor(...a) { if (a.length) super(...a); else { super(); this.setHours(hour, 30, 0, 0) } } };
+  const ctx = vm.createContext(Object.assign({ document: doc, window: win, console, Date: PDate, Math, JSON, Intl, Promise, URL, Blob: function () {}, MutationObserver: function () { this.observe = () => {} }, IntersectionObserver: function () { this.observe = () => {} }, Notification: undefined, fetch: () => Promise.resolve({}), alert() {}, confirm: m => { confirms.push(m); return o.confirm !== false }, prompt: () => '', screen: {}, getComputedStyle: () => ({ getPropertyValue: () => '' }), CSS: { supports: () => false }, performance: { now: () => 0 }, structuredClone }, win));
   ctx.self = ctx;
   const probe = '\n;globalThis.__t={portUL,S:()=>S,save,render,go,goSection,tot,calc,dayGoal,ts,D,R,setLang:l=>{LANG=l;applyLang()},get por(){return por},set fsel(v){fsel=v},get fsel(){return fsel},get hd(){return hd},get logo(){return logo},get day(){return day},set day(v){day=v},portNext,portSnap,portParse,qtyBigOk,portLast,portCalc,portBase,portDigits,portHtml,portHtmlLive:()=>roots.portroot._h,esc,toastText:()=>document.getElementById("toast")&&0}';
   try { vm.runInContext(js + probe, ctx, { filename: 'index.html' }) } catch (e) { errs.push(e) }
@@ -136,7 +137,7 @@ t('(a) real boot has no errors; Log meal opens #logroot, tapping a food opens th
   b.T.goSection('health');
   b.click('logo');
   assert.equal(b.T.logo, true);
-  assert.ok(b.logHtml().includes('id="qty"') && b.logHtml().includes('data-a="add"'), 'old form still there');
+  assert.ok(!b.logHtml().includes('id="qty"') && !b.logHtml().includes('data-a="add"'), 'Pick has no amount or Add to day');
   assert.equal(b.T.hd, 1);
   assert.equal(b.portHtml(), '');
   b.click('pick', { i: '1' });
@@ -148,7 +149,7 @@ t('(a) real boot has no errors; Log meal opens #logroot, tapping a food opens th
   assert.equal(b.T.hd, 2, 'second history entry');
   assert.equal(b.por.q, 100);
   assert.equal(b.T.S().log[TD], undefined, 'nothing saved by opening');
-  assert.equal(b.el('qty').value, '100', '#qty stays in sync');
+  assert.equal(b.el('qty'), null, 'Pick has no #qty to keep in sync');
 });
 
 t('(a) a unit food opens in units with the unit labels; double tap on the food opens one screen', () => {
@@ -325,7 +326,7 @@ t('(d) tapping the bubble opens a decimal input with the value; Enter confirms t
   assert.ok(b.el('porbw').innerHTML.includes('data-a="porte"') && b.el('porbw').innerHTML.includes('137 g'));
   assert.equal(kcalText(b), '164', '137 x 1.2 = 164.4');
   assert.equal(b.focused(), 'porb', 'focus goes back to the bubble');
-  assert.equal(b.el('qty').value, '137');
+  assert.equal(b.el('qty'), null);
 });
 
 t('(d) invalid values show an alert error and keep the old amount; the input stays open', () => {
@@ -532,13 +533,13 @@ t('(f) closing after logging keeps the entry and returns to the Log meal sheet',
   assert.ok(b.logHtml().includes('glgm') && b.T.logo === true, 'sheet still open');
 });
 
-t('(f) Add to day still works as the alternate path with the same limits and messages', () => {
-  const b = boot(base(), 'en'); b.T.goSection('health'); b.click('logo'); b.click('pick', { i: '1' }); b.click('portx');
-  assert.equal(b.T.fsel, null, 'closing restores the panel selection'); b.click('add'); assert.equal(b.el('toast').textContent, 'Pick a food first');
-  b.T.fsel = 1; b.el('qty').value = '75'; b.click('add');
-  assert.deepEqual(JSON.parse(JSON.stringify(b.S().log[TD])), [{ i: 1, q: 75, m: 'Breakfast' }]); assert.equal(b.el('toast').textContent, 'Meal added');
-  b.el('qty').value = '0'; b.click('add'); assert.equal(b.el('toast').textContent, 'Enter an amount greater than 0'); assert.equal(b.S().log[TD].length, 1);
-  b.el('qty').value = '9000'; b.click('add'); assert.deepEqual(b.confirms, ['9000 g is a lot. Are you sure?']);
+t('(f) Pick has no Add to day path: no #qty, #ml, #ql or add button, and the add action is gone', () => {
+  const b = boot(base(), 'en'); b.T.goSection('health'); b.click('logo');
+  const h = b.logHtml();
+  assert.ok(!/id="(qty|ml|ql)"/.test(h) && !h.includes('data-a="add"'));
+  b.click('pick', { i: '1' }); b.click('portx');
+  assert.equal(b.T.fsel, null, 'closing restores the panel selection');
+  b.click('add'); assert.equal(b.S().log[TD], undefined); assert.deepEqual(b.errs, []);
 });
 
 /* ---------------------------------------------------------------- (g) closing without saving */
@@ -546,8 +547,7 @@ t('(g) Back button closes the screen without saving and leaves the Log meal shee
   const b = opened({}, 'en', 1);
   b.click('portp'); b.click('portx');
   assert.equal(b.por, null); assert.equal(b.S().log[TD], undefined); assert.equal(b.S().rec.length, 0);
-  assert.equal(b.T.logo, true); assert.ok(b.logHtml().includes('id="qty"'));
-  assert.notEqual(b.focused(), 'fo', 'with the list hidden (empty search, All) there is no food row to focus');
+  assert.equal(b.T.logo, true); assert.ok(b.logHtml().includes('id="fq"'));
 });
 
 t('(g) Escape closes without saving (and only the portion screen, not the sheet under it)', () => {
@@ -672,27 +672,44 @@ t('(j) other overlays keep working: opening and closing Logged meals / Add to da
 
 
 /* ---------------------------------------------------------------- (v162 follow-up) panel state, meal select, limits */
-const openedWith = (qty, ml, id = 1) => { const b = boot(base(), 'en'); b.T.goSection('health'); b.click('logo'); b.el('qty').value = qty; b.el('ml').value = ml; b.click('pick', { i: String(id) }); return b };
+const openedWith = (id = 1, o) => { const b = boot(base(), 'en', o); b.T.goSection('health'); b.click('logo'); b.click('pick', { i: String(id) }); return b };
 
-t('(i) closing with Back / Escape without logging restores #qty and #ml of the panel to their values before opening', () => {
+t('(i) closing with Back / Escape without logging restores the panel selection and does not touch any #qty, #ml or #ql', () => {
   for (const close of [b => b.click('portx'), b => b.key('Escape', 'porr')]) {
-    const b = openedWith('42', 'Dinner');
+    const b = openedWith();
+    assert.equal(b.T.fsel, 1);
     b.click('portp'); b.click('portp'); b.drag(-60);
-    assert.notEqual(b.el('qty').value, '42');
     close(b);
-    assert.equal(b.por, null);
-    assert.equal(b.el('qty').value, '42'); assert.equal(b.el('ml').value, 'Dinner');
+    assert.equal(b.por, null); assert.equal(b.T.fsel, null);
+    for (const id of ['qty', 'ml', 'ql']) assert.equal(b.el(id), null, id);
     assert.equal(b.S().log[TD], undefined);
     assert.deepEqual(b.errs, []);
   }
 });
 
-t('(i) after Log, closing also restores the panel, so a later Add to day cannot repeat the logged amount by accident', () => {
-  const b = openedWith('42', 'Dinner');
+t('(i) logging and closing works with no #qty, #ml or #ql in Pick', () => {
+  const b = openedWith();
   b.click('portp'); b.click('portreg'); assert.equal(b.S().log[TD].length, 1);
   b.click('portx');
-  assert.equal(b.el('qty').value, '42'); assert.equal(b.el('ml').value, 'Dinner');
-  assert.equal(b.S().log[TD].length, 1);
+  assert.equal(b.por, null); assert.equal(b.S().log[TD].length, 1); assert.deepEqual(b.errs, []);
+});
+
+const mealAt = (h, ch) => { const b = openedWith(1, { hour: h }); if (ch) b.fire('change', { id: 'pml', value: ch }, {}); b.click('portreg'); return [b.S().log[TD][0].m, b.portHtml()] };
+t('(l) the portion meal follows the device hour: 4-10 Breakfast, 11-15 Lunch, 18-22 Dinner, the rest Snack', () => {
+  const want = h => h >= 4 && h <= 10 ? 'Breakfast' : h >= 11 && h <= 15 ? 'Lunch' : h >= 18 && h <= 22 ? 'Dinner' : 'Snack';
+  for (let h = 0; h < 24; h++) {
+    const b = openedWith(1, { hour: h }), w = want(h);
+    assert.equal(b.por.m, w, 'hour ' + h);
+    assert.ok(b.portHtml().includes('<option selected>' + w + '</option>'), 'selected option at ' + h);
+  }
+  const edge = (h, m) => { const b = openedWith(1, { hour: h }); return b.por.m };
+  assert.equal(edge(10), 'Breakfast'); assert.equal(edge(11), 'Lunch'); assert.equal(edge(15), 'Lunch'); assert.equal(edge(16), 'Snack'); assert.equal(edge(17), 'Snack'); assert.equal(edge(18), 'Dinner'); assert.equal(edge(22), 'Dinner'); assert.equal(edge(23), 'Snack'); assert.equal(edge(3), 'Snack'); assert.equal(edge(4), 'Breakfast');
+});
+
+t('(l) the meal can be changed in the portion screen and is the one logged', () => {
+  const [m] = mealAt(8, 'Dinner'); assert.equal(m, 'Dinner');
+  const [m2] = mealAt(20, 'Breakfast'); assert.equal(m2, 'Breakfast');
+  const [m3] = mealAt(13); assert.equal(m3, 'Lunch');
 });
 
 t('(j) after Log the meal select is disabled and changing it does not touch the entry; Undo enables it again', () => {
