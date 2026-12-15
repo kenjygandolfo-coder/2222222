@@ -261,7 +261,7 @@ for (const lang of ['en', 'es']) {
     b.T.finBMSet('2026-12');
     const h = b.T.finBudgetView();
     assert.deepEqual(b.errs, []);
-    assert.ok(/<div class="fbr fbh"><span class="fbn"><b>Category<\/b><\/span><span class="fbc mut">Budgeted<\/span><span class="fbc mut">Spent<\/span><span class="fbc mut">Balance<\/span><\/div>/.test(h), 'header');
+    assert.ok(/<tr class="fbr fbh"><th class="fbn" scope="col"><b>Category<\/b><\/th><th class="fbc mut" scope="col">Budgeted<\/th><th class="fbc mut" scope="col">Spent<\/th><th class="fbc mut" scope="col">Balance<\/th><\/tr>/.test(h), 'header');
     assert.ok(!h.includes('class="fbl"'), 'no stacked labels');
     assert.ok(/class="fbb fbp" data-a="finbedit"[^>]*>[^<]*<span class="ic ib"/.test(h) || /class="fbb fbp" data-a="finbedit"/.test(h) && /pencil|M15 5 4 4/.test(h), 'pencil on the Budgeted cell');
     assert.ok(h.includes('<b class="fneg">' + (es ? '-15.754' : '-15,754') + '</b>'), 'negative balance muted red');
@@ -269,14 +269,13 @@ for (const lang of ['en', 'es']) {
     assert.ok(!h.includes('text-transform:capitalize'));
     assert.ok(h.includes(es ? '<b>Diciembre de 2026</b>' : '<b>December 2026</b>'), 'month title');
     assert.ok(/Amounts in COP/.test(h));
-    const r = css.match(/\.fbr\{[^}]*\}/)[0];
-    assert.ok(/min-height:56px/.test(r) && /grid-template-columns:minmax\(0,1fr\) 64px 52px 60px/.test(r) && /gap:4px/.test(r), 'shared tracks');
-    const tr = r.match(/minmax\(0,1fr\) (\d+)px (\d+)px (\d+)px/), nameW = 360 - 32 - 2 - 24 - (+tr[1] + +tr[2] + +tr[3]) - 12;
-    assert.ok(nameW >= 112, 'name cell is at least 112px at 360px, got ' + nameW);
+    assert.ok(/\.fbw\{[^}]*overflow-x:auto/.test(css) && /\.fbt\{[^}]*width:100%/.test(css) && !/grid-template-columns:minmax\(0,1fr\) 64px/.test(css), 'content-sized table columns in a scrolling wrapper');
+    assert.ok(/\.fbr\{[^}]*height:56px/.test(css) && /\.fbr>\*\{[^}]*height:56px/.test(css), '56px rows');
+    assert.ok(/\.fbr>\.fbn\{[^}]*width:100%[^}]*min-width:96px/.test(css), 'name cell takes the remaining width, 96px minimum');
     assert.ok(/\.fbr \.fbn\{[^}]*overflow-wrap:normal[^}]*word-break:normal[^}]*hyphens:manual/.test(css) && /\.fbb\{[^}]*overflow-wrap:normal[^}]*hyphens:manual/.test(css) && !/\.fbb\{[^}]*anywhere/.test(css), 'names wrap only at spaces');
     assert.ok(/\.fbcard\{[^}]*padding-left:12px/.test(css) && h.includes('class="card fc fbcard"'), 'budget card uses 12px side padding');
     assert.ok(/\.fbg \.fbn \.fbb\{display:inline-flex;align-items:center/.test(css), 'chevron inline with the group name');
-    assert.ok(!/class="fbr fbg"[^]*?fgaddb/.test(h.slice(h.indexOf('class="fbr fbg"'), h.indexOf('class="fbr fbg"') + 600).split('</div>')[0]), 'no add button in the group name cell');
+    assert.ok(!/class="fbr fbg"[^]*?fgaddb/.test(h.slice(h.indexOf('class="fbr fbg"'), h.indexOf('class="fbr fbg"') + 600).split('</td>')[0]), 'no add button in the group name cell');
     assert.ok(/\.fbc\{[^}]*white-space:nowrap[^}]*tabular-nums/.test(css), 'money column does not wrap');
     assert.ok(/\.fbb\.fbp\{[^}]*gap:4px[^}]*min-width:44px/.test(css) && /\.fbb\{[^}]*min-height:44px/.test(css), '44px targets');
     assert.ok(!/@media\(max-width:420px\)\{\.fbr/.test(css), 'single table on narrow screens');
