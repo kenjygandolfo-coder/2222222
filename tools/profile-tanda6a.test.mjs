@@ -175,6 +175,12 @@ for (const lang of ['en', 'es']) {
     const it = b.T.supSave(b.T.S(), 'new', 'Vitamin D', '', 'flame');
     assert.equal(it.emoji, 'flame');
     assert.equal(b.T.supSave(b.T.S(), 'new', 'Zinc', '', '💊').emoji, '');
+    const lg = b.T.S().sup.items; lg.push({ id: 99, name: 'Old pill', dose: '', emoji: '💊' });
+    assert.ok(b.T.supList('2026-12-15').includes('💊'), 'legacy emoji still renders');
+    assert.ok(/id="supe" value="💊"/.test(b.T.supHtml(99)), 'editor keeps the legacy value');
+    assert.equal(b.T.supSave(b.T.S(), 99, 'Old pill', '5mg', '💊').emoji, '💊', 'edit save keeps legacy emoji');
+    assert.equal(b.T.supSave(b.T.S(), 99, 'Old pill', '5mg', 'flame').emoji, 'flame', 'explicit pick replaces it');
+    assert.equal(b.T.supSave(b.T.S(), 99, 'Old pill', '5mg', '').emoji, '', 'explicit clear removes it');
     assert.ok(b.T.supHtml(it.id).includes('supib on'), 'saved icon shows as selected');
     assert.ok(b.T.supList(js.length ? '2026-12-15' : '').includes('class="ic"') );
     if (es) assert.equal(b.T.ts('Capsule'), 'Cápsula');
