@@ -91,8 +91,8 @@ for (const lang of ['en', 'es']) {
     assert.equal((m.match(/class="btn pl-mf/g) || []).length, 5);
     assert.ok(m.includes('Awful') && m.includes('Great')); if (lang == 'es') assert.equal(bt.T.ts('Awful'), 'Muy mal');
     assert.ok(/\.pl \.seg\.pl-mfs\{[^}]*grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/.test(css));
-    assert.ok(/\.pl \.seg \.btn\.pl-mf\{[^}]*height:64px/.test(css) && /\.pl \.pl-mfl\{[^}]*font-size:12px/.test(css));
-    assert.ok(/\.pl-mf\.on\{[^}]*box-shadow:inset 0 0 0 2px/.test(css), 'ring');
+    assert.ok(/\.pl \.seg\.pl-mfs \.btn\.pl-mf\{[^}]*min-height:64px/.test(css) && /\.pl-mfl\{[^}]*font-size:12px/.test(css));
+    assert.ok(/\.pl-mf\.on[^{]*\{[^}]*box-shadow:0 0 0 1\.5px var\(--acc\)/.test(css), 'ring');
   });
   t('habits: week strip, streak label, Mark done button, icon (' + lang + ')', () => {
     const bt = boot(full(), lang); const m = open(bt, lang, 'habits');
