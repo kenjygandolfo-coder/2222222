@@ -252,7 +252,7 @@ for (const lang of ['en', 'es']) {
     assert.deepEqual(b.errs, []);
   });
 
-  t('A59 (' + lang + '): Budget is one table with 56px rows, pencil on Budgeted, muted red only for negatives, and a month title with a capital', () => {
+  t('A59 (' + lang + '): Budget is two-line rows with 56px minimum, pencil on Budgeted, muted red only for negatives, and a month title with a capital', () => {
     const b = open(FIN(), lang, 'budget');
     const f = b.T.S().fin;
     const cat = f.cats.find(c => !c.income) || f.cats[0];
@@ -261,24 +261,24 @@ for (const lang of ['en', 'es']) {
     b.T.finBMSet('2026-12');
     const h = b.T.finBudgetView();
     assert.deepEqual(b.errs, []);
-    assert.ok(/<tr class="fbr fbh"><th class="fbn" scope="col"><b>Category<\/b><\/th><th class="fbc mut" scope="col">Budgeted<\/th><th class="fbc mut" scope="col">Spent<\/th><th class="fbc mut" scope="col">Balance<\/th><\/tr>/.test(h), 'header');
+    assert.ok(!/<table|<thead|fbr fbh|class="fbw"/.test(h), 'no table, header row or scroll wrapper');
     assert.ok(!h.includes('class="fbl"'), 'no stacked labels');
     assert.ok(/class="fbb fbp" data-a="finbedit"[^>]*>[^<]*<span class="ic ib"/.test(h) || /class="fbb fbp" data-a="finbedit"/.test(h) && /pencil|M15 5 4 4/.test(h), 'pencil on the Budgeted cell');
-    assert.ok(h.includes('<b class="fneg">' + (es ? '-15.754' : '-15,754') + '</b>'), 'negative balance muted red');
-    assert.ok(!/var\(--ok-fg\)|var\(--warn-fg\)/.test(h.slice(h.indexOf('class="fbr fbh"'), h.indexOf('Copy last month'))), 'no bright green or amber in the table');
+    assert.ok(h.includes('<b class="fbbal fneg">' + (es ? '-15.754' : '-15,754') + '</b>'), 'negative balance muted red');
+    assert.ok(!/var\(--ok-fg\)|var\(--warn-fg\)/.test(h.slice(h.indexOf('class="fbr'), h.indexOf('Copy last month'))), 'no bright green or amber in the table');
     assert.ok(!h.includes('text-transform:capitalize'));
     assert.ok(h.includes(es ? '<b>Diciembre de 2026</b>' : '<b>December 2026</b>'), 'month title');
     assert.ok(/Amounts in COP/.test(h));
-    assert.ok(/\.fbw\{[^}]*overflow-x:auto/.test(css) && /\.fbt\{[^}]*width:100%/.test(css) && !/grid-template-columns:minmax\(0,1fr\) 64px/.test(css), 'content-sized table columns in a scrolling wrapper');
-    assert.ok(/\.fbr\{[^}]*height:56px/.test(css) && /\.fbr>\*\{[^}]*height:56px/.test(css), '56px rows');
-    assert.ok(/\.fbr>\.fbn\{[^}]*width:100%[^}]*min-width:96px/.test(css), 'name cell takes the remaining width, 96px minimum');
-    assert.ok(/\.fbr \.fbn\{[^}]*overflow-wrap:normal[^}]*word-break:normal[^}]*hyphens:manual/.test(css) && /\.fbb\{[^}]*overflow-wrap:normal[^}]*hyphens:manual/.test(css) && !/\.fbb\{[^}]*anywhere/.test(css), 'names wrap only at spaces');
+    assert.ok(!/\.fbw\{|\.fbt\{/.test(css) && !/grid-template-columns:minmax\(0,1fr\) 64px/.test(css), 'no table or scrolling wrapper');
+    assert.ok(/\.fbr\{[^}]*min-height:56px/.test(css), '56px minimum rows');
+    assert.ok(/\.fb1>\.fbn\{[^}]*flex:1 1 auto/.test(css), 'name takes the remaining width on line 1');
+    assert.ok(/\.fb1>\.fbn\{[^}]*overflow-wrap:normal[^}]*word-break:normal[^}]*hyphens:manual/.test(css) && /\.fbb\{[^}]*overflow-wrap:normal[^}]*hyphens:manual/.test(css) && !/\.fbb\{[^}]*anywhere/.test(css), 'names wrap only at spaces');
     assert.ok(/\.fbcard\{[^}]*padding-left:12px/.test(css) && h.includes('class="card fc fbcard"'), 'budget card uses 12px side padding');
     assert.ok(/\.fbg \.fbn \.fbb\{display:inline-flex;align-items:center/.test(css), 'chevron inline with the group name');
-    assert.ok(!/class="fbr fbg"[^]*?fgaddb/.test(h.slice(h.indexOf('class="fbr fbg"'), h.indexOf('class="fbr fbg"') + 600).split('</td>')[0]), 'no add button in the group name cell');
-    assert.ok(/\.fbc\{[^}]*white-space:nowrap[^}]*tabular-nums/.test(css), 'money column does not wrap');
+    assert.ok(!/class="fbr fbg"[^]*?fgaddb/.test(h.slice(h.indexOf('class="fbr fbg"'), h.indexOf('class="fbr fbg"') + 600).split('</span>')[0]), 'no add button in the group name cell');
+    assert.ok(/\.fbbal\{[^}]*white-space:nowrap[^}]*tabular-nums/.test(css), 'balance does not wrap');
     assert.ok(/\.fbb\.fbp\{[^}]*gap:4px[^}]*min-width:44px/.test(css) && /\.fbb\{[^}]*min-height:44px/.test(css), '44px targets');
-    assert.ok(!/@media\(max-width:420px\)\{\.fbr/.test(css), 'single table on narrow screens');
+    assert.ok(!/@media\(max-width:420px\)\{\.fbr/.test(css), 'same rows on narrow screens');
     assert.equal(b.T.finBare(-1575400, 'COP'), es ? '-15.754' : '-15,754');
     assert.equal(b.T.fmtMoney(-1575400, 'COP'), es ? '-$ 15.754' : '-COP 15,754');
   });
@@ -297,11 +297,9 @@ for (const lang of ['en', 'es']) {
     const bb = open(FIN(), lang, 'budget');
     const bh = bb.T.finBudgetView();
     assert.ok(bh.includes('<div class="fst"><div><div class="mut">Budgeted'), 'budget summary uses .fst');
-    assert.ok(bh.indexOf('class="fbr fbg"') > 0 && bh.indexOf('class="fbr fbh"') > 0, 'header and group rows share .fbr');
+    assert.ok(bh.indexOf('class="fbr fbg"') > 0 && bh.indexOf('class="fbr') > 0, 'header and group rows share .fbr');
     assert.ok(/<button type="button" class="fbb fbp" data-a="finbedit"[^>]*><span class="ic ib"[\s\S]*?<\/span>|<button type="button" class="fbb fbp" data-a="finbedit"[^>]*><svg/.test(bh) || /class="fbb fbp" data-a="finbedit"[^>]*>(?:(?!<\/button>)[\s\S])*<\/button>/.test(bh), 'pencil inside the Budgeted button');
-    assert.ok(/\.fbb\.fbp\{[^}]*justify-content:space-between/.test(css) && /\.fbb\.fbp\{width:100%\}/.test(css), 'pencil sits inside the cell');
-    assert.ok(/\.fbr:not\(\.fbg\) \.fbc b\{font-weight:inherit\}/.test(css), 'zero balance is not bold');
-    assert.ok(/\.fbg \.fba\{[^}]*padding:10px[^}]*width:24px[^}]*height:24px/.test(css) && /\.fbg \.fbn\{display:flex/.test(css), 'income header plus keeps its 44px hit area');
+    assert.ok(/\.fbbal\{[^}]*font-weight:inherit/.test(css) && /\.fbg \.fbbal\{font-weight:600/.test(css), 'row balance regular, group balance emphasised');
     assert.ok(/\.pf-act\.pf-bkb\{[^}]*grid-template-columns:1fr;gap:12px/.test(css), 'backup buttons stacked 12px apart');
   });
 }

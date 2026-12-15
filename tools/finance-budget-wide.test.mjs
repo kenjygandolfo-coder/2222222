@@ -1,4 +1,4 @@
-/* Dev-only test (forma-v181): the Budget table sizes its numeric columns to their content, so 7, 8 and 10 digit
+/* Dev-only test (forma-v182): the Budget uses two-line rows (name and Balance, then Budgeted and Spent), so 7, 8 and 10 digit
    COP amounts never overlap. Checks markup and CSS in English and Spanish. Run: node tools/finance-budget-wide.test.mjs */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -6,17 +6,19 @@ const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const js = html.split('<script>').pop().split('</script>')[0];
 const css = html.slice(html.indexOf('<style'), html.indexOf('</style>'));
 
-// CSS contract
+// CSS contract: two-line rows, no table, no horizontal scroll, no fixed numeric tracks
 const rule = re => { const m = css.match(re); assert.ok(m, 'missing ' + re); return m[0] };
-assert.ok(/overflow-x:auto/.test(rule(/\.fbw\{[^}]*\}/)), 'wrapper scrolls horizontally');
-assert.ok(!/grid-template-columns/.test(rule(/\.fbr\{[^}]*\}/)) && !/grid-template-columns/.test(rule(/\.fbr>\*\{[^}]*\}/)), 'no fixed tracks');
-const cell = rule(/\.fbr>\*\{[^}]*\}/);
-assert.ok(/white-space:nowrap/.test(cell) && /text-align:right/.test(cell) && /padding:4px 0 4px 8px/.test(cell) && /tabular-nums/.test(cell) && /lining-nums/.test(cell), 'numeric cells nowrap, right, padded, tabular');
-const nm = rule(/\.fbr>\.fbn\{[^}]*\}/);
-assert.ok(/width:100%/.test(nm) && /min-width:96px/.test(nm) && /white-space:normal/.test(nm), 'name cell takes the rest, min 96px');
-assert.ok(/\.fbr \.fbn\{[^}]*overflow-wrap:normal[^}]*word-break:normal/.test(css), 'names wrap at spaces only');
-assert.ok(!/text-overflow:ellipsis/.test(cell + rule(/\.fbc\{[^}]*\}/)), 'no ellipsis on money');
-assert.ok(/\.fbh>\*\{[^}]*font-size:12px[^}]*color:var\(--mut\)/.test(css), '12px muted header');
+const bud = css.slice(css.indexOf('.fbr{display:block'), css.indexOf('.fbe{padding'));
+assert.ok(!/\.fbt\b|\.fbw\b|<table class="fbt"/.test(css), 'no budget table or scroll wrapper CSS');
+assert.ok(!/overflow-x:(auto|scroll)/.test(bud), 'no horizontal scrolling in the list');
+assert.ok(!/grid-template-columns|table-layout/.test(bud), 'no fixed numeric tracks');
+assert.ok(/\.fbr\{[^}]*min-height:56px/.test(css), '56px minimum row');
+const bal = rule(/\.fbbal\{[^}]*\}/);
+assert.ok(/white-space:nowrap/.test(bal) && /font-size:16px/.test(bal) && /tabular-nums/.test(bal) && /lining-nums/.test(bal) && /text-align:right/.test(bal), 'balance nowrap, 16px, tabular');
+assert.ok(!/text-overflow:ellipsis/.test(bud), 'no ellipsis on money');
+assert.ok(/\.fb1>\.fbn\{[^}]*overflow-wrap:normal[^}]*word-break:normal/.test(css), 'names wrap at spaces only');
+assert.ok(/\.fb2\{[^}]*flex-wrap:wrap[^}]*font-size:12px[^}]*color:var\(--mut\)/.test(css), '12px muted second line that wraps at the separator');
+assert.ok(/\.fb2 \.fbs\{[^}]*white-space:nowrap/.test(css), 'each amount stays whole');
 
 // Markup contract: run the real builders
 const grab = n => { const i = js.indexOf('function ' + n + '('); assert.ok(i >= 0, n); let d = 0, j = js.indexOf('{', i); for (let k = j; k < js.length; k++) { if (js[k] == '{') d++; else if (js[k] == '}' && !--d) return js.slice(i, k + 1) } };
@@ -28,15 +30,23 @@ for (const lang of ['en', 'es']) {
     const big = Number('9'.repeat(digits)) * 100;
     const row = fn.finBRow(1, 'Arriendo de la casa', { budgeted: big, activity: -big, balance: -big }, 'COP', true, 'fbk', null);
     const grp = fn.finBGHead({ id: 1, name: 'Vivienda', collapsed: false }, big, big, -big, 'COP');
+    const nb = String(fmt(Number('9'.repeat(digits))));
+    const strip = h => h.replace(/<svg><\/svg>/g, '');
+    assert.ok(!/<table|<tr|<td|<th/.test(row + grp), 'no table markup');
     for (const h of [row, grp]) {
-      assert.ok(h.startsWith('<tr class="fbr'), digits + ' row is a table row');
-      assert.equal((h.match(/<td class="fbc">/g) || []).length, 3, digits + ' three numeric cells');
-      assert.ok(h.includes(fmt(Number('9'.repeat(digits)))), digits + ' value rendered in full ' + lang);
-      assert.ok(!/<div|<span class="fbc"/.test(h.replace(/<svg><\/svg>/g, '')), 'no grid divs left');
+      assert.ok(h.startsWith('<div class="fbr'), digits + ' row is a block row');
+      assert.ok(h.includes('class="fbbal fneg">' + fmt(-Number('9'.repeat(digits))) + '</b>'), digits + ' negative Balance in the nowrap cell on line 1 ' + lang);
+      const l1 = h.slice(h.indexOf('<div class="fb1">'), h.indexOf('<div class="fb2">')), l2 = h.slice(h.indexOf('<div class="fb2">'));
+      assert.ok(l1.includes('class="fbbal') && !l1.includes('Budgeted') && !l1.includes('Spent'), 'line 1 has name and Balance only');
+      assert.ok(/<span>Budgeted<\/span>/.test(l2) && /<span>Spent<\/span>/.test(l2) && l2.includes('\u00b7'), 'line 2 labels and separator');
+      assert.equal(l2.split(nb).length - 1, 2, digits + ' Budgeted and Spent rendered in full on line 2 ' + lang);
     }
-    assert.ok(row.includes('data-a="finbedit"') && row.includes('data-a="finbsee"') && row.includes('data-a="finbx"'), 'handlers kept');
+    assert.ok(/data-a="finbedit" data-id="1" aria-label="Edit budget"><svg><\/svg>/.test(row), 'edit control with pencil next to Budgeted');
+    assert.ok(row.includes('data-a="finbsee"') && row.includes('data-a="finbx"') && grp.includes('data-a="fingtog"'), 'handlers kept');
   }
 }
-// The view wraps header and rows in one scrolling table
-assert.ok(/<div class="fbw"><table class="fbt"><thead><tr class="fbr fbh">[\s\S]*<\/thead><tbody>\$\{rows\}<\/tbody><\/table><\/div>/.test(js), 'wrapper, table, header and body');
+// The view has no table, wrapper or header row
+const view = js.slice(js.indexOf('function finBudgetView'), js.indexOf('function finBudgetView') + 9000);
+assert.ok(!/<table class="fbt"|class="fbw"|fbr fbh/.test(js), 'table, wrapper and header row removed');
+assert.ok(view.includes('<div>${rows}</div>'), 'rows rendered directly');
 console.log('ok - finance budget wide amounts');

@@ -207,7 +207,7 @@ t('P13: textareas get a 2px --acc focus ring and no free resize', () => {
 t('version is forma-v178 everywhere', () => {
   const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   const gym = fs.readFileSync(new URL('../gymapp.html', import.meta.url), 'utf8');
-  assert.ok(sw.includes("CACHE = 'forma-v181'") && html.includes("BUILD_VER='forma-v181'") && gym.includes("BUILD_VER='forma-v181'"));
+  assert.ok(sw.includes("CACHE = 'forma-v182'") && html.includes("BUILD_VER='forma-v182'") && gym.includes("BUILD_VER='forma-v182'"));
 });
 
 console.log('profile-tanda6a: ' + n + ' checks passed');

@@ -129,7 +129,7 @@ assert.ok(/"Previous month"\s*:\s*"/.test(dict0()) && /"Next month"\s*:\s*"/.tes
 assert.ok(!/class="big"[^>]*style="color:\$\{neg/.test(parts.finBudgetView) && !/ok-fg/.test(parts.finBudgetView.slice(parts.finBudgetView.indexOf('To budget'), parts.finBudgetView.indexOf('Available funds'))), 'To budget is neutral unless negative');
 assert.ok(!/font-weight:\s*600/.test(parts.finBudgetView), 'Overbudgeted weight is a class');
 assert.ok(/\.fgb\{[^}]*height:8px;border-radius:4px;background:color-mix\(in srgb,var\(--ink\) 12%,transparent\)/.test(src), 'goal bars are 8px on an ink 12% track');
-assert.ok(/\.fbh\{[^}]*font-weight:500;color:var\(--mut\)\}/.test(src), 'budget header row is lighter than the body');
+assert.ok(!/fbr fbh|\.fbh\{/.test(src), 'budget header row removed, labels live in each second line');
 assert.ok(/\.fbb:hover\{background:color-mix\(in srgb,var\(--ink\) 8%,transparent\)\}/.test(src), 'budget buttons show a hover tint');
 /* reports: one main bar chart, compact net worth line, single accent, no donut */
 assert.ok(!src.includes('function finRepDonut') && !src.includes('FIN_RPC') && !src.includes('finRepCol') && !src.includes('finRepDonut('), 'donut and rainbow palette removed');
