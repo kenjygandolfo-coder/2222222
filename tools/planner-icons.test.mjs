@@ -35,7 +35,8 @@ const have = new Set([...icn.matchAll(/^'?([\w-]+)'?:'/gm)].map(x => x[1]));
 for (const [n, code] of Object.entries(parts)) {
   for (const m of code.matchAll(/\bic\(([^)]*)\)/g)) for (const q of m[1].matchAll(/'([\w-]+)'/g)) if (q[1] != 'ib' && q[1] != 'ok') assert.ok(have.has(q[1]), n + ': missing icon ' + q[1]);
 }
-for (const k of ['plan', 'bell', 'check', 'x', 'circle-check', 'pencil']) assert.ok(parts.tasks.includes("ic('" + k + "'"), 'tasks uses the ' + k + ' icon');
+for (const k of ['plan', 'bell', 'check', 'x', 'pencil']) assert.ok(parts.tasks.includes("ic('" + k + "'"), 'tasks uses the ' + k + ' icon');
+assert.ok(!parts.tasks.includes("ic('circle-check'"), 'a done task or subtask shows its checkbox only (tanda 6b)');
 for (const n of ['notes', 'bookmarks', 'calendar']) assert.ok(parts[n].includes("ic('pencil'"), n + ' Edit uses the pencil icon');
 assert.ok(parts.tasks.includes('data-a="tsubdel"') && parts.tasks.includes('aria-label="Remove subtask"'), 'subtask remove keeps data-a and aria-label');
 assert.ok(parts.tasks.includes('data-a="ttog"') && parts.tasks.includes('data-a="tstog"'), 'checkboxes keep data-a');
@@ -67,8 +68,8 @@ for (const k of newIcons) {
 }
 assert.ok(parts.habits.includes("ic('flame')") && parts.habits.includes("ic('circle-check')"), 'habits use flame and circle-check');
 assert.ok(parts.dashboard.includes("ic('circle-check')"), 'dashboard habit default is an icon');
-assert.ok(parts.habits.includes('placeholder="Emoji (optional)"') && parts.habits.includes('>Emoji<input id="hk_icon"'), 'habit emoji field label');
-assert.ok(parts.habits.includes('data-a="htog"') && parts.habits.includes('data-a="hday"') && parts.habits.includes('aria-label="Mark day"'), 'habit checkboxes keep data-a and labels');
+assert.ok(!parts.habits.includes('Emoji (optional)') && parts.habits.includes('data-a="hicon"') && parts.habits.includes('id="hk_icon"'), 'habit icon picker replaces the emoji field (tanda 6b)');
+assert.ok(parts.habits.includes('data-a="htog"') && parts.habits.includes('data-a="hday"') && parts.habits.includes('aria-pressed='), 'habit controls keep data-a and state');
 const MO = src.match(/const MOODS=\[(.*)\];/)[1];
 const moodIcons = [...MO.matchAll(/\[\d,'[A-Za-z]+','([\w-]+)'\]/g)].map(x => x[1]);
 assert.deepEqual(moodIcons, ['frown', 'annoyed', 'meh', 'smile', 'laugh'], 'MOODS use icon names');
@@ -86,25 +87,24 @@ assert.ok(parts.moodChart.includes('[1,3,5]') && parts.moodChart.includes('viewB
 assert.ok(src.includes("[/^avg (.+)$/,'prom. $1']"), 'avg label has an es rule');
 /* routine: icons, grip, muted palette */
 const pure = cut('/* TT-PURE-START */', '/* TT-PURE-END */');
-const helpers = cut('const TT_ICN={', 'let ttSel=null');
+const helpers = cut('const TT_ICL={', 'let ttSel=null');
 const icnStub = n => '<ic:' + n + '>';
-const mk = new Function('ic', 'esc', pure + '\n' + helpers + '\nreturn{TT_ICONS,TT_PAL,TT_ICN,TT_ICL,TT_SHOW,ttShow,ttIcon,ttInk}');
+const mk = new Function('ic', 'esc', pure + '\n' + helpers + '\nreturn{TT_ICONS,TT_PAL,TT_TOK,TT_ICL,ttShow,ttIcon,ttInk}');
 const T = mk(icnStub, v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])));
-for (const e of T.TT_ICONS) {
-  const n = T.TT_ICN[e.replace(/\uFE0F/g, '')];
-  assert.ok(n && have.has(n), 'TT_ICN covers ' + e.codePointAt(0).toString(16));
-  assert.equal(T.ttIcon(e), icnStub(n));
+for (const n of T.TT_ICONS) {
+  assert.ok(have.has(n), 'TT_ICONS id is a real line icon: ' + n);
+  assert.equal(T.ttIcon(n), icnStub(n));
   assert.ok(T.TT_ICL[n], 'icon name label for ' + n);
 }
-assert.equal(T.ttIcon('\u{1F41D}'), '\u{1F41D}', 'unknown emoji is shown as stored');
+assert.equal(T.ttIcon('\u{1F41D}'), '\u{1F41D}', 'unknown legacy text is shown as stored');
 assert.equal(T.ttIcon('<b>'), '&lt;b&gt;', 'fallback is escaped');
 assert.equal(T.ttIcon(undefined), '');
 const lin = c => { c /= 255; return c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; };
 const L = h => .2126 * lin(parseInt(h.slice(1, 3), 16)) + .7152 * lin(parseInt(h.slice(3, 5), 16)) + .0722 * lin(parseInt(h.slice(5, 7), 16));
 const ratio = (a, b) => { const x = L(a), y = L(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
-for (const [, hex] of T.TT_PAL) {
-  const sh = T.ttShow(hex);
-  assert.ok(T.TT_SHOW[hex] && /^#[0-9A-F]{6}$/i.test(sh) && sh.toLowerCase() != hex.toLowerCase(), 'muted tone for ' + hex);
+for (const [, tok] of T.TT_PAL) {
+  const sh = T.ttShow(tok);
+  assert.ok(T.TT_TOK[tok] && /^#[0-9A-F]{6}$/i.test(sh), 'palette token ' + tok + ' has a hex');
   const ink = T.ttInk(sh);
   assert.ok(ratio(sh, ink == '#fff' ? '#ffffff' : ink) >= 4.5, 'ink contrast >= 4.5 on ' + sh);
 }

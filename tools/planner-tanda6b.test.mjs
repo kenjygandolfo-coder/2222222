@@ -1,0 +1,207 @@
+/* Dev-only test for the Planner UI fixes (tanda 6b, forma-v183): empty-state buttons, title rows, quiet Delete with a 6 second Undo toast,
+   habit week strip and streak label, mood grid, month grid calendar, task form (due row, reminder select, pinned footer), habit icon picker,
+   bookmark and note layouts. Real boot of the page script in a vm with a small DOM stub; renders in en and es. Run: node tools/planner-tanda6b.test.mjs */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const js = html.split('<script>').pop().split('</script>')[0];
+const css = html.slice(html.indexOf('<style'), html.indexOf('</style>'));
+let n = 0;
+const t = (name, f) => { try { f() } catch (e) { e.message = name + ': ' + e.message; throw e } n++ };
+const ta = async (name, f) => { try { await f() } catch (e) { e.message = name + ': ' + e.message; throw e } n++ };
+
+/* ---- boot harness ---- */
+function boot(state, lang) {
+  const store = { forma1: state ? JSON.stringify(state) : null }, sess = {};
+  const hist = [{ state: null }]; let hi = 0;
+  const errs = [], cerr = [], toasts = [], listeners = {}, reg = {};
+  const mk = () => { const f = function () {}; const p = new Proxy(f, { get(_, k) { if (k === Symbol.toPrimitive) return () => ''; if (k === 'then') return undefined; if (k === 'length') return 0; if (['innerHTML', 'textContent', 'value', 'className', 'id', 'nodeValue'].includes(k)) return ''; if (k === 'hidden') return true; if (k === 'dataset') return {}; if (k === 'style') return {}; if (k === 'matches') return false; if (k === 'forEach') return () => {}; return p }, set() { return true }, apply() { return p }, construct() { return p } }); return p };
+  const stub = mk();
+  const cl = { toggle() {}, add() {}, remove() {}, contains() { return false } };
+  const rec = id => reg[id] || (reg[id] = { id, innerHTML: '', textContent: '', className: '', hidden: true, checked: false, style: {}, classList: cl, dataset: {}, querySelector: () => null, querySelectorAll: () => [], offsetHeight: 0 });
+  rec('main'); rec('cfm'); rec('cfmt'); rec('cfmb'); rec('cfmyes'); rec('cfmx'); rec('cfmxw'); rec('toast'); rec('ob');
+  const q = s => /^#[\w-]+$/.test(s) && reg[s.slice(1)] ? reg[s.slice(1)] : s == 'header h1 .brand' || s == '.subtabs' ? null : stub;
+  const doc = new Proxy({ documentElement: { dataset: {}, classList: cl, style: {}, lang: 'en' }, body: stub, addEventListener(e, f) { (listeners[e] = listeners[e] || []).push(f) }, getElementById: id => reg[id] || null, querySelector: q, querySelectorAll: () => [], createElement: () => stub, createTextNode: () => stub, createTreeWalker: () => ({ nextNode: () => null }) }, { get: (o, k) => k in o ? o[k] : stub });
+  const win = { addEventListener(e, f) { (listeners['w:' + e] = listeners['w:' + e] || []).push(f) }, scrollTo() {}, matchMedia: () => ({ matches: false, addEventListener() {}, addListener() {} }), history: null, location: { reload() { win.__reloaded = 1 }, search: '', hash: '', href: '' }, navigator: { language: lang || 'en', serviceWorker: undefined }, localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v }, removeItem: k => { delete store[k] } }, sessionStorage: { getItem: k => sess[k] ?? null, setItem: (k, v) => { sess[k] = v }, removeItem: k => { delete sess[k] } }, scrollY: 0, scrollBy() {}, innerWidth: 400, innerHeight: 800, setTimeout: (f, ms) => { if (!ms) Promise.resolve().then(f); return 0 }, clearTimeout() {}, setInterval: () => 0, clearInterval() {}, requestAnimationFrame: () => 0 };
+  win.history = { get state() { return hist[hi].state }, pushState(s) { hist.length = hi + 1; hist.push({ state: JSON.parse(JSON.stringify(s)) }); hi++ }, replaceState(s) { hist[hi] = { state: JSON.parse(JSON.stringify(s)) } }, back() {}, go() {} };
+  const con = { log() {}, warn() {}, error: (...a) => cerr.push(a) };
+  const ctx = vm.createContext(Object.assign({ document: doc, window: win, console: con, Date, Math, JSON, Intl, Promise, URL, Blob: function () {}, MutationObserver: function () { this.observe = () => {} }, IntersectionObserver: function () { this.observe = () => {} }, Notification: undefined, fetch: () => Promise.resolve({}), alert() {}, confirm: () => true, prompt: () => '', screen: {}, getComputedStyle: () => ({ getPropertyValue: () => '' }), CSS: { supports: () => false }, performance: { now: () => 0 }, structuredClone }, win));
+  ctx.self = ctx;
+  const probe = '\n;globalThis.__t={S:()=>S,save,render,go,goSection,goSub,setLang:l=>{LANG=l;applyLang()},sec:()=>sec,ts,tdraft:()=>tdraft,remCompute,remMode,monthCells,monthShift,UNDO:()=>UNDO,calM:()=>calM,calSel:()=>calSel,hdraft:()=>hdraft};';
+  try { vm.runInContext(js + probe, ctx, { filename: 'index.html' }) } catch (e) { errs.push(e) }
+  const fire = (type, target, extra) => { const ev = Object.assign({ target, preventDefault() {} }, extra); for (const f of listeners[type] || []) { try { f(ev) } catch (e) { errs.push(e) } } };
+  const click = (a, o = {}) => { const bt = { dataset: Object.assign({ a }, o), classList: { contains: () => false }, id: '' }; bt.closest = () => bt; bt.parentNode = { querySelector: () => null, querySelectorAll: () => [] }; const ev = { target: { closest: s => (s == 'button' || s == '[data-a="' + a + '"]' ? bt : null), classList: { contains: () => false } }, preventDefault() {}, composedPath: () => [] }; for (const f of listeners.click || []) { try { f(ev) } catch (e) { errs.push(e) } } };
+  const flush = () => new Promise(r => setImmediate(r));
+  return { T: ctx.__t, ctx, errs, cerr, store, sess, reg, fire, click, flush, main: () => reg.main.innerHTML };
+}
+const base = o => Object.assign({ p: { sex: 'm', w: 80, wu: 'kg', h: 180, hu: 'cm', age: 30, act: 1.55, goal: 'maint', pct: 0, kcal: 0, mode: 'pct', name: 'Ana' }, mods: { health: true, finance: true, planner: true }, sec: 'planner', subOf: { planner: 'dashboard' }, done: true, nid: 100 }, o);
+const pad = x => String(x).padStart(2, '0');
+const key = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const TK = key(new Date());
+const day = k => { const d = new Date(TK + 'T00:00'); d.setDate(d.getDate() + k); return key(d) };
+const open = (bt, lang, sub) => { if (lang == 'es') bt.T.setLang('es'); bt.T.goSection('planner'); bt.T.goSub(sub); return bt.main() };
+const full = () => base({
+  tasks: [{ id: 1, title: 'Pay rent', desc: '', prio: 'high', due: day(1), remind: day(0) + 'T09:00', done: false, created: 1, subtasks: [{ t: 'Call', done: true }, { t: 'Send', done: false }] }],
+  notes: [{ id: 2, title: 'Idea', body: 'text', created: 1, updated: 1 }],
+  habits: [{ id: 3, name: 'Run', icon: 'flame', created: 1, log: { [TK]: true, [day(-1)]: true, [day(-2)]: true } }, { id: 4, name: 'Read', icon: '\u{1F4DA}', created: 2, log: {} }],
+  bookmarks: [{ id: 5, url: 'https://a.example/x', title: 'A', desc: '', tag: '', created: 1, updated: 1 }],
+  events: [{ id: 6, title: 'Dentist', date: TK, time: '10:00', desc: '' }, { id: 7, title: 'Trip', date: day(40), time: '', desc: '' }],
+  journal: { [TK]: { mood: 4, text: 'fine', updated: 1 } },
+  wt: { [day(-3)]: 80 }, ms: { [day(-3)]: { waist: 80 } },
+});
+
+for (const lang of ['en', 'es']) {
+  const L = (en, es) => lang == 'es' ? es : en;
+  t('dashboard empty state shows Add buttons and no View all (' + lang + ')', () => {
+    const bt = boot(base({}), lang); const m = open(bt, lang, 'dashboard');
+    for (const v of ['task', 'habit', 'event']) assert.ok(m.includes('data-a="dadd" data-v="' + v + '"'), 'Add ' + v);
+    assert.ok(!m.includes('class="btn s" data-sub='), 'no View all when empty');
+    bt.click('dadd', { v: 'task' }); assert.equal(bt.T.sec(), 'planner'); assert.ok(bt.main().includes('id="tk_title"'), 'opens the new task form');
+    bt.T.goSub('dashboard'); bt.click('dadd', { v: 'habit' }); assert.ok(bt.main().includes('id="hk_name"'));
+    bt.T.goSub('dashboard'); bt.click('dadd', { v: 'event' }); assert.ok(bt.main().includes('id="ev_title"'));
+    assert.deepEqual(bt.errs, []);
+  });
+  t('dashboard with content shows View all and no Add buttons (' + lang + ')', () => {
+    const bt = boot(full(), lang); const m = open(bt, lang, 'dashboard');
+    for (const k of ['tasks', 'habits', 'calendar']) assert.ok(m.includes('class="btn s" data-sub="' + k + '"'), 'View all ' + k);
+    assert.ok(!m.includes('data-a="dadd"'));
+    assert.deepEqual(bt.errs, []);
+  });
+  t('every tab starts with a title row and a labelled icon button (' + lang + ')', () => {
+    const bt = boot(full(), lang);
+    for (const [sub, a, lbl] of [['tasks', 'tnew', 'New task'], ['notes', 'nnew', 'New note'], ['habits', 'hnew', 'New habit'], ['bookmarks', 'bmnew', 'New bookmark'], ['calendar', 'evnew', 'New event']]) {
+      const m = open(bt, lang, sub);
+      assert.ok(m.includes('<div class="pl-title"><h2>'), sub + ' title row');
+      assert.ok(m.includes('class="btn p ibtn pl-add" data-a="' + a + '" aria-label="' + lbl + '"'), sub + ' icon button');
+      assert.ok(!m.includes('<div class="card"><div class="pl-hd pl-end">'), sub + ' no full-width button card');
+    }
+    assert.ok(/\.pl \.pl-add\{[^}]*width:44px[^}]*height:44px/.test(css), '44px icon button');
+  });
+  t('delete is a quiet danger button apart from Edit (' + lang + ')', () => {
+    const bt = boot(full(), lang);
+    for (const [sub, a] of [['tasks', 'tdel'], ['notes', 'ndel'], ['habits', 'hdel'], ['bookmarks', 'bmdel'], ['calendar', 'evdel'], ['journal', 'jdel']]) {
+      const m = open(bt, lang, sub); assert.ok(m.includes('class="btn s t pl-del" data-a="' + a + '"'), sub);
+    }
+    assert.ok(/\.pl \.btn\.pl-del\{[^}]*color:var\(--err-fg\)/.test(css), 'danger colour');
+    assert.ok(!/class="btn s t" data-a="(tdel|ndel|hdel|bmdel|evdel|jdel)"/.test(js), 'no loud delete left');
+  });
+  t('mood buttons: five column grid, 64px tall, 12px label, selected ring (' + lang + ')', () => {
+    const bt = boot(full(), lang); const m = open(bt, lang, 'journal');
+    assert.equal((m.match(/class="btn pl-mf/g) || []).length, 5);
+    assert.ok(m.includes('Awful') && m.includes('Great')); if (lang == 'es') assert.equal(bt.T.ts('Awful'), 'Muy mal');
+    assert.ok(/\.pl \.seg\.pl-mfs\{[^}]*grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/.test(css));
+    assert.ok(/\.pl \.seg \.btn\.pl-mf\{[^}]*height:64px/.test(css) && /\.pl \.pl-mfl\{[^}]*font-size:12px/.test(css));
+    assert.ok(/\.pl-mf\.on\{[^}]*box-shadow:inset 0 0 0 2px/.test(css), 'ring');
+  });
+  t('habits: week strip, streak label, Mark done button, icon (' + lang + ')', () => {
+    const bt = boot(full(), lang); const m = open(bt, lang, 'habits');
+    assert.equal((m.match(/class="pl-day/g) || []).length, 14, 'seven day controls per habit');
+    assert.ok(m.includes('<span class="pl-dw">') && m.includes('<span class="pl-dn">') && m.includes('aria-pressed="true"') && m.includes('aria-pressed="false"'));
+    assert.ok(m.includes(L('3-day streak · best 3', 'Racha 3 · mejor 3')), 'streak label');
+    assert.ok(m.includes('class="btn s pl-mark on" data-a="htog" data-id="3" aria-pressed="true"') && m.includes('class="btn p pl-mark" data-a="htog" data-id="4" aria-pressed="false"'), 'Mark done is a state button');
+    assert.ok(!/type="checkbox"[^>]*data-a="(htog|hday)"/.test(m), 'no bare checkbox');
+    assert.ok(/\.pl \.pl-day\{[^}]*min-height:44px/.test(css) && /\.pl-day\.cur \.pl-dc\{[^}]*box-shadow/.test(css) && /\.pl-day\.on \.pl-dc\{[^}]*background:var\(--olv-t\)/.test(css));
+    assert.ok(m.includes('class="ic"') && m.includes('📚'), 'legacy emoji kept as text, line icon for the others');
+    const before = JSON.stringify(bt.T.S().habits[1].log); bt.click('htog', { id: '4' }); assert.ok(bt.T.S().habits[1].log[TK], 'mark done'); bt.click('htog', { id: '4' }); assert.equal(JSON.stringify(bt.T.S().habits[1].log), before);
+    bt.click('hday', { id: '4', d: day(-2) }); assert.ok(bt.T.S().habits[1].log[day(-2)]);
+    assert.deepEqual(bt.errs, []);
+  });
+  t('habit form uses the icon picker and keeps a legacy emoji (' + lang + ')', () => {
+    const bt = boot(full(), lang); open(bt, lang, 'habits');
+    bt.click('hedit', { id: '4' }); let m = bt.main();
+    assert.ok(!m.includes('Emoji') && (m.match(/data-a="hicon"/g) || []).length == 14);
+    assert.ok(m.includes('id="hk_icon" value="📚"') && m.includes('Saved icon'), 'legacy kept');
+    bt.reg.hk_icon = { get value() { return bt.T.hdraft().icon } }; bt.reg.hk_name = { get value() { return bt.T.hdraft().name } };
+    bt.click('hicon', { v: 'heart' }); assert.equal(bt.T.hdraft().icon, 'heart'); m = bt.main();
+    assert.ok(m.includes('supib on'), 'selected'); assert.ok(!m.includes('Saved icon'), 'legacy hint gone once replaced');
+    bt.click('hicon', { v: 'heart' }); assert.equal(bt.T.hdraft().icon, '', 'tap again clears');
+  });
+  t('tasks: one control per subtask, form has due row with Clear, reminder select, pinned footer (' + lang + ')', () => {
+    const bt = boot(full(), lang); let m = open(bt, lang, 'tasks');
+    assert.ok(!m.includes('circle-check') && m.includes('class="tsub"'), 'one control per subtask');
+    assert.ok(/\.pl \.tsub\{[^}]*min-height:44px/.test(css));
+    assert.ok(!/\d{4}-\d\d-\d\dT\d\d:\d\d/.test(m.replace(/value="[^"]*"/g, '')), 'no raw ISO reminder text');
+    bt.click('tedit', { id: '1' }); m = bt.main();
+    assert.ok(/<div class="pl-duer"><div class="dp" data-fut="1">[\s\S]*?data-a="tdueclr">Clear<\/button><\/div>/.test(m), 'Clear sits inside the due row');
+    assert.ok(!m.includes('datetime-local'), 'no raw browser datetime control');
+    const sel = m.match(/<select id="tk_rm"[\s\S]*?<\/select>/)[0];
+    assert.deepEqual([...sel.matchAll(/value="(\w+)"/g)].map(x => x[1]), ['none', 'due', '1h', '1d', 'custom']);
+    assert.ok(m.includes('class="pl-foot"') && m.indexOf('data-a="tsave"') > m.indexOf('id="tk_newsub"') && m.includes('<button class="btn s" data-a="tcancel">'), 'Save primary and Cancel secondary in the footer');
+    assert.ok(m.includes('class="pl-dz"') && m.indexOf('class="pl-dz"') < m.indexOf('class="pl-foot"'), 'Delete is separate from the footer');
+    assert.ok(/\.pl-foot\{[^}]*position:sticky;bottom:calc\(88px/.test(css), 'pinned clear of the bottom nav');
+    bt.T.goSub('tasks'); bt.click('tnew'); m = bt.main(); assert.ok(m.includes('No due date') && !m.includes('data-a="tdueclr"'));
+    assert.ok(/<option value="due" disabled>/.test(m), 'relative reminders need a due date');
+    assert.deepEqual(bt.errs, []);
+  });
+  t('future due dates and event dates can be picked (' + lang + ')', () => {
+    assert.ok(js.includes("${d>mx&&!dp.dataset.fut?'disabled':''}"));
+    const bt = boot(full(), lang); open(bt, lang, 'tasks'); bt.click('tnew'); assert.ok(bt.main().includes('data-fut="1"'));
+    open(bt, lang, 'calendar'); bt.click('evnew'); assert.ok(bt.main().includes('data-fut="1"'));
+  });
+  t('calendar: month grid with dots, today ring, day selection, month buttons (' + lang + ')', () => {
+    const bt = boot(full(), lang); let m = open(bt, lang, 'calendar');
+    const cells = [...m.matchAll(/class="pl-cald[^"]*" data-a="calday" data-d="([\d-]+)"/g)].map(x => x[1]);
+    assert.equal(cells.length, new Date(+TK.slice(0, 4), +TK.slice(5, 7), 0).getDate(), 'one button per day');
+    assert.ok(/pl-cald[^"]* tod/.test(m), 'today ring');
+    assert.ok(new RegExp('data-d="' + TK + '"[^>]*>\\d+<i aria-hidden="true">').test(m), 'dot on a day with an event');
+    if (lang == 'es') for (const k of ['Previous month', 'Next month', 'No events this day', 'Upcoming']) assert.notEqual(bt.T.ts(k), k, 'es: ' + k);
+    assert.ok(m.includes('aria-label="Previous month"') && m.includes('data-a="calnext"') && /\.pl-calh \.ibtn\{[^}]*height:44px/.test(css));
+    assert.ok(m.includes('Dentist'), 'selected day events shown');
+    assert.ok(m.indexOf('>Upcoming<') > m.indexOf('pl-calg'), 'Upcoming list follows the grid');
+    const mn = (lang == 'es' ? ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'] : ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'])[+TK.slice(5, 7) - 1];
+    assert.ok(m.includes('<b>' + mn + ' ' + TK.slice(0, 4) + '</b>'), 'month title');
+    bt.click('calnext'); assert.equal(bt.T.calM(), bt.T.monthShift(TK.slice(0, 7), 1)); bt.click('calprev'); bt.click('calprev'); assert.equal(bt.T.calM(), bt.T.monthShift(TK.slice(0, 7), -1));
+    bt.click('calday', { d: day(40) }); m = bt.main(); assert.equal(bt.T.calSel(), day(40)); assert.ok(m.includes('Trip')); assert.equal(bt.T.calM(), day(40).slice(0, 7));
+    bt.click('evnew'); assert.ok(bt.main().includes('id="ev_title"'), 'creating events still works');
+    assert.ok(bt.main().includes('value="' + day(40) + '"'), 'new event starts on the selected day');
+    assert.deepEqual(bt.errs, []);
+  });
+  t('bookmarks: Open, Edit, Delete share one layout, URL is muted text; notes editor has a pinned footer (' + lang + ')', () => {
+    const bt = boot(full(), lang); let m = open(bt, lang, 'bookmarks');
+    assert.ok(m.includes('<p class="mut pl-t mt4 m0 pl-url">https://a.example/x</p>') && !/<a [^>]*>https:\/\/a\.example/.test(m), 'URL is not a link');
+    assert.ok(/<a class="btn s" href="https:\/\/a\.example\/x"[^>]*>/.test(m) && !m.includes('text-decoration:underline'), 'Open is a plain button');
+    assert.ok(m.indexOf('href="https://a.example/x" target') < m.indexOf('data-a="bmedit"') && m.indexOf('data-a="bmedit"') < m.indexOf('data-a="bmdel"'));
+    bt.click('bmedit', { id: '5' }); m = bt.main(); assert.ok(m.includes('class="pl-foot"') && m.includes('class="pl-dz"'));
+    open(bt, lang, 'notes'); bt.click('nedit', { id: '2' }); m = bt.main();
+    assert.ok(m.includes('<div class="pl-foot"><button class="btn p" data-a="nsave">') && m.includes('<button class="btn s" data-a="ncancel">'), 'Save note primary, Cancel secondary');
+    assert.ok(m.includes('<div class="pl-dz"><button class="btn t pl-del" data-a="ndel" data-id="2">'), 'Delete is its own quiet action');
+    assert.ok(m.indexOf('pl-dz') < m.indexOf('pl-foot'), 'no overlap');
+    assert.deepEqual(bt.errs, []);
+  });
+}
+
+t('reminder helpers', () => {
+  const T = boot(base({})).T;
+  assert.equal(T.remCompute('none', '2026-03-10'), ''); assert.equal(T.remCompute('due', ''), '');
+  assert.equal(T.remCompute('due', '2026-03-10'), '2026-03-10T09:00'); assert.equal(T.remCompute('1h', '2026-03-10'), '2026-03-10T08:00'); assert.equal(T.remCompute('1d', '2026-03-01'), '2026-02-28T09:00');
+  assert.equal(T.remCompute('custom', '', '2026-04-02', '18:30'), '2026-04-02T18:30'); assert.equal(T.remCompute('custom', '', ''), '');
+  assert.equal(T.remMode('2026-03-10', ''), 'none'); assert.equal(T.remMode('2026-03-10', '2026-03-09T09:00'), '1d'); assert.equal(T.remMode('2026-03-10', '2026-03-10T09:00'), 'due'); assert.equal(T.remMode('2026-03-10', '2026-01-01T07:15'), 'custom');
+});
+t('saving a task stores the chosen reminder; clearing the due date drops a relative reminder', () => {
+  const bt = boot(base({})); bt.T.goSection('planner'); bt.T.goSub('tasks'); bt.click('tnew');
+  const f = v => ({ value: v, style: {}, dataset: {}, classList: { toggle() {}, add() {}, remove() {}, contains() { return false } } });
+  bt.reg.tk_title = f('Pay'); bt.reg.tk_rm = f('1d'); bt.reg.tk_newsub = f(''); bt.reg.tk_desc = f('');
+  Object.assign(bt.T.tdraft(), { due: '2026-05-10', rmode: '1d' }); bt.click('tsave');
+  const tk = bt.T.S().tasks[0]; assert.equal(tk.title, 'Pay'); assert.equal(tk.remind, '2026-05-09T09:00'); assert.equal(tk.due, '2026-05-10');
+  bt.click('tedit', { id: String(tk.id) }); assert.equal(bt.T.tdraft().rmode, '1d'); bt.click('tdueclr'); assert.equal(bt.T.tdraft().rmode, 'none');
+  assert.deepEqual(bt.errs, []);
+});
+
+await ta('Delete shows a toast with Undo for 6 seconds and Undo restores the item at its place', async () => {
+  assert.ok(js.includes("t.className='on act';clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',6000)"), 'six seconds');
+  assert.ok(/#toast\.act\{pointer-events:auto/.test(css), 'the Undo button can be tapped');
+  const cases = [['tdel', { id: '1' }, S => S.tasks, 'planner', 'tasks'], ['ndel', { id: '2' }, S => S.notes, 'planner', 'notes'], ['hdel', { id: '3' }, S => S.habits, 'planner', 'habits'], ['bmdel', { id: '5' }, S => S.bookmarks, 'planner', 'bookmarks'], ['evdel', { id: '6' }, S => S.events, 'planner', 'calendar'], ['jdel', { d: TK }, S => Object.keys(S.journal), 'planner', 'journal'], ['wdel', { d: day(-3) }, S => Object.keys(S.wt), 'health', 'tracking'], ['mdel', { d: day(-3) }, S => Object.keys(S.ms), 'health', 'tracking']];
+  for (const lang of ['en', 'es']) for (const [a, o, get, sec, sub] of cases) {
+    const bt = boot(full(), lang); if (lang == 'es') bt.T.setLang('es'); bt.T.goSection(sec); bt.T.goSub(sub);
+    const before = JSON.stringify(get(bt.T.S())); const len = get(bt.T.S()).length;
+    bt.click(a, o); await bt.flush();
+    assert.ok(get(bt.T.S()).length < len, a + ' removed');
+    assert.equal(bt.reg.toast.className, 'on act', a + ' toast has an action');
+    assert.ok(bt.reg.toast.innerHTML.includes('data-a="tundo"') && bt.reg.toast.innerHTML.includes(lang == 'es' ? 'Deshacer' : 'Undo'), a + ' Undo button');
+    assert.ok(bt.T.UNDO().length >= 1, a + ' kept in Undo history');
+    bt.click('tundo'); assert.equal(JSON.stringify(get(bt.T.S())), before, a + ' restored in place');
+    assert.deepEqual(bt.errs, [], a);
+  }
+});
+console.log('planner tanda 6b ok (' + n + ')');

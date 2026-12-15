@@ -42,7 +42,7 @@ assert.equal(T.ttDelTpl(tt, 'we'), false);
 assert.equal(T.ttNorm(undefined).templates.length, 2); assert.equal(T.ttNorm([]).templates.length, 2);
 const bad = T.ttNorm({ n: 5, templates: [{ id: 1, name: '', blocks: [{ id: 'q', title: 'x<b>', icon: '', color: 'red;x', s: 900, e: 100 }, { id: 'q', s: 'z', e: 5 }, { id: 'q', s: 0, e: 30, color: '#ef4444' }] }], assign: { Mon: 'zz' } });
 assert.equal(bad.templates.length, 1); assert.equal(bad.templates[0].name, 'Routine'); assert.equal(bad.templates[0].blocks.length, 2);
-const bl = bad.templates[0].blocks; assert(bl.every(b => b.e > b.s && /^#[0-9A-F]{6}$/i.test(b.color)));
+const bl = bad.templates[0].blocks; assert(bl.every(b => b.e > b.s && T.TT_PAL.some(p => p[1] == b.color)));
 assert.notEqual(bl[0].id, bl[1].id); assert(T.TT_DAYS.every(d => bad.assign[d] == '1'));
 assert(!JSON.stringify(T.ttNorm(T.ttDefault())).includes('undefined'));
 console.log('timetune ok');

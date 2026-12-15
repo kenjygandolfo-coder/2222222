@@ -380,6 +380,7 @@ await t('(h) backup import keeps every entry, never feeds the plan or the chart 
   const backup = prof({ foods: [], p: { sex: 'm', w: 700, wu: 'kg', h: 180, hu: 'cm', age: 30, act: 1.55, goal: 'cut', pct: -10, kcal: 0, mode: 'pct', name: 'Ana' }, wt: { [iso(9)]: 81, [iso(5)]: 79, [iso(2)]: 7, [iso(1)]: 700 } });
   const b = mk({});
   b.fire('change', { id: 'imp', files: [{ text: () => Promise.resolve(JSON.stringify(backup)) }] }); await b.flush(); await b.flush();
+  assert.ok(!JSON.parse(b.store.forma1).wt || !JSON.parse(b.store.forma1).wt[iso(2)], 'nothing is replaced before the confirmation'); b.click({ a: 'cfmyes' });
   const out = JSON.parse(b.store.forma1);
   assert.deepEqual(out.wt, backup.wt, 'every weigh-in is kept');
   assert.equal(out.p.w, 79, 'the plan weight is the newest valid entry'); assert.equal(out.p.wBad, 700, 'the original value is kept');
@@ -390,7 +391,7 @@ await t('(h) backup import keeps every entry, never feeds the plan or the chart 
   const d = { ...backup, p: { ...backup.p, w: 700 }, wt: { [iso(1)]: 700 } };
   assert.equal(b.T.impFix(d).p.w, '', 'nothing valid: blank, original kept'); assert.equal(d.p.wBad, 700); assert.equal(d.wt[iso(1)], 700);
   const e = { p: { w: 80, wu: 'kg' }, wt: { a: 1 } }; assert.equal(b.T.impFix(e).p.w, 80, 'a valid profile weight is never touched'); assert.ok(!('wBad' in e.p));
-  assert.ok(/impFix\(o\);localStorage\.setItem\(K,JSON\.stringify\(fsMigrate\(modsMigrate\(o\)\)\)\)/.test(js));
+  assert.ok(/impFix\(o\);r=normDeep\(o\)/.test(js) && /localStorage\.setItem\(K,JSON\.stringify\(fsMigrate\(modsMigrate\(o\)\)\)\)/.test(js));
   const f = { p: { w: 700, wu: 'lb' } }; assert.equal(b.T.impFix(f).p.w, '', '700 lb is out of range'); const g = { p: { w: 400, wu: 'lb' } }; assert.equal(b.T.impFix(g).p.w, 400, '400 lb is valid');
 });
 await t('(h) chart, weekly average and weekly summary read only valid weights', () => {

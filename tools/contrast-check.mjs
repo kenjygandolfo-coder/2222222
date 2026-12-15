@@ -302,6 +302,15 @@ baseRow('fat segment vs carbs segment light', '#3A3C1E', '#7A8FB5', AA_NON);
 baseRow('fat segment vs card light',          '#3A3C1E', SURF.light.card, AA_NON);
 baseRow('fat segment vs carbs segment dark',  '#787B5A', '#D9DAE0', AA_NON);
 baseRow('fat segment vs card dark',           '#787B5A', SURF.dark.card, AA_NON);
+// P14 (forma-v183): placeholder text (input/textarea ::placeholder = --mut, opacity 1) vs every field background, light and dark
+{
+  const fieldBgs = {
+    light: { 'bg field (base input)': SURF.light.bg, 'card field (65% bg over card)': mixHex(SURF.light.bg, SURF.light.card, 0.65), 'card': SURF.light.card },
+    dark:  { 'bg field (base input)': SURF.dark.bg,  'card field (65% bg over card)': mixHex(SURF.dark.bg, SURF.dark.card, 0.65),  'card': SURF.dark.card },
+  };
+  const phMut = { light: hslHex(63, 26, 26), dark: DARK_MUT };
+  for (const sch of ['light', 'dark']) for (const [k, bg] of Object.entries(fieldBgs[sch])) baseRow(`placeholder (mut) on ${k} (${sch})`, phMut[sch], bg, AA_TEXT);
+}
 console.table(baseRows);
 
 if (failed) {

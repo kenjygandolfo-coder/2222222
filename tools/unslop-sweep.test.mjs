@@ -20,7 +20,7 @@ const lineOf = (s, i) => s.slice(0, i).split('\n').length;
 /* (a) emoji: only the stored-data allowlist, on the known lines */
 t('(a) no emoji outside the documented allowlist', () => {
   const ALLOWED = [...'🍴🏋💻😴🍳📚🚶🧘🚿🚌🎮👥☕🛒🏠⏰'];
-  const where = /TT_ICONS|TT_ICN|B\('[ab]\d'|\|\|'⏰'/; /* TT_ICONS array, TT_ICN key map (escaped), routine templates (a1..b7), the '⏰' default icon */
+  const where = /TT_EMO/; /* only the legacy emoji migration map (escaped keys) may name emoji; stored data and the picker use SVG icon ids */
   const re = /\p{Extended_Pictographic}|\\u\{1F[0-9A-Fa-f]{3,4}\}|\\u(?:2705|26a0|2b1c|2b06|23f0|2615)/giu;
   const lines = code.split('\n');
   lines.forEach((l, i) => {
@@ -35,7 +35,7 @@ t('(a) no emoji outside the documented allowlist', () => {
 /* (b) gradients */
 t('(b) no linearGradient in JS, no hue-to-hue linear-gradient in CSS', () => {
   assert.ok(!/linearGradient/.test(code), 'SVG linearGradient');
-  const rest = css.replace(/repeating-linear-gradient\([^)]*\)/g, '').replace(/linear-gradient\(to right,var\(--ink\) calc\(100% - 28px\),transparent\)/g, '').replace(/linear-gradient\(var\(--bg\) 70%,transparent\)/g, '');
+  const rest = css.replace(/repeating-linear-gradient\([^)]*\)/g, '').replace(/linear-gradient\(to right,var\(--ink\) calc\(100% - 28px\),transparent\)/g, '').replace(/linear-gradient\(var\(--bg\) 70%,transparent\)/g, '').replace(/linear-gradient\(to right,transparent 0,#000 calc\(var\(--fl\)\*28px\),#000 calc\(100% - var\(--fr\)\*28px\),transparent 100%\)/g, '');
   assert.ok(!/linear-gradient/.test(rest), 'linear-gradient other than the .subtabs fade: ' + (rest.match(/[^{}]*linear-gradient[^{}]*/) || [''])[0].slice(0, 120));
   assert.equal((css.match(/repeating-linear-gradient/g) || []).length, 1, 'only the 7-day bar texture');
   assert.equal((css.match(/(?<!repeating-)radial-gradient/g) || []).length, 1, 'only the .wnt dot texture');
