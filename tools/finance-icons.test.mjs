@@ -90,7 +90,7 @@ assert.equal(src.split('\n').filter(l => l.includes('#finroot') && /--div:color-
 assert.ok(/:is\(\.fin,#finroot\) :is\(\.li,\.fbr,\.fbg,\.fbx\)\{border-bottom-color:var\(--div\)\}/.test(src), 'row dividers use --div');
 assert.ok(/#finroot input\[inputmode=decimal\]\{font-variant-numeric:tabular-nums\}/.test(src), 'amount inputs use tabular figures');
 assert.ok(/\.fc\{margin-bottom:12px\}/.test(src) && /\.fdot\{flex:none;width:40px;height:44px;/.test(src), '.fc and .fdot rules');
-assert.ok(/\.fbb\{[^}]*padding:8px 0;[^}]*min-height:32px/.test(src), '.fbb pads 8px and keeps min-height 32px');
+assert.ok(/\.fbb\{[^}]*padding:8px 0;[^}]*min-height:44px/.test(src), '.fbb pads 8px and keeps a 44px target');
 for (const n of ['finRow', 'finDebtRow', 'finRlRow', 'finRlSuggest', 'finMgList']) assert.ok(!parts[n].includes('gap:6px'), n + ' still has gap:6px');
 for (const n of ['finGroup', 'finView', 'finTxList', 'finTxView', 'finDebtsCard', 'finRlView']) assert.ok(!parts[n].includes('class="card" style="margin-bottom:12px"'), n + ' uses .fc');
 

@@ -39,7 +39,8 @@ for (const k of ['user', 'sliders-horizontal', 'download', 'upload', 'smartphone
 for (const [n, code] of Object.entries(parts)) {
   for (const m of code.matchAll(/\bic\(([^)]*)\)/g)) for (const q of m[1].matchAll(/'([\w-]+)'/g)) if (q[1] != 'ib') assert.ok(have.has(q[1]), n + ': missing icon ' + q[1]);
 }
-for (const k of ['user', 'sliders-horizontal', 'bell', 'target', 'save', 'download', 'upload', 'undo']) assert.ok(plan.includes("ic('" + k + "'"), 'plan uses the ' + k + ' icon');
+for (const k of ['user', 'target', 'download', 'upload', 'undo']) assert.ok(plan.includes("ic('" + k + "'"), 'plan uses the ' + k + ' icon');
+for (const k of ['sliders-horizontal', 'bell', 'save', 'sun']) assert.ok(plan.includes("'" + k + "'"), 'the menu row uses the ' + k + ' icon');
 assert.ok(plan.includes("ic('smartphone')") && plan.includes('data-a="inst"'), 'install row in Profile uses the smartphone icon');
 
 /* remTypes: keys in order, tuple form, valid ICN names */
@@ -59,10 +60,11 @@ for (const n of ['remSwitches', 'tvSwitches']) {
 /* plan(): no inline styles, h2 Profile, own Backup card with its controls */
 assert.ok(!/style=/.test(plan), 'plan() has no inline style attribute');
 assert.ok(plan.includes('<h2>Profile</h2>') && !src.includes('<h2>Plan settings</h2>'), 'h2 is Profile');
-assert.ok(plan.includes("<h3>${ic('save')}Backup</h3>"), 'Backup card');
-const bk = plan.slice(plan.indexOf("<h3>${ic('save')}Backup</h3>"));
+/* forma-v178 (A30): the Backup card has no title of its own, the page title says it; Reset sits in its own section */
+assert.ok(!plan.includes("<h3>${ic('save')}Backup</h3>"), 'no duplicate Backup card title');
+const bk = plan.slice(plan.indexOf("if(sub=='bk')"), plan.indexOf("return`${top}<div class=\"card\"><label class=\"f\">Language"));
 for (const k of ['data-a="exp"', 'id="imp"', 'id="bkev"', 'data-a="bksh"', 'id="bkpl"', 'data-a="reset"', 'data-a="udo"', 'bkCanShare()']) assert.ok(bk.includes(k), 'Backup card has ' + k);
-assert.ok(plan.indexOf("ic('bell')") < plan.indexOf("<h3>${ic('save')}Backup</h3>"), 'Backup after Reminders');
+assert.ok(plan.indexOf("'rem','bell'") < plan.indexOf("if(sub=='bk')"), 'Backup after Reminders');
 assert.ok(!/opacity:\s*\.4/.test(plan), 'Undo history has no opacity .4');
 assert.ok(/pf-undo\{color:var\(--mut\);min-height:44px/.test(src) && /pf-reset\{color:var\(--warn-fg\)/.test(src), 'Undo/Reset styles');
 assert.ok(parts.plan.includes("'cap',\"pf-bf\")") && src.includes('<div class="more${wrap?') && /\.pf-bf,\.pf-gp\{margin:0 0 16px\}/.test(src), 'body fat note is a .cap line (more() wrapper pf-bf) with 16px margin');

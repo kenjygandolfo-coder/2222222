@@ -153,7 +153,7 @@ assert.equal(planner.curSet, undefined, 'reload keeps the currency unset for a P
 assert.deepEqual(M.modsNeed({ ...planner, mods: { ...planner.mods, finance: true } }, 'finance'), [10], 'enabling Finance later asks for the currency');
 assert.deepEqual(M.modsNeed({ curSet: 1 }, 'finance'), [], 'currency already chosen: no question');
 assert.ok(/function remSwitches\(h\)/.test(src), 'remSwitches keeps the complete-Health flag (the onboarding plan screen no longer shows switches, forma-v166)');
-assert.ok(sw(noH).includes('data-k="w"') === false && rr(noH).remSwitches(true).includes('data-k="w"') && rr(noH).remSwitches(true).includes('id="remme"') && !rr(noF).remSwitches(true).includes('data-k="p"'), 'complete-Health flow shows Health switches while S.mods.health is still off');
+assert.ok(sw(noH).includes('data-k="w"') === false && rr(noH).remSwitches(true).includes('data-k="w"') && rr(noH).remSwitches(true).includes('id="remcf"') && !rr(noF).remSwitches(true).includes('data-k="p"'), 'complete-Health flow shows Health switches while S.mods.health is still off');
 /* (obq) cancel and finish */
 const oe = fn('obEnd'), oc = fn('obCancel');
 assert.ok(!/S\.mods/.test(oc), 'cancel leaves S.mods untouched');

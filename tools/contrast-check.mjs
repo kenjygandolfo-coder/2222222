@@ -295,6 +295,13 @@ for (const sch of ['light', 'dark']) {
   }
 }
 console.log('\nUnslop base pass: focus ring, muted text, olive hero, active subtab (WCAG 2.2)\n');
+// tanda 6a (forma-v178) A38: goal pill text on its olive-tinted fill, and the Fat macro segment against its neighbour (carbs) and the card
+baseRow('goal pill text (onpri) on olive-tinted pill light', '#F8F2E7', mixHex('#F8F2E7', '#4B4D2C', 0.12), AA_TEXT);
+baseRow('goal pill text (onpri) on olive-tinted pill dark',  '#F3EAD9', mixHex('#F3EAD9', hslHex(64, 18, 20), 0.12), AA_TEXT);
+baseRow('fat segment vs carbs segment light', '#3A3C1E', '#7A8FB5', AA_NON);
+baseRow('fat segment vs card light',          '#3A3C1E', SURF.light.card, AA_NON);
+baseRow('fat segment vs carbs segment dark',  '#787B5A', '#D9DAE0', AA_NON);
+baseRow('fat segment vs card dark',           '#787B5A', SURF.dark.card, AA_NON);
 console.table(baseRows);
 
 if (failed) {

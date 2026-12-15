@@ -102,7 +102,7 @@ t('(c) more() helper renders a closed <details> with a Learn more summary', () =
 });
 
 t('(c) Profile and Stats use it for the long texts', () => {
-  for (const k of ['goal', 'bf', 'kadj', 'wadj', 'cust']) assert.ok(plan.includes("more('" + k + "'"), 'plan() uses more() for ' + k);
+  for (const k of ['goal', 'bf', 'kadj', 'wadj', 'cust']) assert.ok(plan.includes("more('" + k + "'") || (k == 'cust' && plan.includes('data-more="cust"')), 'plan() uses more() for ' + k);
   assert.ok(plan.includes('data-more="minicut"') && plan.includes('<div class="note warn"><b>${ic(\'alert\')}Not for everyone.</b>'), 'minicut warning keeps its first line visible');
   assert.ok(plan.includes('Your body fat is ${+p.bf}%, below that limit.') && plan.indexOf('Your body fat is') < plan.indexOf('<details class="wd" data-more="minicut"'), 'body fat warning stays visible, outside the details');
   assert.ok(mpAuto.includes("more('mpauto'"), 'meal plan weekday text uses more()');
