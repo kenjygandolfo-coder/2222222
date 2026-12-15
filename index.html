@@ -1341,6 +1341,8 @@ body.rtv #toast{bottom:80px}
 .pl-foot{bottom:16px}
 .subtabs:not(.fl):not(.fr){-webkit-mask-image:none;mask-image:none}
 main:not([data-lay])>*{max-width:720px;margin-left:auto;margin-right:auto}
+/* forma-v187: Health single-column screens (Tracking, Measurements, Gym calendar, progress, routine, summary, foods) keep the 720px cap but sit on the left edge of the wide container, so the section tab strip stays at the same x on all four tabs. Finance, Planner and Profile keep the centred column. */
+main[data-sec="health"]:not([data-lay])>*{margin-left:0;margin-right:0}
 main[data-lay="today"] .tdy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
 main[data-lay="today"] .tdy>.dbg{grid-column:1/-1}
 main[data-lay="today"] .tdy>.tdcl,main[data-lay="today"] .tdy>.tdcr{display:flex;flex-direction:column;gap:12px;min-width:0}
@@ -1590,7 +1592,7 @@ const toastUndo=m=>{const t=$('#toast'),es=LANG=='es';UNDO_TT=UNDO_TOK;t.innerHT
 /* ===== Build info: triple tap or long press on the Forma logo shows the last update time =====
    UPDATE BUILD_TS AND BUILD_VER ON EVERY CHANGE, together with the CACHE name in sw.js
    (BUILD_VER must equal sw.js CACHE). BUILD_TS is an ISO-8601 UTC string. */
-const BUILD_TS='2026-12-17T01:00:00Z',BUILD_VER='forma-v186';
+const BUILD_TS='2026-12-17T03:00:00Z',BUILD_VER='forma-v187';
 const buildMsg=(ts,ver,lang,lastMod)=>{const d=new Date(lastMod||ts),ok=!isNaN(d.getTime()),s=ok?d.toLocaleString(lang=='es'?'es':'en-US',{dateStyle:'medium',timeStyle:'short'}):String(ts);return(lang=='es'?'Última actualización: ':'Last updated: ')+s+' ('+ver+')'};
 function buildInfo(){const lg=typeof LANG!='undefined'?LANG:'en',show=lm=>toast(buildMsg(BUILD_TS,BUILD_VER,lg,lm));let done=0;const fin=lm=>{if(!done){done=1;show(lm)}};setTimeout(()=>fin(''),1500);try{fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>fin(r.ok?r.headers.get('Last-Modified'):'')).catch(()=>fin(''))}catch(e){fin('')}}
 (function(){const h=document.querySelector('header h1 .brand');if(!h)return;h.style.cssText+=';user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer';
@@ -6116,7 +6118,7 @@ else if(sec=='finance'){const sub=['transactions','budget','schedules','rules','
 else{/* provisional */const line=SOON[sec]||'';body=`<div class="cs"><div class="csi" aria-hidden="true">${info.icon}</div><h2>${info.label}</h2><div class="cst">Coming soon</div><p>${line}</p></div>`}
 }catch(err){fail=1;legacy='today';body=renderFail(err,info,failSub())}
 tab=legacy;
-const gTear=glgHtml&&!/id="gout"/.test(body);if(gTear)gDraftSave();m.innerHTML=body.replace(/>\s*(?:undefined|null)\s*</g,"><");if(gTear&&!$('#gout')){glgX=0;glgDirty=false;glg=null;glgClear()}m.classList.toggle('wide',legacy=='stats');if(fail||(legacy!='today'&&legacy!='stats'))delete m.dataset.lay;else m.dataset.lay=legacy;m.style.animation='none';m.offsetHeight;m.style.animation='';
+const gTear=glgHtml&&!/id="gout"/.test(body);if(gTear)gDraftSave();m.innerHTML=body.replace(/>\s*(?:undefined|null)\s*</g,"><");if(gTear&&!$('#gout')){glgX=0;glgDirty=false;glg=null;glgClear()}m.classList.toggle('wide',legacy=='stats');if(fail||(legacy!='today'&&legacy!='stats'))delete m.dataset.lay;else m.dataset.lay=legacy;if(sec=='health')m.dataset.sec='health';else delete m.dataset.sec;m.style.animation='none';m.offsetHeight;m.style.animation='';
 if(!fail)try{logMount(legacy=='today');lgmMount(legacy=='today');skpMount();napMount(legacy=='today'||(legacy=='plan'&&pfSub=='cust'));finMount(sec=='finance');if(legacy=='plan'){if(pfSub=='data'&&modOn('health'))res();if(pfSub=='app')thSync();if(pfFoc){pfFoc=false;const h=document.getElementById('pft');if(h)h.focus({preventScroll:true})}}if(legacy=='gym'){gres();if(gFoc){gFoc=false;const h=(gRowF&&document.querySelector('#gout [data-row="'+gRowF+'"]'))||document.getElementById('gst');gRowF='';if(h)h.focus({preventScroll:true});if(gScr!=null){scrollTo(0,gScr);gScr=null}}}if(legacy=='today')flist();if(legacy=='stats')rs();}catch(err){console.error('Forma: section mount failed',err);showFail(err)}subtabsFit(document,subtabsReduce(),spl);
 dd();sovr()}
 history.replaceState({modal:0,nav:navCur()},'');
