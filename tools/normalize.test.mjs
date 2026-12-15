@@ -1,5 +1,5 @@
 /* Dev-only test for data robustness (tanda 6b, forma-v183): normState coerces malformed saved state, every section renders from it
-   without the error boundary firing, Repair data / Back to Today work, and importing a backup asks first and then summarises.
+   without the error boundary firing, Repair data / Back to dashboard work, and importing a backup asks first and then summarises.
    Real boot of the page script in a vm with a small DOM stub. Run: node tools/normalize.test.mjs */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -129,7 +129,7 @@ t('habit without log in saved state no longer blocks the Planner', () => {
   assert.deepEqual(bt.cerr, []);
 });
 for (const lang of ['en', 'es']) {
-  t('error boundary: a throwing section shows the card, Repair data fixes it, Back to Today leaves (' + lang + ')', () => {
+  t('error boundary: a throwing section shows the card, Repair data fixes it, Back to dashboard leaves (' + lang + ')', () => {
     const bt = boot(base({ habits: [{ id: 1, name: 'Run', log: {}, created: 1 }] }), lang);
     if (lang == 'es') bt.T.setLang('es');
     bt.T.goSection('planner'); bt.T.goSub('habits');
@@ -139,7 +139,7 @@ for (const lang of ['en', 'es']) {
     const m = bt.main();
     assert.ok(m.includes('data-a="repair"') && m.includes('data-a="repairhome"'), 'error card with both buttons');
     assert.ok(m.includes(lang == 'es' ? 'No se pudo mostrar esta sección' : 'This section could not be shown'));
-    assert.ok(m.includes(lang == 'es' ? 'Reparar datos' : 'Repair data') && m.includes(lang == 'es' ? 'Volver a Hoy' : 'Back to Today'));
+    assert.ok(m.includes(lang == 'es' ? 'Reparar datos' : 'Repair data') && m.includes(lang == 'es' ? 'Volver al panel' : 'Back to dashboard'));
     assert.ok(m.includes('data-sub="dashboard"'), 'planner tabs stay available');
     assert.ok(bt.cerr.length >= 1, 'console.error called');
     assert.ok(bt.reg.main.innerHTML.includes('role="alert"'));

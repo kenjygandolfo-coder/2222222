@@ -1,6 +1,6 @@
 /* Dev-only test (forma-v185, tanda 7 FEAT-004): per-delete Undo tokens through the real click handler, the one-time
    "n invalid items were removed" toast on load (en and es, not repeated), and the error boundary covering section mount and
-   event handlers (card with Repair data and Back to Today, en and es). Real boot of the page script in a vm with a small DOM stub.
+   event handlers (card with Repair data and Back to dashboard, en and es). Real boot of the page script in a vm with a small DOM stub.
    Run: node tools/robustness-tanda7.test.mjs */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -89,7 +89,7 @@ for (const lang of ['en', 'es']) {
     const m = bt.main();
     assert.ok(m.includes(lang == 'es' ? 'No se pudo mostrar esta sección' : 'This section could not be shown'));
     assert.ok(m.includes('data-a="repair"') && m.includes('data-a="repairhome"'));
-    assert.ok(m.includes(lang == 'es' ? 'Reparar datos' : 'Repair data') && m.includes(lang == 'es' ? 'Volver a Hoy' : 'Back to Today'));
+    assert.ok(m.includes(lang == 'es' ? 'Reparar datos' : 'Repair data') && m.includes(lang == 'es' ? 'Volver al panel' : 'Back to dashboard'));
     assert.ok(bt.cerr.some(a => String(a[0]).includes('mount failed')), 'still logged');
     delete bt.ctx.logMount;
     bt.click('repair'); assert.ok(!bt.main().includes('data-a="repair"'), 'Repair data re-renders the section');
@@ -103,7 +103,7 @@ for (const lang of ['en', 'es']) {
     assert.ok(m.includes(lang == 'es' ? 'No se pudo mostrar esta sección' : 'This section could not be shown') && m.includes('data-a="repair"') && m.includes('data-a="repairhome"'));
     assert.ok(m.includes('data-sub="tasks"'), 'section tabs stay');
     assert.equal(bt.errs.length, 0, 'the error did not escape the listener');
-    bt.ctx.go = go0; bt.click('repairhome'); assert.ok(!bt.main().includes('data-a="repair"'), 'Back to Today leaves the card');
+    bt.ctx.go = go0; bt.click('repairhome'); assert.ok(!bt.main().includes('data-a="repair"'), 'Back to dashboard leaves the card');
   });
 }
 t('no card while the onboarding overlay is open', () => {

@@ -144,7 +144,7 @@ for (const k of ['heart', 'wallet', 'checks', 'grip']) assert.ok(new RegExp("^'?
 assert.ok(src.includes("<h3>${ic('grip')}My modules</h3>"), 'My modules card in Profile');
 /* Profile hides the Health cards when Health is off */
 const plan = src.slice(src.indexOf('\nplan(){'), src.indexOf('\nfoods(){'));
-assert.ok(plan.includes("const hon=modOn('health')") && plan.includes("hon&&['data','cust'].includes(pfSub)") && plan.includes("hon?'<p class=\"cap\">Water reminders") && plan.includes("['data','user','My data and goal',hon]") && plan.includes("['cust','sliders-horizontal','Customize Today',hon]"), 'Profile gates the data subscreen, Customize Today and their rows behind Health');
+assert.ok(plan.includes("const hon=modOn('health')") && plan.includes("hon&&['data','cust'].includes(pfSub)") && plan.includes("hon?'<p class=\"cap\">Water reminders") && plan.includes("['data','user','My data and goal',hon]") && plan.includes("['cust','sliders-horizontal','Customize dashboard',hon]"), 'Profile gates the data subscreen, Customize dashboard and their rows behind Health');
 console.log('ok modules');
 
 /* review fixes: currency flag and complete-Health reminder switches */

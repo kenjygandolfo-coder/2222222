@@ -29,8 +29,8 @@ t('header has no language or theme, onboarding keeps them, Appearance has them',
 
 t('menu has the six rows in order and gates Health rows', () => {
   const rows = [...plan.slice(plan.indexOf("[['data','user'"), plan.indexOf('.filter(r=>r[3])')).matchAll(/\['(data|mods|rem|cust|bk|app)','[\w-]+','([^']+)'/g)].map(m => m[1] + ':' + m[2]);
-  assert.deepEqual(rows, ['data:My data and goal', 'mods:Modules', 'rem:Reminders', 'cust:Customize Today', 'bk:Backup and data', 'app:Appearance and language']);
-  assert.ok(plan.includes("['data','user','My data and goal',hon]") && plan.includes("['cust','sliders-horizontal','Customize Today',hon]"));
+  assert.deepEqual(rows, ['data:My data and goal', 'mods:Modules', 'rem:Reminders', 'cust:Customize dashboard', 'bk:Backup and data', 'app:Appearance and language']);
+  assert.ok(plan.includes("['data','user','My data and goal',hon]") && plan.includes("['cust','sliders-horizontal','Customize dashboard',hon]"));
   assert.ok(plan.includes('${hon?`${gw?') && plan.includes('class="big"'), 'summary kcal only with Health');
 });
 
@@ -144,7 +144,7 @@ t('system Back (popstate) from a subscreen restores the menu, and a tab switch r
   assert.equal(T.pfSub, '');
   assert.ok(T.main.includes('data-a="pfgo"'));
 });
-t('Health off hides summary kcal, My data and goal and Customize Today', () => {
+t('Health off hides summary kcal, My data and goal and Customize dashboard', () => {
   const b = boot(base({ mods: { health: false, finance: true, planner: false }, sec: 'profile' }));
   assert.deepEqual(b.errs, []);
   b.T.goSection('profile');
@@ -162,7 +162,7 @@ t('boot of existing sessions with every module, only Finance and only Planner ha
   }
 });
 t('Spanish menu labels exist', () => {
-  for (const [k, v] of [['My data and goal', 'Mis datos y objetivo'], ['Modules', 'Módulos'], ['Reminders', 'Recordatorios'], ['Customize Today', 'Personalizar Hoy'], ['Backup and data', 'Respaldo y datos'], ['Appearance and language', 'Apariencia e idioma'], ['Advanced', 'Avanzado'], ['How is it calculated?', '¿Cómo se calcula?']])
+  for (const [k, v] of [['My data and goal', 'Mis datos y objetivo'], ['Modules', 'Módulos'], ['Reminders', 'Recordatorios'], ['Customize dashboard', 'Personalizar panel'], ['Backup and data', 'Respaldo y datos'], ['Appearance and language', 'Apariencia e idioma'], ['Advanced', 'Avanzado'], ['How is it calculated?', '¿Cómo se calcula?']])
     assert.ok(js.includes('"' + k + '":"' + v + '"') || js.includes('"' + k + '": "' + v + '"'), k);
 });
 

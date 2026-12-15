@@ -148,7 +148,7 @@ for (const lang of ['en', 'es']) {
     if (es) for (const k of ['Sedentary', 'Lightly active', 'Moderately active', 'Very active', 'Extra active']) assert.notEqual(b.T.ts(k), k);
   });
 
-  t('A39/A64 (' + lang + '): Customize Today puts Learn more below the list; + Add supplement opens the dialog here and turns the panel on', () => {
+  t('A39/A64 (' + lang + '): Customize dashboard puts Learn more below the list; + Add supplement opens the dialog here and turns the panel on', () => {
     const { b, h } = pf('cust', lang, { tv: { sup: false } });
     assert.ok(!/<h3>/.test(h));
     assert.ok(h.indexOf('data-a="tvtog"') < h.indexOf('data-a="supgo"') && h.indexOf('data-a="supgo"') < h.indexOf('<summary>Learn more'), 'order: list, add, learn more');
@@ -207,7 +207,7 @@ t('P13: textareas get a 2px --acc focus ring and no free resize', () => {
 t('version is forma-v178 everywhere', () => {
   const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   const gym = fs.readFileSync(new URL('../gymapp.html', import.meta.url), 'utf8');
-  assert.ok(sw.includes("CACHE = 'forma-v187'") && html.includes("BUILD_VER='forma-v187'") && gym.includes("BUILD_VER='forma-v187'"));
+  assert.ok(sw.includes("CACHE = 'forma-v188'") && html.includes("BUILD_VER='forma-v188'") && gym.includes("BUILD_VER='forma-v188'"));
 });
 
 console.log('profile-tanda6a: ' + n + ' checks passed');
