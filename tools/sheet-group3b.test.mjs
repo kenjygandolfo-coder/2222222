@@ -110,7 +110,7 @@ t('(g) Schedules "post now" (scpost) while a sheet the user is typing in is open
 });
 t('(g) a pending reminder is dropped when it was handled meanwhile, and survives a sheet that is only replaced (nav)', () => {
   let b = app([SC()]); b.click('finadd'); b.flush(); b.click('scpost', { id: '1' }); b.flush(); ev(b, 'finSchedSkip(S.fin,S.fin.sched[0],srPend.date)'); b.esc(); b.flush(); assert.equal(b.T.SH, null, 'nothing to remind'); assert.equal(ev(b, 'srPend'), null);
-  b = app([SC()]); b.click('finadd'); b.flush(); b.click('scpost', { id: '1' }); b.flush(); ev(b, "shClose('nav','m')"); b.flush(); assert.equal(b.T.SH, null); assert.ok(ev(b, 'srPend') != null, 'a replace (nav) does not release it'); noErr(b);
+  b = app([SC()]); b.click('finadd'); b.flush(); b.click('scpost', { id: '1' }); b.flush(); ev(b, "shClose('nav','m')"); assert.ok(ev(b, 'srPend') != null, 'a replace (nav) does not release it at once'); assert.equal(b.T.SH, null); b.flush(); assert.equal(sid(b), 'sr', 'the retry timer (not the close) opens it once nothing blocks'); assert.equal(ev(b, 'srPend'), null); noErr(b);
 });
 t('(g) Today remdone for a payment and the forecast row (finfcev) open the reminder sheet when no sheet is open, and wait when one is', () => {
   const b = app([SC()]); const sc = ev(b, 'finSchedPending(S.fin.sched[0])'); b.click('finfcev', { id: '1', d: sc }); b.flush(); noErr(b); assert.equal(sid(b), 'sr'); press(b, 'srlater');

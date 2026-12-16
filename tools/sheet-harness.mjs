@@ -131,7 +131,7 @@ export function boot(state, lang, opts = {}) {
   const flush = () => { for (let i = 0; i < 20; i++) { const ts = timers.splice(0).filter(Boolean); if (!ts.length) break; for (const x of ts) { try { x.f() } catch (e) { errs.push(e) } } } };
   const T = ctx.__t;
   const b = {
-    T, errs, click, fire, flush, roots, listeners, htmlCls, ctx,
+    T, errs, click, fire, flush, timers, roots, listeners, htmlCls, ctx,
     dom, vv, vvL, styleVars, state2,
     focused: () => dom.active ? (dom.active.id || (dom.active.dataset.a || '') + (dom.active.dataset.id != null ? ':' + dom.active.dataset.id : '')) : focused, main: () => roots.main._h, log: () => roots.logroot._h,
     hist: () => hi, histLen: () => hist.length, back: () => { win.history.back(); flush() },
