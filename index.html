@@ -1129,6 +1129,8 @@ html.glgo .rt{z-index:var(--z-rt)}html.glgo #mpp{z-index:var(--z-rt)}html.glgo #
 .shk .shc .hq{margin:0}
 .shk .shf{flex-direction:column;border-top:0;padding-top:0}
 .shk .shf .btn{flex:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .shf{border-top-color:var(--n4)}}
+:root[data-theme="dark"] .shf{border-top-color:var(--n4)}
 .btn.shd{color:var(--warn-fg);border-color:var(--warn-fg);background:transparent}
 .shs .ddl,.shs .dpl{position:fixed;left:0;top:0;right:auto;bottom:auto;z-index:1;overflow-y:auto}
 @media(min-width:1024px){.shl{align-items:center}.shs{border-bottom:1px solid var(--line-ui);border-radius:20px}}
@@ -1632,7 +1634,7 @@ const toastUndo=m=>{const t=$('#toast'),es=LANG=='es';UNDO_TT=UNDO_TOK;t.innerHT
 /* ===== Build info: triple tap or long press on the Forma logo shows the last update time =====
    UPDATE BUILD_TS AND BUILD_VER ON EVERY CHANGE, together with the CACHE name in sw.js
    (BUILD_VER must equal sw.js CACHE). BUILD_TS is an ISO-8601 UTC string. */
-const BUILD_TS='2026-12-20T01:00:00Z',BUILD_VER='forma-v196';
+const BUILD_TS='2026-12-21T01:00:00Z',BUILD_VER='forma-v197';
 const buildMsg=(ts,ver,lang,lastMod)=>{const d=new Date(lastMod||ts),ok=!isNaN(d.getTime()),s=ok?d.toLocaleString(lang=='es'?'es':'en-US',{dateStyle:'medium',timeStyle:'short'}):String(ts);return(lang=='es'?'Última actualización: ':'Last updated: ')+s+' ('+ver+')'};
 function buildInfo(){const lg=typeof LANG!='undefined'?LANG:'en',show=lm=>toast(buildMsg(BUILD_TS,BUILD_VER,lg,lm));let done=0;const fin=lm=>{if(!done){done=1;show(lm)}};setTimeout(()=>fin(''),1500);try{fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>fin(r.ok?r.headers.get('Last-Modified'):'')).catch(()=>fin(''))}catch(e){fin('')}}
 (function(){const h=document.querySelector('header h1 .brand');if(!h)return;h.style.cssText+=';user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer';

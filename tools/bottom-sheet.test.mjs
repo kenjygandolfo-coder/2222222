@@ -348,6 +348,7 @@ t('(m) winning CSS: content scrolls inside, title and X stay fixed on top, actio
   const c = s([E('div', ['shc'])]); assert.equal(c['overflow-y'].v, 'auto'); assert.equal(c['min-height'].v, '0'); assert.equal(c.flex.v, '1 1 auto'); assert.equal(c['overscroll-behavior'].v, 'contain');
   const h = s([E('div', ['shh'], {}, 'shh')]); assert.equal(h.flex.v, 'none'); assert.equal(h['touch-action'].v, 'none', 'the handle and header take the vertical drag');
   const f = s([E('div', ['shf'])]); assert.equal(f.flex.v, 'none'); assert.ok(/1px solid var\(--line\)/.test(f['border-top'].v)); assert.equal(f.display.v, 'flex'); assert.ok(/env\(safe-area-inset-bottom/.test(f.padding.v));
+  const fl = win([HTML(), BODY, E('div', ['shf'])], 390), fd = win([HTML('dark'), BODY, E('div', ['shf'])], 390); assert.ok(!fl['border-top-color'], 'light keeps the --line hairline'); assert.equal(fd['border-top-color'].v, 'var(--n4)'); assert.equal(fd['border-top'].v, '1px solid var(--line)'); assert.notEqual(/--elevd:var\((--n\d)\)/.exec(cssText)[1], '--n4', 'dark hairline token differs from the dark sheet background (--elevd)');
   const fb = s([E('div', ['shf']), E('button', ['btn', 's'])]); assert.equal(fb.flex.v, '1 1 0'); assert.ok(px(fb['min-height'].v) >= 44);
   const g = s([E('div', ['shh']), E('i', ['shg'])]); assert.equal(g.display.v, 'block'); assert.equal(g.width.v, '40px'); assert.equal(g.height.v, '4px');
   for (const k of ['shx', 'shbk']) { const x = s([E('div', ['shh']), E('div', ['shr']), E('button', [k])]); assert.ok(px(x.width.v) >= 44 && px(x.height.v) >= 44 && px(x['min-width'].v) >= 44 && px(x['min-height'].v) >= 44, k + ' is at least 44x44'); assert.ok(/--ink/.test(x.color.v) && /--bg/.test(x.background.v)); }
@@ -389,7 +390,7 @@ t('(n) the four orphan modals are still in the markup and nothing opens them; gy
   assert.equal((js.match(/bkShowDlg\(/g) || []).length, 1, 'bkShowDlg is defined and never called');
   for (const id of ['cdl', 'sdl', 'wadl']) assert.ok(!new RegExp("\\$\\('#" + id + "'\\)\\.hidden\\s*=\\s*false|getElementById\\('" + id + "'\\)\\.hidden\\s*=\\s*false|\\b(d|dp)\\.hidden=false[^;]*" + id).test(js), '#' + id + ' is never shown');
   const gym = fs.readFileSync(new URL('../gymapp.html', import.meta.url), 'utf8'); assert.ok(!gym.includes('shroot') && !gym.includes('--z-sheet') && gym.includes('id="stdl"'), 'gymapp.html is the frozen old copy');
-  const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'); assert.ok(sw.includes("const CACHE = 'forma-v196'") && html.includes("BUILD_VER='forma-v196'"));
+  const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'); assert.ok(sw.includes("const CACHE = 'forma-v197'") && html.includes("BUILD_VER='forma-v197'"));
 });
 /* ================================ one Escape, top layer only ================================ */
 t('(m) Escape: a sheet over each old overlay closes first, then the old overlay on the second press', () => {
