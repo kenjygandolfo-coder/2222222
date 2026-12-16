@@ -206,4 +206,70 @@ t('(f) the new panels are in the registry and the old render paths are gone', ()
   for (const f of ['function wrgHtml(', 'function mwHtml(', 'function dashModals(', 'function wclose(', 'function wcfClose(', 'function mwGo(']) assert.ok(!js.includes(f), f);
   assert.ok(!/wrOpen/.test(js), 'no wrOpen flag left');
 });
+
+/* ================================ wizard: header Back by step and the in-memory draft ================================ */
+const entries = {
+  tracking: b => { b.T.go('tracking'); b.flush(); b.click('mnew'); b.flush() },
+  quick: b => { b.openSheet(); b.click('qlm'); b.flush() },
+  prompt: b => { b.click('todoom'); b.flush(); b.click('mgo'); b.flush() },
+};
+t('(g) wizard header arrow: step 1 goes to Quick log only from Quick log (none from Tracking or the prompt); from step 2 it is Previous', () => {
+  for (const [name, open] of Object.entries(entries)) {
+    const b = home(); open(b); assert.equal(b.T.SH.id, 'mw', name);
+    assert.equal(b.sheet().includes('data-a="shback"'), name == 'quick', name + ' step 1 arrow');
+    b.set('mv', '100'); b.click('mwn'); b.flush(); b.set('mv', '36'); b.click('mwn'); b.flush(); assert.equal(b.T.mw.i, 2);
+    assert.ok(b.sheet().includes('data-a="shback"'), name + ' arrow on step 3');
+    b.set('mv', '40'); b.click('shback'); b.flush(); assert.equal(b.T.mw.i, 1, name + ' arrow goes to the previous step'); assert.equal(b.T.SH.id, 'mw'); assert.equal(b.el('mv').value, '36');
+    assert.equal(b.T.mw.vals[b.T.ev('MSF[2][0]')], '40', name + ' typed value kept going back');
+    b.click('mwp'); b.flush(); assert.equal(b.T.mw.i, 0); assert.equal(b.sheet().includes('data-a="shback"'), name == 'quick', name + ' back on step 1');
+    if (name == 'quick') { b.click('shback'); b.flush(); assert.equal(b.T.SH.id, 'ql') }
+    noErr(b);
+  }
+});
+t('(g) wizard header arrow blocks on an invalid typed value like Previous', () => {
+  const b = home(); entries.tracking(b); b.set('mv', '100'); b.click('mwn'); b.flush(); b.set('mv', '5'); b.click('shback'); b.flush();
+  assert.equal(b.T.mw.i, 1); assert.ok(b.el('mv-err').textContent.startsWith('Between')); noErr(b);
+});
+const leave = { x: b => b.click('shx'), esc: b => b.esc(), back: b => b.back() };
+for (const [how, f] of Object.entries(leave)) for (const [name, open] of Object.entries(entries)) t(`(g) draft restored at the same step with every value after ${how} from ${name}`, () => {
+  const b = home(); const hi0 = b.hist(); open(b);
+  b.set('mdt', YD); ch(b, 'mdt'); b.set('mv', '100'); b.click('mwn'); b.flush(); b.set('mv', ''); b.click('mws'); b.flush(); b.set('mv', '30'); b.click('mwn'); b.flush(); b.set('mv', '55.5');
+  f(b); b.flush(); assert.equal(b.T.SH, null, how); assert.equal(b.T.mw, null); same(b.T.S().ms, {}); assert.deepEqual(b.errs, []);
+  assert.equal(b.T.hd, 0, 'no sheet history entry left'); if (name == 'quick') closedClean(b, hi0);
+  b.T.go('tracking'); b.flush(); b.click('mnew'); b.flush();
+  assert.equal(b.T.mw.i, 3, 'step kept'); assert.equal(b.el('mv').value, '55.5', 'unsaved text of the step restored');
+  assert.equal(b.T.mw.vals.chest, '100'); assert.equal(b.T.mw.vals.ra, '', 'skipped marker'); assert.equal(b.T.mw.vals[Object.keys(b.T.mw.vals)[2]], '30');
+  assert.equal(b.T.ev('mw.dt'), YD, 'date kept'); assert.equal(b.T.ev('mwK'), TD);
+  b.click('mwp'); b.click('mwp'); b.click('mwp'); b.flush(); assert.equal(b.T.mw.i, 0); assert.equal(b.el('mdt').value, YD, 'date field shows the picked date'); assert.equal(b.el('mv').value, '100');
+  assert.equal(b.T.ev("shDirty('m')"), true, 'dirty rules still apply after a restore'); b.dom.dispatchClick(b.dom.qs('.shb')[0]); b.flush(); assert.equal(b.T.SH.id, 'mw', 'backdrop bounces');
+  noErr(b);
+});
+t('(g) draft is also kept when leaving to Quick log from step 1, and restored at step 1', () => {
+  const b = home(); entries.quick(b); b.set('mv', '98'); b.click('shback'); b.flush(); assert.equal(b.T.SH.id, 'ql');
+  b.click('qlm'); b.flush(); assert.equal(b.T.mw.i, 0); assert.equal(b.el('mv').value, '98'); noErr(b);
+});
+t('(g) same-day rule: a draft for another date is not restored; each date keeps its own', () => {
+  const b = home(); entries.tracking(b); b.set('mv', '97'); b.click('shx'); b.flush();
+  b.T.ev("mwStart('" + YD + "')"); b.flush(); assert.equal(b.T.mw.i, 0); assert.equal(b.el('mv').value, '', 'draft of today not applied to another date'); b.click('shx'); b.flush();
+  b.click('mnew'); b.flush(); assert.equal(b.el('mv').value, '97', "today's draft still there");
+  noErr(b);
+});
+t('(g) draft cleared by Done, by Cancel (also from Quick log) and by a reload', () => {
+  let b = home(); entries.tracking(b); b.set('mv', '100'); b.click('mwn'); b.flush(); b.set('mv', '36'); b.click('mwdn'); b.flush(); assert.equal(b.T.SH, null); same(b.T.ev('mwDraft'), {});
+  b.click('mnew'); b.flush(); assert.equal(b.T.mw.i, 0); assert.equal(b.el('mv').value, '100', 'now the saved record, not a draft'); b.click('shx'); b.flush();
+  b = home(); entries.tracking(b); b.set('mv', '100'); b.click('mwn'); b.flush(); b.set('mv', '36'); b.click('mwx'); b.flush(); assert.equal(b.T.SH, null); same(b.T.ev('mwDraft'), {});
+  b.click('mnew'); b.flush(); assert.equal(b.T.mw.i, 0); assert.equal(b.el('mv').value, ''); b.click('shx'); b.flush();
+  b = home(); entries.quick(b); b.set('mv', '100'); b.click('mwn'); b.flush(); b.set('mv', '36'); b.click('mwx'); b.flush(); assert.equal(b.T.SH.id, 'ql'); same(b.T.ev('mwDraft'), {});
+  b.click('qlm'); b.flush(); assert.equal(b.T.mw.i, 0); assert.equal(b.el('mv').value, '');
+  b = home(); entries.tracking(b); b.set('mv', '100'); b.click('mwn'); b.flush(); b.click('shx'); b.flush(); assert.ok(Object.keys(b.T.ev('mwDraft')).length == 1);
+  const r = home(); entries.tracking(r); assert.equal(r.T.mw.i, 0, 'a fresh page script starts at step 1'); assert.equal(r.el('mv').value, ''); same(r.T.ev('mwDraft'), {}); noErr(r);
+});
+t('(g) a saved record of that date beats the draft, which is discarded', () => {
+  const b = home(); entries.tracking(b); b.set('mv', '77'); b.click('mwn'); b.flush(); b.click('shx'); b.flush(); assert.ok(b.T.ev('mwDraft')[TD]);
+  b.T.S().ms[TD] = { chest: 101, ra: 33 }; b.click('mnew'); b.flush();
+  assert.equal(b.T.mw.i, 0); assert.equal(b.el('mv').value, '101'); assert.equal(b.T.mw.vals.ra, '33'); same(b.T.ev('mwDraft'), {}); noErr(b);
+});
+t('(g) Escape and Back close the wizard with no prompt and the history rules hold', () => {
+  for (const how of ['esc', 'back']) { const b = home(); b.T.go('tracking'); b.flush(); const hi0 = b.hist(); b.click('mnew'); b.flush(); b.set('mv', '100'); b.click('mwn'); b.flush(); leave[how](b); b.flush(); assert.equal(b.T.SH, null); assert.equal(b.T.SK, null); closedClean(b, hi0); noErr(b) }
+});
 console.log('PASS: ' + n + ' sheet-group2 checks.');

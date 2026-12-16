@@ -2198,7 +2198,7 @@ else{if(SH){shGo(id,view);return true}SH={id,view,stk:[],op:shOpener(o.opener),s
 histPush();vvBind();vvSync();shVv();shPaint(k);lockSync();return true}
 function shGo(id,view){if(!SH||(SH.id==id&&SH.view==view))return;if(SH.id!=id)SH.stk.push({id:SH.id,view:SH.view});SH.id=id;SH.view=view;shPaint('m')}
 function shBack(){if(!SH)return;const u=shUp(SH);if(u){SH.view=u;const Q=SHP[SH.id];if(Q&&Q.onUp)Q.onUp(u);shPaint('m');return}const s=SH.stk.pop();if(s){const P=SHP[SH.id];SH.id=s.id;SH.view=s.view;if(P&&P.onLeave)P.onLeave();shPaint('m')}}
-function shClose(why,k){k=k||(SK?'k':'m');const L=shL(k);if(!L)return false;const P=SHP[L.id],u=shE(shId(k));if(k=='k')SK=null;else{SH=null;if(SK)shClose(why,'k')}
+function shClose(why,k){k=k||(SK?'k':'m');const L=shL(k);if(!L)return false;const P=SHP[L.id],u=shE(shId(k));if(P&&P.beforeClose)P.beforeClose(why);if(k=='k')SK=null;else{SH=null;if(SK)shClose(why,'k')}
 if(u){u.removeAttribute('data-ov');u.classList.add('shout');const go=()=>{if(u.parentNode)u.remove()};if(shRed())go();else setTimeout(go,260)}
 shDr=null;lockSync();if(P&&P.onClose)P.onClose(why);histSync();if(why!='nav')shOpenerFocus(L.op);return true}
 function shBounce(k){const s=shE(shP(k)+'s');if(!s||shRed())return;s.classList.remove('shbn');void s.offsetWidth;s.classList.add('shbn');setTimeout(()=>s.classList.remove('shbn'),400)}
@@ -6060,14 +6060,19 @@ function mwFoot(){const last=mw.i==MSF.length-1;return[{a:'mwn',label:last?'Save
 /* One sheet for all steps: the step is the view, per-step drafts live in mw.vals (set on every Next/Previous/Skip/Done) and mw.dd (the date), because the hidden dpk input is not restored when the sheet repaints. */
 function mwDirty(){if(!mw)return false;const u=shE('shm');return JSON.stringify(mw.vals)!==mw.s0||!!mw.dd&&mw.dd!==mw.dt||!!u&&shSnap(u).some(x=>!x.sel&&x.v!==x.d)}
 function mwFocus(){setTimeout(()=>{const i=$('#mv');if(i)i.focus()},50)}
-function mwStart(d,q){const e=S.ms[d]||{},o={};MSF.forEach(([k])=>{if(e[k]!=null&&msValid(k,e[k]).ok)o[k]=String(e[k])});mw={dt:d,i:0,vals:o,s0:JSON.stringify(o)};if(q)mw.q=1;mdt=d;if(!q)go('tracking');shOpen('mw',{view:'0',opener:document.activeElement});mwFocus()}
+/* Draft of an unsaved wizard, in memory only (a reload clears it), one per date the wizard was opened for: the typed values (skipped areas are ''), the picked date, the step. Kept on any close without saving; cleared by Done and Cancel; a saved record of that date wins. */
+function mwKeep(){if(!mw||mw.nd)return;const i=$('#mv'),k=MSF[mw.i][0];if(i){const t=String(i.value).trim();if(t!==''||k in mw.vals)mw.vals[k]=t}
+if(mw.i>0||JSON.stringify(mw.vals)!==mw.s0||mw.dd)mwDraft[mwK]={dt:mw.dt,i:mw.i,vals:Object.assign({},mw.vals),dd:mw.dd||'',s0:mw.s0};else delete mwDraft[mwK]}
+function mwStart(d,q){const e=S.ms[d]||{},o={},g=mwDraft[d];MSF.forEach(([k])=>{if(e[k]!=null&&msValid(k,e[k]).ok)o[k]=String(e[k])});mwK=d;mw={dt:d,i:0,vals:o,s0:JSON.stringify(o)};
+if(g&&S.ms[d])delete mwDraft[d];else if(g&&g.i>=0&&g.i<MSF.length){mw.dt=g.dt;mw.i=g.i;mw.vals=Object.assign({},g.vals);mw.dd=g.dd;mw.s0=g.s0}
+if(q)mw.q=1;mdt=mw.dt;if(!q)go('tracking');shOpen('mw',{view:String(mw.i),opener:document.activeElement});mwFocus()}
 function mwStep(dir,skip,done){const i=$('#mv'),k=MSF[mw.i][0];let t=skip?(mw.vals[k]||''):!i?'':String(i.value).trim();if(t!==''){const r=msValid(k,t);if(!r.ok){fldErr(i,$('#mv-err'),r.err);i.focus();return}t=String(r.v)}
 const dd=$('#mdt');if(mw.i==0&&dd){const d=dd.value;if(!d||d>today())return toast('Pick a date up to today');if(d!=mw.dt){mw.dt=d;mdt=d;mw.dd='';const e=S.ms[d]||{};for(const z in e)if(!mw.vals[z]&&msValid(z,e[z]).ok)mw.vals[z]=String(e[z])}}
 mw.vals[k]=t;if(done||(dir>0&&mw.i==MSF.length-1))return mwFinish();mw.i+=dir;mw.tip='';shGo('mw',String(mw.i));mwFocus()}
-function mwFinish(){const o={},dt=mw.dt;MSF.forEach(([k])=>{const t=mw.vals[k];if(t){const r=msValid(k,t);if(r.ok)o[k]=r.v}});mw=null;if(!Object.keys(o).length){shClose('done','m');return toast('No measurements entered. Nothing was saved')}
+function mwFinish(){const o={},dt=mw.dt;MSF.forEach(([k])=>{const t=mw.vals[k];if(t){const r=msValid(k,t);if(r.ok)o[k]=r.v}});delete mwDraft[mwK];mw=null;if(!Object.keys(o).length){shClose('done','m');return toast('No measurements entered. Nothing was saved')}
 S.ms[dt]=o;mdt=dt;save();shClose('done','m');render();toast('Measurements saved')}
 /* Cancel: back to Quick log when the wizard replaced it, otherwise close */
-function mwClose(){if(SH&&SH.id=='mw'&&SH.stk.length)shBack();else shClose('x','m')}
+function mwClose(){if(mw){mw.nd=1;delete mwDraft[mwK]}if(SH&&SH.id=='mw'&&SH.stk.length){SH.view='0';shBack()}else shClose('x','m')}
 function msValid(k,v){const r=MSR[k],n=numIn(v),ok=!!r&&Number.isFinite(n)&&n>=r[0]&&n<=r[1];return{ok,v:ok?n:NaN,err:ok||!r?'':LANG=='es'?`Entre ${r[0]} y ${r[1]} cm`:`Between ${r[0]} and ${r[1]} cm`}}
 function bfValid(v){const n=numIn(v),ok=Number.isFinite(n)&&n>=3&&n<=60;return{ok,v:ok?n:NaN,err:ok?'':LANG=='es'?'Entre 3 y 60 %':'Between 3 and 60 %'}}
 function fldErr(i,e,m){if(e)e.textContent=m||'';if(!i)return;if(m){i.setAttribute('aria-invalid','true');i.style.outline='2px solid var(--err)'}else{i.removeAttribute('aria-invalid');i.style.outline=''}}
@@ -6098,7 +6103,7 @@ function wcfOpen(pend,j){wPend=Object.assign({j},pend);shOpen('wcf');if(SK)SK.op
 SHP.wcf={compact:true,render(){const p=wPend||{v:'',j:{df:0,v:'',d:today()}},x=wcfText(p.v,S.p.wu,p.j),es=LANG=='es';return{icon:'alert',title:esc(x.t),body:`<p class="mut" id="wcfb">${esc(x.b)}</p>`,foot:`<button class="btn p" data-a="wcfyes" id="wcfyes">${es?'Guardar':'Save'}</button><button class="btn t" data-a="wcfx" id="wcfx">${es?'Revisar':'Review'}</button>`}},onClose(w){const p=wPend;wPend=null;if(w!='done'&&w!='nav')wcfBack(p)}};
 function wcfBack(p){const f=p&&p.fld?document.querySelector(`[data-k="${p.fld}"]`):$('#wv');if(f)f.focus()}
 function wcfSave(p){if(!p)return;if(p.fld){const q=p.fld.slice(2);S.p[q]=p.v;save();res();fldErr(document.querySelector(`[data-k="${p.fld}"]`),$('#pe-'+q),'');return}S.wt[p.dt]=p.v;wdt=p.dt;syncw();save();shClose('done','m');render();toast('Weight saved. Plan updated')}
-SHP.mw={dirty:mwDirty,render(){const n=MSF[mw.i][1];return{icon:'ruler',title:n,body:mwBody(),foot:mwFoot()}},onClose(){mw=null},onLeave(){mw=null}};
+SHP.mw={dirty:mwDirty,up:v=>+v>0?String(+v-1):null,onUp(v){if(!mw)return;mwKeep();mw.i=+v;mw.tip=''},beforeClose(){mwKeep()},render(){const n=MSF[mw.i][1];return{icon:'ruler',title:n,body:mwBody(),foot:mwFoot()}},onClose(){mw=null},onLeave(){mwKeep();mw=null}};
 /* Weight sheet. Opened by wgOpen(date, opener); from Quick log it replaces the options (Back returns to them). Cancel returns to the options or closes when it was opened directly. */
 function wvErr(i,m){wre=m||'';fldErr(i,$('#wv-err'),m)}
 function wgDirty(){const u=shE('shm');return wdt!==wd0||!!u&&shSnap(u).some(x=>!x.sel&&x.v!==x.d)}
@@ -6212,7 +6217,7 @@ function modTog(k){const es=LANG=='es',r=modsToggle(S.mods,k);if(!r.ok)return r.
 if(r.on){if(obFix(k))return;S.mods=r.mods;save();navBar();return render()}
 S.mods=r.mods;if(!modsSecOk(sec,S)){sec=modsFirst(S);S.sec=sec}save();navBar();render();toast(es?'Tus datos se guardan. Puedes volver a activarlo cuando quieras.':'Your data is kept. You can turn it back on whenever you want.')}
 function modSwitches(){const es=LANG=='es',n=modsActive(S).length;return`<div class="seg pf-sw">${[['health','heart','Health','Salud'],['finance','wallet','Finance','Finanzas'],['planner','checks','Planner','Planner']].map(([k,i,e,sp])=>{const on=modOn(k),lk=on&&n<2;return`<button class="btn pf-b ${on?'on':''}" data-a="modtog" data-k="${k}" aria-pressed="${on}"${lk?' aria-disabled="true"':''}>${ic(i)}<span>${es?sp:e}</span><span class="pf-st">${on?ic('check')+(es?'Activado':'On'):(es?'Desactivado':'Off')}</span></button>`}).join('')}</div>`}
-let trk='weight',trkArea='waist',wrng='3m',mw=null;
+let trk='weight',trkArea='waist',wrng='3m',mw=null,mwDraft={},mwK='';
 const MSF=[['chest','Chest',"Around the fullest part of the chest, under the armpits, after a normal breath out.",'Fullest part, under the armpits'],['ra','Right arm',"Thickest part of the upper arm, arm relaxed at your side.",'Thickest part, arm relaxed'],['la','Left arm',"Thickest part of the upper arm, arm relaxed at your side.",'Thickest part, arm relaxed'],['waist','Waist',"Narrowest part of the torso, usually just above the belly button, after breathing out.",'Narrowest part, above the belly button'],['hips','Glutes',"Widest part of the glutes, feet together, tape level.",'Widest part, feet together'],['rt','Right thigh',"Thickest part of the thigh, just below the glutes, standing with weight even.",'Thickest part, just below the glutes'],['lt','Left thigh',"Thickest part of the thigh, just below the glutes, standing with weight even.",'Thickest part, just below the glutes'],['calf','Calves',"Thickest part of the calf, standing with weight even.",'Thickest part of the calf']];
 function trkp(){return`<div class="chips">${MSF.map(([k,n])=>`<button type="button" class="chip${trkArea==k?' on':''}" data-a="trka" data-k="${k}" aria-pressed="${trkArea==k}">${n}</button>`).join('')}</div>${mchart(trkArea)}`}
 /* ===== FEAT-002 two-level navigation =====
@@ -6324,7 +6329,7 @@ document.addEventListener('pointerup',e=>ttDragEnd(e,true));document.addEventLis
 document.addEventListener('change',e=>{if(e.target.id!='tt_name')return;const c=ttCur();c.name=(e.target.value||'').trim().slice(0,40)||c.name;save();render()});
 setInterval(ttNowTick,60000);
 document.addEventListener('click',guarded(e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,d=today(),v=id=>$('#'+id).value;if(a!='finmenu'&&finMenu)finMenu=false;undoBegin(a,b);
-if(a=='shx'){shTryClose(SK?'k':'m','x');return}if(a=='shback'){shBack();return}
+if(a=='shx'){shTryClose(SK?'k':'m','x');return}if(a=='shback'){if(SH&&SH.id=='mw'&&mw&&mw.i>0)mwStep(-1,0);else shBack();return}
 if(a&&a.startsWith('port'))return portClick(a);
 if(/^wm(open|resume|disc|start|x|stay|leave|go|done|cont|step|back|save|bar|ret|ed|mv|sw|pick|add|del|skip|later|fin|finyes|undo|eq|grip|ro)$/.test(a||''))return wmClick(a,b);
 if(b.dataset.lg){setLang(b.dataset.lg);return}
