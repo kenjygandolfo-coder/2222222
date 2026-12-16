@@ -126,7 +126,7 @@ export function boot(state, lang, opts = {}) {
     const ev = { target: { closest: s => (s == 'button' || s == '[data-a="' + a + '"]' ? b : null), classList: { contains: () => false } }, preventDefault() {}, composedPath: () => [] };
     for (const f of listeners.click || []) { try { f(ev) } catch (e) { errs.push(e) } }
   };
-  const fire = (type, target, extra = {}) => { const ev = Object.assign({ target, preventDefault() { this.defaultPrevented = true }, stopPropagation() {} }, extra); for (const f of listeners[type] || []) { try { f(ev) } catch (e) { errs.push(e) } } return ev };
+  const fire = (type, target, extra = {}) => { const ev = Object.assign({ target, preventDefault() { this.defaultPrevented = true }, stopPropagation() {}, stopImmediatePropagation() { this._halt = true } }, extra); for (const f of listeners[type] || []) { if (ev._halt) break; try { f(ev) } catch (e) { errs.push(e) } } return ev };
   /* run every pending timer (histSync, focus calls, ...) until none is left */
   const flush = () => { for (let i = 0; i < 20; i++) { const ts = timers.splice(0).filter(Boolean); if (!ts.length) break; for (const x of ts) { try { x.f() } catch (e) { errs.push(e) } } } };
   const T = ctx.__t;

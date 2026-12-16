@@ -95,7 +95,7 @@ export function createDom(hooks = {}) {
   function matches(e, sel) { return parseSel(sel).some(ch => matchChain(e, ch, ch.length - 1)) }
   function qs(scope, sel) { const chains = parseSel(sel), out = []; const walk = n => { for (const c of n.children) if (c.nodeType === 1) { if (chains.some(ch => matchChain(c, ch, ch.length - 1))) out.push(c); walk(c) } }; walk(scope); return out }
   function path(t) { const p = []; for (let n = t; n; n = n.parentNode) p.push(n); return p }
-  function fire(type, target, extra = {}) { const ev = Object.assign({ type, target, preventDefault() { this.defaultPrevented = true }, stopPropagation() { this._stop = true } }, extra); for (const f of docListeners[type] || []) { try { f(ev) } catch (e) { (hooks.errs || []).push(e) } } return ev }
+  function fire(type, target, extra = {}) { const ev = Object.assign({ type, target, preventDefault() { this.defaultPrevented = true }, stopPropagation() { this._stop = true }, stopImmediatePropagation() { this._halt = true } }, extra); for (const f of docListeners[type] || []) { if (ev._halt) break; try { f(ev) } catch (e) { (hooks.errs || []).push(e) } } return ev }
   /* a click: onclick handlers on the way up (dd widget), then the document listeners (unless stopped) */
   function dispatchClick(target, extra = {}) {
     const ev = { type: 'click', target, preventDefault() {}, stopPropagation() { this._stop = true }, composedPath: () => path(target) };

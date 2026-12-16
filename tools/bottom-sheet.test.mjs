@@ -1,4 +1,4 @@
-/* Dev-only test (forma-v195, bottom sheet group 1): the reusable bottom sheet component (#shroot), its registry (data-ov), the z-index scale, Quick log, the Water / Steps /
+/* Dev-only test (forma-v196, bottom sheet group 1): the reusable bottom sheet component (#shroot), its registry (data-ov), the z-index scale, Quick log, the Water / Steps /
    Creatine views that moved out of the #sov drawer, and the compact steps prompt (the old #stdl).
    The REAL index.html script runs in a vm (tools/sheet-harness.mjs). The sheet is a real element tree (tools/sheet-dom.mjs): clicks bubble through the dd widget and the
    document listeners, Back is a real popstate, Escape and Tab are real keydown events, drags are pointer events with a fake clock (timeStamp), the keyboard is a
@@ -77,17 +77,17 @@ t('(c) reminders wait while a sheet is open (rqprompt is blocked by the registry
 });
 
 /* ================================ dirty form, destructive, compact on top ================================ */
-t('(d) typed, unsaved data: backdrop tap, swipe and Escape do NOT close, the sheet bounces; X, Cancel-style close and system Back do', () => {
+t('(d) typed, unsaved data: backdrop tap and swipe do NOT close, the sheet bounces; Escape, X, Cancel-style close and system Back do', () => {
   const b = home(); const hi0 = b.hist(); openSteps(b);
   assert.equal(b.T.SH.id, 'hab'); const stv = b.dom.byId('stv'); assert.ok(stv);
   assert.equal(b.T.ev('shDirty("m")'), false, 'a pristine form is not dirty');
   stv.value = '4321'; assert.equal(b.T.ev('shDirty("m")'), true);
   b.dom.dispatchClick(backdrop(b)); assert.ok(b.T.SH, 'backdrop tap'); assert.ok($(b, '#shs').classList.contains('shbn'), 'bounce'); b.flush(); assert.ok(!$(b, '#shs').classList.contains('shbn'), 'bounce class is removed afterwards');
-  b.esc(); assert.ok(b.T.SH, 'Escape');
   rect($(b, '#shs'), { height: 400, width: 400 }); b.ptr('pointerdown', $(b, '.shg'), 100, 0); b.ptr('pointermove', $(b, '.shg'), 300, 100); b.ptr('pointerup', $(b, '.shg'), 300, 120);
   assert.ok(b.T.SH, 'a long swipe is refused too'); assert.equal($(b, '#shs').style.transform, '', 'and the sheet springs back');
   oneEntry(b, hi0);
   b.click('shx'); b.flush(); assert.equal(b.T.SH, null, 'X closes'); closedClean(b, hi0);
+  openSteps(b); b.dom.byId('stv').value = '9'; b.esc(); assert.equal(b.T.SH, null, 'Escape with typed data closes exactly like the X'); closedClean(b, hi0);
   openSteps(b); b.dom.byId('stv').value = '9'; b.back(); assert.equal(b.T.SH, null, 'system Back closes'); noErr(b);
 });
 t('(d) saved data is not dirty: after Save the same sheet closes on a backdrop tap', () => {
@@ -388,6 +388,34 @@ t('(n) the four orphan modals are still in the markup and nothing opens them; gy
   assert.equal((js.match(/bkShowDlg\(/g) || []).length, 1, 'bkShowDlg is defined and never called');
   for (const id of ['cdl', 'sdl', 'wadl']) assert.ok(!new RegExp("\\$\\('#" + id + "'\\)\\.hidden\\s*=\\s*false|getElementById\\('" + id + "'\\)\\.hidden\\s*=\\s*false|\\b(d|dp)\\.hidden=false[^;]*" + id).test(js), '#' + id + ' is never shown');
   const gym = fs.readFileSync(new URL('../gymapp.html', import.meta.url), 'utf8'); assert.ok(!gym.includes('shroot') && !gym.includes('--z-sheet') && gym.includes('id="stdl"'), 'gymapp.html is the frozen old copy');
-  const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'); assert.ok(sw.includes("const CACHE = 'forma-v195'") && html.includes("BUILD_VER='forma-v195'"));
+  const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'); assert.ok(sw.includes("const CACHE = 'forma-v196'") && html.includes("BUILD_VER='forma-v196'"));
+});
+/* ================================ one Escape, top layer only ================================ */
+t('(m) Escape: a sheet over each old overlay closes first, then the old overlay on the second press', () => {
+  { const b = home(); b.click('logo'); b.flush(); assert.equal(b.T.logo, true); openWater(b); assert.ok(b.T.SH);
+    b.esc(); assert.equal(b.T.SH, null, 'sheet over the Log meal overlay: first Escape closes the sheet'); assert.equal(b.T.logo, true, 'and leaves the overlay');
+    b.esc(); assert.equal(b.T.logo, false, 'second Escape closes the overlay'); noErr(b); }
+  { const b = home(); b.click('sov', { v: 'sleep' }); b.flush(); openWater(b); assert.ok(b.T.SH && b.T.ev('sovO') == 'sleep');
+    b.esc(); assert.equal(b.T.SH, null); assert.equal(b.T.ev('sovO'), 'sleep', 'sheet over the old drawer: the drawer stays');
+    b.esc(); assert.equal(b.T.ev('sovO'), null); noErr(b); }
+});
+t('(m) Escape: an old dialog over a sheet (#wcf over a form) closes first, then the sheet', () => {
+  const b = home(); openSteps(b); b.dom.byId('stv').value = '77'; const m = b.el('wcf'); assert.ok(m, '#wcf is in the page'); m.hidden = false;
+  b.esc(); assert.equal(m.hidden, true, 'first Escape closes the dialog'); assert.ok(b.T.SH, 'the sheet stays, typed data kept'); assert.equal(b.dom.byId('stv').value, '77');
+  b.esc(); assert.equal(b.T.SH, null, 'second Escape closes the sheet, like the X'); noErr(b);
+});
+t('(m) Escape: compact #shn first, then an open dd menu, then the sheet', () => {
+  const b = home(); openWater(b); const w = $(b, '.shs .dd'), ddb = w.querySelector('.ddb'); rect(ddb, { top: 300, width: 200, height: 44 });
+  b.clickEl(ddb); assert.ok(w.classList.contains('open')); b.T.ev(DEL + "shOpen('tdel')"); b.flush(); assert.ok(b.T.SK && b.T.SH);
+  b.esc(); assert.equal(b.T.SK, null, 'compact first'); assert.ok(w.classList.contains('open') && b.T.SH, 'menu and sheet stay');
+  b.esc(); assert.ok(!w.classList.contains('open') && b.T.SH, 'then the menu'); b.esc(); assert.equal(b.T.SH, null, 'then the sheet'); noErr(b);
+});
+t('(m) Escape on a destructive compact confirmation closes it like its cancel, the backdrop still never does', () => {
+  const b = home(); b.T.ev(DEL + "shOpen('tdel')"); b.flush(); b.dom.dispatchClick($$(b, '.shb')[0]); assert.ok(b.T.SK, 'backdrop refused'); b.flush();
+  b.esc(); assert.equal(b.T.SK, null); noErr(b);
+});
+t('(m) a single Escape arbitration: the old handlers run only for their own group', () => {
+  assert.ok(/function escTop\(\)/.test(js)); assert.equal((js.match(/e\.shEsc/g) || []).length >= 7, true);
+  for (const g of ["'glgm'", "'sov'", "'mdl'"]) assert.ok(js.includes("e.shEsc!=" + g), g);
 });
 console.log('PASS: ' + n + ' bottom-sheet checks.');

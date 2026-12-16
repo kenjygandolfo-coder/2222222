@@ -38,7 +38,7 @@ function boot(state, lang) {
     let m = /^#([\w-]+)$/.exec(s); if (m && ['wv', 'wdt', 'mdt', 'mv', 'mv-err', 'wv-err', 'toast', 'wcf', 'wcft', 'wcfb', 'wcfyes', 'wcfx'].includes(m[1])) return el(m[1]);
     if (m && /^(pe-|me-|tip-)/.test(m[1])) return el(m[1]);
     m = /^\[data-k="([^"]+)"\]$/.exec(s); if (m) return field(m[1]);
-    if (s.includes('.glgm')) return null;
+    if (s.includes('.glgm') || s == '.dd.open,.dp.open') return null;
     if (s == '.mdl:not([hidden])') return !reg.wcf.hidden ? Object.assign(mkEl('wcf'), { querySelector: () => ({ click: () => click({ a: 'wcfx' }) }) }) : ctx.__t.wrOpen ? { querySelector: () => ({ click: () => click({ a: 'wrx' }) }) } : ctx.__t.mw ? { querySelector: () => ({ click: () => click({ a: 'mwx' }) }) } : null;
     return s == 'header h1 .brand' ? null : stub;
   };

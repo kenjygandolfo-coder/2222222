@@ -53,7 +53,7 @@ assert.ok(/\.btn\.rs-go\{color:var\(--warn-fg\)/.test(src), 'destructive style u
 /* 4. wiring: Back, Escape, scroll lock, no other prompt on top, backup refresh */
 assert.ok(/#rsdl:not\(\[hidden\]\)/.test(fnBody('lockSync')), 'lockSync knows #rsdl');
 assert.ok(/!\$\('#rsdl'\)\.hidden/.test(fnBody('rqprompt')), 'rqprompt blocked while #rsdl is open');
-assert.ok(/if\(e\.key!='Escape'\)return;if\(!\$\('#rsdl'\)\.hidden\)\{rsClose\(\)\}/.test(js), 'Escape closes without erasing');
+assert.ok(/if\(e\.key!='Escape'\)return;if\(e\.shEsc&&e\.shEsc!='mdl'\)return;if\(!\$\('#rsdl'\)\.hidden\)\{rsClose\(\)\}/.test(js), 'Escape closes without erasing');
 assert.ok(/function rsOpen\(\)\{[^]*histPush\(\)/.test(js.slice(js.indexOf('function rsOpen('), js.indexOf('function rsOpen(') + 400)), 'rsOpen pushes a history entry');
 assert.ok(/else if\(a=='rsbk'\)\{bkExport\(\);rsPaint\(\);return\}/.test(js), 'Back up first calls bkExport and keeps the dialog open');
 assert.ok(/else if\(a=='rssh'\)\{bkShare\(\)/.test(js), 'Share backup calls bkShare');

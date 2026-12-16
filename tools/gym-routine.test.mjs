@@ -50,7 +50,7 @@ function boot(state, lang) {
     body: stub,
     addEventListener(e, f) { (listeners[e] = listeners[e] || []).push(f) },
     getElementById: id => id == 'main' ? main : id == 'glgroot' ? glgroot : null,
-    querySelector: s => s == '#gout' ? (main.innerHTML.includes('id="gout"') ? gout : null) : s == '#main' ? main : s == 'header h1 .brand' ? null : stub,
+    querySelector: s => s == '.dd.open,.dp.open' ? null : s == '#gout' ? (main.innerHTML.includes('id="gout"') ? gout : null) : s == '#main' ? main : s == 'header h1 .brand' ? null : stub,
     querySelectorAll: sel => sel === '#gout .gxr' && ctxRef.rows ? ctxRef.rows : [],
     createElement: () => stub,
     createTextNode: () => stub,

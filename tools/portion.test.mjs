@@ -66,7 +66,7 @@ function boot(state, lang, o = {}) {
   const q = (sel, scope) => {
     let m;
     if ((m = /^#([\w]+)$/.exec(sel))) return roots[m[1]] || mkEl(m[1]) || (/^(por|pm|pml|qty|ml|fq|fl|fw|ft|fc2|ql|dq|logt)/.test(m[1]) ? null : stub);
-    if (sel == '.dd.open') return null;
+    if (sel == '.mdl:not([hidden])' || sel == '.dd.open' || sel == '.dd.open,.dp.open') return null;
     if (sel == '.glgm' && scope) return scope._h.includes('glgm') ? { closest: () => null, querySelector: () => stub, scrollTop: 0, classList: cl, focus() {} } : null;
     if ((m = /^#(\w+) \.glgm$/.exec(sel))) return roots[m[1]] && roots[m[1]]._h.includes('glgm') ? { closest: () => null, querySelector: () => null } : null;
     if ((m = /^#(\w+) \[data-a=(\w+)\]$/.exec(sel))) { const h = roots[m[1]] && roots[m[1]]._h + Object.values(dyn).join(''); return h && h.includes('data-a="' + m[2] + '"') ? { focus() { focused = m[2] }, click() { click(m[2]) } } : null }

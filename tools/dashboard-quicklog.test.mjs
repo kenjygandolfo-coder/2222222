@@ -427,10 +427,10 @@ t('(j) Tracking code paths are not given the Dashboard behavior', () => {
   const wv = js.slice(js.indexOf('weightView(){'), js.indexOf('bodyView(){'));
   assert.ok(wv.includes('${wrgHtml()}'), 'Tracking draws the same dialog through the shared wrgHtml');
 });
-t('(k) no version bump in this change: sw.js CACHE and BUILD_VER stay on forma-v195 in both pages', () => {
+t('(k) version: sw.js CACHE and BUILD_VER are forma-v196 in both pages', () => {
   const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), gym = fs.readFileSync(new URL('../gymapp.html', import.meta.url), 'utf8');
-  assert.ok(sw.includes("const CACHE = 'forma-v195'") && html.includes("BUILD_VER='forma-v195'") && gym.includes("BUILD_VER='forma-v195'"));
+  assert.ok(sw.includes("const CACHE = 'forma-v196'") && html.includes("BUILD_VER='forma-v196'") && gym.includes("BUILD_VER='forma-v196'"));
   const a = /BUILD_TS='([^']+)'/.exec(html)[1], g = /BUILD_TS='([^']+)'/.exec(gym)[1];
-  assert.equal(a, g); assert.ok(Date.parse(a) > Date.parse('2026-12-17T06:00:00Z'));
+  assert.equal(a, g); assert.ok(Date.parse(a) > Date.parse('2026-12-19T01:00:00Z'));
 });
 console.log('dashboard quick log ok (' + n + ')');
