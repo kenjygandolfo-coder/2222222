@@ -1681,7 +1681,9 @@ const undoLbl=l=>LANG=='es'?ts(l):l;
 function undoDo(n){if(!UNDO.length)return toast('Nothing to undo');const r=undoRestoreTo(S,UNDO,n);UNDO=r.list;undoSave();save();lgEd=null;try{render()}catch(e){}if(SH&&SH.id=='ud')undoView();toast('Undone: '+r.done.map(e=>e.l).reverse().join(', '))}
 function undoList(){return UNDO.length?UNDO.map((e,i)=>({e,i})).reverse().map(({e,i})=>`<div class="row udl-r"><div class="udl-l">${esc(e.l)}<div class="mut udl-t">${esc(new Date(e.t).toLocaleString(LANG=='es'?'es':'en-US',{dateStyle:'short',timeStyle:'short'}))}</div></div><button class="btn s" data-a="udone" data-i="${i}">Undo</button></div>`).join(''):'<p class="mut">Nothing to undo</p>'}
 function undoView(){if(SH&&SH.id=='ud')shPaint('m')}
-function undoOpen(){if(SK)return;shOpen('ud')}
+let udEd=null;/* Planner editor under the undo history: its typed text is synced into the draft before the swap and its edit state is dropped if the sheet closes from the history */
+function udDrop(){const e=udEd;udEd=null;if(!e)return;if(e=='ptk')tedit=null;else if(e=='pnt')nedit=null;else if(e=='phb')hedit=null;else if(e=='pbm')bmedit=null;else if(e=='pev')evedit=null;else if(e=='ptb')ttEd=null}
+function undoOpen(){if(SK)return;udEd=null;if(SH&&typeof PLC!='undefined'&&PLC[SH.id]){PLC[SH.id]();udEd=SH.id}shOpen('ud')}
 function undoClose(){if(SH&&SH.id=='ud')shClose('x','m')}
 /* Reset all data: dedicated #rsdl dialog (not the shared #cfm, whose Don't ask again box and cfmCb must never apply to an erase).
    Erasing needs the typed word (ERASE / BORRAR by language, any case) AND a tap on the enabled button; Enter in the field never erases.
@@ -2229,7 +2231,7 @@ document.addEventListener('pointerup',function(e){shDrEnd(e,true)});document.add
 SHP.ql={today:true,v0:'m',up:v=>v=='s'?'m':null,render(v){const d=day,dl=d==today()?'':`<p class="mut qld">${new Date(d+'T00:00').toLocaleDateString(LOC,{weekday:'long',month:'long',day:'numeric'})}</p>`,o=(a,i,l)=>`<button class="btn s" data-a="${a}" aria-haspopup="dialog">${ic(i)}${l}</button>`;
 return v=='s'?{icon:'sup',title:'Supplements',body:dl+qlSup(d)}:{icon:'plus',title:'Quick log',body:dl+`<div class="qlo">${o('qlw','scale','Weight')}${o('napo','bed','Nap')}<button class="btn s" data-a="qls">${ic('sup')}Supplements</button>${o('qlm','ruler','Measurements')}</div>`}}};
 /* Undo history: a normal sheet. From the logo long press, Shift+Enter or Profile it opens on its own; over another sheet it replaces the content (Back returns). The list is the undo stack: Undo (data-a=udone) restores that entry and everything after it. */
-SHP.ud={render(){return{icon:'undo',title:'Undo history',body:`<p class="mut">Tap Undo to bring back that item and everything deleted after it.</p><div id="udb">${undoList()}</div>`}}};
+SHP.ud={onClose(){udDrop()},onLeave(){udEd=null},render(){return{icon:'undo',title:'Undo history',body:`<p class="mut">Tap Undo to bring back that item and everything deleted after it.</p><div id="udb">${undoList()}</div>`}}};
 /* Skip calories, Logged meals, Naps and the supplement editor (group 2, part B). The bodies are built next to their data above. */
 SHP.skp={dirty(){return !!skp&&String(skp.v)!==String(skp.v0)},render(){return{title:'How many calories do you think you ate?',body:skp?skpBody():'',foot:[{a:'skps',label:'Save estimate',cls:'p'},{a:'skpx',label:'Cancel',cls:'t'}]}},onClose(){skp=null}};
 SHP.lgm={today:true,dirty:'auto',up:v=>v=='e'?'l':null,onUp(){lgEd=null},onClose(){lgEd=null},render(v,L){if(v=='e'){const x=lgmEdit(day);if(x)return{icon:'list',title:'Edit amount',body:x.body,foot:x.foot};if(L)L.view='l'}return{icon:'list',title:'Logged meals',body:lgmBody(day)}}};

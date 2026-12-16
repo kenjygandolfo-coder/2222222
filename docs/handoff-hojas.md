@@ -40,7 +40,7 @@ Decisiones:
 - Línea base de "sucio": `plOpen` guarda en `PLB[id]` la serialización del borrador al abrir (`PLK[id]`). `plDirty(id)` captura los campos (`PLC`) y compara con esa línea base. Así cuenta también lo estructural (prioridad, subtareas, icono, color, mover bloque) y volver al valor original es limpio. Previsualizar una nota no es dato. Fondo y deslizar rebotan si está sucio y cierran si está limpio; X, Escape, Atrás y Cancelar siempre cierran.
 - `plShut(id)` cierra la hoja con `done` tras guardar o borrar. Borrar cierra la hoja y muestra el toast con Deshacer (`undoBegin` toma la foto antes de cerrar); el fondo nunca borra.
 - Dashboard `dadd` (tarea, hábito, evento): va primero a la subpestaña (`goSub`) y luego abre la hoja.
-- Cambiar de subpestaña cierra la hoja (`nav`). Abrir otro panel (historial de deshacer) reemplaza el contenido con Atrás.
+- Cambiar de subpestaña cierra la hoja (`nav`). Abrir otro panel (historial de deshacer) reemplaza el contenido con Atrás. `undoOpen` sincroniza antes el texto escrito al borrador (`PLC`) y guarda el editor en `udEd`: Atrás lo restaura con sus valores, y si la hoja se cierra desde el historial `SHP.ud.onClose` pone a `null` `tedit/nedit/hedit/bmedit/evedit/ttEd` (`udDrop`). `onLeave` de un panel solo se ejecuta al salir de ese panel, por eso la limpieza vive en `ud` y no en los editores.
 - Validaciones y toasts sin cambios: "Add a title", "Add a name", "Enter a valid URL" (con título por defecto `urlHost`), "End must be after start". Si falla, la hoja sigue abierta con los valores.
 - Nota: `nk_body` pasa de 12 a 9 filas para que el pie se vea en la hoja.
 

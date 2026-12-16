@@ -190,4 +190,18 @@ t('prefers-reduced-motion: every editor closes at once (X and Save) and a dirty 
   }
   const rm = cssText.slice(cssText.lastIndexOf('@media(prefers-reduced-motion:reduce)')); assert.ok(/\.shs\.shbn\{animation:none!important\}/.test(rm));
 });
+t('a failed validation keeps the sheet open with the typed values (task, habit, bookmark, event)', () => {
+  let b = mk('tasks'); open(b, 'tnew'); ty(b, 'tk_desc', 'details'); press(b, 'tsave'); assert.equal(sid(b), 'ptk'); assert.equal(b.el('tk_desc').value, 'details'); assert.equal(S(b).tasks.length, 1);
+  b = mk('habits'); open(b, 'hnew'); ty(b, 'hk_name', '   '); press(b, 'hsave'); assert.equal(sid(b), 'phb'); assert.equal(b.el('hk_name').value, '   '); assert.equal(S(b).habits.length, 1);
+  b = mk('bookmarks'); open(b, 'bmnew'); ty(b, 'bm_url', 'javascript:x'); ty(b, 'bm_title', 'Keep'); ty(b, 'bm_desc', 'note'); press(b, 'bmsave'); assert.equal(sid(b), 'pbm'); assert.equal(b.el('bm_url').value, 'javascript:x'); assert.equal(b.el('bm_title').value, 'Keep'); assert.equal(b.el('bm_desc').value, 'note'); assert.equal(S(b).bookmarks.length, 1);
+  b = mk('calendar'); open(b, 'evnew'); ty(b, 'ev_desc', 'bring x-rays'); press(b, 'evsave'); assert.equal(sid(b), 'pev'); assert.equal(b.el('ev_desc').value, 'bring x-rays'); assert.equal(S(b).events.length, 1); noErr(b);
+});
+t('undo history over an open editor: Back restores the typed values and closing from the history clears the edit state', () => {
+  const FLD = { ptk: ['tk_title', 'tedit'], pnt: ['nk_title', 'nedit'], phb: ['hk_name', 'hedit'], pbm: ['bm_url', 'bmedit'], pev: ['ev_title', 'evedit'], ptb: ['tt_title', 'ttEd'] };
+  for (const [id, , , ae, ed] of CASES) {
+    const [f, v] = FLD[id];
+    let b = mk(SUBS[id]); open(b, ae, ed); ty(b, f, 'typed-' + id); b.T.ev('undoOpen()'); b.flush(); assert.equal(sid(b), 'ud'); press(b, 'shback'); assert.equal(sid(b), id); assert.equal(b.el(f).value, 'typed-' + id, id + ': typed text survives Back'); assert.notEqual(b.T.ev(v), null, id + ': still editing'); assert.ok(b.T.ev('udEd') == null, id + ': marker cleared on Back');
+    b = mk(SUBS[id]); open(b, ae, ed); ty(b, f, 'typed-' + id); b.T.ev('undoOpen()'); b.flush(); assert.notEqual(b.T.ev(v), null); press(b, 'shx'); assert.equal(b.T.SH, null); assert.equal(b.T.ev(v), null, id + ': ' + v + ' cleared after closing from the history'); noErr(b);
+  }
+});
 console.log('sheet-group4 ok (' + n + ')');
