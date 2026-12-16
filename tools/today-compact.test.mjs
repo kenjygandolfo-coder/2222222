@@ -34,6 +34,7 @@ function render(S, o = {}) {
     ic: (nm, c) => `<i data-ic="${nm}"${c ? ' class="' + c + '"' : ''}></i>`,
     today: () => '2026-12-20', fmt: x => x.toISOString().slice(0, 10), l7: () => [],
     dayGoal: () => ({ k: 2000, p: 150, c: 200, f: 60, on: !!o.adj, adj: o.adj || 0, rem: 3, carry: o.carry || 0, left: 0, cap: false }),
+    esc: x => String(x), dgWhy: () => (o.adj || o.carry ? ['Today\'s budget is 2,000 kcal.'] : []),
     tot: d => ({ k: 800, p: 40, c: 90, f: 20 }),
     galmini: () => '', fsCard: () => '<div class="card fs"></div>', todoPendCard: () => '<div class="card pend"></div>',
     finOn: () => !!o.closed, wkfin: () => '<div class="bt-wk" data-fin="1"></div>',
@@ -152,7 +153,7 @@ t('(h) no emoji and every new string has a Spanish translation', () => {
   for (const [nm, code] of [['today', todaySrc], ['logHtml', logHtmlSrc], ['hab', fn('hab')], ['tdt', fn('tdt')], ['wcard', fn('wcard')], ['supCard', fn('supCard')]]) assert.equal(code.match(EMOJI), null, nm + ' has an emoji');
   const a = src.indexOf('\nconst D={\n') + 1, b = src.indexOf('\n', src.indexOf('function ts(s)'));
   const ts = new Function(src.slice(a, b) + '\nreturn ts')();
-  const es = { 'Log meal': 'Registrar comida', 'Log a meal': 'Registrar comida', "Today's meals (3)": 'Comidas de hoy (3)', 'Calorie details': 'Detalles de calorías', 'Finish day': 'Terminar el día',
+  const es = { 'Log meal': 'Registrar comida', 'Log a meal': 'Registrar comida', "Today's meals (3)": 'Comidas de hoy (3)', "Why today's budget changed": 'Por qué cambió el presupuesto de hoy', 'Finish day': 'Terminar el día',
     'I did not count calories': 'No conté calorías', 'of 8 glasses': 'de 8 vasos', 'of 8,000': 'de 8,000', 'of 7\u20139 h': 'de 7\u20139 h', 'day streak': 'días seguidos', 'Add one glass': 'Añadir un vaso',
     'Remove one glass': 'Quitar un vaso', '+1 glass': '+1 vaso', 'Add': 'Añadir', 'Mark as taken': 'Marcar como tomada', 'Log sleep': 'Registrar sueño', 'Meals this day (2)': 'Comidas del día (2)' };
   for (const [k, v] of Object.entries(es)) assert.equal(ts(k), v, k);
