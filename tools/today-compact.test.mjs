@@ -169,7 +169,7 @@ t('(i) the v151 CSS uses variables only (no raw colour), so light and dark follo
   /* forma-v164: the sheet is now a full-screen panel (see tools/log-fullscreen.test.mjs); the safe-area and inner scroll are kept */
   assert.ok(/\.tdsh \.glgc\{[^}]*env\(safe-area-inset-bottom/.test(v) && /overflow-y:auto/.test(v) && /height:100%/.test(v), 'full-screen panel geometry');
   assert.ok(/\.glgm\.tdsh\{[^}]*height:var\(--vvh,100dvh\)/.test(v), 'fills the visible viewport');
-  assert.ok(/html\.glgo #mpp\{z-index:210\}/.test(css), 'Meal plan popup stays above the sheet');
+  assert.ok(/html\.glgo #mpp\{z-index:var\(--z-rt\)\}/.test(css) && /--z-rt:210;/.test(css), 'Meal plan popup stays above the sheet (z-index scale token --z-rt = 210)');
   const dead = ['bento', 'bt-log', 'bt-L', 'bt-R', 'bt-pair', 'tile2', 'hmac', 'wrow'];
   for (const c of dead) assert.ok(!new RegExp('\\.' + c + '(?![\\w-])').test(css), 'dead selector .' + c + ' left in the CSS');
 });

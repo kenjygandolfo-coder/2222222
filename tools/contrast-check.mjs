@@ -350,6 +350,37 @@ console.table(baseRows);
   console.table(rowsW);
 }
 
+// --- forma-v195 (bottom sheet group 1): the sheet surface is --elev (= --card in light, --n3 in dark) over a scrim of rgba(20,15,12,.5) on the page background ---
+// KEEP IN SYNC WITH the .shs / .shx / .shf / .shg / .btn.shd rules in index.html (bottom sheet component) and the dark blocks (--elevd).
+{
+  const rowsS = [];
+  const s = (label, fg, bg, min) => { const r = ratio(fg, bg); const ok = r >= min; if (!ok) failed = true; rowsS.push({ element: label, fg, bg, [`vs(>=${min})`]: R(r), result: ok ? 'PASS' : 'FAIL' }); };
+  const SCRIM = '#140F0C';   // rgb(20 15 12) at 50%
+  const SH = { light: SURF.light.card, dark: hslHex(64, 6, 15) };         // --elev
+  const PG = { light: SURF.light.bg, dark: SURF.dark.bg };                // page behind the scrim (--bg)
+  const INK = { light: '#2B2C1A', dark: DARK_INK }, MUT = { light: hslHex(63, 26, 26), dark: DARK_MUT };
+  const LINE_UI = { light: '#8F8567', dark: DARK_LINE }, OLV_T = { light: '#4B4D2C', dark: '#A6A684' }, WARN = { light: '#775828', dark: '#CBA362' };
+  for (const sch of ['light', 'dark']) {
+    const K = SH[sch], dim = mixHex(SCRIM, PG[sch], 0.5);
+    s(`sheet title and body (--ink) on the sheet (${sch})`, INK[sch], K, AA_TEXT);
+    s(`sheet muted text (--mut) on the sheet (${sch})`, MUT[sch], K, AA_TEXT);
+    s(`drag handle (--line-ui) on the sheet (${sch})`, LINE_UI[sch], K, AA_NON);
+    // the light edge is carried by the surface step below (the hairline is decorative there); in dark the hairline is what separates the sheet from the dimmed page
+    if (sch === 'dark') s(`sheet hairline edge (--line-ui) on the dimmed page (${sch})`, LINE_UI[sch], dim, AA_NON);
+    s(`sheet vs the dimmed page behind the backdrop, surface step (${sch})`, K, dim, sch === 'light' ? AA_NON : 1.2);
+    s(`close and back button glyph (--ink) on its --bg fill (${sch})`, INK[sch], PG[sch], AA_TEXT);
+    s(`close and back button fill (--bg) on the sheet, surface step (${sch})`, PG[sch], K, 1.1);
+    s(`secondary footer button text (--olv-t) on the sheet (${sch})`, OLV_T[sch], K, AA_TEXT);
+    s(`danger button text and border (--warn-fg) on the sheet (${sch})`, WARN[sch], K, AA_TEXT);
+  }
+  s('primary footer button: text (--onpri) on burgundy (light)', '#F8F2E7', '#5C1A22', AA_TEXT);
+  s('primary footer button: wine text on cream fill (dark)', '#5C1A22', '#F3EAD9', AA_TEXT);
+  s('primary footer button (cream fill) on the dark sheet, boundary', '#F3EAD9', SH.dark, AA_NON);
+  s('primary footer button (burgundy fill) on the light sheet, boundary', '#5C1A22', SH.light, AA_NON);
+  console.log('\nBottom sheet surfaces: title, body, handle, backdrop, close button, footer and danger buttons (WCAG 2.2)\n');
+  console.table(rowsS);
+}
+
 if (failed) {
   console.error('\nFAIL: one or more contrast checks did not meet the thresholds.');
   process.exit(1);

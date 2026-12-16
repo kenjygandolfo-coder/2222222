@@ -64,14 +64,17 @@ const tcss = src.split('\n').filter(l => /^#toast\{/.test(l) || /(^|[,}])#toast\
 assert.ok(/#toast\{[^}]*max-width:calc\(100vw - 32px\)/.test(tcss), '#toast max-width');
 assert.ok(/#toast\{[^}]*width:max-content/.test(tcss), '#toast width max-content');
 assert.ok(/#toast\{[^}]*border-radius:12px/.test(tcss) && !/#toast\{[^}]*border-radius:999px/.test(tcss), '#toast radius 12');
-assert.ok(/#toast\{[^}]*z-index:230/.test(tcss), '#toast above dialogs');
-assert.ok(!/html\.glgo #toast\{z-index:(?!230)\d+\}/.test(src), 'glgo toast z-index never below 230');
+/* forma-v195 (bottom sheet group 1): one z-index scale in :root (--z-*); the toast takes the top value, above sheets, compact confirmations, .glgm overlays and .mdl modals */
+assert.ok(/#toast\{[^}]*z-index:var\(--z-toast\)/.test(tcss), '#toast above dialogs');
+assert.ok(!/html\.glgo #toast\{z-index:(?!var\(--z-toast\))[^}]+\}/.test(src), 'glgo toast z-index never below the toast token');
+{ const sc = Object.fromEntries([...src.slice(0, src.indexOf('</style>')).matchAll(/--z-([\w-]+):(\d+)/g)].map(m => [m[1], +m[2]]));
+  assert.ok(sc.toast > Math.max(...Object.entries(sc).filter(([k]) => k != 'toast').map(([, v]) => v)), 'toast is the top of the z-index scale'); }
 assert.ok(!/#toast\{[^}]*font-weight:\s*700/.test(src), '#toast weight 700');
 assert.ok(!/#toast::before/.test(src), 'no #toast::before');
 assert.ok(!/#toast\{[^}]*padding:[^;}]*24/.test(src), '#toast padding 24');
 
 /* 5. dialogs a11y */
-for (const id of ['cfm', 'cpy', 'mdl', 'wdl', 'sdl', 'cdl', 'wadl', 'stdl', 'bkdl', 'udl', 'rsdl']) {
+for (const id of ['cfm', 'cpy', 'mdl', 'wdl', 'sdl', 'cdl', 'wadl', 'bkdl', 'udl', 'rsdl']) {
   const b = block(id);
   const open = b.slice(0, b.indexOf('>') + 1);
   assert.ok(/role="dialog"/.test(open) && /aria-modal="true"/.test(open), '#' + id + ' role=dialog aria-modal');
@@ -79,6 +82,11 @@ for (const id of ['cfm', 'cpy', 'mdl', 'wdl', 'sdl', 'cdl', 'wadl', 'stdl', 'bkd
   assert.ok(m, '#' + id + ' aria-labelledby');
   assert.ok(new RegExp('<h3[^>]*id="' + m[1] + '"').test(b), '#' + id + ' label target exists: ' + m[1]);
 }
+
+/* the steps prompt (old #stdl) is now the compact variant of the bottom sheet: its dialog markup comes from shUnit and keeps role, aria-modal and a label target */
+assert.ok(!/id="stdl"/.test(src), 'old #stdl markup is gone');
+{ const u = src.slice(src.indexOf('function shUnit('), src.indexOf('function shUnit(') + 700);
+  assert.ok(/role="dialog" aria-modal="true" aria-labelledby="\$\{p\}t"/.test(u) && /<h3 id="\$\{p\}t" tabindex="-1">/.test(src.slice(src.indexOf('function shHead('), src.indexOf('function shHead(') + 400)), 'sheet dialogs: role, aria-modal, label target'); }
 
 /* 6. header brand */
 assert.ok(/<header><h1><button class="brand" type="button"[^>]*>Forma<\/button><\/h1>/.test(src), 'h1 contains the brand button');

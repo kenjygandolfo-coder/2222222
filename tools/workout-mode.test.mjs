@@ -443,7 +443,7 @@ t('CSS of delivery 2: inputs and steppers are at least 44px, no !important, no h
   const r = css.match(/#restroot \.rtm\{[\s\S]*?\.wmh\{[^}]*\}/);
   assert.ok(r && !/!important|#[0-9a-f]{3,6}\b|rgb\(/i.test(r[0].replace(/#restroot/, '')), r && r[0]);
   assert.ok(/\.wmf \.gin\{[^}]*min-height:44px/.test(css) && /\.btn\.s,\.wkn\{min-width:44px;min-height:44px\}/.test(css));
-  assert.ok(/#restroot \.rtm\{z-index:230\}/.test(css) && /\.rtm\{z-index:220/.test(css));
+  assert.ok(/#restroot \.rtm\{z-index:var\(--z-rtm-top\)\}/.test(css) && /\.rtm\{z-index:var\(--z-rtm\)/.test(css) && /--z-rtm:220;/.test(css) && /--z-rtm-top:230;/.test(css), 'z-index scale tokens keep the old values (220, 230)');
 });
 
 

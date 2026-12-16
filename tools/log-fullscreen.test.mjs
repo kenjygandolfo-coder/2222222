@@ -26,8 +26,8 @@ t('(b) the search is pinned under the header and the list is not capped at 192px
   assert.ok(/<label class="f lfq lfs">.*<input id="fq" type="search" placeholder="Search foods"/.test(fn('logHtml')), 'search label carries .lfq');
   assert.ok(/max-height:none/.test(rule('.tdsh .fl')), 'list uses the available height');
   assert.ok(/\.fl\{max-height:192px\}/.test(css), 'other lists keep their cap');
-  assert.equal((html.match(/class="[^"]*\btdsh\b/g) || []).length, 2, 'only #logroot uses .tdsh (Log a meal and Quick log, forma-v189)');
-  assert.ok(fn('qlHtml').includes('glgm tdsh') && fn('qlMount').includes("getElementById('logroot')"), 'Quick log draws into #logroot');
+  assert.equal((html.match(/class="[^"]*\btdsh\b/g) || []).length, 1, 'only #logroot (Log a meal) uses .tdsh; Quick log moved to the bottom sheet component in forma-v195');
+  assert.ok(!/function qlHtml|function qlMount/.test(html) && html.includes('SHP.ql={'), 'Quick log is the SHP.ql panel of the bottom sheet, no longer drawn into #logroot');
 });
 
 const run = (vv) => {
@@ -50,7 +50,7 @@ t('(c) visualViewport resize updates --vvh / --vvt, and nothing breaks without i
 });
 
 t('(d) focusing #fq pins the search under the header and scrolls the field into view', () => {
-  const m = /document\.addEventListener\('focusin',[^\n]*\n/.exec(js); assert.ok(m, 'focusin listener');
+  const m = /document\.addEventListener\('focusin',[^\n]*getElementById\('logroot'\)[^\n]*\n/.exec(js); assert.ok(m, 'focusin listener');
   let handler; const calls = [];
   const card = { scrollTop: 0 }, label = { offsetTop: 150 }, h3 = { offsetHeight: 44 };
   const inp = { id: 'fq', closest: s => s == '#logroot' ? {} : s == '.glgc' ? card : s == 'label' ? label : null, scrollIntoView: o => calls.push(o) };
@@ -73,6 +73,6 @@ t('(e) ids, handlers and closing are intact', () => {
   assert.ok(js.includes("else if(a=='logx')logo=false;"));
   for (const f of ['lockSync', 'histOpen']) assert.ok(fn(f).includes('#logroot .glgm'), f);
   assert.ok(js.includes("[data-a=logx]") && js.includes('#logroot [data-a=logx]'), 'Back / Escape click the X');
-  assert.ok(/html\.glgo #mpp\{z-index:210\}/.test(css), 'plan popup above the panel');
+  assert.ok(/html\.glgo #mpp\{z-index:var\(--z-rt\)\}/.test(css) && /--z-rt:210;/.test(css), 'plan popup above the panel (z-index scale token --z-rt = 210)');
 });
 console.log('PASS: ' + n + ' log-fullscreen checks.');

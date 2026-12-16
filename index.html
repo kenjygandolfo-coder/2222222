@@ -140,9 +140,9 @@ input:focus,select:focus,button:focus-visible{border-color:var(--olv-t)}
 .mq84{width:84px;flex:none}
 .ring{position:relative;margin:auto}.ring b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:500 28px 'Cormorant Garamond',serif;}
 .chip{display:inline-block;border-radius:999px;padding:4px 16px;}
-#toast{position:fixed;left:50%;bottom:calc(95px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);background:var(--ink);color:var(--bg);width:max-content;max-width:calc(100vw - 32px);text-align:center;font-size:14px;line-height:20px;border-radius:12px;opacity:0;pointer-events:none;z-index:230}
+#toast{position:fixed;left:50%;bottom:calc(95px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);background:var(--ink);color:var(--bg);width:max-content;max-width:calc(100vw - 32px);text-align:center;font-size:14px;line-height:20px;border-radius:12px;opacity:0;pointer-events:none;z-index:var(--z-toast)}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-#rlsug{position:fixed;left:12px;right:12px;bottom:calc(105px + env(safe-area-inset-bottom,0px));z-index:230;display:flex;justify-content:center}.rlsb{background:var(--card);color:var(--ink);border:1px solid var(--div,var(--line));border-radius:12px;padding:12px 16px;max-width:420px;width:100%;box-shadow:var(--shh,0 8px 24px rgba(0,0,0,.3))}
+#rlsug{position:fixed;left:12px;right:12px;bottom:calc(105px + env(safe-area-inset-bottom,0px));z-index:var(--z-toast);display:flex;justify-content:center}.rlsb{background:var(--card);color:var(--ink);border:1px solid var(--div,var(--line));border-radius:12px;padding:12px 16px;max-width:420px;width:100%;box-shadow:var(--shh,0 8px 24px rgba(0,0,0,.3))}
 table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:500;}
 .wrap{overflow-x:auto}
 .hero .li{border-color:color-mix(in srgb,var(--onpri) 20%,transparent)}
@@ -315,12 +315,12 @@ input,.ddb{border-radius:12px;background:color-mix(in srgb,var(--bg) 65%,var(--c
 /* figures: lining + tabular everywhere. The font shorthand resets font-variant-numeric, so the OpenType features are also set on html and inherited */
 html{font-feature-settings:"lnum" 1,"tnum" 1}body{font-variant-numeric:lining-nums tabular-nums}
 .ring b{gap:8px;}.ring b span{font-size:12px!important;letter-spacing:0;font-weight:500;line-height:1}
-html.glgo,html.glgo body{overflow:hidden}.glgm{position:fixed;inset:0;z-index:200;background:rgba(20,15,12,.5);display:flex;align-items:flex-start;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) 12px calc(16px + env(safe-area-inset-bottom,0px));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.glgm .glgc{position:relative;width:min(720px,100%);margin:0 auto;max-height:none}.glgm .gx{position:sticky;top:0;float:right;z-index:2;width:44px;height:44px;min-width:44px;min-height:44px;border-radius:50%;cursor:pointer;background:var(--bg);color:var(--ink);font-size:16px;line-height:1;box-shadow:none;border:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}.glgc .li,#mpc .li,#mpp .li{padding:12px 0}.li.ate{background:var(--done-bg);border:1px solid var(--done-line);box-shadow:none;border-radius:12px;padding:8px 12px;margin:4px 0}.li .btn.ate-on{background:var(--olv-t);color:var(--card);border-color:var(--olv-t);font-weight:600}.li .btn.s{min-height:40px}
+html.glgo,html.glgo body{overflow:hidden}.glgm{position:fixed;inset:0;z-index:var(--z-glgm);background:rgba(20,15,12,.5);display:flex;align-items:flex-start;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) 12px calc(16px + env(safe-area-inset-bottom,0px));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.glgm .glgc{position:relative;width:min(720px,100%);margin:0 auto;max-height:none}.glgm .gx{position:sticky;top:0;float:right;z-index:2;width:44px;height:44px;min-width:44px;min-height:44px;border-radius:50%;cursor:pointer;background:var(--bg);color:var(--ink);font-size:16px;line-height:1;box-shadow:none;border:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}.glgc .li,#mpc .li,#mpp .li{padding:12px 0}.li.ate{background:var(--done-bg);border:1px solid var(--done-line);box-shadow:none;border-radius:12px;padding:8px 12px;margin:4px 0}.li .btn.ate-on{background:var(--olv-t);color:var(--card);border-color:var(--olv-t);font-weight:600}.li .btn.s{min-height:40px}
 .gem{text-align:center;padding:32px 16px}.gem .ic svg{width:32px;height:32px;color:var(--olv-t)}.gem p{margin:8px 0 16px}.gbl{margin-top:12px}.gun{font-size:16px;font-weight:400}
 .gset{min-width:70px}.gset.w{min-width:64px}.mut.gsl{text-align:center;font-size:12px}.mut.gsl.t4{margin-top:4px}.gin{padding:8px}.gset .gin+.gin{margin-top:4px}
 .gmx{max-width:720px}.gm0.gm0{margin:0}.gm80.gm80{margin:8px 0 0}.gm08.gm08{margin:0 0 8px}.gm016.gm016{margin:0 0 16px}.gm40.gm40{margin:4px 0 0}.gm48.gm48{margin:4px 0 8px}.gm60.gm60{margin:6px 0 0}.gm120.gm120{margin:12px 0 0}.gm160.gm160{margin:16px 0 0}.gmt4.gmt4{margin-top:4px}.gmt8.gmt8{margin-top:8px}.gmt16.gmt16{margin-top:16px}.gmb4.gmb4{margin-bottom:4px}.gmb16.gmb16{margin-bottom:16px}
 .gfn.gfn{flex:none}.btn.s.gbs{flex:none;font-size:12px}.gmrw{justify-content:space-between;flex-wrap:wrap;align-items:flex-start}.gnm{font-size:16px}
-.mdl{position:fixed;inset:0;z-index:70;background:rgba(20,15,12,.5);display:flex;align-items:center;justify-content:center;padding:24px}.mdl[hidden]{display:none}.mdl .card{width:min(380px,100%);text-align:center;margin:0}
+.mdl{position:fixed;inset:0;z-index:var(--z-mdl);background:rgba(20,15,12,.5);display:flex;align-items:center;justify-content:center;padding:24px}.mdl[hidden]{display:none}.mdl .card{width:min(380px,100%);text-align:center;margin:0}
 .wkw{overflow-x:auto;padding:4px 0 8px}.wkg{display:grid;gap:8px}main.wide{max-width:1380px}@media(max-width:1000px){.wkg{grid-template-columns:repeat(7,minmax(130px,1fr))}}
 .wkh{font:500 12px Montserrat,sans-serif;letter-spacing:0;text-align:center;color:var(--mut);margin-bottom:8px}
 .wkd{border-radius:12px;padding:16px 8px;font-size:12px;display:flex;flex-direction:column;gap:4px;border:1.5px solid transparent;transition:border var(--d1)}
@@ -377,7 +377,7 @@ html.glgo,html.glgo body{overflow:hidden}.glgm{position:fixed;inset:0;z-index:20
 .rt{position:fixed;left:16px;bottom:calc(97px + env(safe-area-inset-bottom,0px));z-index:45;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:0;border-radius:16px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .rt[hidden]{display:none}
 .rtct{font-variant-numeric:tabular-nums}
-.rtm{z-index:220;align-items:stretch;padding:0;overflow:hidden;background:var(--bg);color:var(--ink)}
+.rtm{z-index:var(--z-rtm);align-items:stretch;padding:0;overflow:hidden;background:var(--bg);color:var(--ink)}
 .rtmc{width:min(480px,100%);height:100%;margin:0 auto;padding:calc(16px + env(safe-area-inset-top,0px)) 24px calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box;display:flex;flex-direction:column;gap:16px;overflow-y:auto;overscroll-behavior:contain}
 .rtmh{display:flex;align-items:center;gap:8px}
 .rtmk{border:1px solid var(--line-ui);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:500;line-height:1.5;color:var(--mut);white-space:nowrap}
@@ -422,7 +422,7 @@ html.glgo,html.glgo body{overflow:hidden}.glgm{position:fixed;inset:0;z-index:20
 .wmi.wmdn{align-items:flex-start;flex-direction:column;gap:4px;padding:12px 0}
 .wmd{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;color:var(--mut)}
 .wmlv{grid-column:1/-1}
-#restroot .rtm{z-index:230}
+#restroot .rtm{z-index:var(--z-rtm-top)}
 .wmsec{margin:8px 0 0}
 .wmr{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
 .wmk{font-weight:600}
@@ -533,7 +533,7 @@ main>.row:first-child{margin-bottom:24px}
 .bt-hero .ring{width:160px}.hero .stats{margin-bottom:16px}
 .hdr{display:flex;align-items:center;justify-content:space-between;gap:16px}.hdr h3{margin:0}
 .ibtn{padding:0;width:32px;min-width:32px;font-size:16px;line-height:1;display:grid;place-items:center;flex:none;border-radius:50%}
-.sov{position:fixed;inset:0;z-index:80;visibility:hidden;pointer-events:none;transition:visibility 0s var(--d3)}
+.sov{position:fixed;inset:0;z-index:var(--z-sov);visibility:hidden;pointer-events:none;transition:visibility 0s var(--d3)}
 .sov.on{visibility:visible;pointer-events:auto;transition-delay:0s}
 .sov-b{position:absolute;inset:0;width:100%;height:100%;min-height:0;border:0;border-radius:0;padding:0;background:rgba(23,24,19,.5);opacity:0;transition:opacity var(--d3);cursor:default;-webkit-appearance:none;appearance:none}
 .sov.on .sov-b{opacity:1}
@@ -897,7 +897,7 @@ input,.ddb,.ftog,.card{border-color:var(--line-ui)}
 .tab.on,.btn.p,.dpc.sel,.ddo.on,.fo.on{outline:2px solid Highlight;outline-offset:-2px}
 }
 /* ===== Portion screen (forma-v162): full screen on --bg, only theme tokens (so the dark theme follows); number in Cormorant Garamond italic 600 with lining tabular figures so the rolling digit columns line up ===== */
-.por{z-index:215;align-items:stretch;padding:0;overflow:hidden;background:var(--bg);color:var(--ink)}
+.por{z-index:var(--z-por);align-items:stretch;padding:0;overflow:hidden;background:var(--bg);color:var(--ink)}
 .porc{width:min(480px,100%);height:100%;margin:0 auto;padding:calc(16px + env(safe-area-inset-top,0px)) 24px calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box;display:flex;flex-direction:column;gap:16px;overflow-y:auto;overscroll-behavior:contain}
 .porh{display:flex;align-items:center;gap:8px}
 .porx{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid color-mix(in srgb,var(--ink) 8%,transparent);background:var(--card);color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center}
@@ -957,9 +957,10 @@ input,.ddb,.ftog,.card{border-color:var(--line-ui)}
 transition-duration:1ms!important;transition-delay:0ms!important;scroll-behavior:auto!important}
 .card,.tile,.note,.phero,main,main>h2,#gout .card{animation:none!important}
 .drops i,.ring circle,#toast{transition:none!important}.whl{scroll-behavior:auto}
+.shin .shs,.shin .shb,.shout .shs,.shout .shb,.shs.shbn{animation:none!important}
 .pdc{transition:none}
 }
-html.glgo .rt{z-index:210}html.glgo #mpp{z-index:210}html.glgo #toast{z-index:230}
+html.glgo .rt{z-index:var(--z-rt)}html.glgo #mpp{z-index:var(--z-rt)}html.glgo #toast{z-index:var(--z-toast)}
 
 /* v68: goal-met tiles reuse the completed-exercise (.glx.done) look; ring/bar via box-shadow so tile size never changes */
 .suplist{display:flex;flex-direction:column;gap:8px;margin-top:12px}.suprow{display:flex;gap:8px;align-items:stretch}.suprow>.btn:first-child{flex:1;min-width:0;justify-content:flex-start;text-align:left;white-space:normal;overflow-wrap:anywhere}.suprow small{opacity:.75;margin-left:4px}.suprow .ibtn{flex:none;width:40px;min-width:40px}
@@ -1110,6 +1111,48 @@ html.glgo .rt{z-index:210}html.glgo #mpp{z-index:210}html.glgo #toast{z-index:23
 /* native time icon: not verified on a device. The card is dark wine in both themes, so the picker is dark too */
 .card:not(.hero):not(.bt-hero):not(.phero) input[type=time]{color-scheme:dark}
 .gsr,.tab .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* ===== Bottom sheet component (forma-v195, group 1) =====
+   One root (#shroot) holds the sheet layer (#shm) and, on top of it, an optional compact confirmation layer (#shn). Each layer carries data-ov, the single registry attribute that lockSync, histOpen, the popstate and Escape handlers and rqprompt read.
+   Z-INDEX SCALE: every overlay takes its layer from these tokens, lowest to highest. A compact confirmation is above every sheet, every .glgm overlay and every .mdl modal; the toast is above all of them. */
+:root{--z-sov:80;--z-glgm:200;--z-rt:210;--z-por:215;--z-rtm:220;--z-rtm-top:230;--z-mdl:240;--z-sheet-bd:250;--z-sheet:251;--z-compact-bd:260;--z-compact:261;--z-toast:300}
+.shu{display:contents}
+.shb{position:fixed;inset:0;z-index:var(--z-sheet-bd);background:rgba(20,15,12,.5);touch-action:none}
+.shl{position:fixed;inset:var(--vvt,0px) 0 auto;height:var(--vvh,100dvh);z-index:var(--z-sheet);display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+.shk .shb{z-index:var(--z-compact-bd)}
+.shk .shl{z-index:var(--z-compact)}
+.shs{position:relative;display:flex;flex-direction:column;box-sizing:border-box;width:100%;max-width:480px;max-height:85%;overflow:hidden;background:var(--elev);color:var(--ink);border:1px solid var(--line-ui);border-bottom:0;border-radius:20px 20px 0 0;box-shadow:var(--shp);pointer-events:auto}
+.shh{flex:none;padding:8px 8px 0 16px;touch-action:none;user-select:none;-webkit-user-select:none}
+.shk .shh{padding-top:12px;touch-action:auto;user-select:auto;-webkit-user-select:auto}
+.shg{display:block;width:40px;height:4px;margin:0 auto 4px;border-radius:2px;background:var(--line-ui)}
+.shr{display:flex;align-items:center;gap:8px;min-height:48px}
+.shr h3{flex:1;min-width:0;display:flex;align-items:center;gap:8px;margin:0;overflow-wrap:anywhere}
+.shr h3:focus{outline:none}
+.shx,.shbk{flex:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border-radius:50%;cursor:pointer;font:inherit;background:var(--bg);color:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 8%,transparent);box-shadow:none}
+.shbk{margin-left:-8px}
+.shc{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:8px 16px 16px}
+.shs:not(.hasf) .shc{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.shf{flex:none;display:flex;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--elev)}
+.shf:empty{display:none}
+.shf .btn{flex:1 1 0;min-height:44px}
+.shk .shc{padding-top:0}
+.shk .shc>p{margin:0 0 12px}
+.shk .shc .hq{margin:0}
+.shk .shf{flex-direction:column;border-top:0;padding-top:0}
+.shk .shf .btn{flex:none}
+.btn.shd{color:var(--warn-fg);border-color:var(--warn-fg);background:transparent}
+.shs .ddl,.shs .dpl{position:fixed;left:0;top:0;right:auto;bottom:auto;z-index:1;overflow-y:auto}
+@media(min-width:1024px){.shl{align-items:center}.shs{border-bottom:1px solid var(--line-ui);border-radius:20px}}
+.shin .shs{animation:shup var(--d3) var(--ease)}
+.shin .shb{animation:shfi var(--d3) var(--ease)}
+.shout .shs{animation:shdn var(--d2) var(--ease) forwards}
+.shout .shb{animation:shfo var(--d2) var(--ease) forwards}
+.shout .shb,.shout .shl{pointer-events:none}
+.shs.shbn{animation:shbn .32s var(--ease)}
+@keyframes shup{from{transform:translateY(100%)}}
+@keyframes shdn{to{transform:translateY(100%)}}
+@keyframes shfi{from{opacity:0}}
+@keyframes shfo{to{opacity:0}}
+@keyframes shbn{0%{transform:none}35%{transform:translateY(14px)}70%{transform:translateY(-4px)}100%{transform:none}}
 /* ===== v151: compact Today. Colours come only from variables, so light and dark follow the card/hero rules above ===== */
 .tdy{display:flex;flex-direction:column;gap:12px;min-width:0}
 .tdy.tdy>*,.tdy.tdy>.tdcl>*,.tdy.tdy>.tdcr>*{margin:0}
@@ -1372,7 +1415,7 @@ main[data-lay="gym"] .gh>.ghl>*,main[data-lay="gym"] .gh>.ghr>*{margin:0}
 }
 </style></head><body>
 <header><h1><button class="brand" type="button" aria-keyshortcuts="Shift+Enter">Forma</button></h1></header>
-<nav id="nav"></nav><main id="main"></main><div id="restroot"></div><div id="glgroot"></div><div id="lgmroot"></div><div id="skproot"></div><div id="napsroot"></div><div id="finroot"></div><div id="logroot"></div><div id="portroot"></div><div id="wmroot"></div><input type="file" id="fin_imf" accept=".csv,.txt,.tsv,text/csv,text/plain" hidden><div id="toast" role="status" aria-live="polite" aria-atomic="true"></div><div class="mdl" id="wdl" hidden role="dialog" aria-modal="true" aria-labelledby="wdlt"><div class="card" style="position:relative"><button class="gx" data-a="wx" aria-label="Close" style="position:absolute;top:10px;right:10px" data-icx="x">✕</button><div class="dic" data-ic="scale"></div><h3 id="wdlt">Daily weigh-in</h3><p class="mut">You have not logged your weight today.</p><div style="display:flex;flex-direction:column;gap:8px"><button class="btn p" data-a="wgo">Log now</button><button class="btn t" data-a="wskip">Not weighing today</button></div></div></div><div class="mdl" id="sdl" hidden role="dialog" aria-modal="true" aria-labelledby="sdlt"><div class="card" style="position:relative"><button class="gx" data-a="sx" aria-label="Close" style="position:absolute;top:10px;right:10px" data-icx="x">✕</button><div class="dic" data-ic="bed"></div><h3 id="sdlt">Sleep log</h3><p class="mut">You have not logged last night's sleep.</p><div style="display:flex;flex-direction:column;gap:8px"><button class="btn p" data-a="sgo">Log now</button><button class="btn t" data-a="sskip">Didn't track sleep</button></div></div></div><div class="mdl" id="cdl" hidden role="dialog" aria-modal="true" aria-labelledby="cdlt"><div class="card" style="position:relative"><button class="gx" data-a="cx" aria-label="Close" style="position:absolute;top:10px;right:10px" data-icx="x">✕</button><div class="dic" data-ic="creatine"></div><h3 id="cdlt">Creatine</h3><p class="mut">You have not marked your creatine today.</p><div style="display:flex;flex-direction:column;gap:8px"><button class="btn p" data-a="cgo">Mark as taken</button><button class="btn t" data-a="cskip">Not taking it today</button></div></div></div><div class="mdl" id="wadl" hidden role="dialog" aria-modal="true" aria-labelledby="wadlt"><div class="card" style="position:relative"><button class="gx" data-a="wax" aria-label="Close" style="position:absolute;top:10px;right:10px" data-icx="x">✕</button><div class="dic" data-ic="water"></div><h3 id="wadlt">Water</h3><p class="mut"><span id="wapv"></span> <span>glasses</span> <span id="wapm"></span></p><div style="display:flex;flex-direction:column;gap:8px"><button class="btn p" data-a="wago">+1 glass</button></div></div></div><div class="mdl" id="stdl" hidden role="dialog" aria-modal="true" aria-labelledby="stdlt"><div class="card" style="position:relative"><button class="gx" data-a="stx" aria-label="Close" style="position:absolute;top:10px;right:10px" data-icx="x">✕</button><div class="dic" data-ic="steps"></div><h3 id="stdlt">Steps</h3><p class="mut"><span id="stpv"></span> <span>steps</span> <span id="stpm"></span></p><div style="display:flex;flex-direction:column;gap:8px"><button class="btn p" data-a="stq" data-v="1000">+1,000</button><button class="btn p" data-a="stq" data-v="2000">+2,000</button><button class="btn p" data-a="stq" data-v="5000">+5,000</button><button class="btn t" data-a="stskip" style="padding:10px 12px;font-size:14px">Not counting steps today</button></div></div></div><div class="mdl" id="srdl" hidden role="dialog" aria-modal="true"></div><div class="mdl" id="bkdl" hidden role="dialog" aria-modal="true" aria-labelledby="bkdlt"><div class="card" style="position:relative"><button class="gx" data-a="bkx" aria-label="Close" style="position:absolute;top:10px;right:10px" data-icx="x">✕</button><div class="dic" data-ic="save"></div><h3 id="bkdlt">Back up your data</h3><p class="mut">Your data lives only in this browser. If it's cleared you lose your history.</p><p class="mut" id="bkdt"></p><div style="display:flex;flex-direction:column;gap:8px"><button class="btn p" data-a="bkgo">Back up now</button><button class="btn t" data-a="bktom">Remind me tomorrow</button><button class="btn t" data-a="bksh" id="bksh" style="display:none">Share</button></div></div></div><div class="mdl" id="mdl" hidden role="dialog" aria-modal="true" aria-labelledby="mdlt"><div class="card"><div class="dic" data-ic="ruler"></div><h3 id="mdlt">Monthly measurements</h3><p class="mut" id="mdt2"></p><div style="display:flex;flex-direction:column;gap:8px"><button class="btn p" data-a="mgo">Measure now</button><button class="btn t" data-a="mlater">Tomorrow</button></div></div></div>
+<nav id="nav"></nav><main id="main"></main><div id="restroot"></div><div id="glgroot"></div><div id="lgmroot"></div><div id="skproot"></div><div id="napsroot"></div><div id="finroot"></div><div id="logroot"></div><div id="portroot"></div><div id="wmroot"></div><div id="shroot"></div><input type="file" id="fin_imf" accept=".csv,.txt,.tsv,text/csv,text/plain" hidden><div id="toast" role="status" aria-live="polite" aria-atomic="true"></div><div class="mdl" id="wdl" hidden role="dialog" aria-modal="true" aria-labelledby="wdlt"><div class="card" style="position:relative"><button class="gx" data-a="wx" aria-label="Close" style="position:absolute;top:10px;right:10px" data-icx="x">✕</button><div class="dic" data-ic="scale"></div><h3 id="wdlt">Daily weigh-in</h3><p class="mut">You have not logged your weight today.</p><div style="display:flex;flex-direction:column;gap:8px"><button class="btn p" data-a="wgo">Log now</button><button class="btn t" data-a="wskip">Not weighing today</button></div></div></div><div class="mdl" id="sdl" hidden role="dialog" aria-modal="true" aria-labelledby="sdlt"><div class="card" style="position:relative"><button class="gx" data-a="sx" aria-label="Close" style="position:absolute;top:10px;right:10px" data-icx="x">✕</button><div class="dic" data-ic="bed"></div><h3 id="sdlt">Sleep log</h3><p class="mut">You have not logged last night's sleep.</p><div style="display:flex;flex-direction:column;gap:8px"><button class="btn p" data-a="sgo">Log now</button><button class="btn t" data-a="sskip">Didn't track sleep</button></div></div></div><div class="mdl" id="cdl" hidden role="dialog" aria-modal="true" aria-labelledby="cdlt"><div class="card" style="position:relative"><button class="gx" data-a="cx" aria-label="Close" style="position:absolute;top:10px;right:10px" data-icx="x">✕</button><div class="dic" data-ic="creatine"></div><h3 id="cdlt">Creatine</h3><p class="mut">You have not marked your creatine today.</p><div style="display:flex;flex-direction:column;gap:8px"><button class="btn p" data-a="cgo">Mark as taken</button><button class="btn t" data-a="cskip">Not taking it today</button></div></div></div><div class="mdl" id="wadl" hidden role="dialog" aria-modal="true" aria-labelledby="wadlt"><div class="card" style="position:relative"><button class="gx" data-a="wax" aria-label="Close" style="position:absolute;top:10px;right:10px" data-icx="x">✕</button><div class="dic" data-ic="water"></div><h3 id="wadlt">Water</h3><p class="mut"><span id="wapv"></span> <span>glasses</span> <span id="wapm"></span></p><div style="display:flex;flex-direction:column;gap:8px"><button class="btn p" data-a="wago">+1 glass</button></div></div></div><div class="mdl" id="srdl" hidden role="dialog" aria-modal="true"></div><div class="mdl" id="bkdl" hidden role="dialog" aria-modal="true" aria-labelledby="bkdlt"><div class="card" style="position:relative"><button class="gx" data-a="bkx" aria-label="Close" style="position:absolute;top:10px;right:10px" data-icx="x">✕</button><div class="dic" data-ic="save"></div><h3 id="bkdlt">Back up your data</h3><p class="mut">Your data lives only in this browser. If it's cleared you lose your history.</p><p class="mut" id="bkdt"></p><div style="display:flex;flex-direction:column;gap:8px"><button class="btn p" data-a="bkgo">Back up now</button><button class="btn t" data-a="bktom">Remind me tomorrow</button><button class="btn t" data-a="bksh" id="bksh" style="display:none">Share</button></div></div></div><div class="mdl" id="mdl" hidden role="dialog" aria-modal="true" aria-labelledby="mdlt"><div class="card"><div class="dic" data-ic="ruler"></div><h3 id="mdlt">Monthly measurements</h3><p class="mut" id="mdt2"></p><div style="display:flex;flex-direction:column;gap:8px"><button class="btn p" data-a="mgo">Measure now</button><button class="btn t" data-a="mlater">Tomorrow</button></div></div></div>
 <div class="mdl" id="cfm" hidden role="dialog" aria-modal="true" aria-labelledby="cfmt"><div class="card"><div class="dic" data-ic="alert"></div><h3 id="cfmt"></h3><p class="mut" id="cfmb"></p><label class="row cfm-x" id="cfmxw"><input type="checkbox" id="cfmx" style="width:auto;flex:none"> <span id="cfmxl">Don’t ask again</span></label><div style="display:flex;flex-direction:column;gap:8px"><button class="btn p" data-a="cfmyes" id="cfmyes">Yes, I’m sure</button><button class="btn t" data-a="cfmno">No</button></div></div></div>
 <div class="mdl" id="wcf" hidden role="dialog" aria-modal="true" aria-labelledby="wcft"><div class="card"><div class="dic" data-ic="alert"></div><h3 id="wcft" tabindex="-1"></h3><p class="mut" id="wcfb"></p><div style="display:flex;flex-direction:column;gap:8px"><button class="btn p" data-a="wcfyes" id="wcfyes">Save</button><button class="btn t" data-a="wcfx" id="wcfx">Review</button></div></div></div>
 <div class="mdl" id="rsdl" hidden role="dialog" aria-modal="true" aria-labelledby="rsdt" aria-describedby="rsdb"><div class="card"><div class="dic" data-ic="alert"></div><h3 id="rsdt" tabindex="-1">Erase all data?</h3><p class="mut" id="rsdb">This deletes everything on this device: meals, workouts, finances, tasks and settings. It can’t be undone.</p><p class="mut" id="rsdll"></p><p class="note warn" id="rsdnv" hidden>You have never backed up</p><div style="display:flex;flex-direction:column;gap:8px"><button class="btn p" data-a="rsbk">Back up first</button><button class="btn" data-a="rssh" id="rssh" hidden>Share backup</button></div><label class="f" for="rsdi" style="text-align:left;margin-top:16px"><span id="rsdh">Type ERASE to confirm</span><input id="rsdi" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="rsdh"></label><div style="display:flex;flex-direction:column;gap:8px"><button class="btn rs-go" data-a="rsgo" id="rsgo" disabled>Erase everything</button><button class="btn t" data-a="rsx">Cancel</button></div></div></div>
@@ -2088,7 +2131,7 @@ return`<div class="glgm" role="dialog" aria-modal="true"><div class="card glgc">
 function skpMount(){const r=document.getElementById('skproot');if(!r)return;const m=r.querySelector('.glgm'),t=m?m.scrollTop:0;r.innerHTML=skp?skpHtml():'';const n=r.querySelector('.glgm');if(n&&m)n.scrollTop=t;if(n&&!m)histPush();tr(r);lockSync()}
 /* Logged meals popup. Rendered into #lgmroot, outside <main>, so the main
    transform animation cannot trap its position:fixed overlay. */
-let lgm=false,lgEd=null,logo=false,qlo=false,qls=false,qlSeen='';
+let lgm=false,lgEd=null,logo=false;
 /* Visual-only "ate it" marks: S.ate[day]={logIndex:foodId}. Never read by totals or meal plan sync. */
 function ateOn(d,i,e){const a=(S.ate||{})[d];return !!a&&a[i]==e.i}
 function ateShift(d,i){const a=(S.ate||{})[d];if(!a)return;const o={};Object.keys(a).forEach(k=>{k=+k;if(k<i)o[k]=a[k];else if(k>i)o[k-1]=a[k]});if(Object.keys(o).length)S.ate[d]=o;else delete S.ate[d]}
@@ -2123,40 +2166,98 @@ function napMount(on){const r=document.getElementById('napsroot');if(!r)return;i
 /* Log meal full screen (forma-v164): --vvh/--vvt follow the visual viewport so the panel is exactly the area above the on-screen keyboard. */
 function vvSync(){const v=window.visualViewport;if(!v)return;const st=document.documentElement.style;st.setProperty('--vvh',v.height+'px');st.setProperty('--vvt',v.offsetTop+'px')}
 function vvBind(){const v=window.visualViewport;if(!v||vvBind.on)return;vvBind.on=1;v.addEventListener('resize',vvSync);v.addEventListener('scroll',vvSync)}
-function lockSync(){document.documentElement.classList.toggle('glgo',!!document.querySelector('#restroot .glgm,#glgroot .glgm,#lgmroot .glgm,#skproot .glgm,#napsroot .glgm,#finroot .glgm,#logroot .glgm,#portroot .glgm,#wmroot .glgm,#wdl:not([hidden]),#sdl:not([hidden]),#cdl:not([hidden]),#wadl:not([hidden]),#stdl:not([hidden]),#srdl:not([hidden]),#bkdl:not([hidden]),#udl:not([hidden]),#rsdl:not([hidden]),#wcf:not([hidden]),#wrg:not([hidden]),#mwd:not([hidden])'))}
+function lockSync(){document.documentElement.classList.toggle('glgo',!!document.querySelector('#restroot .glgm,#glgroot .glgm,#lgmroot .glgm,#skproot .glgm,#napsroot .glgm,#finroot .glgm,#logroot .glgm,#portroot .glgm,#wmroot .glgm,#wdl:not([hidden]),#sdl:not([hidden]),#cdl:not([hidden]),#wadl:not([hidden]),#srdl:not([hidden]),#bkdl:not([hidden]),#udl:not([hidden]),#rsdl:not([hidden]),#wcf:not([hidden]),#wrg:not([hidden]),#mwd:not([hidden]),'+OVN))}
 var hd=0,hskip=0;
 function navCur(){return{gd:gSub=='rout'?gDay:-1,ge:gSub=='rout'?gEx:-1,sec:sec,subOf:Object.assign({},subOf),foodsMode:foodsMode,pf:pfSub,gs:gSub,gw:gWiz}}
 function histPush(){hd++;history.pushState({modal:hd,nav:navCur()},'')}
 function navPush(){if(hd>0)return;const c=navCur(),o=history.state&&history.state.nav;if(o&&JSON.stringify(o)==JSON.stringify(c))return;history.pushState({modal:0,nav:c},'')}
-function histOpen(){return document.querySelectorAll('#restroot .glgm,#glgroot .glgm,#lgmroot .glgm,#skproot .glgm,#napsroot .glgm,#finroot .glgm,#logroot .glgm,#portroot .glgm,#wmroot .glgm,.mdl:not([hidden])').length}
+function histOpen(){return document.querySelectorAll('#restroot .glgm,#glgroot .glgm,#lgmroot .glgm,#skproot .glgm,#napsroot .glgm,#finroot .glgm,#logroot .glgm,#portroot .glgm,#wmroot .glgm,.mdl:not([hidden]),'+OVN).length}
 var histT=0;
 function histSync(){clearTimeout(histT);histT=setTimeout(function(){const k=hd-histOpen();if(k>0&&k<=hd){hd-=k;hskip++;history.go(-k)}},60)}
 window.addEventListener('popstate',function(e){const st=e.state||{},nd=st.modal||0;if(hskip>0){hskip--;hd=nd;return}
-if(nd<hd){hd=nd;if(por){portClose();return}const glgm=document.querySelector('#restroot .glgm,#glgroot .glgm,#lgmroot .glgm,#skproot .glgm,#napsroot .glgm,#finroot .glgm,#logroot .glgm,#wmroot .glgm');if(glgm&&!(glgm.closest('#logroot')&&document.querySelector('#mpp:not([hidden])'))){const x=glgm.querySelector('[data-a="rtc"],[data-a="gcancel"],[data-a="lgmx"],[data-a="skpx"],[data-a="napx"],[data-a="finx"],[data-a="logx"],[data-a="wmx"]');if(x){x.click();return}}const mdl=document.querySelector('.mdl:not([hidden])');if(mdl){const x=mdl.querySelector('[data-a$="x"],[data-a="cfmno"],.gx');if(x){x.click();return}mdl.hidden=true;lockSync()}}
+if(nd<hd){hd=nd;if(por){portClose();return}if(shPop())return;const glgm=document.querySelector('#restroot .glgm,#glgroot .glgm,#lgmroot .glgm,#skproot .glgm,#napsroot .glgm,#finroot .glgm,#logroot .glgm,#wmroot .glgm');if(glgm&&!(glgm.closest('#logroot')&&document.querySelector('#mpp:not([hidden])'))){const x=glgm.querySelector('[data-a="rtc"],[data-a="gcancel"],[data-a="lgmx"],[data-a="skpx"],[data-a="napx"],[data-a="finx"],[data-a="logx"],[data-a="wmx"]');if(x){x.click();return}}const mdl=document.querySelector('.mdl:not([hidden])');if(mdl){const x=mdl.querySelector('[data-a$="x"],[data-a="cfmno"],.gx');if(x){x.click();return}mdl.hidden=true;lockSync()}}
 if(nd==0&&st.nav&&typeof sec!='undefined'){const n=st.nav,c=navCur();if(JSON.stringify(n)!=JSON.stringify(c)){sec=modsSecOk(n.sec,S)?n.sec:modsFirst(S);S.sec=sec;Object.assign(subOf,n.subOf);S.subOf=subOf;foodsMode=!!n.foodsMode;pfSub=n.pf||'';pfFoc=!!pfSub;gSub=n.gs||'';gFoc=!!gSub;gWiz=n.gw||0;gDay=n.gs=='rout'&&n.gd>=0?n.gd:-1;gEx=gDay>=0&&n.ge>=0?n.ge:-1;gaddOpen=null;gLand();if(typeof S.gym=='object'&&S.gym){if(gWiz)S.gym.reconf=1;else{delete S.gym.reconf;delete S.gym.schedPick}}save();navBar();render()}}});
 new MutationObserver(function(){if(hd>0)histSync()}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
 document.addEventListener('click',function(){if(hd>0)histSync()},true);
+/* ===== Bottom sheet component (forma-v195, group 1) =====
+   ONE root (#shroot) with up to two layers: #shm (the sheet) and #shn (a compact confirmation on top of it). Each layer carries data-ov, the registry attribute: lockSync (scroll lock), histOpen and the popstate handler (history), the Escape handler, the Tab trap and rqprompt all read OVN, so a panel built on this component never needs its id added to a hand-written list.
+   A panel is an entry in SHP: render(view,L) -> {icon,title,body,foot}; optional v0 (first view), up(view) (the view the Back button returns to), today (closes when the view leaves the Dashboard), dirty ('auto' or a function: unsaved typed data), destructive, compact, onClose(why).
+   API: shOpen(id,{view,opener}) opens, or replaces the content of the open sheet and adds a Back button (one history entry either way); shGo(id,view) replaces content; shBack(); shClose(why,k); shTryClose(k,src) honours the dirty/destructive rules; shRedraw() repaints in place (typed values, scroll, focus and caret survive, dd() runs again).
+   Close sources: 'x' | 'esc' | 'bd' (backdrop) | 'swipe' | 'back' (system Back) | 'done' | 'nav' (the caller opens something else). Only 'bd', 'swipe' and 'esc' are refused for unsaved typed data; 'bd' and 'swipe' are refused for a destructive confirmation. */
+var OVN='[data-ov]',SH=null,SK=null,SHP={},shDr=null;
+const shId=k=>k=='k'?'shn':'shm',shP=k=>k=='k'?'shk':'sh',shL=k=>k=='k'?SK:SH,shE=i=>document.getElementById(i);
+function shRed(){return typeof matchMedia=='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches}
+function shOpener(b){const e=b&&b.isConnected!==false&&b.dataset&&b.dataset.a?b:document.activeElement;if(!e||!e.dataset)return null;const o={},w=/^\w+$/;for(const k of['a','v','id'])if(e.dataset[k]!=null&&w.test(e.dataset[k]))o[k]=e.dataset[k];if(e.id&&/^[\w-]+$/.test(e.id))o.i=e.id;return o.a||o.i?o:null}
+function shOpenerFocus(o){if(!o)return;let e=o.i?shE(o.i):null;if(!e&&o.a)e=document.querySelector('[data-a="'+o.a+'"]'+(o.v?'[data-v="'+o.v+'"]':'')+(o.id?'[data-id="'+o.id+'"]':''));if(e&&e.focus)e.focus({preventScroll:true})}
+function shUp(L){const P=SHP[L.id];return P&&P.up?P.up(L.view):null}
+function shCan(L){return !!shUp(L)||L.stk.length>0}
+function shHead(k,L,r){const p=shP(k);return`${shCan(L)?`<button class="shbk" data-a="shback" aria-label="Back">${ic('chevron-left','ib')}</button>`:''}<h3 id="${p}t" tabindex="-1">${r.icon?ic(r.icon):''}${r.title}</h3><button class="shx" data-a="shx" aria-label="Close">${ic('x','ib')}</button>`}
+/* a footer is either ready markup or a list of up to 3 buttons: {a,label,cls,v,danger} */
+function shBtns(a){return a.slice(0,3).map(b=>`<button class="btn ${b.danger?'shd':b.cls||'s'}" data-a="${b.a}"${b.v!=null?` data-v="${b.v}"`:''}>${b.label}</button>`).join('')}
+function shUnit(k,L,r){const p=shP(k),c=k=='k';return`<div class="shu${c?' shk':''} shin" id="${shId(k)}" data-ov="${c?'compact':'sheet'}" data-p="${L.id}"><div class="shb"></div><div class="shl"><div class="shs${c?' cmp':''}${r.foot?' hasf':''}" id="${p}s" role="dialog" aria-modal="true" aria-labelledby="${p}t"><div class="shh" id="${p}h">${c?'':'<i class="shg" aria-hidden="true"></i>'}<div class="shr" id="${p}r">${shHead(k,L,r)}</div></div><div class="shc" id="${p}c">${r.body}</div><div class="shf" id="${p}f">${r.foot||''}</div></div></div></div>`}
+/* typed values: a field the user changed (value differs from the markup default) is put back after a redraw, unless the data behind it changed too (then the new default wins) */
+function shDef(e){const t=(e.type||'').toLowerCase(),n=(e.tagName||'').toLowerCase();if(t=='checkbox'||t=='radio')return e.hasAttribute('checked')?'1':'';if(n=='textarea')return e.textContent||'';if(n=='select'){const o=[...(e.options||[])],s=o.find(x=>x.hasAttribute('selected'))||o[0];return s?s.value:''}return e.getAttribute('value')||''}
+function shSnap(u){return[...u.querySelectorAll('input[id],textarea[id],select[id]')].filter(e=>(e.type||'')!='hidden').map(e=>{const ck=e.type=='checkbox'||e.type=='radio';return{id:e.id,ck,v:ck?(e.checked?'1':''):e.value,d:shDef(e),sel:(e.tagName||'').toLowerCase()=='select'}})}
+function shRestore(sn){for(const s of sn){if(s.v===s.d)continue;const e=shE(s.id);if(!e||shDef(e)!==s.d)continue;if(s.ck)e.checked=!!s.v;else e.value=s.v}}
+function shAe(u){const e=document.activeElement;if(!e||!u.contains||!u.contains(e))return null;const d=e.dataset||{},w=/^\w+$/,o={i:e.id||'',a:w.test(d.a||'')?d.a:'',v:w.test(d.v||'')?d.v:'',id:w.test(d.id||'')?d.id:''};try{o.s=e.selectionStart;o.e=e.selectionEnd}catch(_){}return o.i||o.a?o:null}
+function shFocus(u,o){if(!o)return;let e=o.i?shE(o.i):null;if(!e&&o.a)e=u.querySelector('[data-a="'+o.a+'"]'+(o.v?'[data-v="'+o.v+'"]':'')+(o.id?'[data-id="'+o.id+'"]':''));if(!e)return;e.focus({preventScroll:true});if(o.s!=null&&e.setSelectionRange){try{e.setSelectionRange(o.s,o.e)}catch(_){}}}
+function shDirty(k){const L=shL(k),P=L&&SHP[L.id];if(!P||!P.dirty)return false;if(P.dirty=='auto'){const u=shE(shId(k));return !!u&&shSnap(u).some(s=>!s.sel&&s.v!==s.d)}return !!P.dirty(L)}
+function shPaint(k){const L=shL(k),root=shE('shroot'),P=L&&SHP[L.id];if(!root||!P)return;const r=P.render(L.view,L);if(typeof r.foot!='string')r.foot=r.foot?shBtns(r.foot):'';
+const key=L.id+'|'+L.view,p=shP(k);let u=shE(shId(k));if(u&&u.getAttribute('data-ov')==null){u.remove();u=null}
+if(!u){root.insertAdjacentHTML('beforeend',shUnit(k,L,r));L.seen=key;dd();const h=shE(p+'t');if(h)h.focus({preventScroll:true});return}
+const c=shE(p+'c'),f=shE(p+'f'),s=shE(p+'s'),same=L.seen==key,sn=same?shSnap(u):[],t=same&&c?c.scrollTop:0,ae=same?shAe(u):null;
+u.setAttribute('data-p',L.id);shE(p+'r').innerHTML=shHead(k,L,r);c.innerHTML=r.body;f.innerHTML=r.foot;if(s)s.classList.toggle('hasf',!!r.foot);shRestore(sn);dd();L.seen=key;
+if(same){c.scrollTop=t;shFocus(u,ae)}else{c.scrollTop=0;const h=shE(p+'t');if(h)h.focus({preventScroll:true})}}
+function shOpen(id,o){o=o||{};const P=SHP[id];if(!P)return false;const k=P.compact?'k':'m',view=o.view!=null?o.view:(P.v0||'');
+if(k=='k'){if(SK){SK.id=id;SK.view=view;shPaint('k');return true}SK={id,view,stk:[],op:shOpener(o.opener),seen:''}}
+else{if(SH){shGo(id,view);return true}SH={id,view,stk:[],op:shOpener(o.opener),seen:''}}
+histPush();vvBind();vvSync();shVv();shPaint(k);lockSync();return true}
+function shGo(id,view){if(!SH||(SH.id==id&&SH.view==view))return;if(SH.id!=id)SH.stk.push({id:SH.id,view:SH.view});SH.id=id;SH.view=view;shPaint('m')}
+function shBack(){if(!SH)return;const u=shUp(SH);if(u){SH.view=u;shPaint('m');return}const s=SH.stk.pop();if(s){SH.id=s.id;SH.view=s.view;shPaint('m')}}
+function shClose(why,k){k=k||(SK?'k':'m');const L=shL(k);if(!L)return false;const P=SHP[L.id],u=shE(shId(k));if(k=='k')SK=null;else{SH=null;if(SK)shClose(why,'k')}
+if(u){u.removeAttribute('data-ov');u.classList.add('shout');const go=()=>{if(u.parentNode)u.remove()};if(shRed())go();else setTimeout(go,260)}
+shDr=null;lockSync();if(P&&P.onClose)P.onClose(why);histSync();if(why!='nav')shOpenerFocus(L.op);return true}
+function shBounce(k){const s=shE(shP(k)+'s');if(!s||shRed())return;s.classList.remove('shbn');void s.offsetWidth;s.classList.add('shbn');setTimeout(()=>s.classList.remove('shbn'),400)}
+function shTryClose(k,src){const L=shL(k);if(!L)return false;const P=SHP[L.id];if(((src=='bd'||src=='swipe')&&(P.destructive||shDirty(k)))||(src=='esc'&&shDirty(k))){shBounce(k);return false}shClose(src,k);return true}
+function shPop(){if(SK){shClose('back','k');return true}if(SH){shClose('back','m');return true}return false}
+function shRedraw(leg){if(SH&&SHP[SH.id]&&SHP[SH.id].today&&leg!=null&&leg!='today')shClose('nav','m');if(SH)shPaint('m');if(SK)shPaint('k')}
+/* dd menus and the date popup stay inside the sheet's scroll area in the DOM but are drawn fixed over the sheet, so they are never clipped by it or covered by the keyboard */
+function shPlace(w){const b=w.querySelector('.ddb'),m=w.querySelector('.ddl,.dpl');if(!b||!m)return;const v=window.visualViewport,vt=v?v.offsetTop:0,vh=v?v.height:window.innerHeight,vw=v?v.width:window.innerWidth,r=b.getBoundingClientRect(),dp=w.classList.contains('dp'),cap=dp?420:256,want=Math.min(m.scrollHeight||cap,cap),below=vt+vh-r.bottom-14,above=r.top-vt-14,up=below<want&&above>below,room=Math.max(96,Math.min(cap,up?above:below)),wd=dp?Math.min(364,vw-16):Math.min(Math.max(r.width,m.scrollWidth||0),vw-16),h=Math.min(want,room);
+m.style.maxHeight=room+'px';m.style.left=Math.min(Math.max(8,r.left),Math.max(8,vw-wd-8))+'px';m.style.width=wd+'px';m.style.minWidth=Math.min(r.width,wd)+'px';m.style.top=(up?Math.max(vt+8,r.top-h-6):r.bottom+6)+'px'}
+function shPopFix(){document.querySelectorAll('.shs .dd.open,.shs .dp.open').forEach(shPlace)}
+function shFit(){shPopFix();const e=document.activeElement;if(e&&e.closest&&e.closest('.shc')&&e.scrollIntoView)e.scrollIntoView({block:'nearest'})}
+function shVv(){const v=window.visualViewport;if(!v||shVv.on)return;shVv.on=1;v.addEventListener('resize',shFit);v.addEventListener('scroll',shPopFix)}
+new MutationObserver(function(){if(SH||SK)shPopFix()}).observe(shE('shroot')||document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+document.addEventListener('scroll',function(e){if(SH||SK)shPopFix()},true);
+document.addEventListener('click',function(e){const t=e.target;if(!t||!t.classList||!t.classList.contains('shb')||(!SH&&!SK))return;if(document.querySelector('.shs .dd.open,.shs .dp.open')){closeDD();document.querySelectorAll('.shs .dp.open').forEach(x=>x.classList.remove('open'));return}shTryClose(SK?'k':'m','bd')});
+/* Escape runs before the dd handler, so an open dd menu or date popup is closed first and the sheet stays */
+document.addEventListener('keydown',function(e){if(e.key=='Tab'){shTab(e);return}if(e.key!='Escape'||(!SH&&!SK))return;if(document.querySelector('.dd.open'))return;const dp=document.querySelectorAll('.shs .dp.open');if(dp.length){dp.forEach(x=>x.classList.remove('open'));e.preventDefault();return}e.preventDefault();shTryClose(SK?'k':'m','esc')});
+function shTab(e){const k=SK?'k':SH?'m':'';if(!k)return;const s=shE(shP(k)+'s');if(!s)return;const f=[...s.querySelectorAll('button,input,select,textarea,a[href],[tabindex="0"]')].filter(x=>!x.disabled&&x.type!='hidden'&&!(x.tagName=='SELECT'&&x.dataset.dd)&&!x.closest('[hidden]'));if(!f.length){e.preventDefault();return}const a=f[0],z=f[f.length-1],cur=document.activeElement;if(!s.contains(cur)){e.preventDefault();a.focus();return}if(e.shiftKey&&(cur==a||cur==shE(shP(k)+'t'))){e.preventDefault();z.focus()}else if(!e.shiftKey&&cur==z){e.preventDefault();a.focus()}}
+document.addEventListener('focusin',function(e){const t=e.target;if(!t||(!SH&&!SK))return;const k=SK?'k':'m',s=shE(shP(k)+'s');if(s&&s.contains&&!s.contains(t)&&!(t.closest&&t.closest('#toast'))){const h=shE(shP(k)+'t');if(h)h.focus({preventScroll:true});return}if(t.closest&&t.closest('.shc')&&t.scrollIntoView)t.scrollIntoView({block:'nearest'})});
+/* swipe down from the handle or the header: past 25% of the height, or a quick flick, closes; otherwise the sheet springs back. The compact variant has no handle and no drag. */
+function shDrEnd(e,ok){const d=shDr;shDr=null;if(!d||!d.s)return;const s=d.s,H=s.getBoundingClientRect().height||s.offsetHeight||1,dt=Math.max(1,(e&&e.timeStamp!=null?e.timeStamp:Date.now())-d.t),fast=d.dy>24&&d.dy/dt>.6,u=shE('shm'),b=u&&u.querySelector('.shb');s.style.transition='';if(b)b.style.opacity='';
+if(ok&&d.dy>0&&(d.dy>H*.25||fast)&&shTryClose('m','swipe'))return;
+if(shRed()){s.style.transform='';return}s.style.transition='transform var(--d2) var(--ease)';s.style.transform='';setTimeout(()=>{s.style.transition=''},260)}
+document.addEventListener('pointerdown',function(e){const t=e.target;if(!SH||SK||!t||!t.closest||e.button>0)return;const h=t.closest('#shh');if(!h||t.closest('button'))return;shDr={y:e.clientY,t:e.timeStamp!=null?e.timeStamp:Date.now(),dy:0,s:shE('shs')};closeDD();try{h.setPointerCapture(e.pointerId)}catch(_){}});
+document.addEventListener('pointermove',function(e){const d=shDr;if(!d||!d.s)return;d.dy=Math.max(0,e.clientY-d.y);d.s.style.transition='none';d.s.style.transform='translateY('+d.dy+'px)';const u=shE('shm'),b=u&&u.querySelector('.shb'),H=d.s.getBoundingClientRect().height||1;if(b)b.style.opacity=String(Math.max(0,1-d.dy/H))});
+document.addEventListener('pointerup',function(e){shDrEnd(e,true)});document.addEventListener('pointercancel',function(e){shDrEnd(e,false)});
+/* Panels. Quick log: options view, and a Supplements view in the same sheet (Back returns to the options). */
+SHP.ql={today:true,v0:'m',up:v=>v=='s'?'m':null,render(v){const d=day,dl=d==today()?'':`<p class="mut qld">${new Date(d+'T00:00').toLocaleDateString(LOC,{weekday:'long',month:'long',day:'numeric'})}</p>`,o=(a,i,l)=>`<button class="btn s" data-a="${a}" aria-haspopup="dialog">${ic(i)}${l}</button>`;
+return v=='s'?{icon:'sup',title:'Supplements',body:dl+qlSup(d)}:{icon:'plus',title:'Quick log',body:dl+`<div class="qlo">${o('qlw','scale','Weight')}${o('napo','bed','Nap')}<button class="btn s" data-a="qls">${ic('sup')}Supplements</button>${o('qlm','ruler','Measurements')}</div>`}}};
 /* Log a meal bottom sheet (#logroot, same overlay pattern as the other .glgm roots). Re-rendered by render(); typed amount, search, meal and focus are carried over so it never loses input. */
 function logHtml(fi){return`<div class="glgm tdsh${fi?' tdin':''}" role="dialog" aria-modal="true" aria-labelledby="logt"><div class="card glgc"><button class="gx" data-a="logx" aria-label="Close">${ic('x','ib')}</button><h3 id="logt" tabindex="-1">${ic('meal')}Log a meal</h3><div class="seg lm-seg">${[['pick','search','Pick'],['desc','text','Describe'],['new','pencil','Create']].map(([v,n,l])=>`<button class="btn ${lm==v?'on':''}" data-a="lm" data-v="${v}">${ic(n)}${l}</button>`).join('')}</div><div class="lm-links"><button class="btn t" data-a="mpload" aria-label="Add your saved meal plan to this day">Meal plan</button><button class="btn t" data-t="foods" aria-label="Manage your food library">My foods</button></div>
 <div ${lm!='pick'?'hidden':''}><label class="f lfq lfs">${ic('search','ib')}<input id="fq" type="search" placeholder="Search foods" aria-label="Search foods" autocomplete="off"></label><button class="ftog" id="ft" data-a="ftog"></button><div class="fw" id="fw"><div><div class="chips" id="fc2"></div></div></div><h4 class="flt" id="flt" hidden>Recent</h4><div class="fl" id="fl"></div></div>
 <div ${lm=='pick'?'hidden':''}><div ${lm!='desc'?'hidden':''}><label class="f">What did you eat?<input id="dq" value="${esc(dqv)}" placeholder="200 g fried chicken"></label><button class="btn a" data-a="est" style="margin-bottom:16px">${ic('calc')}Estimate nutrition</button></div>
 <div ${lm=='new'||nf.est?'':'hidden'}>${nf.note?`<p class="note">${esc(nf.note)}</p>`:''}${ffm(nf,'l')}</div></div>
 ${lm=='pick'?'':`<div class="row"><label class="f" ${lm=='desc'&&!nf.est?'hidden':''}><span id="ql">Amount</span><input id="qty" type="number" min="0" value="100"></label><label class="f">Meal<select id="ml">${MEALS.map(m=>`<option>${m}</option>`).join('')}</select></label></div>`}<button class="btn p" data-a="lsave" ${lm=='pick'?'hidden':''}${lm=='desc'&&!nf.est?' disabled':''}>${lm=='new'?'Save and add to day':'Add to day'}</button></div></div>`}
-function logMount(on){const r=document.getElementById('logroot');if(!r)return;if(!on)logo=false;if(!on)qlo=qls=false;if(qlo){logo=false;qlMount();return}qlSeen='';const m=r.querySelector('.glgm'),c=m&&m.querySelector('.glgc'),t=c?c.scrollTop:0,ae=m?document.activeElement:null,keep=[];
+function logMount(on){const r=document.getElementById('logroot');if(!r)return;if(!on)logo=false;const m=r.querySelector('.glgm'),c=m&&m.querySelector('.glgc'),t=c?c.scrollTop:0,ae=m?document.activeElement:null,keep=[];
 if(m){rd();const q=document.getElementById('dq');if(q)dqv=q.value;for(const id of['qty','fq','ml']){const e=document.getElementById(id);if(e)keep.push([id,e.value])}}
 r.innerHTML=logo?logHtml(!m):'';const n=r.querySelector('.glgm');
 if(n&&m){keep.forEach(([id,v])=>{const e=document.getElementById(id);if(e)e.value=v});const k=n.querySelector('.glgc');if(k)k.scrollTop=t;if(ae&&ae.id&&r.contains(ae)){const e=document.getElementById(ae.id);if(e){e.focus({preventScroll:true});try{e.setSelectionRange(ae.selectionStart,ae.selectionEnd)}catch(_){}}}}
 if(n){vvBind();vvSync()}if(n&&!m){histPush();const h=document.getElementById('logt');if(h)h.focus({preventScroll:true})}lockSync()}
-/* Quick log (forma-v189): the + beside Log meal opens this sheet in #logroot (same .glgm.tdsh pattern, same X/Back/Escape through data-a="logx"). qls swaps the options for the supplements list inside the same sheet, so there is still one popup and one history entry. */
+/* Quick log: the + beside Log meal opens it as the SHP.ql panel of the bottom sheet component (#shroot). The Supplements view replaces the options inside the same sheet (Back button), so there is still one popup and one history entry. */
 function qlSup(d){const u=supMigrate(S).sup,c=!!(S.cre||{})[d];
 return`<div class="suplist"><div class="suprow"><button class="btn ${c?'':'p'}" id="qlc" data-a="crtog" aria-pressed="${c?'true':'false'}">${c?ic('check','ok'):ic('circle')}${ic('creatine')}Creatine</button></div></div>${supList(d)}${u.items.length?`<button class="btn s qlad" data-a="supo" data-id="new" aria-haspopup="dialog">${ic('plus','ib')}Add supplement</button>`:''}`}
-function qlHtml(fi){const d=day,dl=d==today()?'':`<p class="mut qld">${new Date(d+'T00:00').toLocaleDateString(LOC,{weekday:'long',month:'long',day:'numeric'})}</p>`,
-o=(a,i,l)=>`<button class="btn s" data-a="${a}" aria-haspopup="dialog">${ic(i)}${l}</button>`;
-return`<div class="glgm tdsh${fi?' tdin':''}" role="dialog" aria-modal="true" aria-labelledby="logt"><div class="card glgc"><button class="gx" data-a="logx" aria-label="Close">${ic('x','ib')}</button><h3 id="logt" tabindex="-1">${ic(qls?'sup':'plus')}${qls?'Supplements':'Quick log'}</h3>${dl}${qls?qlSup(d):`<div class="qlo">${o('qlw','scale','Weight')}${o('napo','bed','Nap')}<button class="btn s" data-a="qls">${ic('sup')}Supplements</button>${o('qlm','ruler','Measurements')}</div>`}</div></div>`}
-function qlMount(){const r=document.getElementById('logroot');if(!r)return;const m=r.querySelector('.glgm'),c=m&&m.querySelector('.glgc'),t=c?c.scrollTop:0,v=qls?'s':'m',same=!!m&&qlSeen==v,ae=m?document.activeElement:null,fk=ae&&ae.dataset&&r.contains(ae)&&/^\w+$/.test(ae.dataset.a||'')?[ae.dataset.a,ae.dataset.id]:null;
-r.innerHTML=qlHtml(!m);qlSeen=v;const n=r.querySelector('.glgm');
-if(n&&same){const k=n.querySelector('.glgc');if(k)k.scrollTop=t;if(fk){const e=n.querySelector('[data-a="'+fk[0]+'"]'+(fk[1]!=null&&/^\w+$/.test(fk[1])?'[data-id="'+fk[1]+'"]':''));if(e)e.focus({preventScroll:true})}}
-if(n){vvBind();vvSync()}if(n&&!same){if(!m)histPush();const h=document.getElementById('logt');if(h)h.focus({preventScroll:true})}lockSync()}
 function lgmMount(on){const r=document.getElementById('lgmroot');if(!r)return;if(!on)lgm=false;if(!lgm)lgEd=null;const m=r.querySelector('.glgm'),t=m?m.scrollTop:0;r.innerHTML=lgm?lgmHtml(day):'';const n=r.querySelector('.glgm');if(n&&m)n.scrollTop=t;if(n&&!m)histPush();lockSync()}
 /* Finance > Accounts. Amounts are integers in minor units (1/100 of the major unit) for BOTH
    currencies, so switching COP/USD only changes the label and decimals shown (no FX conversion).
@@ -5303,7 +5404,10 @@ return`<div class="sov-s"><h4>Log water</h4><div class="row" style="flex-wrap:no
 function winfo(d){const g=wgoal(d),gs=wgs(),c=calc();return`<div class="how"><div><div>Weight<small>${c.kg?fmtNum(r1(c.kg),1)+' kg × 32.5 ml'+(S.p.sex=='m'?', +10% for men':''):'Add your weight in Settings (using 2,000 ml)'}</small></div><b>${n0(g.base)}</b></div><div><div>Climate<small>Adds ${g.cl} ml</small></div><b>+${n0(g.cl)}</b></div><div><div>Total need<small>Drink about 80%, the other 20% comes from food</small></div><b>${n0(g.total)}</b></div><div><div>Your drinking goal<small>${fmtNum(r1(g.goal/gs),1)} glasses</small></div><b>${n0(g.goal)} ml</b></div></div>
 <label class="f" style="margin-top:16px">Climate<select id="wcl">${['Mild','Warm (+375 ml)','Hot or humid (+750 ml)'].map((x,i)=>`<option value="${i}" ${(S.wcl||0)==i?'selected':''}>${x}</option>`).join('')}</select></label><label class="gsz">Glass size<input id="gsz" type="number" min="50" max="2000" step="50" inputmode="numeric" value="${gs}" aria-label="Glass size in ml">ml</label>`}
 function wtick(){const w=S.wr;if(!modOn('health')||!w||!w.on||!w.wake||!todayVis(S,'water'))return;const n=new Date(),hm=n.getHours()*60+n.getMinutes(),k=today();if(!S.wn||S.wn.d!=k)S.wn={d:k,l:[]};wsched().forEach((m,i)=>{if(((m%1440)+1440)%1440==hm&&!S.wn.l.includes(i)){S.wn.l.push(i);const t=LANG=='es'?'Hora de un vaso de agua':'Time for a glass of water';toast(t);try{if(Notification.permission=='granted')new Notification('Forma',{body:t})}catch(e){}}});save()}
-const SOVS={water:['Water',waterDetail,'water'],steps:['Steps',stepsDetail,'steps'],sleep:['Night sleep',sleepDetail,'sleep'],sup:['Supplements',supList,'sup'],creatine:['Creatine',creDetail,'creatine']};
+/* Water, Steps and Creatine are bottom-sheet views (SHP.hab); Night sleep and Supplements stay in the old side drawer until their group. */
+const SHV={water:['Water',waterDetail,'water'],steps:['Steps',stepsDetail,'steps'],creatine:['Creatine',creDetail,'creatine']};
+SHP.hab={dirty:'auto',render(v){const x=SHV[v];return{icon:x[2],title:x[0],body:x[1](day)}}};
+const SOVS={sleep:['Night sleep',sleepDetail,'sleep'],sup:['Supplements',supList,'sup']};
 let sovO=null;
 function sovr(){const c=$('#sovc');if(!c)return;const s=SOVS[sovO];if(s){$('#sovt').innerHTML=ic(s[2])+s[0];c.innerHTML=s[1](day);dd()}$('#sov').classList.toggle('on',!!s);document.body.classList.toggle('sov-open',!!s)}
 function sov(v){if(v&&!SOVS[v])return;if(v){sovO=v;sovr();requestAnimationFrame(()=>{const f=$('#sov .sov-p');if(f&&sovO)f.focus()})}
@@ -5344,14 +5448,13 @@ function bkdismiss(){bklater=true;bkclose();rqprompt()}
 function bkShowDlg(){const d=$('#bkdl');$('#bkdt').textContent=bkLastTxt();$('#bksh').style.display=bkCanShare()?'':'none';d.hidden=false;histPush();document.documentElement.classList.add('glgo')}
 let wlater=false,slater=false,clater=false,walater=false,stlater=false,stlast=null,walast=null,srlater=false,srlast=null,srcur=null,rqhold=false;
 /* Reminder queue: one popup at a time. Order: weigh-in, then sleep, then creatine, then water (the scale is a morning ritual; sleep and creatine can wait). */
-function rqprompt(){if(rqhold)return;const q=$('#srdl');if(!q)return;if(!q.hidden){if(!srValid())srClose();return}const blocked=!$('#ob').hidden||!$('#mdl').hidden||!$('#rsdl').hidden||!$('#wdl').hidden||!$('#stdl').hidden||!!document.querySelector('#restroot .glgm,#glgroot .glgm,#lgmroot .glgm,#skproot .glgm,#napsroot .glgm,#finroot .glgm,#logroot .glgm,#portroot .glgm,#wmroot .glgm')||document.hidden,t=today();if(blocked||!S.done||!modOn('finance')||S.rem&&S.rem.srShown===t||!remCfg(S).p)return;if(srlater&&srlast!=null&&Date.now()-srlast>=WAGAP)srlater=false;const sq=(S.fin?finSchedRemind(S.fin,t):[]).filter(x=>x.date<=t);if(!sq.length||srlater)return;(S.rem??={}).srShown=t;save();srShow(sq[0].s,sq[0].date)}
+function rqprompt(){if(rqhold)return;const q=$('#srdl');if(!q)return;if(!q.hidden){if(!srValid())srClose();return}const blocked=!$('#ob').hidden||!$('#mdl').hidden||!$('#rsdl').hidden||!$('#wdl').hidden||!!document.querySelector(OVN)||!!document.querySelector('#restroot .glgm,#glgroot .glgm,#lgmroot .glgm,#skproot .glgm,#napsroot .glgm,#finroot .glgm,#logroot .glgm,#portroot .glgm,#wmroot .glgm')||document.hidden,t=today();if(blocked||!S.done||!modOn('finance')||S.rem&&S.rem.srShown===t||!remCfg(S).p)return;if(srlater&&srlast!=null&&Date.now()-srlast>=WAGAP)srlater=false;const sq=(S.fin?finSchedRemind(S.fin,t):[]).filter(x=>x.date<=t);if(!sq.length||srlater)return;(S.rem??={}).srShown=t;save();srShow(sq[0].s,sq[0].date)}
 const wprompt=rqprompt;
 function wclose(){const d=$('#wdl');if(d)d.hidden=true;lockSync()}
 function sclose2(){const d=$('#sdl');if(d)d.hidden=true;lockSync()}
 function wainfo(){const t=today(),gs=wgs();return{n:(S.wa&&S.wa[t])||0,ml:((S.wa&&S.wa[t])||0)*gs,goal:wgoal(t).goal,gs}}
 function wapaint(){const i=wainfo();$('#wapv').textContent=i.n+' / '+Math.ceil(i.goal/i.gs);$('#wapm').textContent='('+n0(i.ml)+' / '+n0(i.goal)+' ml)'}
 function stinfo(){return{n:(S.stp&&S.stp[today()])||0}}
-function stpaint(){const n=stinfo().n;$('#stpv').textContent=n0(n)+' / '+n0(STEP_MIN);$('#stpm').textContent=''}
 /* reminder popup for one scheduled occurrence (queue item or Post now) */
 function srValid(){const s=srcur&&S.fin&&S.fin.sched.find(x=>x.id==srcur.id);return!!s&&finSchedMode(s)=='remind'&&!s.paused&&!finSchedHandled(s,srcur.date)}
 function srClose(){srcur=null;const d=$('#srdl');if(d){d.hidden=true;d.innerHTML=''}lockSync()}
@@ -5402,12 +5505,12 @@ const xf=s.kind=='xfer',amt=xf||s.amt>0?Math.abs(n):-Math.abs(n),dup=f.tx.some(t
 const fa=document.getElementById('sr_fa'),fc=document.getElementById('sr_fc');if(t)finSchedFuture(f,s,{amt:fa&&fa.checked?(xf?-amt:amt):null,acct:fc&&fc.checked?ac:null});save();srClose();render();toast(t?'Scheduled transaction posted':'Already posted');rqprompt()}
 function srPaid(){if(!srValid())return srClose();finSchedPaid(S.fin,S.fin.sched.find(x=>x.id==srcur.id),srcur.date);save();srClose();render();toast('Marked as paid');rqprompt()}
 function srSkip(){if(!srValid())return srClose();const s=S.fin.sched.find(x=>x.id==srcur.id);finSchedSkip(S.fin,s,srcur.date);save();srClose();render();toast('Occurrence skipped');rqprompt()}
-function stclose(){const d=$('#stdl');if(d)d.hidden=true;lockSync()}
-function stdismiss(){stlater=true;stlast=Date.now();stclose();rqprompt()}
+/* Steps prompt: the compact variant of the bottom sheet (title, text, quick adds, one footer button). Closing it any way but a finished action postpones the reminder, like the old #stdl did. */
+SHP.std={compact:true,render(){const n=stinfo().n;return{icon:'steps',title:'Steps',body:`<p class="mut"><span id="stpv">${n0(n)} / ${n0(STEP_MIN)}</span> <span>steps</span></p><div class="hq">${[1000,2000,5000].map((x,i)=>`<button class="btn ${i?'s':'p'}" data-a="stq" data-v="${x}">+${n0(x)}</button>`).join('')}</div>`,foot:[{a:'stskip',label:'Not counting steps today',cls:'t'}]}},onClose(w){if(w!='done'&&w!='nav'){stlater=true;stlast=Date.now();rqprompt()}}};
 function waclose(){const d=$('#wadl');if(d)d.hidden=true;lockSync()}
 function wadismiss(){walater=true;walast=Date.now();waclose();rqprompt()}
 function cclose(){const d=$('#cdl');if(d)d.hidden=true;lockSync()}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){wlater=slater=clater=walater=stlater=srlater=bklater=rqhold=false}else rqprompt()});window.addEventListener('focus',()=>rqprompt());document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='mv'&&mw){e.preventDefault();mwStep(1,0);return}if(e.key!='Escape')return;if(!$('#rsdl').hidden){rsClose()}else if(!$('#wcf').hidden){const p=wPend;wcfClose();wcfBack(p)}else if(wrOpen){wrOpen=false;go(tab=='today'?'today':'tracking');lockSync()}else if(mw){mwClose()}else if(!$('#wdl').hidden){wlater=true;wclose();rqprompt()}else if(!$('#sdl').hidden){slater=true;sclose2();rqprompt()}else if(!$('#cdl').hidden){clater=true;cclose();rqprompt()}else if(!$('#wadl').hidden){wadismiss()}else if(!$('#stdl').hidden){stdismiss()}else if(!$('#srdl').hidden){srDismiss()}else if(!$('#bkdl').hidden){bkdismiss()}});document.addEventListener('click',e=>{if(e.target.id=='wcf'){const p=wPend;wcfClose();wcfBack(p)}else if(e.target.id=='wrg'){wrOpen=false;go('tracking');lockSync()}else if(e.target.id=='mwd'){mwClose()}else if(e.target.id=='wdl'){wlater=true;wclose();rqprompt()}else if(e.target.id=='sdl'){slater=true;sclose2();rqprompt()}else if(e.target.id=='cdl'){clater=true;cclose();rqprompt()}else if(e.target.id=='wadl'){wadismiss()}else if(e.target.id=='stdl'){stdismiss()}else if(e.target.id=='srdl'){srDismiss()}else if(e.target.id=='bkdl'){bkdismiss()}});setInterval(rqprompt,30000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){wlater=slater=clater=walater=stlater=srlater=bklater=rqhold=false}else rqprompt()});window.addEventListener('focus',()=>rqprompt());document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='mv'&&mw){e.preventDefault();mwStep(1,0);return}if(e.key!='Escape')return;if(!$('#rsdl').hidden){rsClose()}else if(!$('#wcf').hidden){const p=wPend;wcfClose();wcfBack(p)}else if(wrOpen){wrOpen=false;go(tab=='today'?'today':'tracking');lockSync()}else if(mw){mwClose()}else if(!$('#wdl').hidden){wlater=true;wclose();rqprompt()}else if(!$('#sdl').hidden){slater=true;sclose2();rqprompt()}else if(!$('#cdl').hidden){clater=true;cclose();rqprompt()}else if(!$('#wadl').hidden){wadismiss()}else if(!$('#srdl').hidden){srDismiss()}else if(!$('#bkdl').hidden){bkdismiss()}});document.addEventListener('click',e=>{if(e.target.id=='wcf'){const p=wPend;wcfClose();wcfBack(p)}else if(e.target.id=='wrg'){wrOpen=false;go('tracking');lockSync()}else if(e.target.id=='mwd'){mwClose()}else if(e.target.id=='wdl'){wlater=true;wclose();rqprompt()}else if(e.target.id=='sdl'){slater=true;sclose2();rqprompt()}else if(e.target.id=='cdl'){clater=true;cclose();rqprompt()}else if(e.target.id=='wadl'){wadismiss()}else if(e.target.id=='srdl'){srDismiss()}else if(e.target.id=='bkdl'){bkdismiss()}});setInterval(rqprompt,30000);
 function mprompt(){if(!modOn('health')||!mdue()||S.mdis==today())return;try{if(Notification.permission=='granted')new Notification('Forma',{body:LANG=='es'?'Hora de tus medidas del mes':'Time for your monthly measurements'})}catch(e){}}
 function mchart(k){const pts=Object.keys(S.ms).sort().filter(d=>S.ms[d][k]!=null&&msValid(k,S.ms[d][k]).ok).map(d=>[d,S.ms[d][k]]);if(pts.length<2)return'<p class="mut">Add at least two entries with this area to see a chart.</p>';const n=pts.length,v=pts.map(p=>p[1]),a=Math.min(...v),R=(Math.max(...v)-a)||1,xy=pts.map((p,i)=>[60+i/(n-1)*236,160-(p[1]-a)/R*132]);
 return`<svg class="spk" viewBox="0 0 320 200">${cgrid(a,R,44,308,28,160)}<polyline points="${xy.map(q=>q.join(',')).join(' ')}" fill="none" stroke="var(--data-1)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${xy.map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="var(--card)" stroke="var(--data-1)" stroke-width="2.5"><title>${dayLbl(pts[i][0])}: ${pts[i][1]} cm</title></circle>${n<=7||i==0||i==n-1?`<text class="axv" x="${q[0]}" y="${q[1]-10}" text-anchor="middle">${pts[i][1]}</text>`:''}`).join('')}<text class="ax" x="44" y="190">${dayLbl(pts[0][0])}</text><text class="ax" x="308" y="190" text-anchor="end">${dayLbl(pts[n-1][0])}</text></svg>`}
@@ -6182,7 +6285,7 @@ else{/* provisional */const line=SOON[sec]||'';body=`<div class="cs"><div class=
 tab=legacy;
 const gTear=glgHtml&&!/id="gout"/.test(body);if(gTear)gDraftSave();m.innerHTML=body.replace(/>\s*(?:undefined|null)\s*</g,"><");if(gTear&&!$('#gout')){glgX=0;glgDirty=false;glg=null;glgClear()}m.classList.toggle('wide',legacy=='stats');if(fail||(legacy!='today'&&legacy!='stats'))delete m.dataset.lay;else m.dataset.lay=legacy;if(sec=='health')m.dataset.sec='health';else delete m.dataset.sec;m.style.animation='none';m.offsetHeight;m.style.animation='';
 if(!fail)try{logMount(legacy=='today');lgmMount(legacy=='today');skpMount();napMount(legacy=='today'||(legacy=='plan'&&pfSub=='cust'));finMount(sec=='finance');if(legacy=='plan'){if(pfSub=='data'&&modOn('health'))res();if(pfSub=='app')thSync();if(pfFoc){pfFoc=false;const h=document.getElementById('pft');if(h)h.focus({preventScroll:true})}}if(legacy=='gym'){gres();if(gFoc){gFoc=false;const h=(gRowF&&document.querySelector('#gout [data-row="'+gRowF+'"]'))||document.getElementById('gst');gRowF='';if(h)h.focus({preventScroll:true});if(gScr!=null){scrollTo(0,gScr);gScr=null}}}if(legacy=='today')flist();if(legacy=='stats')rs();}catch(err){console.error('Forma: section mount failed',err);showFail(err)}subtabsFit(document,subtabsReduce(),spl);
-dd();sovr()}
+dd();sovr();shRedraw(legacy)}
 history.replaceState({modal:0,nav:navCur()},'');
 /* set active section, remember its subtab, re-render + redraw bottom bar */
 function goSection(k){if(!SECMAP[k]||!modsSecOk(k,S))k=modsFirst(S);foodsMode=false;pfSub='';gSub='';sec=k;S.sec=k;save();navPush();navBar();render()}
@@ -6229,7 +6332,7 @@ document.addEventListener('pointerup',e=>ttDragEnd(e,true));document.addEventLis
 document.addEventListener('change',e=>{if(e.target.id!='tt_name')return;const c=ttCur();c.name=(e.target.value||'').trim().slice(0,40)||c.name;save();render()});
 setInterval(ttNowTick,60000);
 document.addEventListener('click',guarded(e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,d=today(),v=id=>$('#'+id).value;if(a!='finmenu'&&finMenu)finMenu=false;undoBegin(a,b);
-if(a=='logx'){qlo=false;qls=false}/* the Quick log sheet shares #logroot and its X, Back and Escape */
+if(a=='shx'){shTryClose(SK?'k':'m','x');return}if(a=='shback'){shBack();return}
 if(a&&a.startsWith('port'))return portClick(a);
 if(/^wm(open|resume|disc|start|x|stay|leave|go|done|cont|step|back|save|bar|ret|ed|mv|sw|pick|add|del|skip|later|fin|finyes|undo|eq|grip|ro)$/.test(a||''))return wmClick(a,b);
 if(b.dataset.lg){setLang(b.dataset.lg);return}
@@ -6254,7 +6357,7 @@ if(a=='rtc'){rtView(false);return}
 if(a=='rtsn'){rtSnd();return}
 if(a=='rtgo'){rtGo();return}
 if(a=='theme'){thToggle();return}
-if(a=='sov'){sov(b.dataset.v);return}
+if(a=='sov'){if(SHV[b.dataset.v])shOpen('hab',{view:b.dataset.v,opener:b});else sov(b.dataset.v);return}
 if(a=='sclose'){sov(null);return}
 
 if(a=='gptab'){gpTab=['str','mus','rec'].includes(b.dataset.k)?b.dataset.k:'str';gres();const e=document.querySelector('[role="tab"][aria-selected="true"]');if(e&&e.focus)e.focus();return}
@@ -6310,7 +6413,7 @@ if(a=='fsop'){fsReopen();return}
 if(a=='wcfyes'){const p=wPend;wcfClose();wcfSave(p);return}
 if(a=='wcfx'){const p=wPend;wcfClose();wcfBack(p);return}
 if(a=='todoww'){const dw=$('#wdl');if(dw){dw.hidden=false;histPush();document.documentElement.classList.add('glgo')}return}
-if(a=='todost'){const dp=$('#stdl');if(dp){stpaint();dp.hidden=false;histPush();document.documentElement.classList.add('glgo')}return}
+if(a=='todost'){shOpen('std',{opener:b});return}
 if(a=='todoom'){$('#mdt2').textContent=Object.keys(S.ms).length?'It has been a month since your last measurements. Ready to log new ones?':'Add your first set of body measurements so we can track your progress.';const dm=$('#mdl');if(dm){dm.hidden=false;histPush();document.documentElement.classList.add('glgo')}return}
 if(a=='remdone'||a=='remno'){const t=today(),k=b.dataset.k,row=remRows(S,t,remNow(),{steps:stinfo().n,stepMin:STEP_MIN,mdue:mdue(),pay:remPayCtx(t)}).find(x=>x.k==k);if(!row)return render();const g=row.g,rem=(S.rem??={});(rem.skips??={});if(a=='remno'){const n=remSkipNote(Object.assign({askAfter:remCfg(S).askAfter},rem),g,t);rem.skips[g]={n:n.n,last:n.last};(S._tod??={})[t]=Object.assign(S._tod[t]||{},{[k]:true});if(n.ask){(rem.asked??={})[g]=true;S._remAsk={k:g,n:n.n}}save();render();return}
 rem.skips[g]={n:0,last:''};if(S._remAsk&&S._remAsk.k==g)delete S._remAsk;
@@ -6323,13 +6426,12 @@ if(a=='slater'||a=='sx'){slater=true;sclose2();rqprompt();return}
 if(a=='sskip'){S.sdis=today();save();sclose2();rqprompt();return}
 if(a=='clater'||a=='cx'){clater=true;cclose();rqprompt();return}
 if(a=='walater'||a=='wax'){wadismiss();return}
-if(a=='stlater'||a=='stx'){stdismiss();return}
-if(a=='stskip'){S.stpdis=today();save();stclose();rqprompt();return}
+if(a=='stskip'){S.stpdis=today();save();shClose('done','k');rqprompt();return}
 if(a=='srlater'||a=='srx'){srDismiss();return}
 if(a=='sryes'){srYes();return}
 if(a=='srskip'){srSkip();return}
 if(a=='srpaid'){srPaid();return}
-if(a=='stq'){const t=today();(S.stp??={})[t]=Math.min(100000,(S.stp[t]||0)+(+b.dataset.v));save();render();if(stinfo().n>=STEP_MIN){stclose();toast('Daily steps goal reached');rqprompt()}else stpaint();return}
+if(a=='stq'){const t=today();(S.stp??={})[t]=Math.min(100000,(S.stp[t]||0)+(+b.dataset.v));save();render();if(stinfo().n>=STEP_MIN){shClose('done','k');toast('Daily steps goal reached');rqprompt()}return}
 if(a=='wago'){const t=today();(S.wa??={})[t]=(S.wa[t]||0)+1;save();render();const i=wainfo();if(i.ml>=i.goal){waclose();toast('Daily water goal reached');rqprompt()}else wapaint();return}
 if(a=='cskip'){S.cdis=today();save();cclose();rqprompt();return}
 if(a=='mgo'){$('#mdl').hidden=true;trk='body';return mwStart(today())}
@@ -6383,13 +6485,13 @@ else if(a=='rsgo'){rsErase();return}
 else if(a=='rsx'){rsClose();return}
 else if(a=='logo'){logo=true;fsel=null}
 else if(a=='logx')logo=false;
-else if(a=='qlo'){qlo=true;qls=false;logo=false}
-else if(a=='qls'){qls=true}
+else if(a=='qlo'){shOpen('ql',{opener:b});return}
+else if(a=='qls'){shOpen('ql',{view:'s'});return}
 else if(a=='lgmo')lgm=true;
 else if(a=='lgmx'){lgm=false;lgEd=null}
-else if(a=='napo'){qlo=false;qls=false;napo=true}
+else if(a=='napo'){shClose('nav','m');napo=true}
 else if(a=='napx'){napo=false;supo=null}
-else if(a=='supo'){qlo=false;qls=false;supo=b.dataset.id=='new'?'new':+b.dataset.id}
+else if(a=='supo'){shClose('nav','m');supo=b.dataset.id=='new'?'new':+b.dataset.id}
 else if(a=='suptog'){supToggle(S,day,+b.dataset.id);save();render();return}
 else if(a=='supsave'){const it=supSave(S,supo,v('supn'),v('supd'),v('supe'));if(!it)return toast('Add a name');supo=null;save();render();toast('Supplement saved');return}
 else if(a=='supdel'){supDel(S,supo);supo=null;save();render();toast('Supplement deleted');return}
@@ -6538,8 +6640,8 @@ else if(a=='delf'){const id=+b.dataset.i;if(Object.values(S.log).some(l=>l.some(
 else if(a=='wt'){const wi=$('#wv'),r=wValid(wi.value,S.p.wu),dt=v('wdt');if(!r.ok){fldErr(wi,$('#wv-err'),r.err);wi.focus();return}fldErr(wi,$('#wv-err'),'');if(!dt||dt>today())return toast('Pick a date up to today');const j=wJump(dt,r.kg);if(j)return wcfOpen({dt,v:r.v},j);S.wt[dt]=r.v;wdt=dt;wrOpen=false;syncw();save();toast('Weight saved. Plan updated');go(tab);lockSync();return}
 else if(a=='wnew'||a=='wed'){wdt=a=='wed'?b.dataset.d:today();wrOpen=true;histPush();go('tracking');lockSync();setTimeout(()=>{const i=$('#wv');if(i)i.focus()},50);return}
 else if(a=='wrx'){wrOpen=false;go(tab=='today'?'today':'tracking');lockSync();return}
-else if(a=='qlw'){qlo=false;qls=false;wdt=day;wrOpen=true;histPush();render();lockSync();setTimeout(()=>{const i=$('#wv');if(i)i.focus()},50);return}
-else if(a=='qlm'){qlo=false;qls=false;mwStart(day,1);return}
+else if(a=='qlw'){shClose('nav','m');wdt=day;wrOpen=true;histPush();render();lockSync();setTimeout(()=>{const i=$('#wv');if(i)i.focus()},50);return}
+else if(a=='qlm'){shClose('nav','m');mwStart(day,1);return}
 else if(a=='wrng'){if(['1m','3m','all'].includes(b.dataset.v))wrng=b.dataset.v;go('tracking');return}
 else if(a=='wdel'){delete S.wt[b.dataset.d];syncw();toastUndo('Entry deleted')}
 else if(a=='mnew'||a=='med'){mwStart(a=='med'?b.dataset.d:today());return}

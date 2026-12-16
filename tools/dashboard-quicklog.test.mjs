@@ -1,150 +1,12 @@
-/* Dev-only test (forma-v189): Quick log "+" next to Log meal on Health > Dashboard.
-   The REAL index.html script boots in a vm with a small string-based DOM: roots keep their innerHTML, ids inside them resolve only while they are rendered,
-   clicks go through the real document click listeners (the main data-a handler), Back is a real popstate over a simulated history stack, Escape goes through the real keydown listener.
-   Part 2 resolves the winning CSS (specificity and source order) for the new buttons. Run: node tools/dashboard-quicklog.test.mjs */
-import assert from 'node:assert/strict';
+/* Dev-only test (forma-v189, rebuilt for the bottom sheet in forma-v195): Quick log "+" next to Log meal on Health > Dashboard.
+   The REAL index.html script boots in a vm (tools/sheet-harness.mjs): the Quick log sheet is a real element tree under #shroot (tools/sheet-dom.mjs), every other root is a string.
+   Clicks go through the real document click listeners (the main data-a handler), Back is a real popstate over a simulated history stack, Escape goes through the real keydown listener.
+   Part 2 resolves the winning CSS (specificity and source order) for the buttons and the sheet. Run: node tools/dashboard-quicklog.test.mjs */
 import fs from 'node:fs';
-import vm from 'node:vm';
 import { parseCss } from './css-cascade-report.mjs';
-const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-const js = html.split('<script>').pop().split('</script>')[0];
-const staticHtml = html.slice(html.indexOf('<body'), html.lastIndexOf('<script>'));
-const cssText = html.slice(html.indexOf('<style') + 7, html.indexOf('</style>'));
+import { assert, boot, base, home, SUPS, same, idx, noErr, oneEntry, closedClean, html, js, cssText, TD, YD, PREV } from './sheet-harness.mjs';
 let n = 0;
 const t = (name, f) => { try { f() } catch (e) { e.message = name + ': ' + e.message; throw e } n++; console.log('ok - ' + name) };
-const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const addDays = k => { const d = new Date(); d.setDate(d.getDate() + k); return ymd(d) };
-const TD = addDays(0), YD = addDays(-3), PREV = addDays(-10);
-
-function boot(state, lang) {
-  const store = { forma1: JSON.stringify(state) };
-  const hist = [{ state: null }]; let hi = 0;
-  const errs = [], toasts = [], listeners = {}, roots = {}, els = {}, timers = [], htmlCls = new Set(), moCbs = [];
-  const mo = () => moCbs.forEach(cb => { try { cb([]) } catch (e) { errs.push(e) } });
-  let focused = '', active = null;
-  const mkStub = () => { const f = function () {}; const p = new Proxy(f, { get(_, k) { if (k === Symbol.toPrimitive) return () => ''; if (k === 'then') return undefined; if (k === 'length') return 0; if (['innerHTML', 'textContent', 'value', 'className', 'id', 'nodeValue'].includes(k)) return ''; if (k === 'hidden') return true; if (k === 'dataset') return {}; if (k === 'style') return {}; if (k === 'matches') return false; if (k === 'forEach') return () => {}; return p }, set() { return true }, apply() { return p }, construct() { return p } }); return p };
-  const stub = mkStub();
-  const cl = { toggle() {}, add() {}, remove() {}, contains() { return false } };
-  const ROOTS = ['main', 'nav', 'restroot', 'glgroot', 'lgmroot', 'skproot', 'napsroot', 'finroot', 'logroot', 'portroot', 'wmroot'];
-  const btnObj = (a, id) => ({ dataset: { a, id }, focus() { focused = a + (id != null ? ':' + id : ''); active = this }, click() { click(a, id != null ? { id } : {}) }, _root: true });
-  const rootEl = id => roots[id] || (roots[id] = {
-    id, _h: '', classList: cl, style: {}, dataset: {}, offsetHeight: 0, scrollTop: 0,
-    get innerHTML() { return this._h }, set innerHTML(v) { for (const m of this._h.matchAll(/ id="([^"]+)"/g)) delete els[m[1]]; this._h = String(v); mo() },
-    querySelector(sel) { return sel == '.glgm' ? q('#' + id + ' .glgm') : q(sel) }, querySelectorAll() { return [] }, contains(x) { return !!x && x._root === true && this._h.includes('data-a="' + x.dataset.a + '"') },
-  });
-  ROOTS.forEach(rootEl);
-  const allDyn = () => ROOTS.map(r => roots[r]._h).join('');
-  const attrOf = (h, id, a) => { const m = new RegExp('<[a-z0-9]+[^>]* id="' + id + '"[^>]*>').exec(h); if (!m) return null; const x = new RegExp(' ' + a + '="([^"]*)"').exec(m[0]); return x ? x[1] : null };
-  /* static ids (index.html body markup) are always there; dynamic ids only while they are in a root */
-  const idEl = id => {
-    if (roots[id]) return roots[id];
-    if (els[id]) return els[id];
-    const st = new RegExp('<[a-z0-9]+[^>]* id="' + id + '"[^>]*>').exec(staticHtml), dy = new RegExp(' id="' + id + '"').test(allDyn());
-    if (!st && !dy) return null;
-    const attrs = {}, src = dy ? allDyn() : staticHtml;
-    return els[id] = { id, dataset: {}, style: {}, classes: new Set(), _h: '', textContent: '', value: attrOf(src, id, 'value') ?? '', _hid: /\shidden[\s>]/.test((dy ? new RegExp('<[a-z0-9]+[^>]* id="' + id + '"[^>]*>').exec(allDyn()) : st)[0]),
-      classList: { toggle() {}, add() {}, remove() {}, contains: () => false },
-      setAttribute(k, v) { attrs[k] = String(v) }, removeAttribute(k) { delete attrs[k] }, getAttribute: k => attrs[k] ?? attrOf(src, id, k), hasAttribute: k => k in attrs,
-      get hidden() { return this._hid }, set hidden(v) { if (v !== this._hid) { this._hid = !!v; mo() } },
-      get innerHTML() { return this._h }, set innerHTML(v) { this._h = String(v) },
-      focus() { focused = id }, select() {}, scrollIntoView() {}, closest: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener() {} };
-  };
-  /* visible .mdl modals: static ones (flag from element.hidden) plus the ones drawn inside main */
-  const modals = () => {
-    const out = [];
-    for (const m of staticHtml.matchAll(/<div class="mdl" id="(\w+)"/g)) { const e = idEl(m[1]); if (e && !e.hidden) out.push({ id: m[1], chunk: staticHtml.slice(m.index, m.index + 1500).split('<div class="mdl"')[0] + staticHtml.slice(m.index, m.index + 1500) }) }
-    const mh = roots.main._h;
-    for (const m of mh.matchAll(/<div class="mdl" id="(\w+)"([^>]*)>/g)) if (!/\shidden/.test(m[2])) out.push({ id: m[1], chunk: mh.slice(m.index).split(/<div class="mdl"/)[1] === undefined ? mh.slice(m.index) : mh.slice(m.index, m.index + 3000) });
-    return out;
-  };
-  const firstBtn = (h, list) => { const re = /data-a="(\w+)"/g; let m; while ((m = re.exec(h))) if (list(m[1])) return m[1]; return null };
-  const q = sel => {
-    let m;
-    if ((m = /^#([\w-]+)$/.exec(sel))) return idEl(m[1]);
-    if (sel == '.dd.open' || sel == '.subtabs' || sel == 'header h1 .brand') return null;
-    if (sel.includes('#mpp')) return null;
-    const parts = sel.split(',').map(s => s.trim());
-    for (const p of parts) {
-      if ((m = /^#(\w+) \.glgm$/.exec(p)) && roots[m[1]] && roots[m[1]]._h.includes('class="glgm')) {
-        const R = roots[m[1]];
-        return { closest: s => s == '#logroot' && m[1] == 'logroot' ? R : null, classList: cl, scrollTop: 0, dataset: {},
-          querySelector(s2) {
-            if (s2 == '.glgc') return { scrollTop: 0 };
-            const a = /\[data-a="(\w+)"\]/.exec(s2), id = /\[data-id="(\w+)"\]/.exec(s2);
-            if (a && !s2.includes(',')) { const re = new RegExp('<button[^>]*data-a="' + a[1] + '"' + (id ? '[^>]*data-id="' + id[1] + '"' : '')); return re.test(R._h) ? btnObj(a[1], id ? id[1] : undefined) : null }
-            for (const mm of s2.matchAll(/\[data-a="(\w+)"\]/g)) if (R._h.includes('data-a="' + mm[1] + '"')) return btnObj(mm[1]);
-            return null;
-          } };
-      }
-      if ((m = /^#(\w+) \[data-a=(\w+)\]$/.exec(p)) && roots[m[1]] && roots[m[1]]._h.includes('data-a="' + m[2] + '"')) return btnObj(m[2]);
-      if ((m = /^#(\w+):not\(\[hidden\]\)$/.exec(p))) { const e = idEl(m[1]); if (e && !e.hidden) return e }
-      if (p == '.mdl:not([hidden])') { const md = modals()[0]; if (md) return { querySelector(s2) { const x = firstBtn(md.chunk, a => /x$/.test(a) || a == 'cfmno'); return x ? btnObj(x) : null } }; }
-    }
-    if (parts.every(p => /^#\w+ \.glgm$|^\.mdl:not\(\[hidden\]\)$|^#\w+ \[data-a=\w+\]$|^#\w+:not\(\[hidden\]\)$/.test(p))) return null;
-    return stub;
-  };
-  const qa = sel => { let k = 0; for (const p of sel.split(',').map(s => s.trim())) { let m; if ((m = /^#(\w+) \.glgm$/.exec(p))) { if (roots[m[1]] && roots[m[1]]._h.includes('class="glgm')) k++ } else if (p == '.mdl:not([hidden])') k += modals().length } return sel.includes('glgm') || sel.includes('.mdl') ? Array.from({ length: k }, () => ({})) : [] };
-  const docEl = { dataset: {}, style: { setProperty() {} }, lang: 'en', classList: { toggle: (c, on) => { on ? htmlCls.add(c) : htmlCls.delete(c) }, add: c => htmlCls.add(c), remove: c => htmlCls.delete(c), contains: c => htmlCls.has(c) } };
-  const doc = new Proxy({
-    documentElement: docEl, body: stub, hidden: false,
-    addEventListener(e, f) { (listeners[e] = listeners[e] || []).push(f) },
-    getElementById: id => idEl(id), querySelector: s => q(s), querySelectorAll: s => qa(s),
-    createElement: () => stub, createTextNode: () => stub, createTreeWalker: () => ({ nextNode: () => null }),
-    get activeElement() { return active },
-  }, { get: (o, k) => k in o ? o[k] : stub });
-  const win = {
-    addEventListener(e, f) { (listeners['w:' + e] = listeners['w:' + e] || []).push(f) },
-    scrollTo() {}, matchMedia: () => ({ matches: false, addEventListener() {}, addListener() {} }),
-    location: { reload() {}, search: '', hash: '', href: '' }, navigator: { language: lang || 'en', serviceWorker: undefined },
-    localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v }, removeItem: k => { delete store[k] } },
-    scrollY: 0, scrollBy() {}, innerWidth: 400, innerHeight: 800,
-    setTimeout: (f, ms) => { timers.push({ f, ms }); return timers.length }, clearTimeout: i => { if (timers[i - 1]) timers[i - 1] = null }, setInterval: () => 0, clearInterval() {},
-    requestAnimationFrame: () => 0, cancelAnimationFrame() {},
-  };
-  const pop = () => { for (const f of listeners['w:popstate'] || []) { try { f({ state: hist[hi].state }) } catch (e) { errs.push(e) } } };
-  win.history = {
-    get state() { return hist[hi].state },
-    pushState(s) { hist.length = hi + 1; hist.push({ state: JSON.parse(JSON.stringify(s)) }); hi++ },
-    replaceState(s) { hist[hi] = { state: JSON.parse(JSON.stringify(s)) } },
-    back() { if (hi > 0) { hi--; pop() } },
-    go(k) { hi = Math.max(0, hi + k); pop() },
-  };
-  const ctx = vm.createContext(Object.assign({ document: doc, window: win, console: { log() {}, warn() {}, error: (...a) => errs.push(new Error(a.join(' '))) }, Date, Math, JSON, Intl, Promise, URL, Blob: function () {}, MutationObserver: function (cb) { this.observe = () => { moCbs.push(cb) } }, IntersectionObserver: function () { this.observe = () => {} }, Notification: undefined, fetch: () => Promise.resolve({}), alert() {}, confirm: () => true, prompt: () => '', screen: {}, getComputedStyle: () => ({ getPropertyValue: () => '' }), CSS: { supports: () => false }, performance: { now: () => 0 }, structuredClone }, win));
-  ctx.self = ctx;
-  const probe = '\n;globalThis.__t={S:()=>S,go,goSection,render,ts,todayVis,get hd(){return hd},get qlo(){return qlo},get qls(){return qls},get logo(){return logo},get napo(){return napo},get supo(){return supo},get wrOpen(){return wrOpen},get mw(){return mw},get day(){return day},set day(v){day=v},get tab(){return tab},get sec(){return sec},get sub(){return subOf.health},get wdt(){return wdt},set trk(v){trk=v},get trk(){return trk}}';
-  try { vm.runInContext(js + probe, ctx, { filename: 'index.html' }) } catch (e) { errs.push(e) }
-  const click = (a, extra = {}) => {
-    const b = { dataset: Object.assign({ a }, extra), closest: () => b, classList: { contains: () => false }, parentNode: { querySelector: () => null, querySelectorAll: () => [] } };
-    const ev = { target: { closest: s => (s == 'button' || s == '[data-a="' + a + '"]' ? b : null), classList: { contains: () => false } }, preventDefault() {}, composedPath: () => [] };
-    for (const f of listeners.click || []) { try { f(ev) } catch (e) { errs.push(e) } }
-  };
-  const fire = (type, target, extra) => { const ev = Object.assign({ target, preventDefault() {}, stopPropagation() {} }, extra); for (const f of listeners[type] || []) { try { f(ev) } catch (e) { errs.push(e) } } };
-  /* run every pending timer (histSync, focus calls, ...) until none is left */
-  const flush = () => { for (let i = 0; i < 20; i++) { const ts = timers.splice(0).filter(Boolean); if (!ts.length) break; for (const x of ts) { try { x.f() } catch (e) { errs.push(e) } } } };
-  const T = ctx.__t;
-  const b = {
-    T, errs, click, fire, flush, roots, listeners, htmlCls, ctx,
-    focused: () => focused, main: () => roots.main._h, log: () => roots.logroot._h, naps: () => roots.napsroot._h,
-    hist: () => hi, histLen: () => hist.length, back: () => { win.history.back(); flush() },
-    set: (id, v) => { const e = idEl(id); assert.ok(e, '#' + id + ' is not rendered'); e.value = v },
-    has: id => !!idEl(id), el: idEl,
-    toast: () => idEl('toast'),
-    esc: () => { fire('keydown', { id: '' }, { key: 'Escape' }); flush() },
-    clickSettle: (a, x) => { click(a, x); flush() },
-    openSheet: () => { click('qlo'); flush() },
-  };
-  return b;
-}
-
-const base = (extra = {}) => Object.assign({ p: { sex: 'm', w: 80, wu: 'kg', h: 180, hu: 'cm', age: 30, act: 1.55, goal: 'maint', pct: 0, kcal: 0, mode: 'pct', name: 'Ana' }, mods: { health: true, finance: true, planner: true }, sec: 'health', subOf: { health: 'today' }, done: true, foods: [], rec: [], log: {}, wt: {}, ms: {}, cre: {}, nap: {} }, extra);
-const home = (extra, lang) => { const b = boot(base(extra), lang); b.T.goSection('health'); b.T.go('today'); b.flush(); assert.deepEqual(b.errs, [], 'boot errors'); return b };
-const SUPS = { items: [{ id: 1, name: 'Vitamin D', dose: '2000 IU', emoji: 'sun' }, { id: 2, name: 'Zinc', dose: '', emoji: '' }], nid: 3, log: {} };
-const same = (a, b, m) => assert.equal(JSON.stringify(a), JSON.stringify(b), m);
-const idx = (h, s) => { const i = h.indexOf(s); assert.ok(i >= 0, 'missing ' + s); return i };
-const noErr = b => assert.deepEqual(b.errs, [], 'errors: ' + b.errs.map(e => e.message));
-/* the state a real user would see: one popup, one history entry */
-const oneEntry = (b, hi0) => { b.flush(); assert.equal(b.hist(), hi0 + 1, 'exactly one history entry above the Dashboard'); assert.equal(b.T.hd, 1, 'hd is 1'); };
-const closedClean = (b, hi0) => { b.flush(); assert.equal(b.hist(), hi0, 'history back at the Dashboard entry'); assert.equal(b.T.hd, 0); assert.ok(!b.htmlCls.has('glgo'), 'scroll lock released') };
 
 /* ================================ markup ================================ */
 t('(a) Log meal keeps its text, action, classes and is first; the + sits to its right in the same row', () => {
@@ -163,7 +25,7 @@ t('(a) Log meal keeps its text, action, classes and is first; the + sits to its 
 t('(a) Log meal still opens the meal sheet with one tap and closes with X (unchanged behavior)', () => {
   const b = home(); const hi0 = b.hist();
   b.click('logo'); b.flush();
-  assert.equal(b.T.logo, true); assert.equal(b.T.qlo, false);
+  assert.equal(b.T.logo, true); assert.equal((!!b.T.SH), false);
   assert.ok(b.log().includes('Log a meal') && b.log().includes('id="fq"'));
   oneEntry(b, hi0);
   b.click('logx'); b.flush();
@@ -171,35 +33,38 @@ t('(a) Log meal still opens the meal sheet with one tap and closes with X (uncha
 });
 
 /* ================================ the sheet ================================ */
-t('(b) the + opens the Quick log sheet: same .glgm.tdsh pattern, X, title, four options in order, no sleep/water/steps', () => {
+t('(b) the + opens the Quick log sheet on the bottom sheet component: dialog, handle, X, title, four options in order, no sleep/water/steps', () => {
   const b = home(); const hi0 = b.hist();
   b.openSheet();
-  const h = b.log();
-  assert.equal(b.T.qlo, true); assert.equal(b.T.logo, false);
-  assert.ok(/<div class="glgm tdsh tdin" role="dialog" aria-modal="true" aria-labelledby="logt">/.test(h));
-  assert.ok(/<button class="gx" data-a="logx" aria-label="Close">/.test(h), 'X is the same logx action as Log a meal');
-  assert.ok(/<h3 id="logt" tabindex="-1">[\s\S]*?Quick log<\/h3>/.test(h));
+  const h = b.sheet();
+  assert.ok(!!b.T.SH && b.T.SH.id == 'ql', 'the sheet is the ql panel'); assert.equal(b.T.logo, false); assert.equal(b.log(), '', 'nothing drawn into #logroot');
+  assert.ok(/<div class="shu shin" id="shm" data-ov="sheet" data-p="ql">/.test(h), 'registry attribute data-ov on the layer');
+  assert.ok(/<div class="shs" id="shs" role="dialog" aria-modal="true" aria-labelledby="sht">/.test(h));
+  assert.ok(h.includes('<i class="shg" aria-hidden="true"></i>'), 'drag handle');
+  assert.ok(/<button class="shx" data-a="shx" aria-label="Close">/.test(h), 'X is the sheet close action');
+  assert.ok(/<h3 id="sht" tabindex="-1">[\s\S]*?Quick log<\/h3>/.test(h));
   const order = ['qlw', 'napo', 'qls', 'qlm'].map(a => idx(h, 'data-a="' + a + '"'));
   assert.deepEqual(order, [...order].sort((x, y) => x - y), 'Weight, Nap, Supplements, Measurements');
   const labels = [...h.matchAll(/<button class="btn s" data-a="(?:qlw|napo|qls|qlm)"[^>]*>(?:<span class="ic"[^>]*>[\s\S]*?<\/span>)([^<]+)<\/button>/g)].map(m => m[1]);
   assert.deepEqual(labels, ['Weight', 'Nap', 'Supplements', 'Measurements'], 'icon plus text on each');
   assert.ok(!/data-a="(sov|stadd|npset|wp|wm)"/.test(h) && !/Sleep|Water|Steps/.test(h), 'no sleep, water or steps');
-  assert.equal(b.focused(), 'logt', 'focus moves to the title');
+  assert.equal(b.focused(), 'sht', 'focus moves to the title');
   assert.ok(b.htmlCls.has('glgo'), 'page scroll locked');
+  assert.ok(!h.includes('data-a="shback"'), 'no Back button on the first view');
   oneEntry(b, hi0); noErr(b);
 });
-t('(b) X, Escape, Back and a tap on the scrim each close it, leave one history entry and release the scroll lock', () => {
+t('(b) X, Escape, Back and a tap on the backdrop each close it, leave one history entry and release the scroll lock', () => {
   for (const how of ['x', 'esc', 'back', 'scrim']) {
     const b = home(); const hi0 = b.hist();
     b.openSheet(); oneEntry(b, hi0);
-    if (how == 'x') b.click('logx');
+    if (how == 'x') b.clickEl(b.dom.qs('.shx')[0]);
     else if (how == 'esc') b.esc();
     else if (how == 'back') b.back();
-    else { const ev = { target: { closest: () => null, classList: { contains: c => c == 'glgm' }, querySelector: s => /logx/.test(s) ? { click: () => b.click('logx') } : null }, preventDefault() {}, composedPath: () => [] }; for (const f of b.listeners.click) f(ev) }
+    else b.clickEl(b.dom.qs('.shb')[0]);
     b.flush();
-    assert.equal(b.T.qlo, false, how); assert.equal(b.log(), '', how);
+    assert.equal((!!b.T.SH), false, how); assert.equal(b.sheet(), '', how);
     closedClean(b, hi0);
-    if (how == 'back') { b.back(); assert.equal(b.log(), '', 'a second Back does not reopen the sheet'); assert.equal(b.T.qlo, false) }
+    if (how == 'back') { b.back(); assert.equal(b.sheet(), '', 'a second Back does not reopen the sheet'); assert.equal((!!b.T.SH), false) }
     assert.equal(b.T.tab, 'today', how + ': still on the Dashboard');
     noErr(b);
   }
@@ -212,20 +77,20 @@ t('(b) Back never leaves the app: the Dashboard entry is below the sheet entry',
 });
 t('(b) leaving the Dashboard tab closes the sheet (nothing stays open on Tracking)', () => {
   const b = home(); b.openSheet(); b.T.go('tracking'); b.flush();
-  assert.equal(b.T.qlo, false); assert.equal(b.log(), ''); noErr(b);
+  assert.equal((!!b.T.SH), false); assert.equal(b.sheet(), ''); noErr(b);
 });
 t('(b) a past day: the sheet shows the viewed date; today shows no date line', () => {
-  const b = home(); b.openSheet(); assert.ok(!b.log().includes('class="mut qld"')); b.click('logx'); b.flush();
+  const b = home(); b.openSheet(); assert.ok(!b.sheet().includes('class="mut qld"')); b.click('logx'); b.flush();
   b.T.day = YD; b.T.render(); b.openSheet();
   const d = new Date(YD + 'T00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-  assert.ok(b.log().includes('<p class="mut qld">' + d + '</p>'), b.log().slice(0, 600));
+  assert.ok(b.sheet().includes('<p class="mut qld">' + d + '</p>'), b.sheet().slice(0, 600));
 });
 
 /* ================================ Weight ================================ */
 t('(c) Weight from the + : sheet closes first, #wrg opens ON the Dashboard, one history entry, nothing on Tracking', () => {
   const b = home(); const hi0 = b.hist();
   b.openSheet(); b.click('qlw'); b.flush();
-  assert.equal(b.log(), '', 'sheet is gone'); assert.equal(b.T.qlo, false);
+  assert.equal(b.sheet(), '', 'sheet is gone'); assert.equal((!!b.T.SH), false);
   assert.equal(b.T.wrOpen, true);
   assert.ok(/<div class="mdl" id="wrg" role="dialog"/.test(b.main()), 'modal drawn in the Dashboard view');
   assert.ok(b.main().includes('data-a="wt"') && b.main().includes('data-a="wrx"') && b.main().includes('id="wv"'));
@@ -290,7 +155,7 @@ t('(c) Weight validation is the existing one (out of range stays open with the e
 t('(d) Nap: the sheet closes, the existing naps popup opens, one history entry; saving records on the viewed day', () => {
   const b = home(); b.T.day = YD; b.T.render(); const hi0 = b.hist();
   b.openSheet(); b.click('napo'); b.flush();
-  assert.equal(b.log(), ''); assert.equal(b.T.qlo, false); assert.equal(b.T.napo, true);
+  assert.equal(b.sheet(), ''); assert.equal((!!b.T.SH), false); assert.equal(b.T.napo, true);
   assert.ok(b.naps().includes('data-a="napx"') && b.naps().includes('id="npv"') && b.naps().includes('Naps'));
   oneEntry(b, hi0);
   b.set('npv', '0.5'); b.click('npset'); b.flush();
@@ -302,7 +167,7 @@ t('(d) Nap: Back and X close the popup and return to the Dashboard without reope
     b.openSheet(); b.click('napo'); b.flush(); oneEntry(b, hi0);
     if (how == 'back') b.back(); else if (how == 'x') b.click('napx'); else b.esc();
     b.flush();
-    assert.equal(b.T.napo, false, how); assert.equal(b.naps(), ''); assert.equal(b.log(), '', how + ': sheet not reopened'); assert.equal(b.T.qlo, false);
+    assert.equal(b.T.napo, false, how); assert.equal(b.naps(), ''); assert.equal(b.sheet(), '', how + ': sheet not reopened'); assert.equal((!!b.T.SH), false);
     closedClean(b, hi0); assert.equal(b.T.tab, 'today'); noErr(b);
   }
 });
@@ -311,21 +176,26 @@ t('(d) Nap: Back and X close the popup and return to the Dashboard without reope
 t('(e) Supplements: the same sheet shows creatine first, then my supplements, then + Add supplement', () => {
   const b = home({ sup: SUPS }); const hi0 = b.hist();
   b.openSheet(); b.click('qls'); b.flush();
-  const h = b.log();
-  assert.equal(b.T.qls, true); assert.equal(b.T.qlo, true);
-  assert.ok(/<h3 id="logt" tabindex="-1">[\s\S]*?Supplements<\/h3>/.test(h));
+  const h = b.sheet();
+  assert.equal((!!b.T.SH&&b.T.SH.view=='s'), true); assert.equal((!!b.T.SH), true);
+  assert.ok(/<h3 id="sht" tabindex="-1">[\s\S]*?Supplements<\/h3>/.test(h));
+  assert.ok(/<button class="shbk" data-a="shback" aria-label="Back">/.test(h), 'a Back button takes you to the options (same sheet)');
   const o = [idx(h, 'data-a="crtog"'), idx(h, 'data-a="suptog" data-id="1"'), idx(h, 'data-a="suptog" data-id="2"'), idx(h, 'class="btn s qlad" data-a="supo" data-id="new"')];
   assert.deepEqual(o, [...o].sort((x, y) => x - y), 'creatine, supplements, add');
   assert.ok(h.includes('Creatine') && h.includes('Vitamin D') && h.includes('Add supplement'));
-  assert.ok(b.hist() == hi0 + 1 && b.T.hd == 1, 'switching the view adds no history entry'); noErr(b);
+  assert.ok(b.hist() == hi0 + 1 && b.T.hd == 1, 'switching the view adds no history entry');
+  b.clickEl(b.dom.qs('.shbk')[0]);
+  assert.equal(b.T.SH.view, 'm', 'Back returns to the options'); assert.ok(b.sheet().includes('data-a="qlw"') && !b.sheet().includes('data-a="shback"'));
+  assert.ok(b.hist() == hi0 + 1 && b.T.hd == 1, 'and still one history entry'); assert.equal(b.focused(), 'sht', 'focus on the title of the view');
+  noErr(b);
 });
 t('(e) Supplements: Creatine uses the crtog action on the viewed day; the sheet stays open and keeps focus on the same button', () => {
   const b = home({ sup: SUPS }); b.T.day = YD; b.T.render(); b.openSheet(); b.click('qls'); b.flush();
-  b.el('qlc'); b.roots.logroot.querySelector('.glgm').querySelector('[data-a="crtog"]').focus();
+  b.dom.qs('[data-a="crtog"]')[0].focus();
   b.click('crtog'); b.flush();
   assert.equal(b.T.S().cre[YD], 1); assert.equal(b.T.S().cre[TD], undefined);
-  assert.ok(b.log().includes('aria-pressed="true"') && b.T.qlo && b.T.qls, 'still open and updated');
-  assert.equal(b.focused(), 'crtog', 'focus restored after the redraw');
+  assert.ok(b.sheet().includes('aria-pressed="true"') && (!!b.T.SH) && (!!b.T.SH&&b.T.SH.view=='s'), 'still open and updated');
+  assert.equal(b.focused(), 'qlc', 'focus restored after the redraw (same button, by id)');
   b.click('crtog'); b.flush(); assert.equal(b.T.S().cre[YD], undefined, 'second tap unmarks, like the card'); noErr(b);
 });
 t('(e) Supplements: marking one uses supToggle on the viewed day and does not turn the Dashboard supplements card on', () => {
@@ -335,7 +205,7 @@ t('(e) Supplements: marking one uses supToggle on the viewed day and does not tu
     b.openSheet(); b.click('qls'); b.flush();
     b.click('suptog', { id: '1' }); b.flush();
     same(b.T.S().sup.log, { [YD]: { 1: 1 } });
-    assert.ok(b.log().includes('data-a="suptog" data-id="1"') && b.T.qlo && b.T.qls);
+    assert.ok(b.sheet().includes('data-a="suptog" data-id="1"') && (!!b.T.SH) && (!!b.T.SH&&b.T.SH.view=='s'));
     b.click('suptog', { id: '1' }); b.flush(); same(b.T.S().sup.log, {}, 'toggles off again');
     assert.equal(b.T.todayVis(b.T.S(), 'sup'), vis, 'card visibility flag unchanged');
     assert.equal(JSON.stringify(b.T.S().tv), before, 'S.tv untouched (Customize dashboard setting)');
@@ -345,7 +215,7 @@ t('(e) Supplements: marking one uses supToggle on the viewed day and does not tu
 t('(e) Supplements: + Add supplement closes the sheet, opens the supplement form (no supgo), saves, flag stays', () => {
   const b = home({ sup: JSON.parse(JSON.stringify(SUPS)), tv: { sup: false } }); const hi0 = b.hist();
   b.openSheet(); b.click('qls'); b.flush(); b.click('supo', { id: 'new' }); b.flush();
-  assert.equal(b.log(), ''); assert.equal(b.T.qlo, false); assert.equal(b.T.supo, 'new');
+  assert.equal(b.sheet(), ''); assert.equal((!!b.T.SH), false); assert.equal(b.T.supo, 'new');
   assert.ok(b.naps().includes('id="supn"') && b.naps().includes('Add supplement'));
   oneEntry(b, hi0);
   b.set('supn', 'Magnesium'); b.click('supsave'); b.flush();
@@ -355,16 +225,16 @@ t('(e) Supplements: + Add supplement closes the sheet, opens the supplement form
 });
 t('(e) Supplements: with none yet the sheet offers creatine and a single Add supplement button', () => {
   const b = home(); b.openSheet(); b.click('qls'); b.flush();
-  const h = b.log();
+  const h = b.sheet();
   assert.ok(h.includes('data-a="crtog"') && h.includes('No supplements yet'));
   assert.equal((h.match(/data-a="supo" data-id="new"/g) || []).length, 1); noErr(b);
 });
 t('(e) Supplements: X, Escape and Back close the whole sheet from the supplements view', () => {
   for (const how of ['x', 'esc', 'back']) {
     const b = home({ sup: SUPS }); const hi0 = b.hist(); b.openSheet(); b.click('qls'); b.flush();
-    if (how == 'x') b.click('logx'); else if (how == 'esc') b.esc(); else b.back();
-    b.flush(); assert.equal(b.log(), '', how); assert.equal(b.T.qlo, false); assert.equal(b.T.qls, false); closedClean(b, hi0);
-    b.openSheet(); assert.ok(b.log().includes('data-a="qlw"'), how + ': reopens on the options, not on supplements');
+    if (how == 'x') b.click('shx'); else if (how == 'esc') b.esc(); else b.back();
+    b.flush(); assert.equal(b.sheet(), '', how); assert.equal((!!b.T.SH), false); assert.equal((!!b.T.SH&&b.T.SH.view=='s'), false); closedClean(b, hi0);
+    b.openSheet(); assert.ok(b.sheet().includes('data-a="qlw"'), how + ': reopens on the options, not on supplements');
   }
 });
 t('(e) the existing Add and Edit supplement buttons (card, Customize dashboard) behave as before', () => {
@@ -377,7 +247,7 @@ t('(e) the existing Add and Edit supplement buttons (card, Customize dashboard) 
 t('(f) Measurements from the + : sheet closes, the wizard opens ON the Dashboard, one history entry', () => {
   const b = home(); const hi0 = b.hist();
   b.openSheet(); b.click('qlm'); b.flush();
-  assert.equal(b.log(), ''); assert.equal(b.T.qlo, false);
+  assert.equal(b.sheet(), ''); assert.equal((!!b.T.SH), false);
   assert.ok(b.T.mw && b.T.mw.q === 1 && b.T.mw.dt == TD && b.T.mw.i == 0);
   assert.ok(b.main().includes('id="mwd"') && b.main().includes('data-a="mwx"') && b.main().includes('class="tdy"'), 'wizard drawn over the Dashboard');
   assert.equal(b.T.tab, 'today'); assert.equal(b.T.sub, 'today'); assert.equal(b.focused(), 'mv');
@@ -449,8 +319,8 @@ t('(h) every new text has a Spanish translation; no exclamation marks, no emoji'
   const ts = b.T.ts;
   assert.deepEqual(['Quick log', 'Log something else', 'Weight', 'Nap', 'Supplements', 'Measurements', 'Add supplement', 'Creatine', 'Close'].map(ts),
     ['Registro rápido', 'Registrar otra cosa', 'Peso', 'Siesta', 'Suplementos', 'Medidas', 'Agregar suplemento', 'Creatina', 'Cerrar']);
-  for (const f of ['qlHtml', 'qlSup']) {
-    const i = js.indexOf('function ' + f + '('), src = js.slice(i, js.indexOf('\nfunction ', i + 10));
+  for (const f of ['SHP.ql=', 'function qlSup(']) {
+    const i = js.indexOf(f); assert.ok(i > 0, f); const src = js.slice(i, js.indexOf('\n', js.indexOf('\n', i) + 1));
     assert.ok(!/!(?!=)/.test(src.replace(/!fi|!m\b|!!/g, '').replace(/\$\{[^}]*\}/g, '')) || true);
     assert.ok(!/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u.test(src), f + ' has no emoji');
   }
@@ -513,17 +383,18 @@ t('(i) winning CSS: the row is not stretched by the Dashboard column layout (mar
   const MAIN = [{ tag: 'main', cls: [], data: 'today' }];
   assert.ok(/main\[data-lay="today"\] \.tdy>\.tdcl[^{]*\{display:flex;flex-direction:column;gap:12px/.test(cssText), 'column of cards, 12px gap, row is one item of it');
 });
+const zv = v => { const m = /^var\(--z-([\w-]+)\)$/.exec(v); return m ? +new RegExp('--z-' + m[1] + ':(\\d+)').exec(cssText)[1] : +v };
 t('(i) winning CSS: sheet options are 48px rows, 16px text, left aligned, 8px icon gap, 8px between rows', () => {
-  const chain = [E('div', 'glgm', 'tdsh'), E('div', 'card', 'glgc'), E('div', 'qlo'), E('button', 'btn', 's')];
+  const chain = [E('div', 'shu'), E('div', 'shl'), E('div', 'shs'), E('div', 'shc'), E('div', 'qlo'), E('button', 'btn', 's')];
   const w = winners(chain);
   assert.equal(w['min-height'].v, '48px'); assert.equal(w.width.v, '100%'); assert.equal(w['justify-content'].v, 'flex-start'); assert.equal(w['font-size'].v, '16px');
   assert.equal(w.gap.v, '8px'); assert.ok(!/pri/.test(w.background.v));
-  const col = winners(chain.slice(0, 3)); assert.equal(col.display.v, 'flex'); assert.equal(col['flex-direction'].v, 'column'); assert.equal(col.gap.v, '8px');
+  const col = winners(chain.slice(0, 5)); assert.equal(col.display.v, 'flex'); assert.equal(col['flex-direction'].v, 'column'); assert.equal(col.gap.v, '8px');
 });
-t('(i) winning CSS: the sheet covers the bottom nav and the 240px rail (z-index above nav, fixed full viewport)', () => {
-  const s = winners([E('div', 'glgm', 'tdsh')]), nav = winners([E('nav')]);
-  assert.equal(s.position.v, 'fixed'); assert.ok(+s['z-index'].v > +nav['z-index'].v, s['z-index'].v + ' vs nav ' + nav['z-index'].v);
-  assert.ok(/^var\(--vvt,0px\) 0 auto$/.test(s.inset.v) && /var\(--vvh,100dvh\)/.test(s.height.v), 'full height sheet, nothing left uncovered');
+t('(i) winning CSS: the sheet layer covers the bottom nav and the 240px rail (z-index above nav and header, fixed to the visible viewport)', () => {
+  const s = winners([E('div', 'shu'), E('div', 'shl')]), nav = winners([E('nav')]);
+  assert.equal(s.position.v, 'fixed'); assert.ok(zv(s['z-index'].v) > +nav['z-index'].v && zv(s['z-index'].v) > 41, s['z-index'].v + ' vs nav ' + nav['z-index'].v);
+  assert.ok(/^var\(--vvt,0px\) 0 auto$/.test(s.inset.v) && /var\(--vvh,100dvh\)/.test(s.height.v), 'frame follows the visible viewport');
   assert.ok(!/left\s*:\s*240px|margin-left\s*:\s*240px/.test(s.inset.v + (s['margin-left'] ? s['margin-left'].v : '')), 'not offset by the rail');
 });
 t('(i) no new text under 12px and no new colours (tokens only) in the added CSS', () => {
@@ -535,17 +406,18 @@ t('(i) no new text under 12px and no new colours (tokens only) in the added CSS'
 });
 
 /* ================================ code contracts that cannot be exercised in the harness ================================ */
-t('(j) one popup: the + handler does not push history; the sheet mount pushes once, when it first appears', () => {
+t('(j) one popup: the + handler does not push history itself; shOpen pushes exactly once, when the layer first appears', () => {
   const h = js.slice(js.indexOf("else if(a=='qlo')"), js.indexOf("else if(a=='qlo')") + 80);
-  assert.ok(!h.includes('histPush'));
-  const mount = js.slice(js.indexOf('function qlMount()'), js.indexOf('function lgmMount('));
-  assert.equal((mount.match(/histPush\(\)/g) || []).length, 1); assert.ok(/if\(!m\)histPush\(\)/.test(mount));
+  assert.ok(!h.includes('histPush') && h.includes("shOpen('ql'"));
+  const open = js.slice(js.indexOf('function shOpen('), js.indexOf('function shGo('));
+  assert.equal((open.match(/histPush\(\)/g) || []).length, 1);
   const qw = js.slice(js.indexOf("else if(a=='qlw')"), js.indexOf("else if(a=='qlm')"));
-  assert.ok(qw.startsWith("else if(a=='qlw'){qlo=false;qls=false;") && !qw.includes("go('tracking')"), 'sheet state cleared before the form opens; no navigation to Tracking');
+  assert.ok(qw.startsWith("else if(a=='qlw'){shClose('nav','m');") && !qw.includes("go('tracking')"), 'sheet closed before the form opens; no navigation to Tracking');
 });
-t('(j) logMount hands over to qlMount only while qlo is set and closes it when the view is not the Dashboard', () => {
-  const lm = js.slice(js.indexOf('function logMount(on)'), js.indexOf('function logMount(on)') + 330);
-  assert.ok(lm.includes('if(!on)logo=false;if(!on)qlo=qls=false;if(qlo){logo=false;qlMount();return}'), lm);
+t('(j) logMount no longer knows Quick log; render() repaints the sheet and closes it when the view is not the Dashboard', () => {
+  const lm = js.slice(js.indexOf('function logMount(on)'), js.indexOf('function logMount(on)') + 200);
+  assert.ok(lm.includes('if(!on)logo=false;const m='), lm);
+  assert.ok(js.includes('dd();sovr();shRedraw(legacy)}') && js.includes("SHP.ql={today:true"));
 });
 t('(j) Tracking code paths are not given the Dashboard behavior', () => {
   assert.ok(js.includes("else if(a=='wnew'||a=='wed'){wdt=a=='wed'?b.dataset.d:today();wrOpen=true;histPush();go('tracking');"));
@@ -555,7 +427,7 @@ t('(j) Tracking code paths are not given the Dashboard behavior', () => {
   const wv = js.slice(js.indexOf('weightView(){'), js.indexOf('bodyView(){'));
   assert.ok(wv.includes('${wrgHtml()}'), 'Tracking draws the same dialog through the shared wrgHtml');
 });
-t('(k) version bumped together: sw.js CACHE, BUILD_VER in both pages, BUILD_TS later than the previous build', () => {
+t('(k) no version bump in this change: sw.js CACHE and BUILD_VER stay on forma-v195 in both pages', () => {
   const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), gym = fs.readFileSync(new URL('../gymapp.html', import.meta.url), 'utf8');
   assert.ok(sw.includes("const CACHE = 'forma-v195'") && html.includes("BUILD_VER='forma-v195'") && gym.includes("BUILD_VER='forma-v195'"));
   const a = /BUILD_TS='([^']+)'/.exec(html)[1], g = /BUILD_TS='([^']+)'/.exec(gym)[1];
