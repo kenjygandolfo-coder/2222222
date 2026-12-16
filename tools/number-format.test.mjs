@@ -95,9 +95,9 @@ t('every prefill site in index.html goes through finBare (no private prefix rege
   const src = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const hits = src.match(/\.replace\(\/\^[^\n]{0,20}\(\?:(?:US\)\?\\\$|US\\\$\|)[^\n]{0,30}/g) || [];
   assert.equal(hits.length, 1, 'only finBare may strip the currency prefix, found: ' + hits);
-  for (const fnName of ['finPh', 'finAmtStr', 'finBFmt']) {
+  for (const fnName of ['finPh', 'finAmtStr', 'finBFmt', 'finBareX']) {
     const m = src.match(new RegExp('function ' + fnName + '\\([^)]*\\)\\{[^\\n]*'));
-    assert.ok(m && m[0].includes('finBare('), fnName + ' must use finBare');
+    assert.ok(m && /finBare(X)?\(/.test(m[0]), fnName + ' must use finBare');
   }
   assert.ok((src.match(/finBare\(/g) || []).length >= 9, 'edit prefill sites must call finBare');
 });

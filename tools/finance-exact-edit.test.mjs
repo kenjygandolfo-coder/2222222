@@ -1,0 +1,33 @@
+/* Dev-only test: opening a Finance form and saving without touching the amount must keep the stored minor-unit amount EXACTLY
+   (COP cents included), and typing a new amount still follows the COP/USD rules. Runs the REAL finTxOpen/finTxSave/finXSave/finSplitSet
+   from index.html with a stub document (no field element = the field kept the prefilled text). Run: node tools/finance-exact-edit.test.mjs */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {loadFin} from './fin-extract.mjs';
+const src=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+let passed=0;const t=(n,f)=>{f();passed++;console.log('ok  '+n)};
+const F=loadFin('2026-11-14');const {finNorm,parseAmount,finBareX,finBare,setLang,finDebtPay,finDebtBal,finDebtDue}=F;
+function fn(name){const i=src.indexOf('\nfunction '+name+'(');assert.ok(i>=0,name);let d=0,j=src.indexOf('{',i);for(let k=j;k<src.length;k++){if(src[k]=='{')d++;else if(src[k]=='}'&&--d==0)return src.slice(i+1,k+1)}}
+/* real form code, stubbed shell */
+const NAMES=['finTxOpen','finTxRead','finTxSave','finXSave','finXNeed','finAmtStr','finSplTot','finSplRem'];
+function shell(f){const fields={};const code="let finTx=null,finEd,finSc,finRl,finDelArm,finDb,finMg,finRc,finDd,finTxF={acct:0};const document={getElementById:id=>(id in fields)?{value:fields[id]}:null};const S={fin:f};const finMount=()=>{},render=()=>{},toast=()=>{},save=()=>{},finRlSuggest=()=>{};\n"+NAMES.map(fn).join('\n')+"\nreturn{open:finTxOpen,saveTx:finTxSave,get tx(){return finTx},fields}";
+  const names=Object.keys(F).filter(k=>/^fin|^parse|^fmt|^accountBalance|^modOn/.test(k));
+  return new Function('F','fields','f',"const {"+names.join(',')+"}=F;const today=()=>'2026-11-14';"+code)(F,fields,f)}
+const mk=(cur,txs)=>finNorm({cur,accounts:[{id:1,name:'Bank',type:'checking',onBudget:true,start:0,startDate:'2026-01-01'},{id:2,name:'Sav',type:'savings',onBudget:true,start:0,startDate:'2026-01-01'}],tx:txs,ntx:50});
+const TX=(id,amt,o)=>Object.assign({id,acct:1,date:'2026-11-10',payee:'P',cat:null,amt,notes:'',cleared:false},o);
+const AMTS=[-18540050,18540050,-18540100,18540100,-12345,12345,-99,-5000001,7];
+for(const cur of ['COP','USD'])for(const lang of ['en','es'])for(const a of AMTS)t(`open+save unchanged keeps ${a} (${cur}, ${lang})`,()=>{setLang(lang);const f=mk(cur,[TX(1,a)]);const sh=shell(f);sh.open(1);assert.equal(sh.tx.amt.includes('-'),false);sh.saveTx();assert.equal(f.tx.find(x=>x.id==1).amt,a);setLang('en')});
+t('COP field shows the cents and accepts the decimal comma',()=>{setLang('es');assert.equal(finBareX(18540050,'COP'),'185.400,50');assert.equal(parseAmount('185.400,50','COP'),18540050);assert.equal(parseAmount('-185.400,50','COP'),-18540050);setLang('en');assert.equal(finBareX(18540050,'COP'),'185,400.50');assert.equal(finBareX(18540000,'COP'),'185,400');assert.equal(finBareX(-18540050,'COP'),'-185,400.50')});
+t('changing the amount follows the COP rules (rounds to pesos) and USD rules (cents)',()=>{let f=mk('COP',[TX(1,-18540050)]),sh=shell(f);sh.open(1);sh.fields.fin_tam='200.000';sh.saveTx();assert.equal(f.tx[0].amt,-20000000);f=mk('COP',[TX(1,-18540050)]);sh=shell(f);sh.open(1);sh.fields.fin_tam='185.401,60';sh.saveTx();assert.equal(f.tx[0].amt,-18540200);f=mk('USD',[TX(1,12345)]);sh=shell(f);sh.open(1);sh.fields.fin_tam='99.99';sh.saveTx();assert.equal(f.tx[0].amt,9999)});
+t('split lines and total survive unchanged, in COP with cents',()=>{const f=mk('COP',[TX(1,-18540050,{subs:[{id:1,cat:null,amt:-10000025,notes:''},{id:2,cat:null,amt:-8540025,notes:''}]})]);const sh=shell(f);sh.open(1);assert.equal(sh.tx.split.length,2);sh.saveTx();const x=f.tx[0];assert.equal(x.amt,-18540050);assert.deepEqual(x.subs.map(s=>s.amt),[-10000025,-8540025])});
+t('transfer unchanged keeps both legs exact; changed updates both',()=>{const mkx=()=>{const f=mk('COP',[]);F.finXferMake(f,{from:1,to:2,date:'2026-11-10',amt:18540050,notes:'',cat:null});return f};let f=mkx(),sh=shell(f);sh.open(f.tx[0].id);sh.saveTx();assert.deepEqual(f.tx.map(x=>Math.abs(x.amt)),[18540050,18540050]);f=mkx();sh=shell(f);sh.open(f.tx[0].id);sh.fields.fin_tam='1.000';sh.saveTx();assert.deepEqual(f.tx.map(x=>Math.abs(x.amt)),[100000,100000])});
+t('stored text does not override rounding of different typed text',()=>{finBareX(18540050,'COP');assert.equal(parseAmount('185.401','COP'),18540100);assert.equal(parseAmount('185,400.40','COP'),18540000);assert.equal(parseAmount('185,400.50','USD'),18540050)});
+/* every edit prefill site uses the exact formatter (a prefill with finBare/fmtMoney would round COP cents) */
+t('prefill sites for edit forms use the exact formatter',()=>{const need=['function finAmtStr(n){return finBareX(','start:finBareX(v,c)','amt:finBareX(i.amt,f.cur)','amt:finBareX(Math.abs(t.amt),f.cur)','amt:g.amt?finBareX(g.amt,S.fin.cur)','value="${esc(c.budgeted?finBareX(c.budgeted,cur)'];for(const s of need)assert.ok(src.includes(s),s)});
+/* Installments paid: paying the installment shown in the Pay field must count it (it used to stay 0 / 24 when the field text was the peso-rounded figure) */
+const debtF=(pr=1000000000)=>finNorm({cur:'COP',accounts:[{id:1,name:'Bank',type:'checking',onBudget:true,start:5e10,startDate:'2026-01-01'},{id:3,name:'Loan',type:'loan',onBudget:false,start:-pr,startDate:'2026-01-01',debt:{principal:pr,ea:0.2667,termMonths:24,installment:0,insurance:622000,payDay:15,firstDue:'2026-12-15',startDate:'2026-11-15',paid:0,method:'french',remindDays:3}}],tx:[],ntx:1});
+const pay=(f,txt)=>{const a=f.accounts.find(x=>x.id==3);return finDebtPay(f,a,{amt:parseAmount(txt,'COP'),acct:1,date:'2026-11-20',today:'2026-11-20',mode:'term'})};
+t('Installments paid: paying the exact prefilled installment counts 1',()=>{const f=debtF(),a=f.accounts[1],due=finDebtDue(f,a);assert.ok(due%100!==0,'fixture installment has cents');const r=pay(f,finBareX(due,'COP'));assert.equal(r.err,undefined);assert.equal(a.debt.paid,1)});
+t('Installments paid: paying the peso-rounded figure (under by <1 peso) still counts 1',()=>{let pr=1000000000,f=debtF(pr);while(finDebtDue(f,f.accounts[1])%100<1||finDebtDue(f,f.accounts[1])%100>49)f=debtF(++pr);const a=f.accounts[1],due=finDebtDue(f,a),txt=finBare(due,'COP');assert.ok(parseAmount(txt,'COP')<due);pay(f,txt);assert.equal(a.debt.paid,1)});
+t('Installments paid: a real partial payment does not count, two full ones count 2',()=>{let f=debtF(),a=f.accounts[1],due=finDebtDue(f,a);pay(f,finBare(Math.round(due/2),'COP'));assert.equal(a.debt.paid,0);f=debtF();a=f.accounts[1];pay(f,finBareX(finDebtDue(f,a),'COP'));pay(f,finBareX(finDebtDue(f,a),'COP'));assert.equal(a.debt.paid,2)});
+console.log(passed+' passed');
