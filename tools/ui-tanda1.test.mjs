@@ -76,8 +76,8 @@ t('P6: the Logged button has an 8px gap between icon and label', () => {
   assert.ok(/\.poract \.btn\{display:inline-flex;align-items:center;justify-content:center;gap:8px\}/.test(css));
 });
 
-t('version: forma-v194 in sw.js, index.html and gymapp.html', () => {
+t('version: forma-v195 in sw.js, index.html and gymapp.html', () => {
   const sw = fs.readFileSync(dir + 'sw.js', 'utf8');
-  assert.ok(sw.includes("const CACHE = 'forma-v194'") && src.includes("BUILD_VER='forma-v194'") && gym.includes("BUILD_VER='forma-v194'"));
+  assert.ok(sw.includes("const CACHE = 'forma-v195'") && src.includes("BUILD_VER='forma-v195'") && gym.includes("BUILD_VER='forma-v195'"));
 });
 console.log(n + ' passed');

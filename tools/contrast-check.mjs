@@ -333,6 +333,23 @@ console.table(baseRows);
   console.table(rowsC);
 }
 
+// --- forma-v195: disclosure title (.wd summary) and its chevron on the surface behind it ---
+{
+  const rowsW = [];
+  const w = (label, fg, bg, min) => { const r = ratio(fg, bg); const ok = r >= min; if (!ok) failed = true; rowsW.push({ element: label, fg, bg, [`vs(>=${min})`]: R(r), result: ok ? 'PASS' : 'FAIL' }); };
+  const OLV_L = '#4B4D2C', OLV_D = hslHex(64, 18, 20), ONP_L = '#F8F2E7', ONP_D = '#F3EAD9', OLT_D = '#A6A684';
+  w('olive calorie card: summary + chevron (--onpri) vs olive (light)', ONP_L, OLV_L, AA_TEXT);
+  w('olive calorie card: summary + chevron (--onpri) vs olive (dark)', ONP_D, OLV_D, AA_TEXT);
+  w('olive calorie card: focus ring (--onpri) vs olive (light)', ONP_L, OLV_L, AA_NON);
+  w('olive calorie card: focus ring (--onpri) vs olive (dark)', ONP_D, OLV_D, AA_NON);
+  w('plain card: summary + chevron (--olv-t) vs card (light)', OLV_L, SURF.light.card, AA_TEXT);
+  w('plain card: summary + chevron (--olv-t) vs card (dark)', OLT_D, SURF.dark.card, AA_TEXT);
+  w('warn note: summary + chevron (--olv-t) vs 12% warn over card (light)', OLV_L, mixHex('#CBA363', SURF.light.card, 0.12), AA_TEXT);
+  w('warn note: summary + chevron (--olv-t) vs 12% warn over card (dark)', OLT_D, mixHex('#CBA363', SURF.dark.card, 0.12), AA_TEXT);
+  console.log('\nDisclosure titles (.wd summary), WCAG 1.4.3 / 1.4.11\n');
+  console.table(rowsW);
+}
+
 if (failed) {
   console.error('\nFAIL: one or more contrast checks did not meet the thresholds.');
   process.exit(1);
