@@ -757,7 +757,7 @@ color:var(--mut);text-transform:none;letter-spacing:0;font-weight:500}
 .cap{font-size:.75rem;line-height:1.5;color:var(--mut);margin:8px 0 0;max-width:60ch}
 .cap.dirty{font-weight:500;color:var(--warn-fg)}.mtr .ov{color:var(--warn-fg);font-weight:600}.hero .mtr .ov,.bt-hero .mtr .ov{color:inherit}
 .ttw{position:relative;margin-top:8px;touch-action:pan-y}.tth{position:absolute;left:0;right:0;height:0;border-top:1px solid var(--line)}.tth span{position:absolute;left:0;top:-8px;width:46px;font-size:12px;color:var(--mut);background:var(--card);font-variant-numeric:tabular-nums}
-.ttb{position:absolute;box-sizing:border-box;border-radius:8px;display:flex;align-items:stretch;overflow:hidden;box-shadow:var(--sh);z-index:1;transition:box-shadow var(--d1) var(--ease)}.ttb.sel{outline:2px solid var(--ink);outline-offset:2px}.ttb.drag{z-index:5;box-shadow:var(--shh);opacity:.92}
+.ttb{position:absolute;box-sizing:border-box;border-radius:8px;display:flex;align-items:stretch;overflow:hidden;box-shadow:var(--sh);z-index:1;transition:box-shadow var(--d1) var(--ease)}.ttb.drag{z-index:5;box-shadow:var(--shh);opacity:.92}
 .ttm{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;background:transparent;font:inherit;text-align:left;padding:0 4px 0 10px;cursor:pointer;box-shadow:none;border-radius:0;overflow:hidden}@media(hover:hover){.ttm:hover{transform:none;box-shadow:none}}
 .tti{font-size:28px;line-height:1;flex:none}.ttx{display:flex;flex-direction:column;min-width:0;line-height:1.2}.ttx b{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ttx small{font-size:12px;white-space:nowrap}.tti .ic{margin:0;width:24px;height:24px;justify-content:center;color:currentColor}.tti .ic svg{width:24px;height:24px}
 .ttg{flex:none;width:40px;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;background:rgba(0,0,0,.14)}.ttb.drag .ttg{cursor:grabbing}.ttg .ic{margin:0;width:24px;justify-content:center;color:currentColor}
@@ -1336,10 +1336,6 @@ textarea:focus,textarea:focus-visible{outline:2px solid var(--acc);outline-offse
 .pl .pl-add{flex:none;width:44px;min-width:44px;height:44px;padding:0;justify-content:center}
 .pl .pl-add .ic{margin:0}
 .pl-del,.pl .btn.pl-del{color:var(--err-fg);background:transparent;border-color:transparent;box-shadow:none;min-height:44px}
-.pl-dz{margin:16px 0 0}
-.pl-ed{padding-bottom:0}
-.pl-foot{position:sticky;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;gap:8px;margin:16px -16px 0;padding:12px 16px;background:var(--card);border-top:1px solid var(--line)}
-.pl-foot .btn{flex:1;min-height:44px;justify-content:center}
 .pl-duer{display:flex;align-items:center;gap:8px;margin-top:4px}
 .pl-duer .dp{flex:1;min-width:0}.pl-duer .dpb{width:100%;justify-content:flex-start}
 .pl-duer .btn{flex:none;min-height:44px}.pl-duer input[type=time]{flex:none;width:auto}
@@ -1384,7 +1380,6 @@ body.rtv main{padding-bottom:32px}
 body.rtv #toast{bottom:80px}
 .rt{left:256px;bottom:24px}
 #rlsug{left:252px;bottom:24px}
-.pl-foot{bottom:16px}
 .subtabs:not(.fl):not(.fr){-webkit-mask-image:none;mask-image:none}
 main:not([data-lay])>*{max-width:720px;margin-left:auto;margin-right:auto}
 /* forma-v187: Health single-column screens (Tracking, Measurements, Gym calendar, progress, routine, summary, foods) keep the 720px cap but sit on the left edge of the wide container, so the section tab strip stays at the same x on all four tabs. Finance, Planner and Profile keep the centred column. */
@@ -1677,6 +1672,7 @@ case'jdel':return['Deleted journal entry',['journal/'+d]];
 case'ndel':return['Deleted note',['notes']];
 case'tdel':return['Deleted task',['tasks']];
 case'ttdel':return['Deleted routine',['tt']];
+case'ttbdel':return['Deleted block',['tt']];
 case'supdel':return['Deleted supplement',['sup']]}
 return null}
 let UNDO_SEQ=0,UNDO_TOK='',UNDO_TT='';
@@ -3590,23 +3586,7 @@ const meta=t=>{const b=[];if(t.due)b.push(`<span class="chip">${ic('plan','ib')}
 const row=t=>`<div class="card"><div class="li" style="border:0;padding:0;align-items:flex-start"><label style="flex:none;padding-top:2px"><input type="checkbox" data-a="ttog" data-id="${t.id}" ${t.done?'checked':''} aria-label="Toggle task complete"></label><div class="pl-t" style="flex:1"><div class="pl-hd"><b${t.done?' class="done-t"':''}>${esc(t.title)}</b>${pchip(t.prio)}</div>${t.desc?`<p class="mut" style="margin:4px 0 0">${esc(t.desc)}</p>`:''}${meta(t)}${subRows(t)}<div class="pl-act"><button class="btn s" data-a="tedit" data-id="${t.id}">${ic('pencil','ib')}Edit</button><button class="btn s t pl-del" data-a="tdel" data-id="${t.id}">Delete</button></div></div></div></div>`;
 const pending=S.tasks.filter(t=>!t.done).sort((a,b)=>{if(PORD[a.prio]!=PORD[b.prio])return PORD[a.prio]-PORD[b.prio];if(!!a.due!=!!b.due)return a.due?-1:1;if(a.due&&b.due&&a.due!=b.due)return a.due<b.due?-1:1;return a.created-b.created});
 const done=S.tasks.filter(t=>t.done).sort((a,b)=>b.created-a.created);
-let editor='';
-if(tedit!=null){const d=tdraft;
-const noDue=!d.due,ropts=REM_OPTS.map(([k,l])=>`<option value="${k}"${d.rmode==k?' selected':''}${noDue&&(k=='due'||k=='1h'||k=='1d')?' disabled':''}>${l}</option>`).join('');
-editor=`<div class="card pl-ed"><h3>${tedit=='new'?'New task':'Edit task'}</h3>
-<label class="f">Title<input id="tk_title" value="${esc(d.title)}" placeholder="What needs doing?"></label>
-<label class="f">Description<textarea id="tk_desc" rows="2">${esc(d.desc)}</textarea></label>
-<div class="f" style="margin-top:8px">Priority</div><div class="seg">${['low','med','high'].map(p=>`<button class="btn ${d.prio==p?'on':''}" data-a="tprio" data-v="${p}">${PLBL[p]}</button>`).join('')}</div>
-<div class="f">Due date<div class="pl-duer">${dpk('tk_due',d.due,1,'No due date')}${d.due?'<button class="btn s t" data-a="tdueclr">Clear</button>':''}</div></div>
-<label class="f">Reminder<select id="tk_rm" aria-label="Reminder">${ropts}</select></label>
-${noDue?'<p class="cap" style="margin:-8px 0 8px">Pick a due date to set a reminder relative to it.</p>':d.rmode!='custom'&&d.rmode!='none'?'<p class="cap" style="margin:-8px 0 8px">Reminders for a due date use 9:00.</p>':''}
-${d.rmode=='custom'?`<div class="pl-duer">${dpk('tk_rd',d.rdate||d.due||today(),1)}<input id="tk_rt" type="time" value="${esc(d.rtime||'09:00')}" aria-label="Reminder time"></div>`:''}
-<div class="f" style="margin-top:8px">Subtasks</div>
-${d.subtasks.map((s,i)=>`<div class="row" style="flex-wrap:nowrap;margin-bottom:8px"><input id="tk_sub${i}" value="${esc(s.t)}" placeholder="Subtask"><button class="btn s t" style="flex:none" data-a="tsubdel" data-i="${i}" aria-label="Remove subtask">${ic('x','ib')}</button></div>`).join('')}
-<div class="row" style="flex-wrap:nowrap"><input id="tk_newsub" value="${esc(d.newsub)}" placeholder="New subtask"><button class="btn s" style="flex:none" data-a="tsubadd">Add subtask</button></div>
-${tedit!='new'?plDel('tdel',tedit,'Delete task'):''}${plFoot('tsave','Save task')}</div>`;}
-return`${plTitle('Tasks','tnew','New task',tedit==null)}
-${editor}
+return`${plTitle('Tasks','tnew','New task')}
 <h3 style="margin:16px 0 8px">Pending</h3>
 ${pending.length?pending.map(row).join(''):'<p class="mut">No tasks yet</p>'}
 <h3 style="margin:16px 0 8px">Completed</h3>
@@ -3616,17 +3596,8 @@ notes(){
 const nlist=S.notes.slice().sort((a,b)=>(b.updated||0)-(a.updated||0));
 const prev=b=>{const t=mdStrip(b||'');return t.length>120?t.slice(0,120)+'…':t};
 const row=n=>`<div class="card"><div class="pl-hd"><b class="pl-t">${n.title&&n.title.trim()?esc(n.title):'(Untitled)'}</b></div>${prev(n.body)?`<p class="mut pl-t mt4 m0">${esc(prev(n.body))}</p>`:''}<p class="cap mt8">Updated ${esc(fmtD(fmt(new Date(n.updated||n.created||Date.now()))))}</p><div class="pl-act"><button class="btn s" data-a="nedit" data-id="${n.id}">${ic('pencil','ib')}Edit</button><button class="btn s t pl-del" data-a="ndel" data-id="${n.id}">Delete</button></div></div>`;
-let editor='';
-if(nedit!=null){const d=ndraft;
-editor=`<div class="card pl-ed"><h3>${nedit=='new'?'New note':'Edit note'}</h3>
-<label class="f">Title<input id="nk_title" value="${esc(d.title)}" placeholder="(Untitled)"></label>
-<div class="f" style="margin-top:8px">Note</div>
-<div class="seg">${['edit','preview'].map(m=>`<button class="btn ${d.mode==m?'on':''}" data-a="nmode" data-v="${m}">${m=='edit'?'Edit':'Preview'}</button>`).join('')}</div>
-${d.mode=='preview'?`<div class="md">${mdToHtml(d.body||'')}</div>`:`<label class="f"><textarea id="nk_body" rows="12" placeholder="Write in Markdown…" aria-label="Note">${esc(d.body)}</textarea></label><p class="cap" style="margin:-8px 0 8px">Markdown supported</p>`}
-${nedit!='new'?plDel('ndel',nedit,'Delete note'):''}${plFoot('nsave','Save note')}</div>`;}
-return`${plTitle('Notes','nnew','New note',nedit==null)}
-${editor}
-${nedit==null?(nlist.length?nlist.map(row).join(''):'<p class="mut">No notes yet</p>'):''}`},
+return`${plTitle('Notes','nnew','New note')}
+${nlist.length?nlist.map(row).join(''):'<p class="mut">No notes yet</p>'}`},
 
 habits(){
 const tk=today();
@@ -3644,16 +3615,8 @@ ${mini(h)}
 /* Ordering: habits NOT done today come first (nudges action), then by created
    ascending so the oldest habit stays near the top within each group. */
 const list=S.habits.slice().sort((a,b)=>{const da=!!a.log[tk],db=!!b.log[tk];if(da!=db)return da?1:-1;return a.created-b.created});
-let editor='';
-if(hedit!=null){const d=hdraft;
-const cur=SUP_ICONS.includes(d.icon)?d.icon:'',leg=d.icon&&!cur?d.icon:'';
-editor=`<div class="card pl-ed"><h3>${hedit=='new'?'New habit':'Edit habit'}</h3>
-<label class="f">Name<input id="hk_name" value="${esc(d.name)}" placeholder="Habit name"></label>
-<div class="f" role="group" aria-labelledby="hk_il"><span id="hk_il">Icon (optional)</span><div class="supic">${SUP_ICONS.map(k=>`<button type="button" class="btn s ibtn supib${cur==k?' on':''}" data-a="hicon" data-v="${k}" aria-pressed="${cur==k?'true':'false'}" aria-label="${SUP_LBL[k]}" title="${SUP_LBL[k]}">${ic(k)}</button>`).join('')}</div><input type="hidden" id="hk_icon" value="${esc(d.icon)}">${leg?`<p class="cap">Saved icon: <span aria-hidden="true">${esc(leg)}</span> Pick one above to replace it.</p>`:''}</div>
-${hedit!='new'?plDel('hdel',hedit,'Delete habit'):''}${plFoot('hsave','Save habit')}</div>`;}
-return`${plTitle('Habits','hnew','New habit',hedit==null)}
-${editor}
-${hedit==null?(list.length?list.map(row).join(''):'<p class="mut">No habits yet</p>'):''}`},
+return`${plTitle('Habits','hnew','New habit')}
+${list.length?list.map(row).join(''):'<p class="mut">No habits yet</p>'}`},
 
 journal(){
 const exists=!!S.journal[jdate];
@@ -3695,17 +3658,8 @@ return`<div class="card"><div class="pl-hd"><b class="pl-t">${disp}</b></div>
 ${bm.desc&&bm.desc.trim()?`<p class="mut pl-t mt8 m0">${esc(bm.desc)}</p>`:''}
 ${bm.tag&&bm.tag.trim()?`<div class="chips mt8"><span class="chip">${esc(bm.tag)}</span></div>`:''}
 <div class="pl-act"><a class="btn s" href="${href}" target="_blank" rel="noopener noreferrer">${ic('external','ib')}Open</a><button class="btn s" data-a="bmedit" data-id="${bm.id}">${ic('pencil','ib')}Edit</button><button class="btn s t pl-del" data-a="bmdel" data-id="${bm.id}">Delete</button></div></div>`};
-let editor='';
-if(bmedit!=null){const d=bmdraft;
-editor=`<div class="card pl-ed"><h3>${bmedit=='new'?'New bookmark':'Edit bookmark'}</h3>
-<label class="f">URL<input id="bm_url" value="${esc(d.url)}" placeholder="https://example.com" inputmode="url" aria-label="URL"></label>
-<label class="f">Title<input id="bm_title" value="${esc(d.title)}" placeholder="(Untitled)"></label>
-<label class="f">Description<textarea id="bm_desc" rows="2">${esc(d.desc)}</textarea></label>
-<label class="f">Tag<input id="bm_tag" value="${esc(d.tag)}" placeholder="Tag"></label>
-${bmedit!='new'?plDel('bmdel',bmedit,'Delete bookmark'):''}${plFoot('bmsave','Save bookmark')}</div>`;}
-return`${plTitle('Bookmarks','bmnew','New bookmark',bmedit==null)}
-${editor}
-${bmedit==null?(list.length?list.map(row).join(''):'<p class="mut">No bookmarks yet</p>'):''}`},
+return`${plTitle('Bookmarks','bmnew','New bookmark')}
+${list.length?list.map(row).join(''):'<p class="mut">No bookmarks yet</p>'}`},
 
 dashboard(){
 /* Planner Dashboard (Phase 6): a day-at-a-glance summary over the data built in
@@ -3756,23 +3710,15 @@ return`<div class="card"><div class="pl-hd"><b class="pl-t">${esc(ev.title)}</b>
 <p class="mut pl-t mt4 m0">${when}</p>
 ${ev.desc&&ev.desc.trim()?`<p class="mut pl-t mt8 m0">${esc(ev.desc)}</p>`:''}
 <div class="pl-act"><button class="btn s" data-a="evedit" data-id="${ev.id}">${ic('pencil','ib')}Edit</button><button class="btn s t pl-del" data-a="evdel" data-id="${ev.id}">Delete</button></div></div>`};
-let editor='';
-if(evedit!=null){const d=evdraft;
-editor=`<div class="card pl-ed"><h3>${evedit=='new'?'New event':'Edit event'}</h3>
-<label class="f">Event title<input id="ev_title" value="${esc(d.title)}" placeholder="Add a title"></label>
-<div class="f" style="margin-top:8px">Date<div class="row" style="flex-wrap:nowrap;align-items:center;gap:8px">${dpk('ev_date',d.date||today(),1)}</div></div>
-<label class="f" style="margin-top:8px">Time<input id="ev_time" type="time" value="${esc(d.time)}" aria-label="Time"></label>
-<label class="f">Description<textarea id="ev_desc" rows="2">${esc(d.desc)}</textarea></label>
-${evedit!='new'?plDel('evdel',evedit,'Delete event'):''}${plFoot('evsave','Save event')}</div>`;}
 let month='';
-if(evedit==null){const by={};(S.events||[]).forEach(e=>{if(e&&e.date)by[e.date]=(by[e.date]||0)+1});
+{const by={};(S.events||[]).forEach(e=>{if(e&&e.date)by[e.date]=(by[e.date]||0)+1});
 const y=+ym.slice(0,4),mo=+ym.slice(5,7)-1,es=LANG=='es';
 month=`<div class="card pl-cal"><div class="pl-calh"><button type="button" class="btn s ibtn" data-a="calprev" aria-label="Previous month">${ic('chevron-left')}</button><b>${MN[mo]} ${y}</b><button type="button" class="btn s ibtn" data-a="calnext" aria-label="Next month">${ic('chevron-right')}</button></div><div class="pl-calg">${DOW.split('').map(c=>`<span class="pl-calw" aria-hidden="true">${c}</span>`).join('')}${monthCells(ym).map(d=>d?`<button type="button" class="pl-cald${d==sel?' sel':''}${d==tk?' tod':''}${by[d]?' has':''}" data-a="calday" data-d="${d}" aria-pressed="${d==sel}" aria-label="${esc(fmtD(d))}${by[d]?(es?', '+by[d]+(by[d]==1?' evento':' eventos'):', '+by[d]+(by[d]==1?' event':' events')):''}">${fmtNum(+d.slice(8))}${by[d]?'<i aria-hidden="true"></i>':''}</button>`:'<i></i>').join('')}</div></div>
 <h3 style="margin:16px 0 8px">${esc(fmtD(sel))}</h3>${(S.events||[]).filter(e=>e&&e.date==sel).sort((a,b)=>(a.time||'')<(b.time||'')?-1:1).map(row).join('')||'<p class="mut">No events this day</p>'}`}
-return`${plTitle('Calendar','evnew','New event',evedit==null)}
-${editor}${month}
-${evedit==null?`<h3 style="margin:16px 0 8px">Upcoming</h3>${list.length?list.map(row).join(''):'<p class="mut">No events yet</p>'}`:''}
-${evedit==null&&past.length?`<h3 style="margin:16px 0 8px">Past</h3>${past.map(row).join('')}`:''}`}};
+return`${plTitle('Calendar','evnew','New event')}
+${month}
+<h3 style="margin:16px 0 8px">Upcoming</h3>${list.length?list.map(row).join(''):'<p class="mut">No events yet</p>'}
+${past.length?`<h3 style="margin:16px 0 8px">Past</h3>${past.map(row).join('')}`:''}`}};
 
 const E=(n,s,r,rir,k,alt=[],x='')=>({n,s,r,rir,k,alt,x}),H='H',I='I';
 const D3=[['Mon','Session A',[E('Hack squat',3,'6–8','2',H,['Pendulum squat','Smith squat']),E('Flat bench press',3,'6–8','2',H,['Machine chest press']),E('Lat pulldown',3,'8–10','1–0',I,['Neutral-grip pulldown']),E('Romanian deadlift',2,'6–8','2',H,['Hip thrust']),E('T-bar row',3,'8–10','1–0',I,['Seated cable row']),E('Lateral raise',3,'10–12','0 last set',I,['Cable lateral raise']),E('EZ-bar curl',2,'8–12','0',I,['Incline biceps curl']),E('Cable pushdown',2,'8–12','0',I,['Overhead triceps extension'])]],
@@ -5146,9 +5092,15 @@ document.addEventListener('click',closeDD);document.addEventListener('keydown',e
 let ef=null,lm='pick',nf={},dqv='',fnew=false,fsq='';const NOFM='<p class="mut" style="margin:8px">No foods match</p>';
 function foodsLib(){const q=fsq.trim().toLowerCase(),l=S.foods.filter(f=>!f.del&&f.name.toLowerCase().includes(q)).sort((a,b)=>(a.cat||"Other").localeCompare(b.cat||"Other"));return l.map(f=>`<div class="li"><div>${esc(f.name)}<div class="mut"><span class="chip">${esc(f.cat||"Other")}</span> ${fmtNum(f.k,1)} kcal · P${fmtNum(f.p,1)} C${fmtNum(f.c,1)} F${f.f} per ${f.b=='g'?'100 g':'unit'}</div></div><div style="display:flex;gap:8px;flex:none"><button class="btn s" data-a="fedit" data-i="${f.id}">Edit</button><button class="btn s t" data-a="delf" data-i="${f.id}">Delete</button></div></div>`).join('')||NOFM}
 /* Planner shared UI (tanda 6b): title row with a 44px icon add button, pinned editor footer, quiet danger delete. */
-function plTitle(title,a,label,show){return`<div class="pl-title"><h2>${title}</h2>${show?`<button class="btn p ibtn pl-add" data-a="${a}" aria-label="${label}" title="${label}">${ic('plus')}</button>`:''}</div>`}
-function plFoot(save,label){return`<div class="pl-foot"><button class="btn p" data-a="${save}">${label}</button><button class="btn s" data-a="${save.replace(/save$/,'cancel')}">Cancel</button></div>`}
-function plDel(a,id,label){return`<div class="pl-dz"><button class="btn t pl-del" data-a="${a}" data-id="${id}">${label}</button></div>`}
+function plTitle(title,a,label){return`<div class="pl-title"><h2>${title}</h2><button class="btn p ibtn pl-add" data-a="${a}" aria-label="${label}" title="${label}">${ic('plus')}</button></div>`}
+/* Planner editors are bottom-sheet panels (SHP.ptk, pnt, phb, pbm, pev, ptb). plSF builds the fixed foot: Save, Cancel and, when editing, Delete. */
+function plSF(save,del,id){return`<button class="btn p" data-a="${save}">Save</button><button class="btn s" data-a="${save.replace(/save$/,'cancel')}">Cancel</button>${del?`<button class="btn shd" data-a="${del}" data-id="${id}">Delete</button>`:''}`}
+/* dirty = the draft (structure and typed text) differs from the draft taken when the sheet opened. PLK gives a comparable string, PLC syncs typed text into the draft first. The note Edit/Preview mode is not data. */
+const PLB={},PLK={ptk:()=>JSON.stringify(tdraft),pnt:()=>JSON.stringify([ndraft.title,ndraft.body]),phb:()=>JSON.stringify(hdraft),pbm:()=>JSON.stringify(bmdraft),pev:()=>JSON.stringify(evdraft),ptb:()=>JSON.stringify(ttd)};
+const PLC={ptk:()=>tcap(),pnt:()=>ncap(),phb:()=>hcap(),pbm:()=>bmcap(),pev:()=>evcap(),ptb:()=>ttCap()};
+function plOpen(id,b){PLB[id]=PLK[id]();shOpen(id,{opener:b})}
+function plDirty(id){PLC[id]();return PLK[id]()!=PLB[id]}
+function plShut(id){if(SH&&SH.id==id)shClose('done','m')}
 /* Planner > Tasks editor state (session only). tedit: null=closed, 'new'=creating,
    or a task id=editing. tdraft holds transient editor fields so add/remove subtask
    re-renders do not lose typed text (capture-then-rerender, like the food editor). */
@@ -5159,8 +5111,7 @@ function remMode(due,r){if(!r)return'none';for(const m of['due','1h','1d'])if(re
 const REM_OPTS=[['none','None'],['due','At due time'],['1h','1 hour before'],['1d','1 day before'],['custom','Custom date and time']];
 const remFmt=r=>/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(r)?fmtD(r.slice(0,10))+' '+r.slice(11,16):String(r).replace('T',' ');
 const PCL={low:'ok',med:'warn',high:'err'},PLBL={low:'Low',med:'Medium',high:'High'},PORD={high:0,med:1,low:2};
-/* Capture whatever is currently typed in the open task editor into tdraft so a
-   re-render (add/remove subtask, change priority) keeps the user's input. */
+/* Read what is typed in the open task sheet into tdraft (before a structural change, a save or a dirty check). */
 function tcap(){if(tedit==null)return;const g=id=>{const el=$('#'+id);return el?el.value:''};
 tdraft.title=g('tk_title');tdraft.desc=g('tk_desc');tdraft.newsub=g('tk_newsub');if($('#tk_rm'))tdraft.rmode=g('tk_rm')||tdraft.rmode;if($('#tk_rt'))tdraft.rtime=g('tk_rt')||'09:00';
 tdraft.subtasks.forEach((s,i)=>{const el=$('#tk_sub'+i);if(el)s.t=el.value})}
@@ -5169,7 +5120,7 @@ tdraft.subtasks.forEach((s,i)=>{const el=$('#tk_sub'+i);if(el)s.t=el.value})}
 /* Transient editor state for the open note (not persisted until Save). */
 let nedit=null,ndraft={title:'',body:'',mode:'edit'};
 /* Capture whatever is currently typed in the open note editor into ndraft so a
-   re-render (toggling Edit/Preview) keeps the user's input. Mirrors tcap(). */
+   structural change keeps the user's input. Mirrors tcap(). */
 function ncap(){if(nedit==null)return;const t=$('#nk_title'),b=$('#nk_body');if(t)ndraft.title=t.value;if(b)ndraft.body=b.value}
 
 /* ---- Planner > Habits (Phase 3) ---- */
@@ -5285,20 +5236,9 @@ const head=`<div class="row" style="justify-content:space-between;gap:8px;align-
 if(!ttOpen)return`<div class="card tt">${head}</div>`;
 const chips=tt.templates.map(t=>`<button class="chip ${t.id==cur.id?'on':''}" data-a="ttpick" data-id="${esc(t.id)}">${esc(t.name)}</button>`).join('')+`<button class="chip" data-a="ttnew">+ New routine</button>`;
 const days=TT_DAYS.map(d=>`<button class="btn s ${tt.assign[d]==cur.id?'on':''}" style="padding:8px 0" data-a="ttday" data-d="${d}" aria-pressed="${tt.assign[d]==cur.id?'true':'false'}">${d}</button>`).join('');
-let ed='';
-if(ttEd!=null){const d=ttd;
-const icb=TT_ICONS.map(i=>{return`<button class="ttic ${d.icon==i?'on':''}" data-a="tticon" data-v="${i}" aria-label="${TT_ICL[i]||'Icon'}">${ttIcon(i)}</button>`}).join('');
-const co=TT_PAL.map(p=>`<button class="ttco ${d.color==p[1]?'on':''}" style="background:${ttShow(p[1])}" data-a="ttcol" data-v="${p[1]}" aria-label="${p[0]}" aria-pressed="${d.color==p[1]?'true':'false'}" title="${p[0]}"></button>`).join('');
-ed=`<div class="card" id="tted" style="background:var(--bg)"><h3>${ttEd=='new'?'New block':'Edit block'}</h3>
-<label class="f">Title<input id="tt_title" value="${esc(d.title)}" maxlength="40" placeholder="Title" aria-label="Title"></label>
-<div class="row" style="flex-wrap:nowrap;gap:8px"><label class="f" style="flex:1;min-width:0">Start<input id="tt_s" type="time" step="300" value="${ttInp(d.s)}"></label><label class="f" style="flex:1;min-width:0">End<input id="tt_e" type="time" step="300" value="${ttInp(d.e)}"></label></div>
-<div class="row" style="margin-top:8px"><button class="btn s" style="flex:none" data-a="ttup">Move up</button><button class="btn s" style="flex:none" data-a="ttdn">Move down</button></div>
-<div class="f" style="margin-top:12px">Category</div><div class="ttpal">${co}</div>
-<div class="f" style="margin-top:12px">Icon</div><div class="ttpal">${icb}</div>
-<div class="row" style="margin-top:16px"><button class="btn p" data-a="ttsave">Save block</button><button class="btn t" data-a="ttcancel">Cancel</button>${ttEd!='new'?`<button class="btn t" data-a="ttbdel">Delete</button>`:''}</div></div>`}
 const lay=ttLayout(cur.blocks),hrs=[];for(let h=0;h<=24;h++)hrs.push(`<div class="tth" style="top:${ttPx(h*60)}px"><span>${ttFmt(h*60)}</span></div>`);
 const blocks=cur.blocks.map(b=>{const l=lay[b.id]||{lane:0,lanes:1},sh=ttShow(b.color),ink=ttInk(sh),h=Math.max(ttPx(b.e-b.s),24);
-return`<div class="ttb ${ttEd==b.id?'sel':''}" data-id="${esc(b.id)}" style="top:${ttPx(b.s)}px;height:${h}px;left:calc(54px + ${l.lane} * (100% - 58px) / ${l.lanes});width:calc((100% - 58px) / ${l.lanes} - 4px);background:${sh};color:${ink}">
+return`<div class="ttb" data-id="${esc(b.id)}" style="top:${ttPx(b.s)}px;height:${h}px;left:calc(54px + ${l.lane} * (100% - 58px) / ${l.lanes});width:calc((100% - 58px) / ${l.lanes} - 4px);background:${sh};color:${ink}">
 <button class="ttm" data-a="ttedit" data-id="${esc(b.id)}" style="color:${ink}"><span class="tti" aria-hidden="true">${ttIcon(b.icon)}</span><span class="ttx"><b>${esc(b.title||'(Untitled)')}</b><small class="ttt">${ttFmt(b.s)} - ${ttFmt(b.e)}</small></span></button><div class="ttg" role="presentation" aria-label="Drag to move" title="Drag to move">${ic('grip')}</div></div>`}).join('');
 const nm=ttNowMin(new Date());
 return`<div class="card tt">${head}
@@ -5307,8 +5247,48 @@ return`<div class="card tt">${head}
 <label class="f">Routine name<input id="tt_name" value="${esc(cur.name)}" maxlength="40" aria-label="Routine name"></label>
 <div class="f" style="margin-top:8px">Use on these days</div><div class="seg" style="gap:4px">${days}</div>
 <div class="row" style="margin:0 0 8px"><button class="btn p" style="flex:none" data-a="ttadd">+ Add block</button><button class="btn s" style="flex:none" data-a="ttnow">Now</button>${tt.templates.length>1?`<button class="btn s t" style="flex:none" data-a="ttdel">Delete routine</button>`:''}</div>
-${ed}
 <div class="ttw" id="ttw" style="height:${ttPx(1440)}px">${hrs.join('')}${blocks}<div class="ttn" id="ttn" style="top:${ttPx(nm)}px" aria-label="Now"><b>${ttFmt(nm)}</b></div></div></div>`}
+
+/* Planner editors on the bottom sheet. The structural draft (priority, subtasks, due date, mode, icon, colour, minutes) lives in tdraft/ndraft/hdraft/bmdraft/evdraft/ttd; typed text is kept by shSnap across a repaint and read into the draft by the *cap() helpers before a structural change or a save. Panels close with away() when the Planner sub-tab changes under them. */
+SHP.ptk={dirty:()=>plDirty('ptk'),away:l=>l!='tasks',onClose(){tedit=null},render(){const d=tdraft;
+const noDue=!d.due,ropts=REM_OPTS.map(([k,l])=>`<option value="${k}"${d.rmode==k?' selected':''}${noDue&&(k=='due'||k=='1h'||k=='1d')?' disabled':''}>${l}</option>`).join('');
+return{icon:tedit=='new'?'plus':'pencil',title:tedit=='new'?'New task':'Edit task',body:`<label class="f">Title<input id="tk_title" value="${esc(d.title)}" placeholder="What needs doing?"></label>
+<label class="f">Description<textarea id="tk_desc" rows="2">${esc(d.desc)}</textarea></label>
+<div class="f" style="margin-top:8px">Priority</div><div class="seg">${['low','med','high'].map(p=>`<button class="btn ${d.prio==p?'on':''}" data-a="tprio" data-v="${p}">${PLBL[p]}</button>`).join('')}</div>
+<div class="f">Due date<div class="pl-duer">${dpk('tk_due',d.due,1,'No due date')}${d.due?'<button class="btn s t" data-a="tdueclr">Clear</button>':''}</div></div>
+<label class="f">Reminder<select id="tk_rm" aria-label="Reminder">${ropts}</select></label>
+${noDue?'<p class="cap" style="margin:-8px 0 8px">Pick a due date to set a reminder relative to it.</p>':d.rmode!='custom'&&d.rmode!='none'?'<p class="cap" style="margin:-8px 0 8px">Reminders for a due date use 9:00.</p>':''}
+${d.rmode=='custom'?`<div class="pl-duer">${dpk('tk_rd',d.rdate||d.due||today(),1)}<input id="tk_rt" type="time" value="${esc(d.rtime||'09:00')}" aria-label="Reminder time"></div>`:''}
+<div class="f" style="margin-top:8px">Subtasks</div>
+${d.subtasks.map((s,i)=>`<div class="row" style="flex-wrap:nowrap;margin-bottom:8px"><input id="tk_sub${i}" value="${esc(s.t)}" placeholder="Subtask"><button class="btn s t" style="flex:none" data-a="tsubdel" data-i="${i}" aria-label="Remove subtask">${ic('x','ib')}</button></div>`).join('')}
+<div class="row" style="flex-wrap:nowrap"><input id="tk_newsub" value="${esc(d.newsub)}" placeholder="New subtask"><button class="btn s" style="flex:none" data-a="tsubadd">Add subtask</button></div>`,foot:plSF('tsave',tedit!='new'&&'tdel',tedit)}}};
+SHP.pnt={dirty:()=>plDirty('pnt'),away:l=>l!='notes',onClose(){nedit=null},render(){const d=ndraft;
+return{icon:nedit=='new'?'plus':'pencil',title:nedit=='new'?'New note':'Edit note',body:`<label class="f">Title<input id="nk_title" value="${esc(d.title)}" placeholder="(Untitled)"></label>
+<div class="f" style="margin-top:8px">Note</div>
+<div class="seg">${['edit','preview'].map(m=>`<button class="btn ${d.mode==m?'on':''}" data-a="nmode" data-v="${m}">${m=='edit'?'Edit':'Preview'}</button>`).join('')}</div>
+${d.mode=='preview'?`<div class="md">${mdToHtml(d.body||'')}</div>`:`<label class="f"><textarea id="nk_body" rows="9" placeholder="Write in Markdown…" aria-label="Note">${esc(d.body)}</textarea></label><p class="cap" style="margin:-8px 0 8px">Markdown supported</p>`}`,foot:plSF('nsave',nedit!='new'&&'ndel',nedit)}}};
+SHP.phb={dirty:()=>plDirty('phb'),away:l=>l!='habits',onClose(){hedit=null},render(){const d=hdraft;
+const cur=SUP_ICONS.includes(d.icon)?d.icon:'',leg=d.icon&&!cur?d.icon:'';
+return{icon:hedit=='new'?'plus':'pencil',title:hedit=='new'?'New habit':'Edit habit',body:`<label class="f">Name<input id="hk_name" value="${esc(d.name)}" placeholder="Habit name"></label>
+<div class="f" role="group" aria-labelledby="hk_il"><span id="hk_il">Icon (optional)</span><div class="supic">${SUP_ICONS.map(k=>`<button type="button" class="btn s ibtn supib${cur==k?' on':''}" data-a="hicon" data-v="${k}" aria-pressed="${cur==k?'true':'false'}" aria-label="${SUP_LBL[k]}" title="${SUP_LBL[k]}">${ic(k)}</button>`).join('')}</div><input type="hidden" id="hk_icon" value="${esc(d.icon)}">${leg?`<p class="cap">Saved icon: <span aria-hidden="true">${esc(leg)}</span> Pick one above to replace it.</p>`:''}</div>`,foot:plSF('hsave',hedit!='new'&&'hdel',hedit)}}};
+SHP.pbm={dirty:()=>plDirty('pbm'),away:l=>l!='bookmarks',onClose(){bmedit=null},render(){const d=bmdraft;
+return{icon:bmedit=='new'?'plus':'pencil',title:bmedit=='new'?'New bookmark':'Edit bookmark',body:`<label class="f">URL<input id="bm_url" value="${esc(d.url)}" placeholder="https://example.com" inputmode="url" aria-label="URL"></label>
+<label class="f">Title<input id="bm_title" value="${esc(d.title)}" placeholder="(Untitled)"></label>
+<label class="f">Description<textarea id="bm_desc" rows="2">${esc(d.desc)}</textarea></label>
+<label class="f">Tag<input id="bm_tag" value="${esc(d.tag)}" placeholder="Tag"></label>`,foot:plSF('bmsave',bmedit!='new'&&'bmdel',bmedit)}}};
+SHP.pev={dirty:()=>plDirty('pev'),away:l=>l!='calendar',onClose(){evedit=null},render(){const d=evdraft;
+return{icon:evedit=='new'?'plus':'pencil',title:evedit=='new'?'New event':'Edit event',body:`<label class="f">Event title<input id="ev_title" value="${esc(d.title)}" placeholder="Add a title"></label>
+<div class="f" style="margin-top:8px">Date<div class="row" style="flex-wrap:nowrap;align-items:center;gap:8px">${dpk('ev_date',d.date||today(),1)}</div></div>
+<label class="f" style="margin-top:8px">Time<input id="ev_time" type="time" value="${esc(d.time)}" aria-label="Time"></label>
+<label class="f">Description<textarea id="ev_desc" rows="2">${esc(d.desc)}</textarea></label>`,foot:plSF('evsave',evedit!='new'&&'evdel',evedit)}}};
+SHP.ptb={dirty:()=>plDirty('ptb'),away:l=>l!='journal',onClose(){ttEd=null},render(){const d=ttd;
+const icb=TT_ICONS.map(i=>{return`<button class="ttic ${d.icon==i?'on':''}" data-a="tticon" data-v="${i}" aria-label="${TT_ICL[i]||'Icon'}">${ttIcon(i)}</button>`}).join('');
+const co=TT_PAL.map(p=>`<button class="ttco ${d.color==p[1]?'on':''}" style="background:${ttShow(p[1])}" data-a="ttcol" data-v="${p[1]}" aria-label="${p[0]}" aria-pressed="${d.color==p[1]?'true':'false'}" title="${p[0]}"></button>`).join('');
+return{icon:ttEd=='new'?'plus':'pencil',title:ttEd=='new'?'New block':'Edit block',body:`<label class="f">Title<input id="tt_title" value="${esc(d.title)}" maxlength="40" placeholder="Title" aria-label="Title"></label>
+<div class="row" style="flex-wrap:nowrap;gap:8px"><label class="f" style="flex:1;min-width:0">Start<input id="tt_s" type="time" step="300" value="${ttInp(d.s)}"></label><label class="f" style="flex:1;min-width:0">End<input id="tt_e" type="time" step="300" value="${ttInp(d.e)}"></label></div>
+<div class="row" style="margin-top:8px"><button class="btn s" style="flex:none" data-a="ttup">Move up</button><button class="btn s" style="flex:none" data-a="ttdn">Move down</button></div>
+<div class="f" style="margin-top:12px">Category</div><div class="ttpal">${co}</div>
+<div class="f" style="margin-top:12px">Icon</div><div class="ttpal">${icb}</div>`,foot:plSF('ttsave',ttEd!='new'&&'ttbdel',ttEd)}}};
 
 /* Hand-written vanilla-JS Markdown renderer. NO external libraries.
    SECURITY: the raw input is HTML-escaped FIRST via esc() (& < > "), so no
@@ -6336,7 +6316,7 @@ document.addEventListener('change',e=>{const el=e.target,k=el.dataset&&el.datase
 document.addEventListener('input',e=>{const el=e.target;if(el.id=='mv'&&mw&&el.getAttribute('aria-invalid')&&msValid(MSF[mw.i][0],el.value).ok)fldErr(el,$('#mv-err'),'');else if(el.id=='wv'&&el.getAttribute('aria-invalid')&&wValid(el.value,S.p.wu).ok)wvErr(el,'')});
 document.addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('whd'))return;const k=d.dataset.wh,b=d.querySelector('.whb');whOpen[k]=d.open?1:0;if(d.open){if(!b.firstChild){b.innerHTML=whInner(k);whlInit()}}else b.innerHTML=''},true);
 document.addEventListener('input',e=>{if(e.target.id=='onm'){S.p.name=e.target.value;save();return}if(e.target.id=='whl-h'||e.target.id=='whl-w'){const k=e.target.id.slice(4),u=S.p[k=='h'?'hu':'wu'],t=e.target.value,v=t===''?NaN:parseFloat(t);if(bodyBad(k,u,v)||isNaN(v)){S.p[k]='';save();bodyLive(k);return}S.p[k]=v;save();bodyLive(k);whlDone(k);const li=document.querySelector(`.whl[data-whl="${k}"] li[data-v="${v}"]`);if(li)li.scrollIntoView({block:'center',behavior:'smooth'});res();return}});
-document.addEventListener('change',e=>{if(finIm&&finIm.step=='map'&&/^im_/.test(e.target.id||'')&&e.target.id!='im_acct'){finImRead();const pv=document.getElementById('im_pv');if(pv)pv.innerHTML=finImPrev()}if(e.target.id=='fin_date'){const l=document.getElementById('fin_dl');if(l)l.textContent=finDateLbl(e.target.value)}if(e.target.id=='fin_type'&&finEd){const cr=e.target.value=='credit',a=document.getElementById('fin_cc'),b=document.getElementById('fin_sb');if(a){a.hidden=!cr;a.style.display=cr?'':'none'}if(b){b.hidden=cr;b.style.display=cr?'none':''}if(finEd.id!='new')return;const o=document.getElementById('fin_on');if(o)o.checked=e.target.value!='investment';return}if(e.target.id=='remcf'){remMigrate(S,today());remTime(S,'creFrom',e.target.value);save();if(!$('#ob').hidden)obr();else render();return}if(e.target.id=='bkev'){S.bkEvery=+e.target.value;save();return}if(e.target.id=='imp'){const f=e.target.files[0];if(!f)return;e.target.value='';f.text().then(t=>{let o,r,c;try{o=JSON.parse(t);if(!nIsObj(o)||!nIsObj(o.p)||!Array.isArray(o.foods))throw 0;impFix(o);r=normDeep(o);c=impCounts(o)}catch(x){toast('That file is not a Forma backup');return}impConfirm(o,c,r.dropped)});return}if(e.target.id=='wdt'){wdt=e.target.value||today();return go(tab)}if(e.target.id=='mdt'){mdt=e.target.value||today();return go(tab)}if(e.target.id=='tk_due'){tcap();tdraft.due=e.target.value||'';render();return}if(e.target.id=='tk_rm'){tcap();render();return}if(e.target.id=='tk_rd'){tcap();tdraft.rdate=e.target.value||'';render();return}if(e.target.id=='jk_date'){jcap();const nk=e.target.value||today();if(nk==jdate){render();return}jdate=nk;jload(jdate);render();return}if(e.target.id=='ev_date'){evcap();evdraft.date=e.target.value||today();render();return}
+document.addEventListener('change',e=>{if(finIm&&finIm.step=='map'&&/^im_/.test(e.target.id||'')&&e.target.id!='im_acct'){finImRead();const pv=document.getElementById('im_pv');if(pv)pv.innerHTML=finImPrev()}if(e.target.id=='fin_date'){const l=document.getElementById('fin_dl');if(l)l.textContent=finDateLbl(e.target.value)}if(e.target.id=='fin_type'&&finEd){const cr=e.target.value=='credit',a=document.getElementById('fin_cc'),b=document.getElementById('fin_sb');if(a){a.hidden=!cr;a.style.display=cr?'':'none'}if(b){b.hidden=cr;b.style.display=cr?'none':''}if(finEd.id!='new')return;const o=document.getElementById('fin_on');if(o)o.checked=e.target.value!='investment';return}if(e.target.id=='remcf'){remMigrate(S,today());remTime(S,'creFrom',e.target.value);save();if(!$('#ob').hidden)obr();else render();return}if(e.target.id=='bkev'){S.bkEvery=+e.target.value;save();return}if(e.target.id=='imp'){const f=e.target.files[0];if(!f)return;e.target.value='';f.text().then(t=>{let o,r,c;try{o=JSON.parse(t);if(!nIsObj(o)||!nIsObj(o.p)||!Array.isArray(o.foods))throw 0;impFix(o);r=normDeep(o);c=impCounts(o)}catch(x){toast('That file is not a Forma backup');return}impConfirm(o,c,r.dropped)});return}if(e.target.id=='wdt'){wdt=e.target.value||today();return go(tab)}if(e.target.id=='mdt'){mdt=e.target.value||today();return go(tab)}if(e.target.id=='tk_due'){tcap();tdraft.due=e.target.value||'';shRedraw();return}if(e.target.id=='tk_rm'){tcap();shRedraw();return}if(e.target.id=='tk_rd'){tcap();tdraft.rdate=e.target.value||'';shRedraw();return}if(e.target.id=='jk_date'){jcap();const nk=e.target.value||today();if(nk==jdate){render();return}jdate=nk;jload(jdate);render();return}if(e.target.id=='ev_date'){evcap();evdraft.date=e.target.value||today();shRedraw();return}
 const ta=e.target.dataset&&e.target.dataset.a;
 if(ta=='ttog'){const t=S.tasks.find(x=>x.id==+e.target.dataset.id);if(t){t.done=!t.done;save();render()}return}
 if(ta=='tstog'){const t=S.tasks.find(x=>x.id==+e.target.dataset.id);if(t&&t.subtasks&&t.subtasks[+e.target.dataset.i]){t.subtasks[+e.target.dataset.i].done=!t.subtasks[+e.target.dataset.i].done;save();render()}return}
@@ -6784,59 +6764,59 @@ else if(a=='npset'){const raw=v('npv'),hh=parseFloat(raw),nn=(S.nap??={});if(raw
 else if(a=='slst'){const s=(S.str??={}),x=+b.dataset.v;if(s[day]==x)delete s[day];else s[day]=x}
 else if(a=='crtog'||a=='cgo'){const c=(S.cre??={}),k=a=='cgo'?today():day;if(a=='cgo'){c[k]=1;cclose()}else if(c[k])delete c[k];else c[k]=1;toast(c[k]?'Creatine logged':'Creatine unmarked')}
 else if(a=='wkp'||a=='wkx'){const x=new Date(wk0+'T00:00');x.setDate(x.getDate()+(a=='wkx'?7:-7));wk0=fmt(x)}
-else if(a=='dadd'){const v=b.dataset.v;if(v=='task'){tdraft={title:'',desc:'',prio:'med',due:'',remind:'',rmode:'none',rdate:'',rtime:'09:00',subtasks:[],newsub:''};tedit='new'}else if(v=='habit'){hdraft={name:'',icon:''};hedit='new'}else{evdraft={title:'',date:today(),time:'',desc:''};evedit='new'}goSub(v=='task'?'tasks':v=='habit'?'habits':'calendar');scrollTo(0,0);return}
-else if(a=='tnew'){tdraft={title:'',desc:'',prio:'med',due:'',remind:'',rmode:'none',rdate:'',rtime:'09:00',subtasks:[],newsub:''};tedit='new';save();render();return}
-else if(a=='tedit'){const t=S.tasks.find(x=>x.id==+b.dataset.id);if(!t)return;tdraft={title:t.title,desc:t.desc||'',prio:t.prio||'med',due:t.due||'',remind:t.remind||'',rmode:remMode(t.due||'',t.remind||''),rdate:(t.remind||'').slice(0,10),rtime:(t.remind||'').slice(11,16)||'09:00',subtasks:(t.subtasks||[]).map(s=>({t:s.t,done:s.done})),newsub:''};tedit=t.id;scrollTo(0,0);render();return}
-else if(a=='tcancel'){tedit=null;render();return}
-else if(a=='tprio'){tcap();tdraft.prio=b.dataset.v;render();return}
-else if(a=='tdueclr'){tcap();tdraft.due='';if(tdraft.rmode!='custom')tdraft.rmode='none';render();return}
-else if(a=='tsubadd'){tcap();const nv=(tdraft.newsub||'').trim();if(nv){tdraft.subtasks.push({t:nv,done:false});tdraft.newsub=''}render();return}
-else if(a=='tsubdel'){tcap();tdraft.subtasks.splice(+b.dataset.i,1);render();return}
-else if(a=='tsave'){tcap();const title=(tdraft.title||'').trim();if(!title)return toast('Add a title');const subs=tdraft.subtasks.map(s=>({t:(s.t||'').trim(),done:!!s.done})).filter(s=>s.t);const fields={title,desc:(tdraft.desc||'').trim(),prio:tdraft.prio||'med',due:tdraft.due||'',remind:remCompute(tdraft.rmode,tdraft.due||'',tdraft.rdate,tdraft.rtime),subtasks:subs};if(tedit=='new')S.tasks.push({id:S.nid++,...fields,done:false,created:Date.now()});else{const t=S.tasks.find(x=>x.id==tedit);if(t)Object.assign(t,fields)}tedit=null;save();render();toast('Task saved');return}
-else if(a=='tdel'){S.tasks=S.tasks.filter(x=>x.id!=+b.dataset.id);save();render();toastUndo('Task deleted');return}
-else if(a=='nnew'){ndraft={title:'',body:'',mode:'edit'};nedit='new';render();return}
-else if(a=='nedit'){const n=S.notes.find(x=>x.id==+b.dataset.id);if(!n)return;ndraft={title:n.title||'',body:n.body||'',mode:'edit'};nedit=n.id;scrollTo(0,0);render();return}
-else if(a=='ncancel'){nedit=null;render();return}
-else if(a=='nmode'){ncap();ndraft.mode=b.dataset.v;render();return}
-else if(a=='nsave'){ncap();const title=(ndraft.title||'').trim(),bodyv=ndraft.body||'';if(nedit=='new')S.notes.push({id:S.nid++,title,body:bodyv,created:Date.now(),updated:Date.now()});else{const n=S.notes.find(x=>x.id==nedit);if(n){n.title=title;n.body=bodyv;n.updated=Date.now()}}nedit=null;save();render();toast('Note saved');return}
-else if(a=='ndel'){S.notes=S.notes.filter(x=>x.id!=+b.dataset.id);nedit=null;save();render();toastUndo('Note deleted');return}
-else if(a=='hicon'){hcap();hdraft.icon=hdraft.icon==b.dataset.v?'':b.dataset.v;render();return}
+else if(a=='dadd'){const v=b.dataset.v;goSub(v=='task'?'tasks':v=='habit'?'habits':'calendar');if(v=='task'){tdraft={title:'',desc:'',prio:'med',due:'',remind:'',rmode:'none',rdate:'',rtime:'09:00',subtasks:[],newsub:''};tedit='new';plOpen('ptk',b)}else if(v=='habit'){hdraft={name:'',icon:''};hedit='new';plOpen('phb',b)}else{evdraft={title:'',date:today(),time:'',desc:''};evedit='new';plOpen('pev',b)}return}
+else if(a=='tnew'){tdraft={title:'',desc:'',prio:'med',due:'',remind:'',rmode:'none',rdate:'',rtime:'09:00',subtasks:[],newsub:''};tedit='new';plOpen('ptk',b);return}
+else if(a=='tedit'){const t=S.tasks.find(x=>x.id==+b.dataset.id);if(!t)return;tdraft={title:t.title,desc:t.desc||'',prio:t.prio||'med',due:t.due||'',remind:t.remind||'',rmode:remMode(t.due||'',t.remind||''),rdate:(t.remind||'').slice(0,10),rtime:(t.remind||'').slice(11,16)||'09:00',subtasks:(t.subtasks||[]).map(s=>({t:s.t,done:s.done})),newsub:''};tedit=t.id;plOpen('ptk',b);return}
+else if(a=='tcancel'){shTryClose('m','x');return}
+else if(a=='tprio'){tcap();tdraft.prio=b.dataset.v;shRedraw();return}
+else if(a=='tdueclr'){tcap();tdraft.due='';if(tdraft.rmode!='custom')tdraft.rmode='none';shRedraw();return}
+else if(a=='tsubadd'){tcap();const nv=(tdraft.newsub||'').trim();if(nv){tdraft.subtasks.push({t:nv,done:false});tdraft.newsub=''}shRedraw();const nsb=$('#tk_newsub');if(nsb&&!tdraft.newsub)nsb.value='';return}
+else if(a=='tsubdel'){tcap();tdraft.subtasks.splice(+b.dataset.i,1);shRedraw();return}
+else if(a=='tsave'){tcap();const title=(tdraft.title||'').trim();if(!title)return toast('Add a title');const subs=tdraft.subtasks.map(s=>({t:(s.t||'').trim(),done:!!s.done})).filter(s=>s.t);const fields={title,desc:(tdraft.desc||'').trim(),prio:tdraft.prio||'med',due:tdraft.due||'',remind:remCompute(tdraft.rmode,tdraft.due||'',tdraft.rdate,tdraft.rtime),subtasks:subs};if(tedit=='new')S.tasks.push({id:S.nid++,...fields,done:false,created:Date.now()});else{const t=S.tasks.find(x=>x.id==tedit);if(t)Object.assign(t,fields)}save();shClose('done','m');render();toast('Task saved');return}
+else if(a=='tdel'){S.tasks=S.tasks.filter(x=>x.id!=+b.dataset.id);save();plShut('ptk');render();toastUndo('Task deleted');return}
+else if(a=='nnew'){ndraft={title:'',body:'',mode:'edit'};nedit='new';plOpen('pnt',b);return}
+else if(a=='nedit'){const n=S.notes.find(x=>x.id==+b.dataset.id);if(!n)return;ndraft={title:n.title||'',body:n.body||'',mode:'edit'};nedit=n.id;plOpen('pnt',b);return}
+else if(a=='ncancel'){shTryClose('m','x');return}
+else if(a=='nmode'){ncap();ndraft.mode=b.dataset.v;shRedraw();return}
+else if(a=='nsave'){ncap();const title=(ndraft.title||'').trim(),bodyv=ndraft.body||'';if(nedit=='new')S.notes.push({id:S.nid++,title,body:bodyv,created:Date.now(),updated:Date.now()});else{const n=S.notes.find(x=>x.id==nedit);if(n){n.title=title;n.body=bodyv;n.updated=Date.now()}}save();shClose('done','m');render();toast('Note saved');return}
+else if(a=='ndel'){S.notes=S.notes.filter(x=>x.id!=+b.dataset.id);save();plShut('pnt');render();toastUndo('Note deleted');return}
+else if(a=='hicon'){hcap();hdraft.icon=hdraft.icon==b.dataset.v?'':b.dataset.v;shRedraw();return}
 else if(a=='hday'||a=='htog'){const h=S.habits.find(x=>x.id==+b.dataset.id);if(h){const k=a=='hday'?b.dataset.d:today();if(h.log[k])delete h.log[k];else h.log[k]=true;save();render()}return}
-else if(a=='hnew'){hdraft={name:'',icon:''};hedit='new';render();return}
-else if(a=='hedit'){const h=S.habits.find(x=>x.id==+b.dataset.id);if(!h)return;hdraft={name:h.name,icon:h.icon||''};hedit=h.id;scrollTo(0,0);render();return}
-else if(a=='hcancel'){hedit=null;render();return}
-else if(a=='hsave'){hcap();const name=(hdraft.name||'').trim();if(!name)return toast('Add a name');const icon=(hdraft.icon||'').trim();if(hedit=='new')S.habits.push({id:S.nid++,name,icon,created:Date.now(),log:{}});else{const h=S.habits.find(x=>x.id==hedit);if(h){h.name=name;h.icon=icon}}hedit=null;save();render();toast('Habit saved');return}
-else if(a=='hdel'){S.habits=S.habits.filter(x=>x.id!=+b.dataset.id);hedit=null;save();render();toastUndo('Habit deleted');return}
+else if(a=='hnew'){hdraft={name:'',icon:''};hedit='new';plOpen('phb',b);return}
+else if(a=='hedit'){const h=S.habits.find(x=>x.id==+b.dataset.id);if(!h)return;hdraft={name:h.name,icon:h.icon||''};hedit=h.id;plOpen('phb',b);return}
+else if(a=='hcancel'){shTryClose('m','x');return}
+else if(a=='hsave'){hcap();const name=(hdraft.name||'').trim();if(!name)return toast('Add a name');const icon=(hdraft.icon||'').trim();if(hedit=='new')S.habits.push({id:S.nid++,name,icon,created:Date.now(),log:{}});else{const h=S.habits.find(x=>x.id==hedit);if(h){h.name=name;h.icon=icon}}save();shClose('done','m');render();toast('Habit saved');return}
+else if(a=='hdel'){S.habits=S.habits.filter(x=>x.id!=+b.dataset.id);save();plShut('phb');render();toastUndo('Habit deleted');return}
 else if(a=='jmood'){jcap();jdraft.mood=+b.dataset.v;render();return}
 else if(a=='jsave'){jcap();const mood=jdraft.mood||0,text=(jdraft.text||'').trim();if(!mood&&!text){const had=!!S.journal[jdate];delete S.journal[jdate];jdraft={mood:0,text:''};save();render();if(had)toast('Entry deleted');return}S.journal[jdate]={mood,text,updated:Date.now()};jdraft={mood,text};save();render();toast('Entry saved');return}
 else if(a=='jedit'){jdate=b.dataset.d;jload(jdate);scrollTo(0,0);render();return}
 else if(a=='jdel'){const k=b.dataset.d;delete S.journal[k];if(k==jdate){jdraft={mood:0,text:''}}save();render();toastUndo('Entry deleted');return}
 else if(a=='ttopen'){ttOpen=!ttOpen;render();return}
-else if(a=='ttpick'){ttSel=b.dataset.id;ttEd=null;render();return}
-else if(a=='ttnew'){const id='x'+(S.tt.n++);S.tt.templates.push({id,name:'Routine '+(S.tt.templates.length+1),blocks:[]});ttSel=id;ttEd=null;save();render();return}
+else if(a=='ttpick'){ttSel=b.dataset.id;render();return}
+else if(a=='ttnew'){const id='x'+(S.tt.n++);S.tt.templates.push({id,name:'Routine '+(S.tt.templates.length+1),blocks:[]});ttSel=id;save();render();return}
 else if(a=='ttday'){ttAssign(S.tt,b.dataset.d,ttCur().id);save();render();return}
-else if(a=='ttdel'){const c=ttCur();if(!ttDelTpl(S.tt,c.id))return toast('Keep at least one routine');ttSel=null;ttEd=null;save();render();toast('Routine deleted');return}
+else if(a=='ttdel'){const c=ttCur();if(!ttDelTpl(S.tt,c.id))return toast('Keep at least one routine');ttSel=null;save();render();toast('Routine deleted');return}
 else if(a=='ttnow'){const n=$('#ttn');if(n)scrollTo(0,Math.max(0,n.getBoundingClientRect().top+scrollY-200));return}
-else if(a=='ttadd'){const c=ttCur(),last=c.blocks.reduce((m,x)=>Math.max(m,x.e),0),s=Math.min(last,1380);ttd={title:'',icon:TT_ICONS[TT_ICONS.length-1],color:TT_PAL[0][1],s,e:Math.min(1440,s+60)};ttEd='new';render();const el=$('#tted');if(el)el.scrollIntoView({block:'center'});return}
-else if(a=='ttedit'){const x=ttCur().blocks.find(q=>q.id==b.dataset.id);if(!x)return;ttd={title:x.title,icon:x.icon,color:x.color,s:x.s,e:x.e};ttEd=x.id;render();const el=$('#tted');if(el)el.scrollIntoView({block:'center'});return}
-else if(a=='ttcancel'){ttEd=null;render();return}
-else if(a=='tticon'){ttCap();ttd.icon=b.dataset.v;render();return}
-else if(a=='ttcol'){ttCap();ttd.color=b.dataset.v;render();return}
-else if(a=='ttup'||a=='ttdn'){ttCap();const m=ttMove(ttd,ttd.s+(a=='ttup'?-15:15),15);ttd.s=m.s;ttd.e=m.e;render();return}
-else if(a=='ttsave'){ttCap();const title=(ttd.title||'').trim();if(!title)return toast('Add a title');if(ttd.e<=ttd.s)return toast('End must be after start');const c=ttCur(),cl=ttClamp(ttd.s,ttd.e),f={title,icon:ttd.icon||'timer',color:ttd.color,s:cl[0],e:cl[1]};if(ttEd=='new')c.blocks.push({id:'x'+(S.tt.n++),...f});else{const x=c.blocks.find(q=>q.id==ttEd);if(x)Object.assign(x,f)}c.blocks.sort((p,q)=>p.s-q.s||p.e-q.e);ttEd=null;save();render();toast('Block saved');return}
-else if(a=='ttbdel'){const c=ttCur();c.blocks=c.blocks.filter(q=>q.id!=ttEd);ttEd=null;save();render();toast('Block deleted');return}
-else if(a=='bmnew'){bmdraft={url:'',title:'',desc:'',tag:''};bmedit='new';render();return}
-else if(a=='bmedit'){const bm=S.bookmarks.find(x=>x.id==+b.dataset.id);if(!bm)return;bmdraft={url:bm.url||'',title:bm.title||'',desc:bm.desc||'',tag:bm.tag||''};bmedit=bm.id;scrollTo(0,0);render();return}
-else if(a=='bmcancel'){bmedit=null;render();return}
-else if(a=='bmsave'){bmcap();const url=safeUrl(bmdraft.url);if(!url)return toast('Enter a valid URL');const title=(bmdraft.title||'').trim()||urlHost(url);const fields={url,title,desc:(bmdraft.desc||'').trim(),tag:(bmdraft.tag||'').trim()};if(bmedit=='new')S.bookmarks.push({id:S.nid++,...fields,created:Date.now(),updated:Date.now()});else{const bm=S.bookmarks.find(x=>x.id==bmedit);if(bm){Object.assign(bm,fields);bm.updated=Date.now()}}bmedit=null;save();render();toast('Bookmark saved');return}
-else if(a=='bmdel'){S.bookmarks=S.bookmarks.filter(x=>x.id!=+b.dataset.id);bmedit=null;save();render();toastUndo('Bookmark deleted');return}
+else if(a=='ttadd'){const c=ttCur(),last=c.blocks.reduce((m,x)=>Math.max(m,x.e),0),s=Math.min(last,1380);ttd={title:'',icon:TT_ICONS[TT_ICONS.length-1],color:TT_PAL[0][1],s,e:Math.min(1440,s+60)};ttEd='new';plOpen('ptb',b);return}
+else if(a=='ttedit'){const x=ttCur().blocks.find(q=>q.id==b.dataset.id);if(!x)return;ttd={title:x.title,icon:x.icon,color:x.color,s:x.s,e:x.e};ttEd=x.id;plOpen('ptb',b);return}
+else if(a=='ttcancel'){shTryClose('m','x');return}
+else if(a=='tticon'){ttCap();ttd.icon=b.dataset.v;shRedraw();return}
+else if(a=='ttcol'){ttCap();ttd.color=b.dataset.v;shRedraw();return}
+else if(a=='ttup'||a=='ttdn'){ttCap();const m=ttMove(ttd,ttd.s+(a=='ttup'?-15:15),15);ttd.s=m.s;ttd.e=m.e;shRedraw();return}
+else if(a=='ttsave'){ttCap();const title=(ttd.title||'').trim();if(!title)return toast('Add a title');if(ttd.e<=ttd.s)return toast('End must be after start');const c=ttCur(),cl=ttClamp(ttd.s,ttd.e),f={title,icon:ttd.icon||'timer',color:ttd.color,s:cl[0],e:cl[1]};if(ttEd=='new')c.blocks.push({id:'x'+(S.tt.n++),...f});else{const x=c.blocks.find(q=>q.id==ttEd);if(x)Object.assign(x,f)}c.blocks.sort((p,q)=>p.s-q.s||p.e-q.e);save();shClose('done','m');render();toast('Block saved');return}
+else if(a=='ttbdel'){const c=ttCur();c.blocks=c.blocks.filter(q=>q.id!=ttEd);save();plShut('ptb');render();toastUndo('Block deleted');return}
+else if(a=='bmnew'){bmdraft={url:'',title:'',desc:'',tag:''};bmedit='new';plOpen('pbm',b);return}
+else if(a=='bmedit'){const bm=S.bookmarks.find(x=>x.id==+b.dataset.id);if(!bm)return;bmdraft={url:bm.url||'',title:bm.title||'',desc:bm.desc||'',tag:bm.tag||''};bmedit=bm.id;plOpen('pbm',b);return}
+else if(a=='bmcancel'){shTryClose('m','x');return}
+else if(a=='bmsave'){bmcap();const url=safeUrl(bmdraft.url);if(!url)return toast('Enter a valid URL');const title=(bmdraft.title||'').trim()||urlHost(url);const fields={url,title,desc:(bmdraft.desc||'').trim(),tag:(bmdraft.tag||'').trim()};if(bmedit=='new')S.bookmarks.push({id:S.nid++,...fields,created:Date.now(),updated:Date.now()});else{const bm=S.bookmarks.find(x=>x.id==bmedit);if(bm){Object.assign(bm,fields);bm.updated=Date.now()}}save();shClose('done','m');render();toast('Bookmark saved');return}
+else if(a=='bmdel'){S.bookmarks=S.bookmarks.filter(x=>x.id!=+b.dataset.id);save();plShut('pbm');render();toastUndo('Bookmark deleted');return}
 else if(a=='calprev'||a=='calnext'){calM=monthShift(calM||today().slice(0,7),a=='calnext'?1:-1);render();return}
 else if(a=='calday'){calSel=b.dataset.d;calM=calSel.slice(0,7);render();return}
-else if(a=='evnew'){evdraft={title:'',date:calSel||today(),time:'',desc:''};evedit='new';render();return}
-else if(a=='evedit'){const ev=S.events.find(x=>x.id==+b.dataset.id);if(!ev)return;evdraft={title:ev.title||'',date:ev.date||today(),time:ev.time||'',desc:ev.desc||''};evedit=ev.id;scrollTo(0,0);render();return}
-else if(a=='evcancel'){evedit=null;render();return}
-else if(a=='evsave'){evcap();const title=(evdraft.title||'').trim();if(!title)return toast('Add a title');const fields={title,date:evdraft.date||today(),time:(evdraft.time||'').trim(),desc:(evdraft.desc||'').trim()};if(evedit=='new')S.events.push({id:S.nid++,...fields,created:Date.now()});else{const ev=S.events.find(x=>x.id==evedit);if(ev)Object.assign(ev,fields)}evedit=null;save();render();toast('Event saved');return}
-else if(a=='evdel'){S.events=S.events.filter(x=>x.id!=+b.dataset.id);evedit=null;save();render();toastUndo('Event deleted');return}
+else if(a=='evnew'){evdraft={title:'',date:calSel||today(),time:'',desc:''};evedit='new';plOpen('pev',b);return}
+else if(a=='evedit'){const ev=S.events.find(x=>x.id==+b.dataset.id);if(!ev)return;evdraft={title:ev.title||'',date:ev.date||today(),time:ev.time||'',desc:ev.desc||''};evedit=ev.id;plOpen('pev',b);return}
+else if(a=='evcancel'){shTryClose('m','x');return}
+else if(a=='evsave'){evcap();const title=(evdraft.title||'').trim();if(!title)return toast('Add a title');const fields={title,date:evdraft.date||today(),time:(evdraft.time||'').trim(),desc:(evdraft.desc||'').trim()};if(evedit=='new')S.events.push({id:S.nid++,...fields,created:Date.now()});else{const ev=S.events.find(x=>x.id==evedit);if(ev)Object.assign(ev,fields)}save();shClose('done','m');render();toast('Event saved');return}
+else if(a=='evdel'){S.events=S.events.filter(x=>x.id!=+b.dataset.id);save();plShut('pev');render();toastUndo('Event deleted');return}
 else return;save();if(['gsw','gpick','sgd','sgday','sgunit','sginc','sgmic','sgeq','sgmx','sgmj','sgwarm','sgprog','gmv','gaddclose','gsgo','greconf','sgcancel','glgtool','gcalcgo','glogedit','gplo','gwcp','gwcx','gedx','gsx','glgp','glgn','glgfin','gresume','gsk','gunsk','gvw','gvm','gvmu','gvmp','grx','gdel','gdelm'].includes(a)&&$('#gout')){const y=scrollY;$('#gout').classList.add('q');gview();if(glg!=null)gdrestore();scrollTo(0,y);return}go(tab)}));
 function ap(){const r=document.documentElement;if(r.dataset.th)delete r.dataset.th;if(S.th){delete S.th;save()}if(S.mode)r.dataset.theme=S.mode}ap();thSync();
 let LANG='en',LOC='en-US',DOW='MTWTFSS',DWK='Mon Tue Wed Thu Fri Sat Sun';

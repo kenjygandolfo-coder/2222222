@@ -21,6 +21,9 @@ const cut = (a, b) => { const i = src.indexOf(a); assert.ok(i >= 0, 'not found: 
 parts.habits = cut('\nhabits(){', '\njournal(){');
 parts.journal = cut('\njournal(){', '\nbookmarks(){');
 parts.ttView = cut('function ttView(){', '/* Hand-written vanilla-JS Markdown');
+/* the Planner editors are sheet panels now: the task panel is part of the tasks checks, the rest sit in the ttView slice */
+parts.tasks += cut('SHP.ptk=', 'SHP.pnt=');
+parts.habits += cut('SHP.phb=', 'SHP.pbm=');
 parts.moodChart = cut('function moodChart(journal)', 'const wkStart=');
 for (const [n, code] of Object.entries(parts)) {
   const c = code;
@@ -112,7 +115,7 @@ assert.equal(T.ttShow('#123456'), '#123456', 'unknown colour falls back');
 assert.ok(parts.ttView.includes("ic('grip')") && parts.ttView.includes('ttIcon(b.icon)') && parts.ttView.includes('ttShow(b.color)') && parts.ttView.includes('ttShow(p[1])'), 'ttView uses grip, ttIcon and ttShow');
 assert.ok(parts.ttView.includes('Math.max(ttPx(b.e-b.s),24)'), 'min block height 24');
 assert.ok(parts.ttView.includes('class="ttt"') && parts.ttView.includes('class="ttx"') && parts.ttView.includes('data-v="${i}"') && parts.ttView.includes('data-v="${p[1]}"'), 'ttView keeps .ttt in .ttx and stored data-v values');
-assert.ok(/\.ttb\{[^}]*border-radius:8px/.test(src) && src.includes('.ttb.sel{outline:2px solid var(--ink);outline-offset:2px}'), '.ttb 8px radius and 2px selection outline');
+assert.ok(/\.ttb\{[^}]*border-radius:8px/.test(src) && !src.includes('.ttb.sel{'), '.ttb 8px radius, no selection outline (the editor is a sheet)');
 assert.ok(src.includes('border-top:2px solid var(--err-fg)') && !/#E53935/i.test(src), 'now line uses the err token');
 assert.ok(!/\.ttx small\{[^}]*opacity/.test(src), '.ttx small has no opacity');
 /* checkbox + habit grid CSS, light and dark tick pair */

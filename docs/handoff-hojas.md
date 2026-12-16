@@ -22,15 +22,35 @@ Las notas de trabajo originales están en `.agents/tasks/` y esa carpeta no est�
 | 1 (hecho) | Componente de hoja, Quick log, Agua, Pasos, Creatina, `#stdl` compacto | `bd2b292` |
 | 2 (hecho) | Escape y capa superior; resto de Health: peso, asistente de medidas, historial de deshacer, editar comida registrada (`lgm`), `skp`, `nap`, `sup`; decisiones del asistente; pie con línea fina en modo oscuro | `f7f2cef` (v196), `fe43d31`, `56edfcd`, v197 = `6ecb177` |
 | 3 (hecho) | Finanzas sobre la hoja: `fnAcc`, `fnTx`, `fnMg`, `fnSc`, `fnRl`, `fnRc`, `fnDb`, `fnDd`, `fnIm`, `sr` (recordatorio de pago programado) | `24adaeb`, `929007f` (puerta diferida `srBlocked` con reintento de 600 ms, rebote por datos escritos en `fnDd`/`fnMg`, `tools/sheet-group3-close.test.mjs`), `1e03cc9` = v198 |
-| 4 (pendiente) | Editores del Planner | ver abajo |
+| 4 (hecho, sin versión nueva) | Editores del Planner sobre la hoja: `ptk`, `pnt`, `phb`, `pbm`, `pev`, `ptb` | commit `feat: planner editors on the bottom sheet (group 4)`, local, sin empujar |
 | 5 (pendiente) | Confirmaciones | ver abajo |
 | 6 (pendiente) | Limpieza | ver abajo |
 
-Los commits de los grupos 1 a 3 están sin empujar en el momento de escribir esto (HEAD local `1e03cc9`). Verifica con `git status` y `git log origin/main..HEAD` antes de empezar.
+Los commits de los grupos 1 a 4 están sin empujar en el momento de escribir esto (el grupo 4 está confirmado en local sobre `83ca7bc`). Verifica con `git status` y `git log origin/main..HEAD` antes de empezar.
 
-### Grupo 4: editores del Planner (pendiente)
+### Grupo 4: editores del Planner (hecho)
 
-Mover a hoja los editores de tarea, nota, hábito, marcador (bookmark), evento y bloque de rutina. Requisitos: botón Atrás al reemplazar contenido, bloqueo de scroll e historial por el registro `data-ov` (viene gratis con `SHP`), `dd()` automático, conservar valores/foco/cursor al redibujar. Hoy esos editores se dibujan dentro de `#main` con `render()` y sobreviven a un redibujado solo por los borradores `tdraft/ndraft/hdraft/bmdraft/evdraft/ttd` y las capturas `tcap()/ncap()`. Hay que decidir qué pasa con esos borradores al pasar a `SHP` (la hoja ya conserva valores escritos con `shSnap`/`shRestore`). Las acciones de borrado (`tdel`, `ndel`, `hdel`, `bmdel`, `evdel`, `ttdel`) conservan su nombre (sección d). En Planner se usan `dpk()` (selector de fecha propio) y `<input type=time>` nativo (`ev_time`, `tt_s`, `tt_e`, `tk_rt`).
+Los seis editores del Planner son paneles de `SHP`: `ptk` (tarea), `pnt` (nota), `phb` (hábito), `pbm` (marcador), `pev` (evento) y `ptb` (bloque de rutina, `ttEd` en Diario). Se abren con `plOpen(id, botón)` desde `tnew`/`tedit`, `nnew`/`nedit`, `hnew`/`hedit`, `bmnew`/`bmedit`, `evnew`/`evedit`, `ttadd`/`ttedit` y desde el Dashboard (`dadd`). Cada uno tiene título en `#sht`, X fija, pie fijo (`plSF`) y cuerpo con scroll. Atrás (historial), bloqueo de scroll `glgo` y Escape vienen del registro `data-ov`.
+
+Código quitado: el marcado en línea de los editores en `V.tasks/notes/habits/bookmarks/calendar` y `ttView`, `plFoot`, `plDel`, el bloque `#tted`, el resaltado `.ttb.sel`, y el CSS `.pl-ed`, `.pl-foot`, `.pl-dz`. La lista ya no se oculta al editar (`tedit!=null` y similares): queda visible bajo la hoja.
+
+Decisiones:
+
+- Borradores: se conservan `tdraft/ndraft/hdraft/bmdraft/evdraft/ttd` solo como estado estructural (prioridad, subtareas, fecha, modo de nota, icono, color, minutos). El texto escrito lo conserva `shSnap`/`shRestore` por id de campo (todos los ids se mantuvieron). Se conservan `tcap/ncap/hcap/bmcap/evcap/ttCap`, que leen el texto al borrador justo antes de un cambio estructural, de guardar y de medir "sucio". Bug corregido: `shRestore` volvía a poner el texto de `tk_newsub` tras `tsubadd`; ahora se vacía el campo de forma explícita.
+- Línea base de "sucio": `plOpen` guarda en `PLB[id]` la serialización del borrador al abrir (`PLK[id]`). `plDirty(id)` captura los campos (`PLC`) y compara con esa línea base. Así cuenta también lo estructural (prioridad, subtareas, icono, color, mover bloque) y volver al valor original es limpio. Previsualizar una nota no es dato. Fondo y deslizar rebotan si está sucio y cierran si está limpio; X, Escape, Atrás y Cancelar siempre cierran.
+- `plShut(id)` cierra la hoja con `done` tras guardar o borrar. Borrar cierra la hoja y muestra el toast con Deshacer (`undoBegin` toma la foto antes de cerrar); el fondo nunca borra.
+- Dashboard `dadd` (tarea, hábito, evento): va primero a la subpestaña (`goSub`) y luego abre la hoja.
+- Cambiar de subpestaña cierra la hoja (`nav`). Abrir otro panel (historial de deshacer) reemplaza el contenido con Atrás.
+- Validaciones y toasts sin cambios: "Add a title", "Add a name", "Enter a valid URL" (con título por defecto `urlHost`), "End must be after start". Si falla, la hoja sigue abierta con los valores.
+- Nota: `nk_body` pasa de 12 a 9 filas para que el pie se vea en la hoja.
+
+Cambios de comportamiento:
+
+- `ttbdel` (borrar bloque) ahora tiene entrada en `undoSpec` ('Deleted block') y muestra toast con Deshacer; antes borraba sin deshacer. `ttdel` (borrar rutina) no cambia.
+- Los botones del pie dicen Save, Cancel y Delete (antes "Save task", etc.).
+- La lista y la cuadrícula del mes ya no se ocultan al editar; el botón "+" tampoco.
+
+Sin verificar en un navegador real: teclado en el teléfono con la hoja larga de tarea (pie visible, campo enfocado a la vista), deslizar para cerrar, menús dd y selectores de fecha `dpk` dentro de la hoja con el teclado abierto, los `<input type=time>` nativos (`tk_rt`, `ev_time`, `tt_s`, `tt_e`), visibilidad del toast de Deshacer sobre el fondo de la hoja recién cerrada, modo oscuro y escritorio, y foco/cursor tras redibujar en iOS. Pruebas: `tools/sheet-group4.test.mjs` (28 comprobaciones; fallan con `index.html` revertido) más `planner-tanda6b` y `planner-icons` portadas al flujo de hoja.
 
 ### Grupo 5: confirmaciones (pendiente)
 
@@ -54,7 +74,7 @@ Mover a hoja los editores de tarea, nota, hábito, marcador (bookmark), evento y
 - Raíces `.glgm`: `#restroot`, `#glgroot` (Log workout), `#logroot` (Log a meal), `#portroot` (pantalla de porción), `#wmroot` (workout mode).
 - Diálogos `.mdl`: `#cfm`, `#rsdl`, `#cpy`, `#mpp`, y los huérfanos `#bkdl`, `#cdl`, `#sdl`, `#wadl`.
 - Onboarding `#ob`.
-- Editores en línea (borrados de dos toques, presupuesto, metas, configuración de rutina de Gym, Diario).
+- Editores en línea (borrados de dos toques, presupuesto, metas, configuración de rutina de Gym, editor de entrada del Diario y configuración de rutina `tt_name`/`ttpick`/`ttday`).
 - Temporizador de descanso (no migrado).
 
 Se quitaron en los grupos 1 a 3: `#finroot`, `#sov`, `#lgmroot`, `#skproot`, `#napsroot`, `#stdl` (el marcado viejo).
@@ -120,7 +140,7 @@ SHP.<id> = {
 
 El encabezado (`shHead`) pone solo el botón Atrás (`data-a="shback"`, si `up(view)` devuelve algo o `stk` no está vacía), el título `<h3 id="sht" tabindex="-1">` (o `shkt` en la capa compacta) y la X (`data-a="shx"`, 44 px).
 
-Hay registros que se crean en bucle (Finanzas: `for(const k in FNR)SHP[k]={fin:true,...}` con `up`/`onUp` añadidos después). Los paneles actuales: `ql`, `ud`, `skp`, `lgm`, `nap`, `sup`, `hab` (Agua, Pasos, Creatina, Sueño y Suplementos como vistas de una misma hoja), `sr`, `std`, `wcf`, `mw`, `wg`, `wdl`, `mdl` y los de Finanzas (`fnAcc`, `fnTx`, `fnMg`, `fnSc`, `fnRl`, `fnRc`, `fnDb`, `fnDd`, `fnIm`).
+Hay registros que se crean en bucle (Finanzas: `for(const k in FNR)SHP[k]={fin:true,...}` con `up`/`onUp` añadidos después). Los paneles actuales: `ql`, `ud`, `skp`, `lgm`, `nap`, `sup`, `hab` (Agua, Pasos, Creatina, Sueño y Suplementos como vistas de una misma hoja), `sr`, `std`, `wcf`, `mw`, `wg`, `wdl`, `mdl` los de Finanzas (`fnAcc`, `fnTx`, `fnMg`, `fnSc`, `fnRl`, `fnRc`, `fnDb`, `fnDd`, `fnIm`) y los del Planner (`ptk`, `pnt`, `phb`, `pbm`, `pev`, `ptb`).
 
 ### Cómo se abre y se cierra
 
@@ -272,7 +292,7 @@ El deshacer de Finanzas queda como tarea futura; el aplazamiento espera 600 ms; 
 No hay navegador en el sandbox (Playwright no alcanza localhost), así que las pruebas usan harnesses con DOM falso que cargan el `<script>` real de `index.html` en un `vm`.
 
 - `tools/sheet-harness.mjs`: arranca el script real (`boot(state, lang)`), con árbol de elementos real para `#shroot` (`tools/sheet-dom.mjs`); simula clics, `popstate` con historial, Escape/Tab, eventos de puntero con reloj falso, `visualViewport` y `prefers-reduced-motion`.
-- `tools/bottom-sheet.test.mjs` (componente), `tools/sheet-group2.test.mjs`, `sheet-group2b.test.mjs`, `sheet-group3.test.mjs`, `sheet-group3b.test.mjs`, `tools/sheet-group3-close.test.mjs` (puerta del recordatorio y rebote de `fnDd`/`fnMg`). Más las pruebas de cada módulo (`finance-*`, `tracking`, `undo-history`, etc.).
+- `tools/bottom-sheet.test.mjs` (componente), `tools/sheet-group2.test.mjs`, `sheet-group2b.test.mjs`, `sheet-group3.test.mjs`, `sheet-group3b.test.mjs`, `tools/sheet-group3-close.test.mjs` (puerta del recordatorio y rebote de `fnDd`/`fnMg`), `tools/sheet-group4.test.mjs` (los seis editores del Planner: abrir, validar, guardar, borrar con deshacer, cierres, sucio, historial, bloqueo de scroll, redibujo, CSS ganador, `dd`, movimiento reducido). Más las pruebas de cada módulo (`finance-*`, `tracking`, `undo-history`, etc.).
 - `tools/contrast-check.mjs`: contraste de color.
 
 Correr todas:
@@ -281,7 +301,7 @@ Correr todas:
 for f in tools/*.test.mjs; do node "$f"; done; node tools/contrast-check.mjs
 ```
 
-Hoy: 112 archivos `*.test.mjs` más `contrast-check.mjs` = 113 ejecuciones, todas pasan.
+Hoy: 113 archivos `*.test.mjs` más `contrast-check.mjs` = 114 ejecuciones, todas pasan.
 
 ### Verificación en navegador real
 
@@ -338,6 +358,7 @@ Todo lo siguiente se probó solo con harness de DOM falso o por lectura de códi
 - Animación de entrada y salida, rebote, y `prefers-reduced-motion`.
 - Lectores de pantalla: `role="dialog"`, `aria-modal`, `aria-labelledby` del título.
 - Finanzas sin probar (grupo 3): editor de reglas y editor de categorías con datos reales; recordatorio `#srdl` y su aplazamiento en un dispositivo real; `ddedit` hacia el asistente con Atrás; `sctx` (transacción a pago programado) con Atrás; pago extra; guardado de Reconcile; borrado de cuenta con dos toques; modo oscuro y escritorio de las hojas de Finanzas.
+- Planner (grupo 4): ver la lista al final de la sección del grupo 4 (teclado, `dpk`, `time`, toast de Deshacer, oscuro, escritorio).
 - Salto de peso `wcf` sobre Weight y sobre Profile; asistente de medidas con borrador entre cierres en el teléfono.
 
 ## h. Tareas futuras acordadas

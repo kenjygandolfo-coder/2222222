@@ -28,7 +28,7 @@ function boot(state, lang) {
   const con = { log() {}, warn() {}, error: (...a) => cerr.push(a) };
   const ctx = vm.createContext(Object.assign({ document: doc, window: win, console: con, Date, Math, JSON, Intl, Promise, URL, Blob: function () {}, MutationObserver: function () { this.observe = () => {} }, IntersectionObserver: function () { this.observe = () => {} }, Notification: undefined, fetch: () => Promise.resolve({}), alert() {}, confirm: () => true, prompt: () => '', screen: {}, getComputedStyle: () => ({ getPropertyValue: () => '' }), CSS: { supports: () => false }, performance: { now: () => 0 }, structuredClone }, win));
   ctx.self = ctx;
-  const probe = '\n;globalThis.__t={S:()=>S,save,render,go,goSection,goSub,setLang:l=>{LANG=l;applyLang()},sec:()=>sec,ts,tdraft:()=>tdraft,remCompute,remMode,monthCells,monthShift,UNDO:()=>UNDO,calM:()=>calM,calSel:()=>calSel,hdraft:()=>hdraft};';
+  const probe = '\n;globalThis.__t={S:()=>S,save,render,go,goSection,goSub,setLang:l=>{LANG=l;applyLang()},sec:()=>sec,ts,tdraft:()=>tdraft,remCompute,remMode,monthCells,monthShift,UNDO:()=>UNDO,calM:()=>calM,calSel:()=>calSel,hdraft:()=>hdraft,SH:()=>SH,SHP:()=>SHP};';
   try { vm.runInContext(js + probe, ctx, { filename: 'index.html' }) } catch (e) { errs.push(e) }
   const fire = (type, target, extra) => { const ev = Object.assign({ target, preventDefault() {} }, extra); for (const f of listeners[type] || []) { try { f(ev) } catch (e) { errs.push(e) } } };
   const click = (a, o = {}) => { const bt = { dataset: Object.assign({ a }, o), classList: { contains: () => false }, id: '' }; bt.closest = () => bt; bt.parentNode = { querySelector: () => null, querySelectorAll: () => [] }; const ev = { target: { closest: s => (s == 'button' || s == '[data-a="' + a + '"]' ? bt : null), classList: { contains: () => false } }, preventDefault() {}, composedPath: () => [] }; for (const f of listeners.click || []) { try { f(ev) } catch (e) { errs.push(e) } } };
@@ -36,6 +36,8 @@ function boot(state, lang) {
   return { T: ctx.__t, ctx, errs, cerr, store, sess, reg, fire, click, flush, main: () => reg.main.innerHTML };
 }
 const base = o => Object.assign({ p: { sex: 'm', w: 80, wu: 'kg', h: 180, hu: 'cm', age: 30, act: 1.55, goal: 'maint', pct: 0, kcal: 0, mode: 'pct', name: 'Ana' }, mods: { health: true, finance: true, planner: true }, sec: 'planner', subOf: { planner: 'dashboard' }, done: true, nid: 100 }, o);
+/* The editors are sheet panels now: sheet(bt) is the open panel's body plus its fixed foot. */
+const sheet = bt => { const L = bt.T.SH(); assert.ok(L, 'a sheet is open'); const r = bt.T.SHP()[L.id].render(L.view, L); return r.body + (r.foot || '') };
 const pad = x => String(x).padStart(2, '0');
 const key = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const TK = key(new Date());
@@ -57,9 +59,9 @@ for (const lang of ['en', 'es']) {
     const bt = boot(base({}), lang); const m = open(bt, lang, 'dashboard');
     for (const v of ['task', 'habit', 'event']) assert.ok(m.includes('data-a="dadd" data-v="' + v + '"'), 'Add ' + v);
     assert.ok(!m.includes('class="btn s" data-sub='), 'no View all when empty');
-    bt.click('dadd', { v: 'task' }); assert.equal(bt.T.sec(), 'planner'); assert.ok(bt.main().includes('id="tk_title"'), 'opens the new task form');
-    bt.T.goSub('dashboard'); bt.click('dadd', { v: 'habit' }); assert.ok(bt.main().includes('id="hk_name"'));
-    bt.T.goSub('dashboard'); bt.click('dadd', { v: 'event' }); assert.ok(bt.main().includes('id="ev_title"'));
+    bt.click('dadd', { v: 'task' }); assert.equal(bt.T.sec(), 'planner'); assert.ok(sheet(bt).includes('id="tk_title"'), 'opens the new task sheet');
+    bt.T.goSub('dashboard'); bt.click('dadd', { v: 'habit' }); assert.ok(sheet(bt).includes('id="hk_name"'));
+    bt.T.goSub('dashboard'); bt.click('dadd', { v: 'event' }); assert.ok(sheet(bt).includes('id="ev_title"'));
     assert.deepEqual(bt.errs, []);
   });
   t('dashboard with content shows View all and no Add buttons (' + lang + ')', () => {
@@ -109,11 +111,11 @@ for (const lang of ['en', 'es']) {
   });
   t('habit form uses the icon picker and keeps a legacy emoji (' + lang + ')', () => {
     const bt = boot(full(), lang); open(bt, lang, 'habits');
-    bt.click('hedit', { id: '4' }); let m = bt.main();
+    bt.click('hedit', { id: '4' }); let m = sheet(bt);
     assert.ok(!m.includes('Emoji') && (m.match(/data-a="hicon"/g) || []).length == 14);
     assert.ok(m.includes('id="hk_icon" value="📚"') && m.includes('Saved icon'), 'legacy kept');
     bt.reg.hk_icon = { get value() { return bt.T.hdraft().icon } }; bt.reg.hk_name = { get value() { return bt.T.hdraft().name } };
-    bt.click('hicon', { v: 'heart' }); assert.equal(bt.T.hdraft().icon, 'heart'); m = bt.main();
+    bt.click('hicon', { v: 'heart' }); assert.equal(bt.T.hdraft().icon, 'heart'); m = sheet(bt);
     assert.ok(m.includes('supib on'), 'selected'); assert.ok(!m.includes('Saved icon'), 'legacy hint gone once replaced');
     bt.click('hicon', { v: 'heart' }); assert.equal(bt.T.hdraft().icon, '', 'tap again clears');
   });
@@ -122,22 +124,22 @@ for (const lang of ['en', 'es']) {
     assert.ok(!m.includes('circle-check') && m.includes('class="tsub"'), 'one control per subtask');
     assert.ok(/\.pl \.tsub\{[^}]*min-height:44px/.test(css));
     assert.ok(!/\d{4}-\d\d-\d\dT\d\d:\d\d/.test(m.replace(/value="[^"]*"/g, '')), 'no raw ISO reminder text');
-    bt.click('tedit', { id: '1' }); m = bt.main();
+    bt.click('tedit', { id: '1' }); m = sheet(bt);
     assert.ok(/<div class="pl-duer"><div class="dp" data-fut="1">[\s\S]*?data-a="tdueclr">Clear<\/button><\/div>/.test(m), 'Clear sits inside the due row');
     assert.ok(!m.includes('datetime-local'), 'no raw browser datetime control');
     const sel = m.match(/<select id="tk_rm"[\s\S]*?<\/select>/)[0];
     assert.deepEqual([...sel.matchAll(/value="(\w+)"/g)].map(x => x[1]), ['none', 'due', '1h', '1d', 'custom']);
-    assert.ok(m.includes('class="pl-foot"') && m.indexOf('data-a="tsave"') > m.indexOf('id="tk_newsub"') && m.includes('<button class="btn s" data-a="tcancel">'), 'Save primary and Cancel secondary in the footer');
-    assert.ok(m.includes('class="pl-dz"') && m.indexOf('class="pl-dz"') < m.indexOf('class="pl-foot"'), 'Delete is separate from the footer');
-    assert.ok(/\.pl-foot\{[^}]*position:sticky;bottom:calc\(88px/.test(css), 'pinned clear of the bottom nav');
-    bt.T.goSub('tasks'); bt.click('tnew'); m = bt.main(); assert.ok(m.includes('No due date') && !m.includes('data-a="tdueclr"'));
+    assert.ok(m.indexOf('data-a="tsave"') > m.indexOf('id="tk_newsub"') && m.includes('<button class="btn p" data-a="tsave">') && m.includes('<button class="btn s" data-a="tcancel">'), 'Save primary and Cancel secondary in the fixed foot');
+    assert.ok(m.includes('<button class="btn shd" data-a="tdel" data-id="1">'), 'Delete is the danger button of the foot');
+    assert.ok(/\.shf\{[^}]*flex:none/.test(css), 'the sheet foot is fixed');
+    bt.click('tcancel'); bt.T.goSub('tasks'); bt.click('tnew'); m = sheet(bt); assert.ok(m.includes('No due date') && !m.includes('data-a="tdueclr"'));
     assert.ok(/<option value="due" disabled>/.test(m), 'relative reminders need a due date');
     assert.deepEqual(bt.errs, []);
   });
   t('future due dates and event dates can be picked (' + lang + ')', () => {
     assert.ok(js.includes("${d>mx&&!dp.dataset.fut?'disabled':''}"));
-    const bt = boot(full(), lang); open(bt, lang, 'tasks'); bt.click('tnew'); assert.ok(bt.main().includes('data-fut="1"'));
-    open(bt, lang, 'calendar'); bt.click('evnew'); assert.ok(bt.main().includes('data-fut="1"'));
+    const bt = boot(full(), lang); open(bt, lang, 'tasks'); bt.click('tnew'); assert.ok(sheet(bt).includes('data-fut="1"'));
+    open(bt, lang, 'calendar'); bt.click('evnew'); assert.ok(sheet(bt).includes('data-fut="1"'));
   });
   t('calendar: month grid with dots, today ring, day selection, month buttons (' + lang + ')', () => {
     const bt = boot(full(), lang); let m = open(bt, lang, 'calendar');
@@ -153,8 +155,8 @@ for (const lang of ['en', 'es']) {
     assert.ok(m.includes('<b>' + mn + ' ' + TK.slice(0, 4) + '</b>'), 'month title');
     bt.click('calnext'); assert.equal(bt.T.calM(), bt.T.monthShift(TK.slice(0, 7), 1)); bt.click('calprev'); bt.click('calprev'); assert.equal(bt.T.calM(), bt.T.monthShift(TK.slice(0, 7), -1));
     bt.click('calday', { d: day(40) }); m = bt.main(); assert.equal(bt.T.calSel(), day(40)); assert.ok(m.includes('Trip')); assert.equal(bt.T.calM(), day(40).slice(0, 7));
-    bt.click('evnew'); assert.ok(bt.main().includes('id="ev_title"'), 'creating events still works');
-    assert.ok(bt.main().includes('value="' + day(40) + '"'), 'new event starts on the selected day');
+    bt.click('evnew'); assert.ok(sheet(bt).includes('id="ev_title"'), 'creating events still works');
+    assert.ok(sheet(bt).includes('value="' + day(40) + '"'), 'new event starts on the selected day');
     assert.deepEqual(bt.errs, []);
   });
   t('bookmarks: Open, Edit, Delete share one layout, URL is muted text; notes editor has a pinned footer (' + lang + ')', () => {
@@ -162,11 +164,10 @@ for (const lang of ['en', 'es']) {
     assert.ok(m.includes('<p class="mut pl-t mt4 m0 pl-url">https://a.example/x</p>') && !/<a [^>]*>https:\/\/a\.example/.test(m), 'URL is not a link');
     assert.ok(/<a class="btn s" href="https:\/\/a\.example\/x"[^>]*>/.test(m) && !m.includes('text-decoration:underline'), 'Open is a plain button');
     assert.ok(m.indexOf('href="https://a.example/x" target') < m.indexOf('data-a="bmedit"') && m.indexOf('data-a="bmedit"') < m.indexOf('data-a="bmdel"'));
-    bt.click('bmedit', { id: '5' }); m = bt.main(); assert.ok(m.includes('class="pl-foot"') && m.includes('class="pl-dz"'));
-    open(bt, lang, 'notes'); bt.click('nedit', { id: '2' }); m = bt.main();
-    assert.ok(m.includes('<div class="pl-foot"><button class="btn p" data-a="nsave">') && m.includes('<button class="btn s" data-a="ncancel">'), 'Save note primary, Cancel secondary');
-    assert.ok(m.includes('<div class="pl-dz"><button class="btn t pl-del" data-a="ndel" data-id="2">'), 'Delete is its own quiet action');
-    assert.ok(m.indexOf('pl-dz') < m.indexOf('pl-foot'), 'no overlap');
+    bt.click('bmedit', { id: '5' }); m = sheet(bt); assert.ok(m.includes('data-a="bmsave"') && m.includes('data-a="bmdel" data-id="5"'));
+    bt.click('bmcancel'); open(bt, lang, 'notes'); bt.click('nedit', { id: '2' }); m = sheet(bt);
+    assert.ok(m.includes('<button class="btn p" data-a="nsave">') && m.includes('<button class="btn s" data-a="ncancel">'), 'Save primary, Cancel secondary');
+    assert.ok(m.includes('<button class="btn shd" data-a="ndel" data-id="2">'), 'Delete is the danger button of the foot');
     assert.deepEqual(bt.errs, []);
   });
 }
