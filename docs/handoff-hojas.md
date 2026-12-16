@@ -2,7 +2,7 @@
 
 Este documento permite continuar la migración sin haber visto la conversación original. Describe el estado, el componente, el spec, las trampas, las reglas de versión, lo pendiente y lo que nunca se probó en un dispositivo real.
 
-Proyecto: PWA de un solo archivo en JavaScript puro (`index.html`, unas 7100 líneas, más `sw.js`). `gymapp.html` está congelado. Rama `main`, HEAD de la migración: `1e03cc9` = `forma-v198`. Los nombres de código (funciones, ids, atributos) van tal como están en el código; léelos allí antes de tocar nada.
+Proyecto: PWA de un solo archivo en JavaScript puro (`index.html`, unas 7100 líneas, más `sw.js`). `gymapp.html` está congelado. Rama `main`, Versión actual: `forma-v199` (la migración llegó hasta `1e03cc9` = `forma-v198`). Los nombres de código (funciones, ids, atributos) van tal como están en el código; léelos allí antes de tocar nada.
 
 Las notas de trabajo originales están en `.agents/tasks/` y esa carpeta no está en git. Todo lo necesario se copió aquí.
 
@@ -264,7 +264,7 @@ El deshacer de Finanzas queda como tarea futura; el aplazamiento espera 600 ms; 
 
 - Subir la versión **solo después** de que el usuario apruebe una entrega, y en un commit aparte.
 - Cambiar juntos: `CACHE` en `sw.js` (`const CACHE = 'forma-vNNN'`), y `BUILD_VER` y `BUILD_TS` en `index.html` (`const BUILD_TS='...',BUILD_VER='forma-vNNN'`) y en `gymapp.html`. En `gymapp.html` se editan solo esas dos constantes. `BUILD_VER` debe ser igual a `CACHE`.
-- `BUILD_TS` es un ISO-8601 UTC, debe ser posterior al anterior y se elige a mano porque el reloj del sandbox va atrasado. Valor actual (v198): `2026-12-21T02:00:00Z`.
+- `BUILD_TS` es un ISO-8601 UTC, debe ser posterior al anterior y se elige a mano porque el reloj del sandbox va atrasado. Valor actual (v199): `2026-12-21T03:00:00Z`.
 - La versión está fijada (pin) en pruebas: `tools/ui-tanda1.test.mjs`, `tools/profile-tanda6a.test.mjs`, `tools/dashboard-quicklog.test.mjs`, `tools/bottom-sheet.test.mjs`. Actualízalas en el mismo commit de subida.
 
 ### Pruebas
@@ -281,7 +281,7 @@ Correr todas:
 for f in tools/*.test.mjs; do node "$f"; done; node tools/contrast-check.mjs
 ```
 
-Hoy: 111 archivos `*.test.mjs` más `contrast-check.mjs` = 112 ejecuciones, todas pasan.
+Hoy: 112 archivos `*.test.mjs` más `contrast-check.mjs` = 113 ejecuciones, todas pasan.
 
 ### Verificación en navegador real
 
@@ -298,12 +298,13 @@ La app publicada está en GitHub Pages: https://kenjygandolfo-coder.github.io/22
 - Detalle de deuda con amortización (E.A. 24%, 24 meses, 10.000.000 da cuota 517.326); Pay registra un par de transferencias y el saldo baja a 9.482.674.
 - Transacción dividida guardada con subtotales que suman el monto.
 
-### Dos problemas conocidos, para que decida el usuario
+### Centavos al editar e "Installments paid" (resuelto en `2d427b7`)
 
-1. Al editar una transacción con centavos (por ejemplo la importada -185.400,50) el campo muestra unidades enteras y al guardar redondea a pesos (-185.401).
-2. "Installments paid" en el detalle de deuda queda en 0 / 24 después de un Pay manual (`debt.paid` es solo el valor inicial).
+Antes eran dos problemas conocidos. Ya no hay problemas conocidos pendientes en esta lista.
 
-Ambos parecen anteriores a la migración a hojas.
+1. Centavos al editar una transacción (por ejemplo la importada -185.400,50): el campo mostraba unidades enteras y al guardar se redondeaba a pesos (-185.401). El origen es anterior a la migración a hojas, introducido en `e98ed7a`: `fmtMoney` redondea el COP a pesos enteros y `parseAmount` vuelve a redondear. Arreglo: los formularios de edición usan `finBareX`/`FIN_EX` para mostrar el importe exacto en unidades menores y `parseAmount` lo conserva, de modo que abrir y guardar no cambia el valor.
+2. "Installments paid" en el detalle de deuda quedaba en 0 / 24 después de un Pay manual. Arreglo: `finShort` cuenta una cuota como pagada solo si el pago cubre la cuota completa, incluido el seguro, con tolerancia de 49 unidades menores para COP y 0 para USD; el Pay prellena la cuota exacta.
+3. Prueba nueva: `tools/finance-exact-edit.test.mjs` (45 comprobaciones). También se ajustaron `tools/fin-extract.mjs` y `tools/number-format.test.mjs`.
 
 ## f. Huérfanos por borrar en el grupo 6
 
