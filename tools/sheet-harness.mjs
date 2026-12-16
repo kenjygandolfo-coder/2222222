@@ -31,7 +31,7 @@ export function boot(state, lang, opts = {}) {
   const SHSEL = /\.sh[a-z]*\b|\[data-ov\]|\.dd\.open|\.dp\.open|#sh[a-z]*\b|\.dd\b|\.dp\b/;
   const domQ = sel => { try { return dom.qs(sel) } catch (e) { return null } };
   const cl = { toggle() {}, add() {}, remove() {}, contains() { return false } };
-  const ROOTS = ['main', 'nav', 'restroot', 'glgroot', 'lgmroot', 'skproot', 'napsroot', 'finroot', 'logroot', 'portroot', 'wmroot'];
+  const ROOTS = ['main', 'nav', 'restroot', 'glgroot', 'finroot', 'logroot', 'portroot', 'wmroot'];
   const btnObj = (a, id) => ({ dataset: { a, id }, focus() { focused = a + (id != null ? ':' + id : ''); active = this; dom.active = null }, click() { click(a, id != null ? { id } : {}) }, _root: true });
   const rootEl = id => roots[id] || (roots[id] = {
     id, _h: '', classList: cl, style: {}, dataset: {}, offsetHeight: 0, scrollTop: 0,
@@ -119,7 +119,7 @@ export function boot(state, lang, opts = {}) {
   };
   const ctx = vm.createContext(Object.assign({ document: doc, window: win, console: { log() {}, warn() {}, error: (...a) => errs.push(new Error(a.join(' '))) }, Date, Math, JSON, Intl, Promise, URL, Blob: function () {}, MutationObserver: function (cb) { this.observe = () => { moCbs.push(cb) } }, IntersectionObserver: function () { this.observe = () => {} }, Notification: undefined, fetch: () => Promise.resolve({}), alert() {}, confirm: () => true, prompt: () => '', screen: {}, getComputedStyle: () => ({ getPropertyValue: () => '' }), CSS: { supports: () => false }, performance: { now: () => 0 }, structuredClone }, win));
   ctx.self = ctx;
-  const probe = '\n;globalThis.__t={S:()=>S,go,goSection,render,ts,todayVis,get hd(){return hd},get qlo(){return qlo},get qls(){return qls},get logo(){return logo},get napo(){return napo},get supo(){return supo},get wrOpen(){return wrOpen},get mw(){return mw},get day(){return day},set day(v){day=v},get tab(){return tab},get sec(){return sec},get sub(){return subOf.health},get wdt(){return wdt},set trk(v){trk=v},get trk(){return trk},get SH(){return SH},get SK(){return SK},ev:c=>eval(c)}';
+  const probe = '\n;globalThis.__t={S:()=>S,go,goSection,render,ts,todayVis,get hd(){return hd},get qlo(){return qlo},get qls(){return qls},get logo(){return logo},get napo(){return !!(SH&&SH.id=="nap")},get supo(){return SH&&SH.id=="sup"?(SH.view=="new"?"new":+SH.view):null},get wrOpen(){return !!(SH&&SH.id=="wg")},get mw(){return mw},get day(){return day},set day(v){day=v},get tab(){return tab},get sec(){return sec},get sub(){return subOf.health},get wdt(){return wdt},set trk(v){trk=v},get trk(){return trk},get SH(){return SH},get SK(){return SK},ev:c=>eval(c)}';
   try { vm.runInContext(js + probe, ctx, { filename: 'index.html' }) } catch (e) { errs.push(e) }
   const click = (a, extra = {}) => {
     const b = { dataset: Object.assign({ a }, extra), closest: () => b, classList: { contains: () => false }, parentNode: { querySelector: () => null, querySelectorAll: () => [] } };
@@ -133,7 +133,7 @@ export function boot(state, lang, opts = {}) {
   const b = {
     T, errs, click, fire, flush, roots, listeners, htmlCls, ctx,
     dom, vv, vvL, styleVars, state2,
-    focused: () => dom.active ? (dom.active.id || (dom.active.dataset.a || '') + (dom.active.dataset.id != null ? ':' + dom.active.dataset.id : '')) : focused, main: () => roots.main._h, log: () => roots.logroot._h, naps: () => roots.napsroot._h,
+    focused: () => dom.active ? (dom.active.id || (dom.active.dataset.a || '') + (dom.active.dataset.id != null ? ':' + dom.active.dataset.id : '')) : focused, main: () => roots.main._h, log: () => roots.logroot._h,
     hist: () => hi, histLen: () => hist.length, back: () => { win.history.back(); flush() },
     set: (id, v) => { const e = idEl(id); assert.ok(e, '#' + id + ' is not rendered'); e.value = v },
     has: id => !!idEl(id), el: idEl,

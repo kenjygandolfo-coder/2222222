@@ -381,6 +381,52 @@ console.table(baseRows);
   console.table(rowsS);
 }
 
+// --- forma-v196 (bottom sheet group 2): Weight form, Measurements wizard, Undo history and the compact prompts add these pairs on the sheet surface ---
+// KEEP IN SYNC WITH .note.err (--err-fg on 12% --err over --card), the invalid field outline (--err), #shm .mwb .mwpb (--olv-t bar on --line), #shm .mwb .btn.t.mwq (--mut), .udl-t (--mut, 12px).
+{
+  const rowsG = [];
+  const g = (label, fg, bg, min) => { const r = ratio(fg, bg); const ok = r >= min; if (!ok) failed = true; rowsG.push({ element: label, fg, bg, [`vs(>=${min})`]: R(r), result: ok ? 'PASS' : 'FAIL' }); };
+  const SH = { light: SURF.light.card, dark: hslHex(64, 6, 15) };         // --elev
+  const MUT = { light: hslHex(63, 26, 26), dark: DARK_MUT }, ERRFG = { light: '#A82B22', dark: '#EB8C7E' }, OLV_T = { light: '#4B4D2C', dark: '#A6A684' };
+  const LINE = { light: OB.light.line, dark: OB.dark.line };
+  for (const sch of ['light', 'dark']) {
+    const K = SH[sch], tint = mixHex(ERR, SURF[sch].card, 0.12);
+    g(`field error text (--err-fg) on the 12% --err note over the card (${sch})`, ERRFG[sch], tint, AA_TEXT);
+    g(`field error text (--err-fg) on the sheet (${sch})`, ERRFG[sch], K, AA_TEXT);
+    g(`invalid field outline (--err) on the sheet (${sch})`, ERR, K, AA_NON);
+    g(`wizard Cancel and step counter (--mut) on the sheet (${sch})`, MUT[sch], K, AA_TEXT);
+    g(`Undo history time (--mut, 12px) on the sheet (${sch})`, MUT[sch], K, AA_TEXT);
+    g(`wizard progress bar (--olv-t) on its --line track (${sch})`, OLV_T[sch], LINE[sch], 1.5);
+    g(`tip text and hint (--mut) on the sheet (${sch})`, MUT[sch], K, AA_TEXT);
+    g(`compact prompt secondary action (--olv-t) on the compact sheet (${sch})`, OLV_T[sch], K, AA_TEXT);
+  }
+  console.log('\nBottom sheet group 2: Weight form errors, wizard, Undo history and compact prompts (WCAG 2.2)\n');
+  console.table(rowsG);
+}
+
+// --- forma-v196 (bottom sheet group 2, part B): Logged meals, Skip calories, Naps, the supplement editor and the Night sleep / Supplements views draw their old popup content on the sheet surface ---
+// KEEP IN SYNC WITH #shm .li/.mut (--ink, --mut), li.ate (14% --olv-t tint), .sov-s>h4 (--olv-t), button.chip (--ink on --line in the dark sheet, --line in the light one), .supib.on (--onpri on --pri, covered by the accent pairs above).
+{
+  const rowsP = [];
+  const g = (label, fg, bg, min) => { const r = ratio(fg, bg); const ok = r >= min; if (!ok) failed = true; rowsP.push({ element: label, fg, bg, [`vs(>=${min})`]: R(r), result: ok ? 'PASS' : 'FAIL' }); };
+  const SH = { light: SURF.light.card, dark: hslHex(64, 6, 15) };         // --elev
+  const INK = { light: '#2B2C1A', dark: DARK_INK }, MUT = { light: hslHex(63, 26, 26), dark: DARK_MUT }, OLV_T = { light: '#4B4D2C', dark: '#A6A684' };
+  const LINE = { light: OB.light.line, dark: OB.dark.line };
+  for (const sch of ['light', 'dark']) {
+    const K = SH[sch];
+    g(`logged meal name and amount (--ink) on the sheet (${sch})`, INK[sch], K, AA_TEXT);
+    g(`logged meal macros and counts (--mut) on the sheet (${sch})`, MUT[sch], K, AA_TEXT);
+    g(`"Ate it" row (--ink) on the 14% --olv-t tint over the sheet (${sch})`, INK[sch], mixHex(OLV_T[sch], K, 0.14), AA_TEXT);
+    g(`section heading Last 7 days / Log sleep (--olv-t) on the sheet (${sch})`, OLV_T[sch], K, AA_TEXT);
+    g(`calorie target chip (--ink) on its --line fill (${sch})`, INK[sch], LINE[sch], AA_TEXT);
+    g(`skip calories caption (--mut) on the sheet (${sch})`, MUT[sch], K, AA_TEXT);
+    g(`supplement name and dose (--ink) on the sheet (${sch})`, INK[sch], K, AA_TEXT);
+    g(`supplement icon button outline (--olv-t) on the sheet (${sch})`, OLV_T[sch], K, AA_NON);
+  }
+  console.log('\nBottom sheet group 2 part B: Logged meals, Skip calories, Naps, supplement editor, Night sleep (WCAG 2.2)\n');
+  console.table(rowsP);
+}
+
 if (failed) {
   console.error('\nFAIL: one or more contrast checks did not meet the thresholds.');
   process.exit(1);

@@ -85,5 +85,5 @@ assert.equal(U.undoRestoreTo(R, [], 0).done.length, 0);
 }
 
 // wiring: handlers and hooks are present in the app
-for (const a of ["case'del'", "case'delf'", "case'mpdel'", 'undoBegin(a,b)', "a=='udone'", "a=='udx'", 'id="udl"', 'data-tok=', 'undoTokIdx(UNDO,b.dataset.tok)']) assert.ok(src.includes(a), 'missing ' + a);
+for (const a of ["case'del'", "case'delf'", "case'mpdel'", 'undoBegin(a,b)', "a=='udone'", "a=='udx'", 'SHP.ud=', 'id="udb"', 'data-tok=', 'undoTokIdx(UNDO,b.dataset.tok)']) assert.ok(src.includes(a), 'missing ' + a);
 console.log('undo-history ok');

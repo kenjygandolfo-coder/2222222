@@ -87,87 +87,94 @@ t('(b) a past day: the sheet shows the viewed date; today shows no date line', (
 });
 
 /* ================================ Weight ================================ */
-t('(c) Weight from the + : sheet closes first, #wrg opens ON the Dashboard, one history entry, nothing on Tracking', () => {
+t('(c) Weight from the + : the Weight form REPLACES the options inside the same sheet (Back returns), one history entry, nothing on Tracking', () => {
   const b = home(); const hi0 = b.hist();
   b.openSheet(); b.click('qlw'); b.flush();
-  assert.equal(b.sheet(), '', 'sheet is gone'); assert.equal((!!b.T.SH), false);
+  assert.equal(b.T.SH.id, 'wg'); same(b.T.SH.stk.map(x => x.id), ['ql'], 'the options are one step back');
+  assert.ok(b.sheet().includes('data-a="shback"') && b.sheet().includes('Log weight'), 'Back button and title');
   assert.equal(b.T.wrOpen, true);
-  assert.ok(/<div class="mdl" id="wrg" role="dialog"/.test(b.main()), 'modal drawn in the Dashboard view');
-  assert.ok(b.main().includes('data-a="wt"') && b.main().includes('data-a="wrx"') && b.main().includes('id="wv"'));
-  assert.ok(b.main().includes('class="tdy"'), 'the Dashboard is still the view behind');
+  assert.ok(b.sheet().includes('data-a="wt"') && b.sheet().includes('data-a="wrx"') && b.sheet().includes('id="wv"') && b.sheet().includes('id="wdt"'));
+  assert.ok(!b.main().includes('id="wrg"') && b.main().includes('class="tdy"'), 'render() draws no modal; the Dashboard is still the view behind');
   assert.equal(b.T.tab, 'today'); assert.equal(b.T.sub, 'today');
   assert.equal(b.focused(), 'wv', 'weight field focused');
   oneEntry(b, hi0); noErr(b);
 });
-t('(c) Weight: save stays on the Dashboard, stores S.wt[today] exactly like Tracking, closes the modal and the history entry', () => {
+t('(c) Weight: save closes the whole sheet, stores S.wt[today] exactly like Tracking, stays on the Dashboard and releases the history entry', () => {
   const b = home(); const hi0 = b.hist();
   b.openSheet(); b.click('qlw'); b.flush(); b.set('wv', '81.4'); b.set('wdt', TD);
   b.click('wt'); b.flush();
-  assert.equal(b.T.S().wt[TD], 81.4); assert.equal(b.T.wrOpen, false);
-  assert.ok(!b.main().includes('id="wrg"') || /id="wrg"[^>]*hidden/.test(b.main()), 'modal closed');
+  assert.equal(b.T.S().wt[TD], 81.4); assert.equal(b.T.wrOpen, false); assert.equal(b.T.SH, null);
   assert.equal(b.T.tab, 'today'); assert.ok(b.main().includes('class="tdy"'));
   closedClean(b, hi0); noErr(b);
 });
-t('(c) Weight: Cancel and Back leave the Dashboard with nothing saved', () => {
-  for (const how of ['cancel', 'back', 'esc']) {
+t('(c) Weight: Cancel and Back return to the options, Escape and the system Back close the sheet; nothing is saved', () => {
+  for (const how of ['cancel', 'chevron', 'esc', 'back']) {
     const b = home(); const hi0 = b.hist();
     b.openSheet(); b.click('qlw'); b.flush(); b.set('wv', '77');
-    if (how == 'cancel') b.click('wrx'); else if (how == 'back') b.back(); else b.esc();
+    if (how == 'cancel') b.click('wrx'); else if (how == 'chevron') b.click('shback'); else if (how == 'back') b.back(); else b.esc();
     b.flush();
     same(b.T.S().wt, {}, how); assert.equal(b.T.wrOpen, false, how); assert.equal(b.T.tab, 'today', how);
-    closedClean(b, hi0); noErr(b);
+    if (how == 'cancel' || how == 'chevron') { assert.equal(b.T.SH.id, 'ql', how + ': back on the options'); assert.ok(b.sheet().includes('data-a="qlw"')); oneEntry(b, hi0) } else closedClean(b, hi0);
+    noErr(b);
   }
 });
-t('(c) Weight: a jump over 5 kg asks first (#wcf) on the Dashboard; Review keeps the form, Save stores it and stays', () => {
+t('(c) Weight: a jump over 5 kg asks first in the compact sheet above the form; Review keeps the form and focuses the weight, Save stores it and closes', () => {
   const st = { wt: { [PREV]: 70 } };
   let b = home(st); let hi0 = b.hist();
   b.openSheet(); b.click('qlw'); b.flush(); b.set('wv', '90'); b.set('wdt', TD);
   b.click('wt'); b.flush();
-  assert.equal(b.el('wcf').hidden, false, 'confirmation shown'); assert.equal(b.T.S().wt[TD], undefined, 'not saved yet');
-  assert.equal(b.T.hd, 2, 'weight modal + confirmation are the only entries'); assert.equal(b.hist(), hi0 + 2);
+  assert.equal(b.T.SK.id, 'wcf', 'confirmation shown'); assert.equal(b.T.S().wt[TD], undefined, 'not saved yet');
+  assert.ok(b.unit('shn') && b.unit('shn').getAttribute('data-ov') == 'compact' && b.unit('shm').getAttribute('data-ov') == 'sheet');
+  assert.equal(b.T.hd, 2, 'weight sheet + confirmation are the only entries'); assert.equal(b.hist(), hi0 + 2);
+  assert.ok(b.sheet().includes('data-a="wcfyes"') && b.sheet().includes('data-a="wcfx"') && b.sheet().includes('Save 90 kg?'));
   b.click('wcfx'); b.flush();
-  assert.equal(b.el('wcf').hidden, true); assert.equal(b.T.wrOpen, true, 'Review returns to the form'); assert.equal(b.focused(), 'wv');
+  assert.equal(b.T.SK, null); assert.equal(b.T.wrOpen, true, 'Review returns to the form'); assert.equal(b.focused(), 'wv');
   assert.equal(b.T.tab, 'today'); assert.equal(b.T.hd, 1);
   b.click('wt'); b.flush(); b.click('wcfyes'); b.flush();
-  assert.equal(b.T.S().wt[TD], 90); assert.equal(b.T.wrOpen, false); assert.equal(b.T.tab, 'today'); assert.ok(b.main().includes('class="tdy"'));
+  assert.equal(b.T.S().wt[TD], 90); assert.equal(b.T.wrOpen, false); assert.equal(b.T.SH, null); assert.equal(b.T.tab, 'today'); assert.ok(b.main().includes('class="tdy"'));
   closedClean(b, hi0);
-  /* Back from the confirmation closes only the confirmation */
-  b = home(st); hi0 = b.hist();
-  b.openSheet(); b.click('qlw'); b.flush(); b.set('wv', '90'); b.set('wdt', TD); b.click('wt'); b.flush();
-  b.back();
-  assert.equal(b.el('wcf').hidden, true); assert.equal(b.T.wrOpen, true); assert.equal(b.T.tab, 'today');
-  b.back(); assert.equal(b.T.wrOpen, false); closedClean(b, hi0); noErr(b);
+  /* Back and Escape from the confirmation close only the confirmation */
+  for (const how of ['back', 'esc']) {
+    b = home(st); hi0 = b.hist();
+    b.openSheet(); b.click('qlw'); b.flush(); b.set('wv', '90'); b.set('wdt', TD); b.click('wt'); b.flush();
+    if (how == 'back') b.back(); else b.esc();
+    assert.equal(b.T.SK, null, how); assert.equal(b.T.wrOpen, true, how); assert.equal(b.T.tab, 'today'); assert.equal(b.focused(), 'wv', how + ': focus back on the weight field');
+    b.back(); assert.equal(b.T.wrOpen, false); closedClean(b, hi0); noErr(b);
+  }
 });
 t('(c) Weight on a past day records on that day and the form shows that date', () => {
   const b = home(); b.T.day = YD; b.T.render();
   b.openSheet(); b.click('qlw'); b.flush();
-  assert.equal(b.T.wdt, YD); assert.ok(b.main().includes('id="wdt" value="' + YD + '"'));
+  assert.equal(b.T.wdt, YD); assert.ok(b.sheet().includes('id="wdt" value="' + YD + '"'));
   b.set('wv', '79.2'); b.click('wt'); b.flush();
   assert.equal(b.T.S().wt[YD], 79.2); assert.equal(b.T.S().wt[TD], undefined); assert.equal(b.T.day, YD, 'still viewing that day');
   noErr(b);
 });
-t('(c) Weight validation is the existing one (out of range stays open with the error)', () => {
+t('(c) Weight validation is the existing one (out of range stays open with the error, and a repaint keeps the error and the typed text)', () => {
   const b = home(); b.openSheet(); b.click('qlw'); b.flush(); b.set('wv', '5'); b.click('wt'); b.flush();
-  same(b.T.S().wt, {}); assert.equal(b.T.wrOpen, true); assert.ok(b.has('wv-err')); noErr(b);
+  same(b.T.S().wt, {}); assert.equal(b.T.wrOpen, true); assert.ok(b.has('wv-err')); assert.equal(b.el('wv-err').textContent, 'Between 30 and 300 kg');
+  b.T.render(); b.flush(); assert.equal(b.el('wv').value, '5', 'typed text kept'); assert.ok(b.sheet().includes('Between 30 and 300 kg'), 'error text kept'); noErr(b);
 });
 
 /* ================================ Nap ================================ */
-t('(d) Nap: the sheet closes, the existing naps popup opens, one history entry; saving records on the viewed day', () => {
+t('(d) Nap: the Nap button REPLACES the options inside the same sheet (Back returns), one history entry; saving records on the viewed day', () => {
   const b = home(); b.T.day = YD; b.T.render(); const hi0 = b.hist();
   b.openSheet(); b.click('napo'); b.flush();
-  assert.equal(b.sheet(), ''); assert.equal((!!b.T.SH), false); assert.equal(b.T.napo, true);
-  assert.ok(b.naps().includes('data-a="napx"') && b.naps().includes('id="npv"') && b.naps().includes('Naps'));
+  assert.equal(b.T.SH.id, 'nap'); same(b.T.SH.stk.map(x => x.id), ['ql']); assert.equal(b.T.napo, true);
+  assert.ok(b.sheet().includes('data-a="shback"') && b.sheet().includes('id="npv"') && b.sheet().includes('Naps') && !b.sheet().includes('data-a="napx"'));
   oneEntry(b, hi0);
   b.set('npv', '0.5'); b.click('npset'); b.flush();
-  assert.equal(b.T.S().nap[YD], 0.5); assert.equal(b.T.S().nap[TD], undefined); noErr(b);
+  assert.equal(b.T.S().nap[YD], 0.5); assert.equal(b.T.S().nap[TD], undefined); assert.equal(b.T.SH.id, 'nap', 'saving keeps the sheet on the nap view'); noErr(b);
 });
-t('(d) Nap: Back and X close the popup and return to the Dashboard without reopening the sheet', () => {
+t('(d) Nap: Back returns to the options; X, Escape and the history Back close the sheet', () => {
+  { const b = home(); const hi0 = b.hist(); b.openSheet(); b.click('napo'); b.flush(); b.click('shback'); b.flush();
+    assert.equal(b.T.SH.id, 'ql'); assert.equal(b.T.SH.view, 'm'); assert.ok(b.sheet().includes('data-a="qlw"')); oneEntry(b, hi0); }
   for (const how of ['back', 'x', 'esc']) {
     const b = home(); const hi0 = b.hist();
     b.openSheet(); b.click('napo'); b.flush(); oneEntry(b, hi0);
-    if (how == 'back') b.back(); else if (how == 'x') b.click('napx'); else b.esc();
+    if (how == 'back') b.back(); else if (how == 'x') b.click('shx'); else b.esc();
     b.flush();
-    assert.equal(b.T.napo, false, how); assert.equal(b.naps(), ''); assert.equal(b.sheet(), '', how + ': sheet not reopened'); assert.equal((!!b.T.SH), false);
+    assert.equal(b.T.napo, false, how); assert.equal(b.sheet(), '', how + ': sheet closed, not reopened'); assert.equal((!!b.T.SH), false);
     closedClean(b, hi0); assert.equal(b.T.tab, 'today'); noErr(b);
   }
 });
@@ -212,16 +219,17 @@ t('(e) Supplements: marking one uses supToggle on the viewed day and does not tu
     noErr(b);
   }
 });
-t('(e) Supplements: + Add supplement closes the sheet, opens the supplement form (no supgo), saves, flag stays', () => {
+t('(e) Supplements: + Add supplement REPLACES the content with the supplement form (Back returns), saves, flag stays', () => {
   const b = home({ sup: JSON.parse(JSON.stringify(SUPS)), tv: { sup: false } }); const hi0 = b.hist();
   b.openSheet(); b.click('qls'); b.flush(); b.click('supo', { id: 'new' }); b.flush();
-  assert.equal(b.sheet(), ''); assert.equal((!!b.T.SH), false); assert.equal(b.T.supo, 'new');
-  assert.ok(b.naps().includes('id="supn"') && b.naps().includes('Add supplement'));
+  assert.equal(b.T.SH.id, 'sup'); assert.equal(b.T.supo, 'new'); same(b.T.SH.stk.map(x => x.id + ':' + x.view), ['ql:s']);
+  assert.ok(b.sheet().includes('id="supn"') && b.sheet().includes('Add supplement') && b.sheet().includes('data-a="shback"'));
   oneEntry(b, hi0);
   b.set('supn', 'Magnesium'); b.click('supsave'); b.flush();
   assert.equal(b.T.S().sup.items.length, 3); assert.equal(b.T.S().sup.items[2].name, 'Magnesium');
-  assert.equal(b.T.S().tv.sup, false, 'supplements card still off'); assert.equal(b.naps(), ''); assert.equal(b.T.tab, 'today');
-  closedClean(b, hi0); noErr(b);
+  assert.equal(b.T.S().tv.sup, false, 'supplements card still off'); assert.equal(b.T.tab, 'today');
+  assert.equal(b.T.SH.id, 'ql'); assert.equal(b.T.SH.view, 's', 'Save returns to the Supplements view'); assert.ok(b.sheet().includes('Magnesium'), 'and the new item is listed');
+  oneEntry(b, hi0); noErr(b);
 });
 t('(e) Supplements: with none yet the sheet offers creatine and a single Add supplement button', () => {
   const b = home(); b.openSheet(); b.click('qls'); b.flush();
@@ -239,78 +247,81 @@ t('(e) Supplements: X, Escape and Back close the whole sheet from the supplement
 });
 t('(e) the existing Add and Edit supplement buttons (card, Customize dashboard) behave as before', () => {
   const b = home({ sup: SUPS }); b.click('supo', { id: '1' }); b.flush();
-  assert.equal(b.T.supo, 1); assert.ok(b.naps().includes('Edit supplement')); b.click('napx'); b.flush(); assert.equal(b.T.supo, null);
-  b.click('supgo'); b.flush(); assert.equal(b.T.S().tv.sup, true, 'supgo (Customize dashboard) still turns the panel on'); noErr(b);
+  assert.equal(b.T.supo, 1); assert.ok(b.sheet().includes('Edit supplement') && !b.sheet().includes('data-a="shback"')); b.click('shx'); b.flush(); assert.equal(b.T.supo, null); assert.equal(b.T.SH, null);
+  b.click('supgo'); b.flush(); assert.equal(b.T.S().tv.sup, true, 'supgo (Customize dashboard) still turns the panel on'); assert.equal(b.T.supo, 'new'); noErr(b);
 });
 
 /* ================================ Measurements ================================ */
-t('(f) Measurements from the + : sheet closes, the wizard opens ON the Dashboard, one history entry', () => {
+t('(f) Measurements from the + : the wizard REPLACES the options inside the same sheet (Back returns), one history entry, on the Dashboard', () => {
   const b = home(); const hi0 = b.hist();
   b.openSheet(); b.click('qlm'); b.flush();
-  assert.equal(b.sheet(), ''); assert.equal((!!b.T.SH), false);
+  assert.equal(b.T.SH.id, 'mw'); same(b.T.SH.stk.map(x => x.id), ['ql']);
   assert.ok(b.T.mw && b.T.mw.q === 1 && b.T.mw.dt == TD && b.T.mw.i == 0);
-  assert.ok(b.main().includes('id="mwd"') && b.main().includes('data-a="mwx"') && b.main().includes('class="tdy"'), 'wizard drawn over the Dashboard');
+  assert.ok(b.sheet().includes('data-a="shback"') && b.sheet().includes('data-a="mwx"') && b.sheet().includes('data-a="mwn"') && b.main().includes('class="tdy"') && !b.main().includes('id="mwd"'), 'wizard in the sheet over the Dashboard');
   assert.equal(b.T.tab, 'today'); assert.equal(b.T.sub, 'today'); assert.equal(b.focused(), 'mv');
   oneEntry(b, hi0); noErr(b);
 });
-t('(f) Measurements: Next and Done keep the Dashboard and save to S.ms[day] like Tracking', () => {
+t('(f) Measurements: Next and Done keep the Dashboard and save to S.ms[day] like Tracking; the sheet closes on Done', () => {
   const b = home(); b.T.day = YD; b.T.render(); const hi0 = b.hist();
   b.openSheet(); b.click('qlm'); b.flush();
-  assert.equal(b.T.mw.dt, YD); assert.ok(b.main().includes('id="mdt" value="' + YD + '"'));
+  assert.equal(b.T.mw.dt, YD); assert.ok(b.sheet().includes('id="mdt" value="' + YD + '"'));
   b.set('mv', '101.5'); b.click('mwn'); b.flush();
-  assert.equal(b.T.mw.i, 1); assert.equal(b.T.tab, 'today'); assert.ok(b.main().includes('id="mwd"') && b.main().includes('class="tdy"'));
+  assert.equal(b.T.mw.i, 1); assert.equal(b.T.tab, 'today'); assert.ok(b.sheet().includes('data-a="mwdn"') && b.main().includes('class="tdy"'), 'same sheet, next area, Done is offered');
+  assert.equal(b.T.ev('SH.view'), '1'); oneEntry(b, hi0);
   b.set('mv', '30'); b.click('mwdn'); b.flush();
-  assert.equal(b.T.mw, null); assert.equal(b.T.tab, 'today'); assert.ok(!b.main().includes('id="mwd"') && b.main().includes('class="tdy"'));
+  assert.equal(b.T.mw, null); assert.equal(b.T.SH, null); assert.equal(b.T.tab, 'today'); assert.ok(b.main().includes('class="tdy"'));
   const ms = b.T.S().ms; same(Object.keys(ms), [YD]); assert.equal(Object.values(ms[YD]).length, 2);
   closedClean(b, hi0); noErr(b);
 });
-t('(f) Measurements: Cancel and Back stay on the Dashboard and save nothing', () => {
-  for (const how of ['cancel', 'back', 'esc']) {
+t('(f) Measurements: Cancel and Back return to the options, Escape and the system Back close the sheet; nothing is saved', () => {
+  for (const how of ['cancel', 'chevron', 'esc', 'back']) {
     const b = home(); const hi0 = b.hist();
     b.openSheet(); b.click('qlm'); b.flush(); b.set('mv', '90');
-    if (how == 'cancel') b.click('mwx'); else if (how == 'back') b.back(); else b.esc();
+    if (how == 'cancel') b.click('mwx'); else if (how == 'chevron') b.click('shback'); else if (how == 'back') b.back(); else b.esc();
     b.flush(); assert.equal(b.T.mw, null, how); same(b.T.S().ms, {}, how); assert.equal(b.T.tab, 'today', how);
-    assert.ok(b.main().includes('class="tdy"') && !b.main().includes('id="mwd"'), how); closedClean(b, hi0); noErr(b);
+    assert.ok(b.main().includes('class="tdy"') && !b.main().includes('id="mwd"'), how);
+    if (how == 'cancel' || how == 'chevron') { assert.equal(b.T.SH.id, 'ql', how); oneEntry(b, hi0) } else closedClean(b, hi0);
+    noErr(b);
   }
 });
-t('(f) Measurements: nothing entered then Done says so and stays on the Dashboard', () => {
+t('(f) Measurements: nothing entered then Done says so, closes the sheet and stays on the Dashboard', () => {
   const b = home(); b.openSheet(); b.click('qlm'); b.flush(); b.set('mv', '40'); b.click('mwn'); b.flush(); b.set('mv', ''); b.click('mwdn'); b.flush();
-  assert.ok(Object.keys(b.T.S().ms).length <= 1); assert.equal(b.T.tab, 'today'); assert.equal(b.T.mw, null); noErr(b);
+  assert.ok(Object.keys(b.T.S().ms).length <= 1); assert.equal(b.T.tab, 'today'); assert.equal(b.T.mw, null); assert.equal(b.T.SH, null); noErr(b);
 });
 
-/* ================================ Tracking and the other entry points are unchanged ================================ */
-t('(g) Tracking has no + button; Log weight and New measurements still work from there and stay on Tracking', () => {
+/* ================================ Tracking and the other entry points ================================ */
+t('(g) Tracking has no + button; Log weight and New measurements open the same sheets from there and stay on Tracking', () => {
   const b = home(); b.T.go('tracking'); b.flush();
   assert.equal(b.T.tab, 'tracking'); assert.ok(!b.main().includes('data-a="qlo"'));
   const hi0 = b.hist();
   b.click('wnew'); b.flush();
-  assert.equal(b.T.tab, 'tracking'); assert.equal(b.T.wrOpen, true); assert.ok(b.main().includes('id="wrg"') && !/id="wrg"[^>]*hidden/.test(b.main()));
+  assert.equal(b.T.tab, 'tracking'); assert.equal(b.T.wrOpen, true); assert.ok(b.sheet().includes('id="wv"') && !b.sheet().includes('data-a="shback"') && !b.main().includes('id="wrg"'), 'opened directly: no Back, nothing drawn by render()');
   assert.equal(b.T.wdt, TD); oneEntry(b, hi0);
   b.set('wv', '82'); b.set('wdt', TD); b.click('wt'); b.flush();
   assert.equal(b.T.S().wt[TD], 82); assert.equal(b.T.tab, 'tracking'); assert.equal(b.T.wrOpen, false); closedClean(b, hi0);
   b.click('wnew'); b.flush(); b.click('wrx'); b.flush();
-  assert.equal(b.T.tab, 'tracking', 'Cancel stays on Tracking'); assert.equal(b.T.wrOpen, false); closedClean(b, hi0);
+  assert.equal(b.T.tab, 'tracking', 'Cancel stays on Tracking'); assert.equal(b.T.wrOpen, false); assert.equal(b.T.SH, null, 'opened directly: Cancel closes'); closedClean(b, hi0);
   b.click('wed', { d: TD }); b.flush(); assert.equal(b.T.wdt, TD); b.back(); assert.equal(b.T.wrOpen, false); assert.equal(b.T.tab, 'tracking');
   noErr(b);
 });
-t('(g) Tracking weight jump confirmation is unchanged', () => {
+t('(g) Tracking weight jump confirmation is the compact sheet over the form', () => {
   const b = home({ wt: { [PREV]: 70 } }); b.T.go('tracking'); b.flush();
   b.click('wnew'); b.flush(); b.set('wv', '95'); b.set('wdt', TD); b.click('wt'); b.flush();
-  assert.equal(b.el('wcf').hidden, false); b.click('wcfyes'); b.flush();
-  assert.equal(b.T.S().wt[TD], 95); assert.equal(b.T.tab, 'tracking'); noErr(b);
+  assert.equal(b.T.SK.id, 'wcf'); b.click('wcfyes'); b.flush();
+  assert.equal(b.T.S().wt[TD], 95); assert.equal(b.T.tab, 'tracking'); assert.equal(b.T.SH, null); assert.equal(b.T.SK, null); noErr(b);
 });
-t('(g) Tracking measurements wizard is unchanged: no q flag, stays on Tracking on Next, Done, Cancel', () => {
+t('(g) Tracking measurements wizard: no q flag, stays on Tracking on Next, Done, Cancel; opened directly it has no Back and Cancel closes', () => {
   const b = home(); b.T.go('tracking'); b.T.trk = 'body'; b.T.go('tracking'); b.flush(); const hi0 = b.hist();
   b.click('mnew'); b.flush();
-  assert.ok(b.T.mw && b.T.mw.q === undefined); assert.equal(b.T.tab, 'tracking'); assert.ok(b.main().includes('id="mwd"'));
+  assert.ok(b.T.mw && b.T.mw.q === undefined); assert.equal(b.T.tab, 'tracking'); assert.ok(b.T.SH.id == 'mw' && !b.sheet().includes('data-a="shback"') && !b.main().includes('id="mwd"'));
   b.set('mv', '88'); b.click('mwn'); b.flush(); assert.equal(b.T.tab, 'tracking');
-  b.set('mv', '30'); b.click('mwdn'); b.flush(); assert.equal(b.T.tab, 'tracking'); assert.equal(Object.keys(b.T.S().ms).length, 1);
-  b.click('mnew'); b.flush(); b.click('mwx'); b.flush(); assert.equal(b.T.tab, 'tracking'); assert.equal(b.T.mw, null);
+  b.set('mv', '30'); b.click('mwdn'); b.flush(); assert.equal(b.T.tab, 'tracking'); assert.equal(Object.keys(b.T.S().ms).length, 1); assert.equal(b.T.SH, null);
+  b.click('mnew'); b.flush(); b.click('mwx'); b.flush(); assert.equal(b.T.tab, 'tracking'); assert.equal(b.T.mw, null); assert.equal(b.T.SH, null);
   closedClean(b, hi0); noErr(b);
 });
-t('(g) the pending-card shortcuts from the Dashboard (wgo, mgo) still take you to Tracking', () => {
-  let b = home(); b.click('wgo'); b.flush(); assert.equal(b.T.tab, 'tracking'); assert.equal(b.T.wrOpen, true); b.click('wrx'); b.flush(); assert.equal(b.T.tab, 'tracking');
-  b = home(); b.el('mdl').hidden = false; b.click('mgo'); b.flush(); assert.equal(b.T.tab, 'tracking'); assert.ok(b.T.mw && b.T.mw.q === undefined); b.click('mwx'); b.flush(); assert.equal(b.T.tab, 'tracking'); noErr(b);
+t('(g) the weigh-in and measurements prompts (wgo, mgo) take you to Tracking and open the sheets from the compact prompt', () => {
+  let b = home(); b.click('todoww'); b.flush(); assert.equal(b.T.SK.id, 'wdl'); b.click('wgo'); b.flush(); assert.equal(b.T.SK, null); assert.equal(b.T.tab, 'tracking'); assert.equal(b.T.wrOpen, true); b.click('wrx'); b.flush(); assert.equal(b.T.tab, 'tracking'); assert.equal(b.T.SH, null);
+  b = home(); b.click('todoom'); b.flush(); assert.equal(b.T.SK.id, 'mdl'); b.click('mgo'); b.flush(); assert.equal(b.T.tab, 'tracking'); assert.ok(b.T.mw && b.T.mw.q === undefined); assert.equal(b.T.SK, null); b.click('mwx'); b.flush(); assert.equal(b.T.tab, 'tracking'); assert.equal(b.T.SH, null); noErr(b);
 });
 
 /* ================================ text ================================ */
@@ -412,20 +423,20 @@ t('(j) one popup: the + handler does not push history itself; shOpen pushes exac
   const open = js.slice(js.indexOf('function shOpen('), js.indexOf('function shGo('));
   assert.equal((open.match(/histPush\(\)/g) || []).length, 1);
   const qw = js.slice(js.indexOf("else if(a=='qlw')"), js.indexOf("else if(a=='qlm')"));
-  assert.ok(qw.startsWith("else if(a=='qlw'){shClose('nav','m');") && !qw.includes("go('tracking')"), 'sheet closed before the form opens; no navigation to Tracking');
+  assert.ok(qw.startsWith("else if(a=='qlw'){wgOpen(day,b);") && !qw.includes("go('tracking')") && !qw.includes("shClose"), 'the form replaces the options (shOpen over the open sheet adds Back); no navigation to Tracking');
 });
 t('(j) logMount no longer knows Quick log; render() repaints the sheet and closes it when the view is not the Dashboard', () => {
   const lm = js.slice(js.indexOf('function logMount(on)'), js.indexOf('function logMount(on)') + 200);
   assert.ok(lm.includes('if(!on)logo=false;const m='), lm);
-  assert.ok(js.includes('dd();sovr();shRedraw(legacy)}') && js.includes("SHP.ql={today:true"));
+  assert.ok(js.includes('dd();shRedraw(legacy)}') && js.includes("SHP.ql={today:true"));
 });
-t('(j) Tracking code paths are not given the Dashboard behavior', () => {
-  assert.ok(js.includes("else if(a=='wnew'||a=='wed'){wdt=a=='wed'?b.dataset.d:today();wrOpen=true;histPush();go('tracking');"));
+t('(j) Tracking code paths open the same sheets and still navigate to Tracking only where they did', () => {
+  assert.ok(js.includes("else if(a=='wnew'||a=='wed'){wgOpen(a=='wed'?b.dataset.d:today(),b);return}"));
   assert.ok(js.includes("else if(a=='mnew'||a=='med'){mwStart(a=='med'?b.dataset.d:today());return}"));
-  assert.ok(js.includes("function mwGo(){go(mw&&mw.q?'today':'tracking')}"));
-  assert.ok(js.includes("a=='wrx'){wrOpen=false;go(tab=='today'?'today':'tracking')"));
+  assert.ok(js.includes("if(!q)go('tracking');shOpen('mw'") && !js.includes('function mwGo('), 'the wizard goes to Tracking unless it comes from Quick log');
+  assert.ok(js.includes("else if(a=='wrx'){wgCancel();return}"));
   const wv = js.slice(js.indexOf('weightView(){'), js.indexOf('bodyView(){'));
-  assert.ok(wv.includes('${wrgHtml()}'), 'Tracking draws the same dialog through the shared wrgHtml');
+  assert.ok(!wv.includes('wrgHtml') && !js.includes('function dashModals('), 'render() no longer draws the form or the wizard');
 });
 t('(k) version: sw.js CACHE and BUILD_VER are forma-v196 in both pages', () => {
   const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), gym = fs.readFileSync(new URL('../gymapp.html', import.meta.url), 'utf8');

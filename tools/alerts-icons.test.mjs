@@ -51,12 +51,15 @@ const block = id => {
   const n = src.indexOf('<div class="mdl"', i + 10), e = src.indexOf('\n', i);
   return src.slice(i, Math.min(n > 0 ? n : e, e));
 };
-for (const id of ['cfm', 'cpy', 'mdl', 'udl', 'rsdl']) {
+for (const id of ['cfm', 'cpy', 'rsdl']) {
   const b = block(id).replaceAll('data-icx="x">\u2715</button>', '');
   assert.equal(b.match(EMOJI), null, '#' + id + ' has emoji or glyph');
   for (const g of ['\u21b6', '\u{1F317}', '\u2014']) assert.ok(!b.includes(g), '#' + id + ' contains ' + g);
 }
-assert.ok(block('udl').includes('Undo history') && block('udl').includes('data-icx="undo"') && block('udl').includes('id="udl"') && block('udl').includes('data-a="udx"'), '#udl title with undo icon');
+/* forma-v196 (bottom sheet group 2): #wdl, #mdl, #wcf and #udl are no longer .mdl dialogs; they are SHP panels (compact weigh-in, monthly measurements, weight jump; normal Undo history) with an icon in the title */
+for (const id of ['wdl', 'mdl', 'wcf', 'udl']) assert.ok(!src.includes('<div class="mdl" id="' + id + '"'), '#' + id + ' is now a sheet panel');
+{ const pn = k => { const a = src.indexOf('SHP.' + k + '='); return src.slice(a, src.indexOf('\n', a)) };
+  for (const [k, ic, t] of [['wdl', 'scale', 'Daily weigh-in'], ['mdl', 'ruler', 'Monthly measurements'], ['wcf', 'alert', ''], ['ud', 'undo', 'Undo history'], ['wg', 'scale', 'Log weight'], ['mw', 'ruler', '']]) { const l = pn(k); assert.ok(l.includes("icon:'" + ic + "'") && l.includes(t), 'SHP.' + k + ' icon ' + ic); assert.equal(l.match(EMOJI), null, 'SHP.' + k + ' has no emoji'); } }
 
 /* 4. toast a11y + css */
 assert.ok(/<div id="toast" role="status" aria-live="polite" aria-atomic="true">/.test(src), '#toast live region');
@@ -74,7 +77,7 @@ assert.ok(!/#toast::before/.test(src), 'no #toast::before');
 assert.ok(!/#toast\{[^}]*padding:[^;}]*24/.test(src), '#toast padding 24');
 
 /* 5. dialogs a11y */
-for (const id of ['cfm', 'cpy', 'mdl', 'wdl', 'sdl', 'cdl', 'wadl', 'bkdl', 'udl', 'rsdl']) {
+for (const id of ['cfm', 'cpy', 'sdl', 'cdl', 'wadl', 'bkdl', 'rsdl']) {
   const b = block(id);
   const open = b.slice(0, b.indexOf('>') + 1);
   assert.ok(/role="dialog"/.test(open) && /aria-modal="true"/.test(open), '#' + id + ' role=dialog aria-modal');

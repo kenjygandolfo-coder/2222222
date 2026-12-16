@@ -194,7 +194,8 @@ t('gym calendar markup: cells and legend use the same gcdot pl / dn classes', ()
   assert.ok(g.includes(`<i class="gcdot \${w?'dn':'pl'}"></i>`) && g.includes('<i class="gcdot pl"></i>Planned') && g.includes('<i class="gcdot dn"></i>Done'));
 });
 
-const MWD = [HTML(), BODY, el('div', ['mdl'], {}, { id: 'mwd' }), el('div', ['card']), el('label', ['f']), el('span', ['ac', 'sb'])];
+/* forma-v196: the wizard is a bottom-sheet panel; its body is .mwb inside #shm */
+const MWD = [HTML(), BODY, el('div', ['shu'], {}, { id: 'shm' }), el('div', ['mwb']), el('label', ['f']), el('span', ['ac', 'sb'])];
 t('measurements wizard: info button is a 44px square target', () => {
   const w = winner([...MWD, el('button', ['btn', 's', 'mi', 'nf'])]);
   for (const p of ['width', 'height', 'min-width', 'min-height']) assert.equal(V(w, p), '44px', p);
@@ -203,11 +204,11 @@ t('measurements wizard: progress bar is thin and olive, Cancel is a quiet text b
   const C = MWD.slice(0, 4);
   const pb = winner([...C, el('div', ['mwpb'])]); assert.equal(V(pb, 'height'), '4px');
   assert.equal(V(winner([...C, el('div', ['mwpb']), el('i')]), 'background'), 'var(--olv-t)');
-  const q = winner([...C, el('div', ['mwac']), el('div', ['row', 'nw', 'mwft']), el('button', ['btn', 't', 'mwq'])]);
+  const q = winner([...C, el('div', ['row', 'nw', 'mwft']), el('button', ['btn', 't', 'mwq'])]);
   assert.equal(V(q, 'border'), '0'); assert.equal(V(q, 'background'), 'transparent'); assert.equal(V(q, 'color'), 'var(--mut)'); assert.equal(V(q, 'min-height'), '44px');
   const h = winner([...C, el('p', ['mut', 'mwh'])]); assert.equal(V(h, 'white-space'), 'nowrap'); assert.equal(V(h, 'text-overflow'), 'ellipsis');
-  const sk = winner([...C, el('div', ['mwac']), el('div', ['row', 'nw']), el('button', ['btn'])]);
-  assert.equal(V(sk, 'background'), 'transparent', 'Skip area is the outlined secondary button'); assert.match(V(sk, 'border'), /1px solid/);
+  const sk = winner([HTML(), BODY, el('div', ['shu'], {}, { id: 'shm' }), el('div', ['shl']), el('div', ['shs']), el('div', ['shf']), el('button', ['btn', 's'])]);
+  assert.equal(V(sk, 'flex'), '1 1 0', 'Skip area is a sheet footer button (full width share, 44px floor)'); assert.ok(parseInt(V(sk, 'min-height')) >= 44);
 });
 
 const OBR = on => [HTML(), BODY, el('div', ['ob']), el('ul', ['ob-rows']), el('li', ['ob-rw'].concat(on ? ['on'] : []))];
@@ -239,7 +240,7 @@ function boot(state, lang, store0) {
   const con = { log() {}, warn() {}, error: (...a) => cerr.push(a) };
   const ctx = vm.createContext(Object.assign({ document: doc, window: win, console: con, Date, Math, JSON, Intl, Promise, URL, Blob: function () {}, MutationObserver: function () { this.observe = () => {} }, IntersectionObserver: function () { this.observe = () => {} }, Notification: undefined, fetch: () => Promise.resolve({}), alert() {}, confirm: () => true, prompt: () => '', screen: {}, getComputedStyle: () => ({ getPropertyValue: () => '' }), CSS: { supports: () => false }, performance: { now: () => 0 }, structuredClone }, win));
   ctx.self = ctx;
-  const probe = '\n;globalThis.__t={S:()=>S,render,go,goSection,goSub,setLang:l=>{LANG=l;applyLang()},ts,get mw(){return mw},thLbl,thSync,streakLabel,habitStreaks,normState,obProj,obChart,get fsOpen(){return fsOpen}};';
+  const probe = '\n;globalThis.__t={S:()=>S,render,go,goSection,goSub,setLang:l=>{LANG=l;applyLang()},ts,get mw(){return mw},get SH(){return SH},get sheet(){const P=SH&&SHP[SH.id];if(!P)return"";const r=P.render(SH.view,SH);return r.title+r.body+(typeof r.foot=="string"?r.foot:shBtns(r.foot))},thLbl,thSync,streakLabel,habitStreaks,normState,obProj,obChart,get fsOpen(){return fsOpen}};';
   try { vm.runInContext(js + probe, ctx, { filename: 'index.html' }) } catch (e) { errs.push(e) }
   const click = (a, o = {}) => { const bt = { dataset: Object.assign({ a }, o), classList: { contains: () => false }, id: '' }; bt.closest = () => bt; bt.parentNode = { querySelector: () => null, querySelectorAll: () => [] }; const ev = { target: { closest: s => (s == 'button' || s == '[data-a="' + a + '"]' ? bt : null), classList: { contains: () => false } }, preventDefault() {}, composedPath: () => [] }; for (const f of listeners.click || []) { try { f(ev) } catch (e) { errs.push(e) } } };
   return { T: ctx.__t, errs, cerr, store, reg, click, main: () => reg.main.innerHTML };
@@ -291,12 +292,12 @@ for (const lang of ['en', 'es']) {
   t('measurements wizard (' + lang + '): date only on step 1, n of 8 with a bar, hint, Done from step 2 saves what was entered', () => {
     const b = boot(base({}), lang); ok(b); if (es) b.T.setLang('es'); b.T.go('tracking');
     b.click('trk', { v: 'body' }); b.click('mnew'); ok(b);
-    let m = b.main();
+    let m = b.T.sheet;
     assert.ok(m.includes(L('>1 of 8<', '>1 de 8<')) && m.includes('<div class="mwpb" aria-hidden="true"><i style="width:13%"></i></div>'));
     assert.ok(m.includes('id="mdt"') && m.includes('<p class="mut mwh">Fullest part, under the armpits</p>') && !m.includes('data-a="mwdn"'), 'step 1: date, hint, no Done');
-    assert.ok(m.includes('class="btn t mwq" data-a="mwx">Cancel<') && m.includes('class="btn" style="flex:1" data-a="mws">Skip area<'));
+    assert.ok(m.includes('class="btn t mwq" data-a="mwx">Cancel<') && m.includes('class="btn s" data-a="mws">Skip area<'));
     b.reg.mdt.value = TK; b.reg.mv.value = '100'; b.click('mwn'); ok(b);
-    m = b.main(); assert.equal(b.T.mw.i, 1);
+    m = b.T.sheet; assert.equal(b.T.mw.i, 1);
     assert.ok(m.includes(L('>2 of 8<', '>2 de 8<')) && !m.includes('id="mdt"') && m.includes('data-a="mwdn">Done<') && m.includes('width:25%'), 'step 2: no date row, Done shown');
     b.reg.mv.value = '35.5'; b.click('mwdn'); ok(b);
     assert.equal(b.T.mw, null, 'closed');
@@ -312,7 +313,7 @@ for (const lang of ['en', 'es']) {
   t('measurements wizard (' + lang + '): the last area shows Save and no Done', () => {
     const b = boot(base({}), lang); ok(b); if (es) b.T.setLang('es'); b.T.go('tracking'); b.click('trk', { v: 'body' }); b.click('mnew');
     b.reg.mdt.value = TK; for (let i = 0; i < 7; i++) b.click('mws');
-    assert.equal(b.T.mw.i, 7); assert.ok(b.main().includes('data-a="mwn">Save<') && !b.main().includes('data-a="mwdn"') && b.main().includes('width:100%'));
+    assert.equal(b.T.mw.i, 7); assert.ok(b.T.sheet.includes('data-a="mwn">Save<') && !b.T.sheet.includes('data-a="mwdn"') && b.T.sheet.includes('width:100%'));
   });
   t('theme button (' + lang + '): one accessible name that says the action, no aria-pressed', () => {
     const b = boot(base({}), lang); ok(b); if (es) b.T.setLang('es');

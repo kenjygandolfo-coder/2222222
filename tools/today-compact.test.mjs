@@ -69,7 +69,7 @@ t('(b) Log meal opens #logroot: handler and every overlay list know the new root
   const esc = line(/document\.addEventListener\('keydown',e=>\{if\(e\.key=='Enter'&&e\.target&&e\.target\.id=='skpk'\).*/);
   assert.ok(esc.includes('#logroot [data-a=logx]'), 'Escape closes the sheet');
   assert.ok(logMountSrc.includes('histPush()') && logMountSrc.includes('lockSync()'), 'logMount: histPush and lockSync on open');
-  assert.ok(/logMount\(legacy=='today'\);lgmMount\(legacy=='today'\)/.test(src), 'render() mounts the sheet only on Today, before flist()');
+  assert.ok(/logMount\(legacy=='today'\);finMount/.test(src) && !/lgmMount|skpMount|napMount/.test(src), 'render() mounts the sheet only on Today, before flist()');
 });
 
 t('(c) the sheet holds the whole meal form', () => {
@@ -132,8 +132,8 @@ t('(f) meals row shows the day count and opens the logged meals modal', () => {
   assert.ok(/<button class="card tdrow" data-a="lgmo" aria-haspopup="dialog"><span>Today's meals \(3\)<\/span>/.test(h), 'count of S.log[day]');
   const S = base(); S.log['2026-12-20'] = [];
   assert.ok(render(S).includes("Today's meals (0)"), 'live zero');
-  assert.ok(todaySrc.includes('nm=(S.log[d]||[]).length') && fn('lgmHtml').includes("(S.log[d]||[]).length"), 'same count as lgmHtml');
-  assert.ok(src.includes("else if(a=='lgmo')lgm=true;") && fn('lgmHtml').includes('data-a="lgme"') && fn('lgmHtml').includes('data-a="del"'), 'modal unchanged: edit and remove');
+  assert.ok(todaySrc.includes('nm=(S.log[d]||[]).length') && fn('lgmBody').includes("(S.log[d]||[]).length"), 'same count as the logged meals sheet');
+  assert.ok(src.includes("else if(a=='lgmo'){lgEd=null;shOpen('lgm',{opener:b});return}") && fn('lgmBody').includes('data-a="lgme"') && fn('lgmBody').includes('data-a="del"'), 'sheet content unchanged: edit and remove');
 });
 
 t('(g) Finish day row expands and reuses wkfin with the same conditions', () => {

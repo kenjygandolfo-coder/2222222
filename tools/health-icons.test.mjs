@@ -62,7 +62,7 @@ for (const [n, code] of Object.entries(parts)) for (const m of code.matchAll(/\b
 }
 for (const k of ['info', 'minus', 'check', 'circle', 'water', 'plan']) assert.ok(have.has(k), 'missing icon ' + k);
 assert.ok(parts.dpk.includes("ic('plan'"), 'date picker uses the plan icon');
-assert.ok(src.slice(src.indexOf('function mwHtml()'), src.indexOf('function mwStart(')).includes("ic('info'"), 'measurement tip button uses the info icon');
+assert.ok(src.slice(src.indexOf('function mwBody()'), src.indexOf('function mwFoot(')).includes("ic('info'"), 'measurement tip button uses the info icon');
 assert.ok(parts['V.weekSec'].includes("ic('minus'") || parts['V.weekSec'].includes("'minus'"), 'missed days use the minus icon');
 
 /* design decisions */

@@ -112,7 +112,7 @@ const inOrder = (h, ids) => { let at = -1; for (const id of ids) { const i = h.i
 t('modal close buttons are 44px', () => {
   const r = rule(/\.glgm \.gx\{[^}]*\}/, 'modal close');
   assert.ok(/width:44px;height:44px;min-width:44px;min-height:44px/.test(r));
-  assert.ok(/\.sov-p \.sov-h \.btn\.s\{min-height:44px;min-width:44px\}/.test(css), 'side panel close');
+  assert.ok(/\.shx\{[^}]*width:44px;height:44px/.test(css) || /\.shx[^{]*\{[^}]*min-width:44px/.test(css), 'sheet close (the old side panel is gone)');
   assert.ok(/\.rtmx\{[^}]*width:44px;height:44px/.test(css));
 });
 

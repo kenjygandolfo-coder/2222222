@@ -27,6 +27,10 @@ function boot(state, lang) {
   };
   const el = id => reg[id] || (reg[id] = mkEl(id));
   for (const id of ['wv', 'wdt', 'mdt', 'mv', 'mv-err', 'wv-err', 'toast', 'wcf', 'wcft', 'wcfb', 'wcfyes', 'wcfx', 'pe-w', 'pe-h', 'pe-bf']) el(id);
+  /* the jump confirmation lives in the compact sheet: its old element ids are views of the panel state */
+  const wcfV = () => { const r = ctx.__t.ev('SHP.wcf.render()'); return { t: r.title, b: r.body.replace(/<[^>]*>/g, ''), yes: /data-a="wcfyes"[^>]*>([^<]*)/.exec(r.foot)[1], no: /data-a="wcfx"[^>]*>([^<]*)/.exec(r.foot)[1] } };
+  Object.defineProperty(reg.wcf, 'hidden', { get: () => !(ctx.__t && ctx.__t.SK && ctx.__t.SK.id == 'wcf'), set() {} });
+  for (const [id, k] of [['wcft', 't'], ['wcfb', 'b'], ['wcfyes', 'yes'], ['wcfx', 'no']]) Object.defineProperty(reg[id], 'textContent', { get: () => wcfV()[k], set() {} });
   const fields = {}; /* [data-k] inputs */
   const field = k => fields[k] || (fields[k] = mkEl('', { dataset: { k }, type: 'number', hidden: false }));
   const msIn = {}; /* [data-m] inputs */
@@ -39,13 +43,14 @@ function boot(state, lang) {
     if (m && /^(pe-|me-|tip-)/.test(m[1])) return el(m[1]);
     m = /^\[data-k="([^"]+)"\]$/.exec(s); if (m) return field(m[1]);
     if (s.includes('.glgm') || s == '.dd.open,.dp.open') return null;
-    if (s == '.mdl:not([hidden])') return !reg.wcf.hidden ? Object.assign(mkEl('wcf'), { querySelector: () => ({ click: () => click({ a: 'wcfx' }) }) }) : ctx.__t.wrOpen ? { querySelector: () => ({ click: () => click({ a: 'wrx' }) }) } : ctx.__t.mw ? { querySelector: () => ({ click: () => click({ a: 'mwx' }) }) } : null;
+    if (s == '.mdl:not([hidden])') return null; /* forma-v196: the weight form, the wizard and the jump confirmation are bottom-sheet panels, no .mdl is left on these screens */
     return s == 'header h1 .brand' ? null : stub;
   };
   const doc = new Proxy({
     documentElement: { dataset: {}, classList: { toggle() {}, add() {}, remove() {}, contains: () => false }, style: {}, lang: 'en' }, body: stub,
     addEventListener(e, f) { (listeners[e] = listeners[e] || []).push(f) },
-    getElementById: id => id == 'main' ? main : (/^(pe-|me-|wv-err)/.test(id) ? el(id) : null),
+    /* the sheet component only needs a root to paint into (the markup it paints is checked through the panel render functions) and a title to focus: #shkt is the compact title (the jump confirmation, formerly #wcft), #sht the sheet title */
+    getElementById: id => id == 'main' ? main : id == 'shroot' ? { insertAdjacentHTML() {} } : id == 'shkt' ? el('wcft') : id == 'sht' ? el('sht') : (/^(pe-|me-|wv-err)/.test(id) ? el(id) : null),
     querySelector: sel, querySelectorAll: s => s == '[data-m]' ? MK.map(k => msIn[k]) : [],
     createElement: () => stub, createTextNode: () => stub, createTreeWalker: () => ({ nextNode: () => null }), activeElement: null,
   }, { get: (o, k) => k in o ? o[k] : stub });
@@ -59,11 +64,11 @@ function boot(state, lang) {
     back() { if (hi > 0) { hi--; for (const f of listeners['w:popstate'] || []) f({ state: hist[hi].state }) } }, go(k) { hi = Math.max(0, hi + k); for (const f of listeners['w:popstate'] || []) f({ state: hist[hi].state }) } };
   const ctx = vm.createContext(Object.assign({ document: doc, window: win, console, Date, Math, JSON, Intl, Promise, URL, Blob: function () {}, MutationObserver: function () { this.observe = () => {} }, IntersectionObserver: function () { this.observe = () => {} }, Notification: undefined, fetch: () => Promise.resolve({}), alert() {}, confirm: () => true, prompt: () => '', screen: {}, getComputedStyle: () => ({ getPropertyValue: () => '' }), CSS: { supports: () => false, escape: s => s }, performance: { now: () => 0 }, structuredClone }, win));
   ctx.self = ctx;
-  const probe = '\n;globalThis.__t={S:()=>S,V,go,render,goSection,wValid,hValid,msValid,bfValid,syncw,wJump,wcfText,dayLbl,impFix,ts,bodyMsg,setLang,wchart,wWeeks,wSeries,wDelta,wAdd,nfmt,mchart,get mw(){return mw},get wrOpen(){return wrOpen},get wrng(){return wrng},unit,get main(){return document.getElementById("main").innerHTML},setWdt:d=>{wdt=d},get wdt(){return wdt},get hd(){return hd},setMdt:d=>{mdt=d},calc,weightView:()=>V.weightView(),bodyView:()=>V.bodyView()};';
+  const probe = '\n;globalThis.__t={S:()=>S,V,go,render,goSection,wValid,hValid,msValid,bfValid,syncw,wJump,wcfText,dayLbl,impFix,ts,bodyMsg,setLang,wchart,wWeeks,wSeries,wDelta,wAdd,nfmt,mchart,get mw(){return mw},get wrOpen(){return !!(SH&&SH.id=="wg")},get SH(){return SH},get SK(){return SK},get wPend(){return wPend},get sheet(){const P=SH&&SHP[SH.id];if(!P)return"";const r=P.render(SH.view,SH);return r.title+r.body+(typeof r.foot=="string"?r.foot:shBtns(r.foot))},wrgBody:()=>wrgBody(),mwBody:()=>mwBody(),mwFoot:()=>mwFoot(),ev:c=>eval(c),get wrng(){return wrng},unit,get main(){return document.getElementById("main").innerHTML},setWdt:d=>{wdt=d},get wdt(){return wdt},get hd(){return hd},setMdt:d=>{mdt=d},calc,weightView:()=>V.weightView(),bodyView:()=>V.bodyView()};';
   try { vm.runInContext(js + probe, ctx, { filename: 'index.html' }) } catch (e) { errs.push(e) }
   const counts = { syncw: 0, res: 0 };
   if (!errs.length) for (const f of ['syncw', 'res']) { const o = ctx[f]; ctx[f] = (...a) => { counts[f]++; return o(...a) } }
-  const fire = (type, target, extra) => { for (const f of listeners[type] || []) f(Object.assign({ target, composedPath: () => [], key: '' }, extra)) };
+  const fire = (type, target, extra) => { for (const f of listeners[type] || []) f(Object.assign({ target, composedPath: () => [], key: '', preventDefault() {}, stopPropagation() {}, stopImmediatePropagation() {} }, extra)) };
   const click = (d) => { const b = { dataset: d, classList: { contains: () => false }, id: '', closest: () => b }; fire('click', b) };
   const typed = (k, v) => { const f = field(k); f.value = String(v); fire('input', f); return f };
   const change = (k, v) => { const f = field(k); f.value = String(v); fire('change', f); return f };
@@ -132,7 +137,7 @@ await t('(b1) weight view Save weight: out of range leaves S.wt and S.p.w alone,
     assert.equal(b.el('wv').getAttribute('aria-invalid'), 'true');
     assert.equal(b.el('wcf').hidden, true, 'no dialog for an invalid value');
   }
-  assert.ok(b.T.weightView().includes('id="wv-err" role="alert"') && b.T.weightView().includes('aria-describedby="wv-err"'));
+  assert.ok(b.T.wrgBody().includes('id="wv-err" role="alert"') && b.T.wrgBody().includes('aria-describedby="wv-err"'));
 });
 await t('(b1) valid weight within 5 kg saves directly, updates S.p.w and clears the error', () => {
   const b = mk({ wt: { ...hist } });
@@ -150,13 +155,12 @@ await t('(b2) history edit: Edit then Save with an absurd value keeps the old en
 });
 await t('(b3) #wdl daily weigh-in and the Primeros pasos weight step only open the weight field, they write nothing', () => {
   const b = mk({ wt: { ...hist } }); const before = snap(b);
-  b.click({ a: 'todoww' }); b.click({ a: 'wgo' }); assert.equal(b.T.wrOpen, true, 'Log opens the register dialog'); assert.ok(!/id="wrg" hidden/.test(b.T.main) && b.T.main.includes('id="wv"')); b.click({ a: 'wskip' });
+  b.click({ a: 'todoww' }); b.click({ a: 'wgo' }); assert.equal(b.T.wrOpen, true, 'Log opens the register dialog'); assert.ok(b.T.wrgBody().includes('id="wv"') && b.T.SK === null, 'the prompt closed, the Weight sheet is up'); b.click({ a: 'wrx' }); b.click({ a: 'todoww' }); b.click({ a: 'wskip' });
   const noW = JSON.stringify(b.S().wt) == JSON.stringify(hist);
   assert.ok(noW && JSON.stringify(b.S().p) == JSON.stringify(JSON.parse(before).p), 'no weight write');
-  assert.ok(/if\(a=='wgo'\)\{wclose\(\);rqhold=true;trk='weight';wdt=today\(\);wrOpen=true;histPush\(\);go\('tracking'\)/.test(js), 'Log now goes to the validated weight field');
+  assert.ok(/if\(a=='wgo'\)\{shClose\('done','k'\);rqhold=true;trk='weight';go\('tracking'\);wgOpen\(today\(\)\)/.test(js), 'Log now goes to the validated weight field');
   assert.ok(/if\(k=='weight'\)return click0\('todoww'\)/.test(js), 'Primeros pasos weight step opens the same popup');
-  assert.ok(!/id="wdl"[^]*?<input/.test(html.slice(html.indexOf('id="wdl"'), html.indexOf('id="sdl"'))), 'the popup has no field of its own');
-  assert.ok(b.T.main.includes('id="wv"'));
+  assert.ok(!/<input/.test(b.T.ev('SHP.wdl.render().body')), 'the popup has no field of its own');
 });
 await t('(b4) onboarding body step: an out-of-range typed weight or height is never stored (field cleared), a valid one is', () => {
   const b = mk({ done: false }); Object.assign(b.S().p, { wu: 'kg', hu: 'cm' }); /* units are chosen first in the real flow */
@@ -283,6 +287,7 @@ await t('(c) a drop says less, in English and Spanish', () => {
 const ZONES = ['chest', 'ra', 'la', 'waist', 'hips', 'rt', 'lt', 'calf'];
 const MR = { chest: [50, 200], ra: [15, 70], la: [15, 70], waist: [40, 200], hips: [50, 200], rt: [25, 110], lt: [25, 110], calf: [20, 70] };
 /* fake DOM re-renders nothing, so the helpers set the visible input the way the real page shows it */
+const mwS = b => { const m = JSON.parse(JSON.stringify(b.T.mw)); delete m.s0; return m };
 const mOpen = (b, a, d) => { b.click({ a: 'trk', v: 'body' }); b.click(a == 'med' ? { a, d } : { a }); b.el('mdt').value = b.T.mw.dt; b.el('mv').value = ''; b.el('mv-err').textContent = ''; b.el('mv').removeAttribute('aria-invalid'); };
 const mStep = (b, a, val) => { if (val !== undefined) b.el('mv').value = String(val); b.click({ a }); b.el('mv').value = b.T.mw && b.T.mw.vals[ZONES[b.T.mw.i]] || ''; b.el('mv-err').textContent = ''; };
 await t('(d) + New measurements opens a dialog on the first of 8 areas with date, N of M, skip and cancel; nothing is shown inline any more', () => {
@@ -290,12 +295,12 @@ await t('(d) + New measurements opens a dialog on the first of 8 areas with date
   assert.ok(/<button class="btn p" data-a="mnew"><span class="ic ib" aria-hidden="true"><svg[^>]*><path d="M5 12h14"\/><path d="M12 5v14"\/><\/svg><\/span> New measurements<\/button>/.test(v), '+ icon and label');
   assert.ok(!v.includes('data-m=') && !v.includes('id="mwd"'), 'no inline inputs and no dialog while closed');
   assert.equal(b.T.mw, null); const hd0 = b.T.hd; b.click({ a: 'trk', v: 'body' }); b.click({ a: 'mnew' });
-  assert.equal(b.T.hd, hd0 + 1, 'history entry pushed'); assert.deepEqual(JSON.parse(JSON.stringify(b.T.mw)), { dt: today, i: 0, vals: {} });
-  const m = b.T.main; assert.ok(/id="mwd" role="dialog" aria-modal="true" aria-labelledby="mwt"/.test(m) && m.includes('>1 of 8<') && m.includes('<h3 id="mwt" tabindex="-1">Chest</h3>'));
+  assert.equal(b.T.hd, hd0 + 1, 'history entry pushed'); assert.deepEqual(mwS(b), { dt: today, i: 0, vals: {} });
+  const m = b.T.sheet; assert.ok(b.T.SH.id == 'mw' && m.startsWith('Chest') && m.includes('>1 of 8<'), 'the wizard is the sheet panel, titled with the area'); assert.ok(!b.T.main.includes('id="mwd"'), 'render() no longer draws it');
   assert.ok(m.includes('id="mdt"') && m.includes('data-a="mwn">Next<') && m.includes('data-a="mws">Skip area<') && m.includes('data-a="mwx">Cancel<') && !m.includes('data-a="mwp"'), 'no Previous on the first area');
   assert.ok(m.includes('data-a="mtip" data-k="chest"') && m.includes('id="tip-chest" hidden') && m.includes('aria-label="How to measure Chest"'), 'where to measure stays');
   b.click({ a: 'mtip', k: 'chest' }); assert.equal(b.el('tip-chest').hidden, false, 'the tip toggles');
-  const es = mk({}, 'es'); es.click({ a: 'trk', v: 'body' }); es.click({ a: 'mnew' }); assert.ok(es.T.main.includes('>1 de 8<') && es.T.bodyView().includes('Skip area'));
+  const es = mk({}, 'es'); es.click({ a: 'trk', v: 'body' }); es.click({ a: 'mnew' }); assert.ok(es.T.sheet.includes('>1 de 8<') && es.T.sheet.includes('Skip area'));
   assert.equal(es.T.ts('Skip area'), 'Saltar'); assert.equal(es.T.ts('New measurements'), 'Nuevas medidas');
 });
 await t('(d) invalid values block the step with the zone range and keep the dialog on the same area', () => {
@@ -317,13 +322,13 @@ await t('(d) invalid values block the step with the zone range and keep the dial
 });
 await t('(d) Skip saves only the valued areas, Previous goes back keeping values, Save at the last area writes S.ms[date]', () => {
   const b = mk({}); mOpen(b, 'mnew'); const w0 = b.writes.forma1;
-  mStep(b, 'mwn', '101.5'); assert.equal(b.T.mw.i, 1); assert.ok(b.T.main.includes('>2 of 8<') && b.T.main.includes('data-a="mwp"'));
+  mStep(b, 'mwn', '101.5'); assert.equal(b.T.mw.i, 1); assert.ok(b.T.sheet.includes('>2 of 8<') && b.T.sheet.includes('data-a="mwp"'));
   mStep(b, 'mws'); mStep(b, 'mws'); mStep(b, 'mwn', '85'); assert.equal(b.T.mw.i, 4); assert.equal(b.writes.forma1, w0 + b.writes.forma1 - w0, 'steps only re-render');
   assert.equal(JSON.stringify(b.S().ms), '{}', 'nothing is stored before the last step');
   mStep(b, 'mwp'); assert.equal(b.T.mw.i, 3); assert.equal(b.T.mw.vals.waist, '85', 'value is kept going back');
-  mStep(b, 'mwn'); mStep(b, 'mws'); mStep(b, 'mws'); mStep(b, 'mws'); assert.equal(b.T.mw.i, 7); assert.ok(b.T.main.includes('data-a="mwn">Save<') && b.T.main.includes('>8 of 8<'));
+  mStep(b, 'mwn'); mStep(b, 'mws'); mStep(b, 'mws'); mStep(b, 'mws'); assert.equal(b.T.mw.i, 7); assert.ok(b.T.sheet.includes('data-a="mwn">Save<') && b.T.sheet.includes('>8 of 8<'));
   mStep(b, 'mwn', '38'); assert.equal(b.T.mw, null, 'closed'); assert.equal(JSON.stringify(b.S().ms[today]), JSON.stringify({ chest: 101.5, waist: 85, calf: 38 }));
-  assert.equal(b.el('toast').textContent, 'Measurements saved'); assert.ok(!b.T.main.includes('id="mwd"'));
+  assert.equal(b.el('toast').textContent, 'Measurements saved'); assert.equal(b.T.SH, null, 'the sheet is closed');
   const c = mk({}); mOpen(c, 'mnew'); for (let i = 0; i < 7; i++) mStep(c, 'mws'); c.click({ a: 'mws' });
   assert.equal(c.T.mw, null); assert.equal(JSON.stringify(c.S().ms), '{}', 'Skip on the last area also finishes; all skipped saves nothing'); assert.equal(c.el('toast').textContent, 'No measurements entered. Nothing was saved');
   const d = mk({}); mOpen(d, 'mnew'); for (let i = 0; i < 7; i++) mStep(d, 'mwn'); d.click({ a: 'mwn' }); assert.equal(JSON.stringify(d.S().ms), '{}', 'empty Next is the same as Skip');
@@ -333,8 +338,8 @@ await t('(d) date: a future date is refused, a past one is used, an existing dat
   const b = mk({ ms: { [iso(3)]: { chest: 100, waist: 90 } } }); mOpen(b, 'mnew');
   b.el('mdt').value = '2999-01-01'; b.el('mv').value = '99'; b.click({ a: 'mwn' }); assert.equal(b.T.mw.i, 0); assert.equal(b.el('toast').textContent, 'Pick a date up to today');
   b.el('mdt').value = iso(3); mStep(b, 'mwn', '99'); assert.equal(b.T.mw.dt, iso(3)); assert.equal(b.T.mw.vals.chest, '99', 'typed value wins'); assert.equal(b.T.mw.vals.waist, '90', 'existing zones are merged');
-  mOpen(b, 'med', iso(3)); assert.deepEqual(JSON.parse(JSON.stringify(b.T.mw)), { dt: iso(3), i: 0, vals: { chest: '100', waist: '90' } });
-  assert.ok(b.T.main.includes('value="100"'), 'edit prefills the first area');
+  mOpen(b, 'med', iso(3)); assert.deepEqual(mwS(b), { dt: iso(3), i: 0, vals: { chest: '100', waist: '90' } });
+  assert.ok(b.T.sheet.includes('value="100"'), 'edit prefills the first area');
   mStep(b, 'mws'); assert.equal(b.T.mw.vals.chest, '100', 'Skip while editing keeps the stored value (no data loss)');
   for (let i = 1; i < 3; i++) mStep(b, 'mwn'); mStep(b, 'mwn', '88'); for (let i = 4; i < 7; i++) mStep(b, 'mwn'); mStep(b, 'mwn');
   assert.equal(JSON.stringify(b.S().ms[iso(3)]), JSON.stringify({ chest: 100, waist: 88 })); assert.equal(Object.keys(b.S().ms).length, 1);
@@ -345,13 +350,13 @@ await t('(d) cancel, Escape, backdrop and Back close the dialog without saving; 
   const b = mk({ ms: { [iso(40)]: { waist: 90 } } }); const s0 = snap(b);
   mOpen(b, 'mnew'); b.el('mv').value = '100'; b.click({ a: 'mwx' }); assert.equal(b.T.mw, null); assert.equal(snap(b), s0);
   mOpen(b, 'mnew'); b.fire('keydown', b.el('mv'), { key: 'Escape' }); assert.equal(b.T.mw, null, 'Escape');
-  mOpen(b, 'mnew'); b.fire('click', { id: 'mwd', closest: () => null }); assert.equal(b.T.mw, null, 'backdrop');
+  mOpen(b, 'mnew'); mStep(b, 'mwn', '100'); assert.equal(b.T.ev('mwDirty()'), true); assert.equal(b.T.ev("shTryClose('m','bd')"), false, 'the backdrop bounces a wizard with entered data'); assert.ok(b.T.mw && b.T.SH); b.click({ a: 'mwx' }); assert.equal(b.T.mw, null);
   mOpen(b, 'mnew'); b.win.history.back(); assert.equal(b.T.mw, null, 'popstate'); assert.equal(snap(b), s0);
   mOpen(b, 'mnew'); b.el('mv').value = '101'; b.fire('keydown', b.el('mv'), { key: 'Enter', preventDefault() {} }); assert.equal(b.T.mw.i, 1, 'Enter goes to the next area');
   b.click({ a: 'mwx' });
   b.click({ a: 'mdel', d: iso(40) }); assert.equal(JSON.stringify(b.S().ms), '{}'); assert.ok(js.includes("case'mdel':return['Deleted measurement',['ms/'+d]]"), 'undo entry kept');
-  const c = mk({}); c.T.go('today'); c.click({ a: 'mgo' }); assert.equal(c.T.mw.i, 0); assert.equal(c.T.mw.dt, today); assert.ok(c.T.main.includes('id="mwd"'), 'daily reminder lands on the wizard');
-  assert.ok(/\.mdl:not\(\[hidden\]\)/.test(js) && js.includes('#mwd:not([hidden])'), 'scroll lock and history count know the dialog');
+  const c = mk({}); c.T.go('today'); c.click({ a: 'mgo' }); assert.equal(c.T.mw.i, 0); assert.equal(c.T.mw.dt, today); assert.ok(c.T.SH && c.T.SH.id == 'mw', 'daily reminder lands on the wizard');
+  assert.ok(/\.mdl:not\(\[hidden\]\)/.test(js) && !js.includes('#mwd:not([hidden])') && js.includes("[data-ov]"), 'scroll lock and history count know the sheet through the registry');
 });
 await t('(d) legacy bad values stay stored but out of the table and chart', () => {
   const b = mk({ ms: { [iso(30)]: { waist: 90, chest: 3 }, [iso(10)]: { waist: 88 }, [iso(1)]: { waist: 999, chest: 100 } } });
@@ -404,9 +409,10 @@ await t('(h) chart, weekly average and weekly summary read only valid weights', 
 
 /* ---------- (i) source hygiene ---------- */
 await t('(i) new strings: no emoji, no em dash, no exclamation; dialog markup and 44px buttons', () => {
-  const dlg = html.slice(html.indexOf('id="wcf"'), html.indexOf('id="rsdl"'));
-  assert.ok(/role="dialog" aria-modal="true" aria-labelledby="wcft"/.test(dlg) && dlg.includes('data-a="wcfyes"') && dlg.includes('data-a="wcfx"'));
-  assert.ok(/flex-direction:column/.test(dlg) && !/class="btn s/.test(dlg), 'stacked full buttons (.btn has a 44px floor)');
+  /* forma-v196: the jump confirmation is the compact variant of the sheet (SHP.wcf): role, aria-modal and the label target come from shUnit, the buttons are the sheet footer (44px floor) */
+  const dlg = js.slice(js.indexOf('SHP.wcf='), js.indexOf('\n', js.indexOf('SHP.wcf=')));
+  assert.ok(dlg.includes('compact:true') && dlg.includes('data-a="wcfyes"') && dlg.includes('data-a="wcfx"') && !/id="wcf"/.test(html), 'compact panel with Save and Review');
+  assert.ok(/role="dialog" aria-modal="true" aria-labelledby="\$\{p\}t"/.test(js.slice(js.indexOf('function shUnit('), js.indexOf('function shUnit(') + 700)));
   const mine = [dlg, js.slice(js.indexOf('function numIn('), js.indexOf('function bodyLive(')), js.slice(js.indexOf('function wPrev('), js.indexOf('function chk(')), js.slice(js.indexOf('weightView(){'), js.indexOf('bodyView(){'))].join('\n');
   assert.ok(!/\p{Extended_Pictographic}/u.test(mine.replace(/[\u25B2\u25BC]/g, '')), 'no emoji');
   assert.ok(!/\u2014/.test(mine), 'no em dash');
@@ -497,20 +503,20 @@ await t('(e) history shows the last 10 with readable dates, View all for the res
 await t('(e) register button, dialog markup and flow: open, invalid stays open, valid saves and closes, back closes, edit, delete', () => {
   const b = mk({ wt: { ...hist } }); const v = b.T.weightView();
   assert.ok(/<button class="btn p" data-a="wnew"><span class="ic ib" aria-hidden="true"><svg[^>]*><path d="M5 12h14"\/><path d="M12 5v14"\/><\/svg><\/span> Log weight<\/button>/.test(v), '+ icon and label');
-  assert.ok(/id="wrg" hidden role="dialog" aria-modal="true" aria-labelledby="wrgt"/.test(v) && v.includes('id="wrgt"') && v.includes('id="wv"') && v.includes('id="wdt"') && v.includes('data-a="wt"') && v.includes('data-a="wrx"'));
+  assert.ok(!v.includes('id="wrg"'), 'Tracking no longer draws the form'); b.click({ a: 'wnew' }); { const w = b.T.sheet; assert.ok(w.startsWith('Log weight') && w.includes('id="wv"') && w.includes('id="wdt"') && w.includes('data-a="wt"') && w.includes('data-a="wrx"')); } b.click({ a: 'wrx' });
   assert.equal(b.T.wrOpen, false);
-  const hd0 = b.T.hd; b.click({ a: 'wnew' }); assert.equal(b.T.wrOpen, true); assert.equal(b.T.hd, hd0 + 1, 'history entry pushed'); assert.ok(!/id="wrg" hidden/.test(b.T.main));
+  const hd0 = b.T.hd; b.click({ a: 'wnew' }); assert.equal(b.T.wrOpen, true); assert.equal(b.T.hd, hd0 + 1, 'history entry pushed');
   const before = snap(b); b.el('wv').value = '700'; b.click({ a: 'wt' });
   assert.equal(snap(b), before); assert.equal(b.T.wrOpen, true, 'invalid keeps the dialog open'); assert.equal(b.el('wv-err').textContent, 'Between 30 and 300 kg');
   b.el('wv').value = '77'; b.el('wdt').value = today; b.click({ a: 'wt' });
-  assert.equal(b.S().wt[today], 77); assert.equal(b.S().p.w, 77); assert.equal(b.T.wrOpen, false); assert.ok(/id="wrg" hidden/.test(b.T.main)); assert.ok(b.T.main.includes('<b>77 kg</b>'));
+  assert.equal(b.S().wt[today], 77); assert.equal(b.S().p.w, 77); assert.equal(b.T.wrOpen, false); assert.equal(b.T.SH, null); assert.ok(b.T.main.includes('<b>77 kg</b>'));
   b.click({ a: 'wnew' }); b.el('wv').value = '95'; b.el('wdt').value = today; b.click({ a: 'wt' });
   assert.equal(b.el('wcf').hidden, false, 'a jump over 5 kg still asks'); assert.equal(b.S().wt[today], 77);
   b.click({ a: 'wcfyes' }); assert.equal(b.S().wt[today], 95); assert.equal(b.T.wrOpen, false);
   b.click({ a: 'wnew' }); assert.equal(b.T.wrOpen, true); b.win.history.back(); assert.equal(b.T.wrOpen, false, 'popstate closes the dialog');
   b.click({ a: 'wnew' }); b.click({ a: 'wrx' }); assert.equal(b.T.wrOpen, false); assert.equal(b.S().wt[today], 95, 'cancel writes nothing');
   b.click({ a: 'wnew' }); b.fire('keydown', b.el('wv'), { key: 'Escape' }); assert.equal(b.T.wrOpen, false, 'Escape closes');
-  b.click({ a: 'wed', d: iso(5) }); assert.equal(b.T.wrOpen, true); assert.equal(b.T.wdt, iso(5)); assert.ok(b.T.main.includes('id="wv" type="number" step="0.1" inputmode="decimal" aria-describedby="wv-err" value="79"'), 'edit prefills the entry');
+  b.click({ a: 'wed', d: iso(5) }); assert.equal(b.T.wrOpen, true); assert.equal(b.T.wdt, iso(5)); assert.ok(b.T.wrgBody().includes('id="wv" type="number" step="0.1" inputmode="decimal" aria-describedby="wv-err" value="79"'), 'edit prefills the entry');
   b.click({ a: 'wrx' });
   const n0 = Object.keys(b.S().wt).length; b.click({ a: 'wdel', d: iso(5) }); assert.equal(Object.keys(b.S().wt).length, n0 - 1);
   b.click({ a: 'wgo' }); assert.equal(b.T.wrOpen, true, 'the daily weigh-in lands on the weight field'); assert.equal(b.T.wdt, today);
@@ -549,8 +555,8 @@ await t('(g) the measures view, chart axis, tooltips, dialog and reminders never
     for (const d of [iso(70), iso(40), iso(2)]) assert.ok(txt.includes(b.T.dayLbl(d)), 'entries use dayLbl');
     assert.ok(b.T.main.includes('Latest: ' + b.T.dayLbl(iso(2))) || b.T.main.includes('\u00daltimo: ' + b.T.dayLbl(iso(2))) || b.T.ts('Latest: x') === '\u00daltimo: x', 'latest title');
     const ch = b.T.mchart('waist'); assert.ok(!/\d{4}-\d{2}-\d{2}/.test(ch.replace(/<[^>]*>/g, ' ')), 'axis and tooltips'); assert.ok(ch.includes('<title>' + b.T.dayLbl(iso(70)) + ': 92 cm</title>') && ch.includes('>' + b.T.dayLbl(iso(70)) + '</text>') && ch.includes('>' + b.T.dayLbl(iso(2)) + '</text>'));
-    b.click({ a: 'mnew' }); assert.ok(!/\d{4}-\d{2}-\d{2}/.test(plain(b.T.main).replace(/value="[^"]*"/g, '')), 'dialog'); b.el('mdt').value = today; b.click({ a: 'mws' }); b.click({ a: 'mws' });
-    assert.ok(!b.T.main.includes('id="mdt"') && !/\d{4}-\d{2}-\d{2}/.test(plain(b.T.main).replace(/value="[^"]*"/g, '')), 'tanda 7: later areas carry no date row and no ISO date');
+    b.click({ a: 'mnew' }); assert.ok(!/\d{4}-\d{2}-\d{2}/.test(plain(b.T.sheet).replace(/value="[^"]*"/g, '')), 'dialog'); b.el('mdt').value = today; b.click({ a: 'mws' }); b.click({ a: 'mws' });
+    assert.ok(!b.T.sheet.includes('id="mdt"') && !/\d{4}-\d{2}-\d{2}/.test(plain(b.T.sheet).replace(/value="[^"]*"/g, '')), 'tanda 7: later areas carry no date row and no ISO date');
   }
   assert.equal(mk({}, 'es').T.ts('Latest: 3 dic'), '\u00daltimo: 3 dic'); assert.equal(mk({}, 'es').T.ts('2 areas'), '2 zonas');
   assert.ok(!/<title>\$\{pts\[i\]\[0\]\}|y="190">\$\{pts\[0\]\[0\]\}|Latest: '\+l\b/.test(js), 'no raw date left in the templates');
@@ -559,12 +565,12 @@ await t('(g) the measures view, chart axis, tooltips, dialog and reminders never
 
 /* ---------- (i) measures copy ---------- */
 await t('(i) measures copy: no emoji, no em dash, no exclamation, short labels without trailing period, translated', () => {
-  const src = js.slice(js.indexOf('bodyView(){'), js.indexOf('weekSec(){')) + js.slice(js.indexOf('function mwHtml()'), js.indexOf('function msValid('));
+  const src = js.slice(js.indexOf('bodyView(){'), js.indexOf('weekSec(){')) + js.slice(js.indexOf('function mwBody()'), js.indexOf('function msValid('));
   assert.ok(!/\p{Extended_Pictographic}/u.test(src) && !/\u2014/.test(src) && !/!['"`]|!<|!\)\./.test(src.replace(/!==|!=|![a-zA-Z(\[.$]/g, '')));
   const es = mk({}, 'es');
   for (const k of ['New measurements', 'No measurements yet', 'Measurement (cm)', 'Skip area', 'Previous', 'Next', 'Save', 'Cancel', 'Measurements', 'Entries', 'Progress']) assert.notEqual(es.T.ts(k), k, 'untranslated: ' + k);
   for (const k of ['New measurements', 'No measurements yet', 'Measurement (cm)', 'Skip area', 'Next', 'Save']) assert.ok(!/\.$/.test(k));
-  assert.ok(/class="btn p" data-a="mwn"/.test(src) && /class="btn" style="flex:1" data-a="mws"/.test(src) && !/class="btn s[ "][^>]*data-a="mw[nspx]"/.test(src), 'dialog actions are full .btn (44px floor), not small');
+  assert.ok(/\{a:'mwn',label:last\?'Save':'Next',cls:'p'\}/.test(src) && /\{a:'mws',label:'Skip area'/.test(src) && /class="btn t mwq" data-a="mwx"/.test(src) && !/class="btn s[ "][^>]*data-a="mw[nspx]"/.test(src), 'sheet footer actions are full .btn (44px floor), not small');
   assert.equal(es.T.ts('Skip area'), 'Saltar');
 });
 
@@ -573,7 +579,7 @@ await t('boot: sessions with no data, kg and lb histories, measures, in en and e
   const sessions = [{}, { wt: hist }, { p: { sex: 'f', w: 150, wu: 'lb', h: 65, hu: 'in', age: 40, act: 1.375, goal: 'maint', pct: 0, kcal: 0, mode: 'pct' }, wt: { [iso(8)]: 152, [iso(1)]: 150 } }, { ms: { [iso(30)]: { waist: 90, chest: 100 }, [iso(2)]: { waist: 88 } }, wt: hist }, { wt: { [iso(1)]: 700 }, ms: { [iso(1)]: { waist: 0 } } }];
   for (const lang of ['en', 'es']) for (const s of sessions) {
     const b = boot(prof(s), lang); assert.deepEqual(b.errs, [], 'boot ' + lang);
-    b.T.go('tracking'); assert.ok(b.T.main.includes('id="wv"'));
+    b.T.go('tracking'); b.click({ a: 'wnew' }); assert.ok(b.T.wrgBody().includes('id="wv"'));
     b.el('wv').value = '75'; b.el('wdt').value = today; b.click({ a: 'wt' });
     b.el('wv').value = '900'; b.click({ a: 'wt' });
     b.el('wv').value = '140'; b.click({ a: 'wt' }); if (!b.el('wcf').hidden) { b.win.history.back(); assert.equal(b.el('wcf').hidden, true) }

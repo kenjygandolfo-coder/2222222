@@ -72,7 +72,7 @@ function boot(state, lang) {
   const ctx = vm.createContext(Object.assign({ document: doc, window: win, console, Date, Math, JSON, Intl, Promise, URL, Blob: function () {}, MutationObserver: function () { this.observe = () => {} }, IntersectionObserver: function () { this.observe = () => {} }, Notification: undefined, fetch: () => Promise.resolve({}), alert() {}, confirm: () => true, prompt: () => '', screen: {}, getComputedStyle: () => ({ getPropertyValue: () => '' }), CSS: { supports: () => false }, performance: { now: () => 0 }, structuredClone }, win));
   ctx.self = ctx;
   ctxRef.c = ctx;
-  const probe = '\n;globalThis.__t={V,pfSet:v=>{pfSub=v},supHtml,setSupo:v=>{supo=v},remSwitches,tvSwitches,SUP_ICONS,supSave,supList,S:()=>S,save,render,go,goSection,goSub,setLang:l=>{LANG=l;applyLang()},ts,D,R,finView,finTxView,finTxList,finBudgetView,finRepView,finForecastView,finScView,finRlView,finRow,finRepVs,finRepRows,finBare,fmtMoney,finMenuSet:v=>{finMenu=v},finReordSet:v=>{finReord=v},finFOSet:v=>{finFO=v},finBMSet:m=>{finBM=m},finTxFSet:o=>{Object.assign(finTxF,o)},finRPSet:o=>{Object.assign(finRP,o)},finFCSet:o=>{Object.assign(finFC,o)},get main(){return document.getElementById("main").innerHTML}};'
+  const probe = '\n;globalThis.__t={V,pfSet:v=>{pfSub=v},supBody,remSwitches,tvSwitches,SUP_ICONS,supSave,supList,S:()=>S,save,render,go,goSection,goSub,setLang:l=>{LANG=l;applyLang()},ts,D,R,finView,finTxView,finTxList,finBudgetView,finRepView,finForecastView,finScView,finRlView,finRow,finRepVs,finRepRows,finBare,fmtMoney,finMenuSet:v=>{finMenu=v},finReordSet:v=>{finReord=v},finFOSet:v=>{finFO=v},finBMSet:m=>{finBM=m},finTxFSet:o=>{Object.assign(finTxF,o)},finRPSet:o=>{Object.assign(finRP,o)},finFCSet:o=>{Object.assign(finFC,o)},get main(){return document.getElementById("main").innerHTML}};'
   try { vm.runInContext(js + probe, ctx, { filename: 'index.html' }) } catch (e) { errs.push(e) }
   try { ctx.__t.go('gym') } catch (e) { errs.push(e) }
   const click = (a, o = {}) => {
@@ -158,14 +158,14 @@ for (const lang of ['en', 'es']) {
     assert.deepEqual(b.errs, []);
     assert.equal(b.T.S().tv.sup, true, 'panel on');
     assert.ok(/data-k="sup" aria-pressed="true"/.test(b.T.V.plan()), 'visible state change in the list');
-    assert.ok(js.includes("napMount(legacy=='today'||(legacy=='plan'&&pfSub=='cust'))"), 'dialog mounts on the Profile page');
+    assert.ok(js.includes("SHP.sup={dirty:supDirty,away:l=>l!='today'&&!(l=='plan'&&pfSub=='cust')"), 'the supplement sheet stays open on the Profile Customize page and closes on other pages');
     assert.ok(!/supgo'\)\{[^}]*goSection/.test(js) && !/a=='supgo'\)\{[^}]*goSection/.test(js), 'no navigation to Today');
     if (es) assert.equal(b.T.ts('Supplements panel on'), 'Panel de suplementos activado');
   });
 
   t('A39/A64 (' + lang + '): supplement icon is a picker of app line icons', () => {
     const b = boot(st({ tv: {} }), lang); if (lang) b.T.setLang(lang);
-    const h = b.T.supHtml('new');
+    const h = b.T.supBody('new');
     assert.ok(!/id="supe"[^>]*maxlength/.test(h) && /type="hidden" id="supe"/.test(h));
     const ks = [...h.matchAll(/data-a="supic" data-v="([\w-]+)"/g)].map(m => m[1]);
     assert.deepEqual(ks, [...b.T.SUP_ICONS]);
@@ -177,11 +177,11 @@ for (const lang of ['en', 'es']) {
     assert.equal(b.T.supSave(b.T.S(), 'new', 'Zinc', '', '💊').emoji, '');
     const lg = b.T.S().sup.items; lg.push({ id: 99, name: 'Old pill', dose: '', emoji: '💊' });
     assert.ok(b.T.supList('2026-12-15').includes('💊'), 'legacy emoji still renders');
-    assert.ok(/id="supe" value="💊"/.test(b.T.supHtml(99)), 'editor keeps the legacy value');
+    assert.ok(/id="supe" value="💊"/.test(b.T.supBody(99)), 'editor keeps the legacy value');
     assert.equal(b.T.supSave(b.T.S(), 99, 'Old pill', '5mg', '💊').emoji, '💊', 'edit save keeps legacy emoji');
     assert.equal(b.T.supSave(b.T.S(), 99, 'Old pill', '5mg', 'flame').emoji, 'flame', 'explicit pick replaces it');
     assert.equal(b.T.supSave(b.T.S(), 99, 'Old pill', '5mg', '').emoji, '', 'explicit clear removes it');
-    assert.ok(b.T.supHtml(it.id).includes('supib on'), 'saved icon shows as selected');
+    assert.ok(b.T.supBody(it.id).includes('supib on'), 'saved icon shows as selected');
     assert.ok(b.T.supList(js.length ? '2026-12-15' : '').includes('class="ic"') );
     if (es) assert.equal(b.T.ts('Capsule'), 'Cápsula');
   });

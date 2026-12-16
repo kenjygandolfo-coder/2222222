@@ -1,5 +1,5 @@
 /* Dev-only test (forma-v196, bottom sheet group 1): the reusable bottom sheet component (#shroot), its registry (data-ov), the z-index scale, Quick log, the Water / Steps /
-   Creatine views that moved out of the #sov drawer, and the compact steps prompt (the old #stdl).
+   Creatine views that moved out of the old #sov drawer (Sleep and Supplements followed in group 2, which removed the drawer), and the compact steps prompt (the old #stdl).
    The REAL index.html script runs in a vm (tools/sheet-harness.mjs). The sheet is a real element tree (tools/sheet-dom.mjs): clicks bubble through the dd widget and the
    document listeners, Back is a real popstate, Escape and Tab are real keydown events, drags are pointer events with a fake clock (timeStamp), the keyboard is a
    visualViewport resize, and prefers-reduced-motion is a switch. The global rule that hid every <select> (select{display:none}) is modelled: a select without its dd widget
@@ -32,18 +32,20 @@ t('(a) one root in the DOM and one registry attribute: lockSync, histOpen, popst
   assert.ok(!/function qlHtml|function qlMount|qlSeen|\bqlo\b=|\bqls\b=/.test(js.replace(/data-a="qlo"|'qlo'/g, '')), 'no Quick log state left outside the sheet');
 });
 t('(a) the old overlays are still on their hand-written lists (kept working, removed in group 6)', () => {
-  for (const f of ['lockSync', 'histOpen']) assert.ok(fn(f).includes('#logroot .glgm') && fn(f).includes('.mdl:not([hidden])') || fn(f).includes('#wrg:not([hidden])'), f);
+  /* forma-v196 (group 2): #wrg, #mwd, #wcf, #wdl, #mdl and #udl left both lists (they are sheets); #rsdl, #sdl... and every other old dialog are still there */
+  assert.ok(fn('lockSync').includes('#logroot .glgm') && fn('lockSync').includes('#rsdl:not([hidden])'), 'lockSync'); assert.ok(fn('histOpen').includes('#logroot .glgm') && fn('histOpen').includes('.mdl:not([hidden])'), 'histOpen');
+  for (const id of ['wrg', 'mwd', 'wcf', 'wdl', 'udl']) assert.ok(!fn('lockSync').includes('#' + id + ':not'), id + ' is not on the lockSync list any more');
   assert.ok(js.includes("[data-a=logx]") && js.includes('#wmroot [data-a=wmx]'), 'Escape list of the roots');
 });
 t('(b) z-index scale: one list of tokens in :root, strictly increasing in the documented order, every overlay layer takes its value from it', () => {
   const sc = Object.fromEntries([...cssText.matchAll(/--z-([\w-]+):(\d+)/g)].map(m => [m[1], +m[2]]));
-  const order = ['sov', 'glgm', 'rt', 'por', 'rtm', 'rtm-top', 'mdl', 'sheet-bd', 'sheet', 'compact-bd', 'compact', 'toast'];
+  const order = ['glgm', 'rt', 'por', 'rtm', 'rtm-top', 'sheet-bd', 'sheet', 'mdl', 'compact-bd', 'compact', 'toast'];
   assert.deepEqual(Object.keys(sc), order);
   for (let i = 1; i < order.length; i++) assert.ok(sc[order[i]] > sc[order[i - 1]], order[i] + ' above ' + order[i - 1]);
   const uses = [...cssText.matchAll(/z-index:var\(--z-([\w-]+)\)/g)].map(m => m[1]);
   for (const k of order) assert.ok(uses.includes(k), 'token --z-' + k + ' is used');
   /* the old literal layers are gone: no overlay selector keeps a number */
-  for (const sel of ['.glgm{', '.mdl{', '.rtm{', '#restroot .rtm{', '.por{', '.sov{', '#toast{', '#rlsug{']) { const i = cssText.indexOf(sel); assert.ok(i >= 0, sel); const body = cssText.slice(i, cssText.indexOf('}', i)); assert.ok(!/z-index:\d/.test(body), sel + ' still has a literal z-index'); }
+  for (const sel of ['.glgm{', '.mdl{', '.rtm{', '#restroot .rtm{', '.por{', '#toast{', '#rlsug{']) { const i = cssText.indexOf(sel); assert.ok(i >= 0, sel); const body = cssText.slice(i, cssText.indexOf('}', i)); assert.ok(!/z-index:\d/.test(body), sel + ' still has a literal z-index'); }
   assert.ok(sc.mdl > sc.glgm && sc.mdl > sc['rtm-top'], '.mdl (so #cfm, #wcf, #udl) is above every .glgm overlay and the rest timer: the #cfm-behind-Log-workout bug (it was 70 against 200)');
   assert.ok(sc.compact > sc.sheet && sc.compact > sc.mdl && sc.compact > sc['rtm-top'], 'a compact confirmation is above every sheet, .glgm overlay and .mdl modal');
   assert.ok(sc.toast > sc.compact, 'the toast is above everything');
@@ -245,19 +247,19 @@ t('(j) focus on a button is kept by its data-a and data-id after a redraw (Suppl
   assert.equal(b.dom.active.dataset.a, 'suptog'); assert.equal(b.dom.active.dataset.id, '1'); noErr(b);
 });
 
-/* ================================ Water, Steps, Creatine moved from #sov; Sleep and Supplements did not ================================ */
+/* ================================ Water, Steps, Creatine moved from #sov; Sleep and Supplements followed in group 2 ================================ */
 t('(k) tile buttons open Water, Steps and Creatine in the sheet with the same content as before; the #sov drawer is not used for them', () => {
   for (const [v, probe, title] of [['water', 'id="wgl"', 'Water'], ['steps', 'id="stv"', 'Steps'], ['creatine', 'Day streak', 'Creatine']]) {
     const b = home(); const hi0 = b.hist(); b.click('sov', { v }); b.flush();
     assert.ok(b.T.SH && b.T.SH.id == 'hab' && b.T.SH.view == v, v); assert.ok(b.sheet().includes(probe), v + ' content'); assert.ok(new RegExp('<h3 id="sht"[^>]*>[\\s\\S]*?' + title + '</h3>').test(b.sheet()));
-    assert.equal(b.T.ev('sovO'), null, 'the old drawer stays closed'); oneEntry(b, hi0);
+    oneEntry(b, hi0);
     const body = $(b, '#shc').innerHTML.replace(/<div class="dd">[\s\S]*?<\/div><\/div>/g, '');
     const want = b.T.ev('({water:waterDetail,steps:stepsDetail,creatine:creDetail})["' + v + '"](day)');
     assert.equal(body.replace(/<select[^>]*data-dd[^>]*>/g, '<select>').replace(/\s+/g, ' ').length > 0, true);
     for (const piece of want.match(/<h4>[^<]+<\/h4>/g) || []) assert.ok(body.includes(piece), v + ' keeps ' + piece);
     noErr(b);
   }
-  assert.ok(js.includes("const SHV={water:['Water',waterDetail,'water'],steps:['Steps',stepsDetail,'steps'],creatine:['Creatine',creDetail,'creatine']}"), 'same render functions');
+  assert.ok(js.includes("const SHV={water:['Water',waterDetail,'water'],steps:['Steps',stepsDetail,'steps'],creatine:['Creatine',creDetail,'creatine'],sleep:['Night sleep',sleepDetail,'sleep'],sup:['Supplements',supList,'sup']}"), 'same render functions');
 });
 t('(k) Water: climate select (with its dd widget), glasses field, reminders block; changing glasses saves and redraws inside the sheet', () => {
   const b = home(); openWater(b);
@@ -275,13 +277,12 @@ t('(k) Creatine: the sheet shows the streak and the week; the card button (crtog
   const b = home(); b.click('sov', { v: 'creatine' }); b.flush(); assert.ok(b.sheet().includes('This week') && b.sheet().includes('How to take it'));
   b.click('crtog'); b.flush(); assert.equal(b.T.S().cre[TD], 1); assert.ok(b.T.SH, 'sheet redraws, stays open'); assert.ok(/Day streak<\/span>/.test(b.sheet())); noErr(b);
 });
-t('(k) Sleep and Supplements still open the old side drawer, no sheet; both mechanisms can be open together and each closes on its own', () => {
+t('(k) Sleep and Supplements open in the same sheet component (views of SHP.hab); the old side drawer is gone', () => {
   const b = home({ sup: { items: [{ id: 1, name: 'Zinc', dose: '', emoji: '' }], nid: 2, log: {} } });
-  b.click('sov', { v: 'sleep' }); b.flush(); assert.equal(b.T.SH, null); assert.equal(b.T.ev('sovO'), 'sleep');
-  b.click('sov', { v: 'sup' }); b.flush(); assert.equal(b.T.SH, null); assert.equal(b.T.ev('sovO'), 'sup');
-  openWater(b); assert.ok(b.T.SH && b.T.ev('sovO') == 'sup'); b.back(); assert.equal(b.T.SH, null); assert.equal(b.T.ev('sovO'), 'sup', 'Back closed the sheet only');
-  b.esc(); assert.equal(b.T.ev('sovO'), null, 'Escape closes the drawer'); noErr(b);
-  assert.deepEqual(Object.keys(b.T.ev('SOVS')), ['sleep', 'sup']);
+  const hi0 = b.hist(); b.click('sov', { v: 'sleep' }); b.flush(); assert.ok(b.T.SH && b.T.SH.id == 'hab' && b.T.SH.view == 'sleep'); assert.ok(b.sheet().includes('id="slvo"')); oneEntry(b, hi0);
+  b.click('sov', { v: 'sup' }); b.flush(); assert.equal(b.T.SH.view, 'sup'); assert.ok(b.sheet().includes('Zinc')); oneEntry(b, hi0);
+  b.back(); assert.equal(b.T.SH, null); closedClean(b, hi0);
+  assert.ok(!/id="sov"|function sovr|function sov\(|const SOVS|sovO/.test(html + js), 'no #sov markup or code left'); noErr(b);
 });
 t('(k) the nap, supplement-edit and weight actions inside the sheet keep their data-a names; undo names are unchanged', () => {
   for (const a of ['qlw', 'napo', 'qls', 'qlm', 'crtog', 'suptog', 'supo']) assert.ok(js.includes('data-a="' + a + '"') || js.includes("a=='" + a + "'"), a);
@@ -379,7 +380,7 @@ t('(m) the sheet CSS uses tokens only: no literal colours except the scrim, no t
 t('(m) no emoji, no em dash, no exclamation mark in the new sheet code or panels', () => {
   const a = js.indexOf('/* ===== Bottom sheet component'), b = js.indexOf('/* Log a meal bottom sheet'), blk = js.slice(a, b);
   assert.ok(blk.length > 6000); assert.ok(!/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\u2014]/u.test(blk), 'emoji or em dash'); assert.ok(!/(Steps|Quick log|Water|Back|Close)!/.test(blk));
-  const sp = js.slice(js.indexOf('SHP.hab='), js.indexOf('const SOVS=')), st = js.slice(js.indexOf('SHP.std='), js.indexOf('SHP.std=') + 900); assert.ok(!/[\u{1F300}-\u{1FAFF}\u2014]/u.test(sp + st));
+  const sp = js.slice(js.indexOf('SHP.hab='), js.indexOf('let wdt=today(),mdt=today();')), st = js.slice(js.indexOf('SHP.std='), js.indexOf('SHP.std=') + 900); assert.ok(!/[\u{1F300}-\u{1FAFF}\u2014]/u.test(sp + st));
 });
 
 /* ================================ what this change did NOT touch ================================ */
@@ -395,12 +396,10 @@ t('(m) Escape: a sheet over each old overlay closes first, then the old overlay 
   { const b = home(); b.click('logo'); b.flush(); assert.equal(b.T.logo, true); openWater(b); assert.ok(b.T.SH);
     b.esc(); assert.equal(b.T.SH, null, 'sheet over the Log meal overlay: first Escape closes the sheet'); assert.equal(b.T.logo, true, 'and leaves the overlay');
     b.esc(); assert.equal(b.T.logo, false, 'second Escape closes the overlay'); noErr(b); }
-  { const b = home(); b.click('sov', { v: 'sleep' }); b.flush(); openWater(b); assert.ok(b.T.SH && b.T.ev('sovO') == 'sleep');
-    b.esc(); assert.equal(b.T.SH, null); assert.equal(b.T.ev('sovO'), 'sleep', 'sheet over the old drawer: the drawer stays');
-    b.esc(); assert.equal(b.T.ev('sovO'), null); noErr(b); }
+  { const b = home(); b.click('sov', { v: 'sleep' }); b.flush(); assert.ok(b.T.SH); b.esc(); assert.equal(b.T.SH, null, 'Escape closes the Sleep sheet'); noErr(b); }
 });
-t('(m) Escape: an old dialog over a sheet (#wcf over a form) closes first, then the sheet', () => {
-  const b = home(); openSteps(b); b.dom.byId('stv').value = '77'; const m = b.el('wcf'); assert.ok(m, '#wcf is in the page'); m.hidden = false;
+t('(m) Escape: an old dialog over a sheet (#rsdl, still a .mdl, raised above sheets by --z-mdl) closes first, then the sheet', () => {
+  const b = home(); openSteps(b); b.dom.byId('stv').value = '77'; const m = b.el('rsdl'); assert.ok(m, '#rsdl is in the page'); m.hidden = false;
   b.esc(); assert.equal(m.hidden, true, 'first Escape closes the dialog'); assert.ok(b.T.SH, 'the sheet stays, typed data kept'); assert.equal(b.dom.byId('stv').value, '77');
   b.esc(); assert.equal(b.T.SH, null, 'second Escape closes the sheet, like the X'); noErr(b);
 });
@@ -415,7 +414,7 @@ t('(m) Escape on a destructive compact confirmation closes it like its cancel, t
   b.esc(); assert.equal(b.T.SK, null); noErr(b);
 });
 t('(m) a single Escape arbitration: the old handlers run only for their own group', () => {
-  assert.ok(/function escTop\(\)/.test(js)); assert.equal((js.match(/e\.shEsc/g) || []).length >= 7, true);
-  for (const g of ["'glgm'", "'sov'", "'mdl'"]) assert.ok(js.includes("e.shEsc!=" + g), g);
+  assert.ok(/function escTop\(\)/.test(js)); assert.equal((js.match(/e\.shEsc/g) || []).length >= 6, true);
+  for (const g of ["'glgm'", "'mdl'"]) assert.ok(js.includes("e.shEsc!=" + g), g);
 });
 console.log('PASS: ' + n + ' bottom-sheet checks.');

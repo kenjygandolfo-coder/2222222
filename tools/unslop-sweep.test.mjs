@@ -74,7 +74,7 @@ t('(e) no em dash in UI strings, title or meta (comments excluded)', () => {
 t('(f) the close cross is only the data-icx placeholder', () => {
   const rest = code.replace(/data-icx="[^"]*">\u2715/g, '');
   assert.ok(!/\u2715|\\u2715/.test(rest), 'cross glyph at line ' + lineOf(rest, rest.search(/\u2715|\\u2715/)));
-  assert.ok(/data-a="napx" aria-label="Close">\$\{ic\('x','ib'\)\}/.test(code), 'naps dialog close uses ic()');
+  assert.ok(/data-a="shx" aria-label="Close">\$\{ic\('x','ib'\)\}/.test(code), 'sheet close (naps, logged meals, supplements and every other sheet) uses ic()');
 });
 
 /* (g) dark theme pairs */

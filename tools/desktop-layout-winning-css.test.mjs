@@ -308,7 +308,7 @@ t('Today markup: .tdcl holds pending, calorie card and Log meal; .tdcr holds til
   const l = s.indexOf('<div class="tdcl">'), r = s.indexOf('<div class="tdcr">');
   assert.ok(s.indexOf('class="dbg"') < l && l < s.indexOf('todoPendCard(d)') && s.indexOf('todoPendCard(d)') < s.indexOf('bt-hero tdc') && s.indexOf('bt-hero tdc') < s.indexOf('tdlog') && s.indexOf('tdlog') < r);
   assert.ok(r < s.indexOf('class="tdg"') && s.indexOf('class="tdg"') < s.indexOf('data-a="lgmo"') && s.indexOf('data-a="lgmo"') < s.indexOf('tdfin'));
-  assert.ok(s.trimEnd().endsWith('</details></div></div>${dashModals()}`},'), 'tdcr and tdy are closed');
+  assert.ok(s.trimEnd().endsWith('</details></div></div>`},'), 'tdcr and tdy are closed');
   assert.equal((s.match(/<div class="tdcl">/g) || []).length, 1);
 });
 t('Stats markup: diary, main chart and catch-up cards carry the classes the CSS targets', () => {

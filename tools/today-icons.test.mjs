@@ -18,7 +18,7 @@ function fn(name) {
 }
 const t0 = src.indexOf('\ntoday(){const vis=');
 const todayView = src.slice(t0, src.indexOf('\nplan(){', t0));
-const names = ['habd', 'tdt', 'hab', 'logHtml', 'remRows', 'todoPendCard', 'wkfin', 'supCard', 'supList', 'supHtml', 'napHtml', 'lgmHtml',
+const names = ['habd', 'tdt', 'hab', 'logHtml', 'remRows', 'todoPendCard', 'wkfin', 'supCard', 'supList', 'supBody', 'napBody', 'lgmBody', 'lgmEdit', 'skpBody',
   'galmini', 'wnext', 'wgauge', 'wcard', 'wremind', 'waterDetail', 'tvSwitches'];
 const parts = { 'V.today': todayView };
 for (const n of names) parts[n] = fn(n);

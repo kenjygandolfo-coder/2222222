@@ -12,8 +12,8 @@ assert(f.includes('data-a="napo"') && f.includes('aria-haspopup="dialog"'), 'nap
 assert(f.indexOf('Log sleep') < f.indexOf('Stress today'), 'log section first');
 assert(f.includes('data-a="slst"'), 'stress kept');
 const h = src.match(/else if\(a=='slset'\)\{[^\n]*/)[0];
-assert(h.includes("v('slvo')") && h.includes("v('slv')"), 'slset reads overlay input');
-assert(h.includes("sovO=='sleep'"), 'overlay only when open on sleep');
+assert(h.includes("v('slvo')") && h.includes("v('slv')"), 'slset reads the sheet input');
+assert(h.includes("$('#slvo')?v('slvo'):v('slv')"), 'the sheet input is used only when the Night sleep sheet is drawn');
 const ids = [...src.matchAll(/id="slvo"/g)].length;
-assert.equal(ids, 1, 'overlay id unique');
+assert.equal(ids, 1, 'sheet id unique');
 console.log('PASS sleep-detail');

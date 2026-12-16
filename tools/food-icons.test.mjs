@@ -21,7 +21,7 @@ function line(startsWith) {
   return l;
 }
 const parts = {
-  lgmHtml: fn('lgmHtml'), skpHtml: fn('skpHtml'), supCard: fn('supCard'), supList: fn('supList'), supHtml: fn('supHtml'),
+  lgmSheet: fn('lgmBody') + fn('lgmEdit'), skpSheet: fn('skpBody'), supCard: fn('supCard'), supList: fn('supList'), supSheet: fn('supBody'),
   mppOpen: fn('mppOpen'), mppHtml: fn('mppHtml'), mpAutoUi: fn('mpAutoUi'), res: fn('res'),
   meter: line('const meter='), ffm: line('const ffm='), flist: fn('flist'),
 };
@@ -40,8 +40,8 @@ for (const [n, code] of Object.entries(parts)) {
   assert.ok(!code.includes('\\u2715') && !code.includes('\\u25B2') && !code.includes('\\u203a') && !code.includes('\\u2039'), n + ' has a glyph icon escape');
 }
 /* the check mark in "Ate it" is an icon now, not a glyph */
-assert.ok(!/\\u2713|\u2713/.test(parts.lgmHtml), 'lgmHtml has no check glyph');
-assert.ok(/ateOn\(d,i,e\)\?ic\('check','ib'\):''\}Ate it/.test(parts.lgmHtml) && parts.lgmHtml.includes('aria-pressed="${ateOn(d,i,e)}"') && parts.lgmHtml.includes('data-a="lgma"'), 'Ate it keeps aria-pressed and data-a');
+assert.ok(!/\\u2713|\u2713/.test(parts.lgmSheet), 'lgmSheet has no check glyph');
+assert.ok(/ateOn\(d,i,e\)\?ic\('check','ib'\):''\}Ate it/.test(parts.lgmSheet) && parts.lgmSheet.includes('aria-pressed="${ateOn(d,i,e)}"') && parts.lgmSheet.includes('data-a="lgma"'), 'Ate it keeps aria-pressed and data-a');
 
 /* icons exist in ICN */
 const icn = src.slice(src.indexOf('const ICN={'), src.indexOf('function ic(n,c)'));
@@ -50,7 +50,7 @@ for (const k of ['plus', 'x', 'check', 'alert', 'pencil', 'food', 'list', 'plan'
 for (const [n, code] of Object.entries(parts)) {
   for (const m of code.matchAll(/\bic\(([^)]*)\)/g)) for (const q of m[1].matchAll(/'([\w-]+)'/g)) if (q[1] != 'ib' && q[1] != 'ok') assert.ok(have.has(q[1]), n + ': missing icon ' + q[1]);
 }
-for (const [n, k] of [['lgmHtml', 'x'], ['skpHtml', 'x'], ['supHtml', 'x'], ['supCard', 'plus'], ['mppOpen', 'plan'], ['res', 'alert'], ['planCard', 'alert'], ['foods', 'pencil'], ['foods', 'food'], ['foods', 'list'], ['foods', 'chevron-left']]) {
+for (const [n, k] of [['supCard', 'plus'], ['mppOpen', 'plan'], ['res', 'alert'], ['planCard', 'alert'], ['foods', 'pencil'], ['foods', 'food'], ['foods', 'list'], ['foods', 'chevron-left']]) {
   assert.ok(parts[n].includes("ic('" + k + "'"), n + ' uses the ' + k + ' icon');
 }
 assert.ok((parts.supCard.match(/ic\('plus'/g) || []).length == 1, 'the supplement add button uses the plus icon (compact tile, v151)');
@@ -63,14 +63,14 @@ assert.ok(parts.res.includes('<p class="note warn"') && parts.planCard.includes(
 assert.ok(parts.meter.includes("ov?' ov':''") && !parts.meter.includes('25B2'), 'meter marks over with a class, no triangle');
 
 /* copy */
-for (const [n, bad] of [['lgmHtml', 'Add your first meal on the left'], ['flist', 'Use Describe or Create above'], ['ffm', 'Or new category'], ['ffm', '>Kcal<'], ['foods', 'Search by name']]) assert.ok(!parts[n].includes(bad), n + ' still has: ' + bad);
+for (const [n, bad] of [['lgmSheet', 'Add your first meal on the left'], ['flist', 'Use Describe or Create above'], ['ffm', 'Or new category'], ['ffm', '>Kcal<'], ['foods', 'Search by name']]) assert.ok(!parts[n].includes(bad), n + ' still has: ' + bad);
 assert.ok(!src.includes('placeholder="Search by name"'), 'search placeholder is gone');
 for (const l of ['Calories (kcal)', 'Protein (g)', 'Carbs (g)', 'Fat (g)', 'New category']) assert.ok(parts.ffm.includes('>' + l + '<'), 'ffm label ' + l);
 for (const id of ['n', 'b', 'c', 'nc', 'k', 'p', 'ch', 'f']) assert.ok(parts.ffm.includes('id="${x}' + id + '"'), 'ffm keeps id ' + id);
 
 /* inline styles became classes */
-for (const n of ['lgmHtml', 'skpHtml']) assert.ok(!parts[n].includes('style="min-height:44px"') && !/style="min-height:44px"/.test(parts[n]), n + ' has inline min-height:44px');
-assert.ok(parts.lgmHtml.includes('id="lgq" class="fh44"') && parts.skpHtml.includes('id="skpk" class="fh44"'), 'qty inputs use .fh44');
+for (const n of ['lgmSheet', 'skpSheet']) assert.ok(!parts[n].includes('style="min-height:44px"') && !/style="min-height:44px"/.test(parts[n]), n + ' has inline min-height:44px');
+assert.ok(parts.lgmSheet.includes('id="lgq" class="fh44"') && parts.skpSheet.includes('id="skpk" class="fh44"'), 'qty inputs use .fh44');
 assert.ok(parts.mppHtml.includes('class="mq84"') && !parts.mppHtml.includes('width:84px'), 'mppHtml amount input uses .mq84');
 assert.ok(/\.mq84\{width:84px;flex:none\}/.test(src) && /\.fh44\{min-height:44px\}/.test(src), '.mq84 and .fh44 rules exist');
 assert.ok(parts.mpAutoUi.includes('class="cap dirty" id="mpdirty"') && !/id="mpdirty"[^>]*font-weight/.test(parts.mpAutoUi), '#mpdirty uses .cap.dirty');
