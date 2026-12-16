@@ -1601,7 +1601,7 @@ const toastUndo=m=>{const t=$('#toast'),es=LANG=='es';UNDO_TT=UNDO_TOK;t.innerHT
 /* ===== Build info: triple tap or long press on the Forma logo shows the last update time =====
    UPDATE BUILD_TS AND BUILD_VER ON EVERY CHANGE, together with the CACHE name in sw.js
    (BUILD_VER must equal sw.js CACHE). BUILD_TS is an ISO-8601 UTC string. */
-const BUILD_TS='2026-12-18T20:00:00Z',BUILD_VER='forma-v193';
+const BUILD_TS='2026-12-18T22:00:00Z',BUILD_VER='forma-v194';
 const buildMsg=(ts,ver,lang,lastMod)=>{const d=new Date(lastMod||ts),ok=!isNaN(d.getTime()),s=ok?d.toLocaleString(lang=='es'?'es':'en-US',{dateStyle:'medium',timeStyle:'short'}):String(ts);return(lang=='es'?'Última actualización: ':'Last updated: ')+s+' ('+ver+')'};
 function buildInfo(){const lg=typeof LANG!='undefined'?LANG:'en',show=lm=>toast(buildMsg(BUILD_TS,BUILD_VER,lg,lm));let done=0;const fin=lm=>{if(!done){done=1;show(lm)}};setTimeout(()=>fin(''),1500);try{fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>fin(r.ok?r.headers.get('Last-Modified'):'')).catch(()=>fin(''))}catch(e){fin('')}}
 (function(){const h=document.querySelector('header h1 .brand');if(!h)return;h.style.cssText+=';user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer';
@@ -5548,11 +5548,14 @@ need=Math.abs(exc-carry),inc=d==today()?(es?'hoy':'today'):(es?'este d\u00eda':'
 wd=man?new Date(dg.fin+'T00:00').toLocaleDateString(LOC,{weekday:'long'}):'',out=[];
 if(!(dg.adj||carry||(left&&Math.abs(left)>=25)))return out;
 let a=es?`El presupuesto de ${d==today()?'hoy':'este d\u00eda'} es ${f(bud)} kcal`:`${d==today()?"Today's":"This day's"} budget is ${f(bud)} kcal`;
-a+=df<0?(es?`: ${f(-df)} kcal menos que tu base de ${f(base)}.`:`: ${f(-df)} kcal less than your base of ${f(base)}.`)
+const ov=exc>0?(es?'de m\u00e1s':'over'):(es?'de menos':'under');
+if(df&&exc){const sh=sg(df);a+=es?`, ajustado en ${sh} kcal respecto a tu base de ${f(base)}, porque ${man?`al terminar el ${wd} llevabas`:'esta semana llevas'} ${f(Math.abs(exc))} kcal ${exc>0?'de m\u00e1s':'de menos'} sobre el plan${man?' esta semana':''}${lst}.`
+:`, adjusted by ${sh} kcal from your base of ${f(base)}, because ${man?`when you finished ${wd} you were`:'you are'} ${f(Math.abs(exc))} kcal ${ov} plan this week${man?'':' so far'}${lst}.`}
+else{a+=df<0?(es?`: ${f(-df)} kcal menos que tu base de ${f(base)}.`:`: ${f(-df)} kcal less than your base of ${f(base)}.`)
 :df>0?(es?`: ${f(df)} kcal m\u00e1s que tu base de ${f(base)}.`:`: ${f(df)} kcal more than your base of ${f(base)}.`)
 :(es?', igual que tu base.':', the same as your base.');
 if(exc)a+=es?(man?` Motivo: al terminar el ${wd} llevabas ${f(Math.abs(exc))} kcal ${exc>0?'de m\u00e1s':'de menos'} sobre el plan esta semana${lst}.`:` Motivo: esta semana llevas ${f(Math.abs(exc))} kcal ${exc>0?'de m\u00e1s':'de menos'} sobre el plan${lst}.`)
-:(man?` Reason: when you finished ${wd} you were ${f(Math.abs(exc))} kcal ${exc>0?'over':'under'} plan this week${lst}.`:` Reason: you are ${f(Math.abs(exc))} kcal ${exc>0?'over':'under'} plan this week so far${lst}.`);
+:(man?` Reason: when you finished ${wd} you were ${f(Math.abs(exc))} kcal ${ov} plan this week${lst}.`:` Reason: you are ${f(Math.abs(exc))} kcal ${ov} plan this week so far${lst}.`)}
 if(rem>0&&need>=1){const tail=man?(es?(rem==1?'el d\u00eda siguiente':`los ${rem} d\u00edas siguientes`):`the ${rem} ${rem==1?'day':'days'} after that`):(es?(rem==1?'el d\u00eda que queda':`los ${rem} d\u00edas que quedan`):`the ${rem} ${rem==1?'day':'days'} left`),
 n=f(need);
 a+=es?(carry?` Contando el arrastre, se ${man?'repartieron':'reparten'} ${n} kcal entre ${tail}, ${inc} incluido.`:` Esas ${n} kcal se ${man?'repartieron':'reparten'} entre ${tail}, ${inc} incluido.`)

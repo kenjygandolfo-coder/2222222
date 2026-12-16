@@ -557,7 +557,7 @@ t('(j) Tracking code paths are not given the Dashboard behavior', () => {
 });
 t('(k) version bumped together: sw.js CACHE, BUILD_VER in both pages, BUILD_TS later than the previous build', () => {
   const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), gym = fs.readFileSync(new URL('../gymapp.html', import.meta.url), 'utf8');
-  assert.ok(sw.includes("const CACHE = 'forma-v193'") && html.includes("BUILD_VER='forma-v193'") && gym.includes("BUILD_VER='forma-v193'"));
+  assert.ok(sw.includes("const CACHE = 'forma-v194'") && html.includes("BUILD_VER='forma-v194'") && gym.includes("BUILD_VER='forma-v194'"));
   const a = /BUILD_TS='([^']+)'/.exec(html)[1], g = /BUILD_TS='([^']+)'/.exec(gym)[1];
   assert.equal(a, g); assert.ok(Date.parse(a) > Date.parse('2026-12-17T06:00:00Z'));
 });

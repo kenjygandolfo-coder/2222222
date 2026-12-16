@@ -57,20 +57,20 @@ t('over plan on Monday, viewed on Wednesday (auto, en): amount, cause, days and 
   const r = scene({ now: WED, deltas: { [MON]: 400 } }); assert.deepEqual(r.errs, []);
   const bud = Math.round(r.tg - 400 / 5), df = r.tg - bud;
   assert.equal(r.dg.k, bud); assert.equal(r.summary, "Why today's budget changed");
-  assert.deepEqual(r.paras, [`Today's budget is ${en(bud)} kcal: ${df} kcal less than your base of ${en(r.tg)}. Reason: you are 400 kcal over plan this week so far (Mon +400). Those 400 kcal are spread across the 5 days left, today included.`]);
+  assert.deepEqual(r.paras, [`Today's budget is ${en(bud)} kcal, adjusted by \u2212${df} kcal from your base of ${en(r.tg)}, because you are 400 kcal over plan this week so far (Mon +400). Those 400 kcal are spread across the 5 days left, today included.`]);
 });
 t('same state in es', () => {
   const r = scene({ now: WED, deltas: { [MON]: 400 }, lang: 'es' }); const bud = Math.round(r.tg - 400 / 5), df = r.tg - bud;
   assert.equal(r.bt.T.ts(r.summary), 'Por qué cambió el presupuesto de hoy');
-  assert.deepEqual(r.paras, [`El presupuesto de hoy es ${esn(bud)} kcal: ${df} kcal menos que tu base de ${esn(r.tg)}. Motivo: esta semana llevas 400 kcal de más sobre el plan (lun +400). Esas 400 kcal se reparten entre los 5 días que quedan, hoy incluido.`]);
+  assert.deepEqual(r.paras, [`El presupuesto de hoy es ${esn(bud)} kcal, ajustado en \u2212${df} kcal respecto a tu base de ${esn(r.tg)}, porque esta semana llevas 400 kcal de más sobre el plan (lun +400). Esas 400 kcal se reparten entre los 5 días que quedan, hoy incluido.`]);
 });
 t('deficit on two days (Wed, auto): more than base, minus signs, two days listed, en and es', () => {
   for (const lang of ['en', 'es']) {
     const r = scene({ now: WED, deltas: { [MON]: -300, [TUE]: -300 }, lang }), bud = Math.round(r.tg + 600 / 5), f = lang == 'es' ? esn : en;
     assert.equal(r.dg.k, bud);
     assert.deepEqual(r.paras, [lang == 'es'
-      ? `El presupuesto de hoy es ${f(bud)} kcal: 120 kcal más que tu base de ${f(r.tg)}. Motivo: esta semana llevas 600 kcal de menos sobre el plan (lun \u2212300, mar \u2212300). Esas 600 kcal se reparten entre los 5 días que quedan, hoy incluido.`
-      : `Today's budget is ${f(bud)} kcal: 120 kcal more than your base of ${f(r.tg)}. Reason: you are 600 kcal under plan this week so far (Mon \u2212300, Tue \u2212300). Those 600 kcal are spread across the 5 days left, today included.`]);
+      ? `El presupuesto de hoy es ${f(bud)} kcal, ajustado en +120 kcal respecto a tu base de ${f(r.tg)}, porque esta semana llevas 600 kcal de menos sobre el plan (lun \u2212300, mar \u2212300). Esas 600 kcal se reparten entre los 5 días que quedan, hoy incluido.`
+      : `Today's budget is ${f(bud)} kcal, adjusted by +120 kcal from your base of ${f(r.tg)}, because you are 600 kcal under plan this week so far (Mon \u2212300, Tue \u2212300). Those 600 kcal are spread across the 5 days left, today included.`]);
   }
 });
 t('singular: one day left (Sunday), en and es; only days with 25 kcal or more are listed', () => {
@@ -127,8 +127,8 @@ t('Finish day mode: nothing before a day is finished; after Monday is finished t
     const r = scene({ now: WED, deltas: { [MON]: 400 }, auto: false, fin: MON, lang }); assert.equal(r.dg.src, 'man');
     const bud = r.dg.k, df = r.tg - bud, f = lang == 'es' ? esn : en;
     assert.deepEqual(r.paras, [lang == 'es'
-      ? `El presupuesto de hoy es ${f(bud)} kcal: ${df} kcal menos que tu base de ${f(r.tg)}. Motivo: al terminar el lunes llevabas 400 kcal de más sobre el plan esta semana (lun +400). Esas 400 kcal se repartieron entre los 6 días siguientes, hoy incluido.`
-      : `Today's budget is ${f(bud)} kcal: ${df} kcal less than your base of ${f(r.tg)}. Reason: when you finished Monday you were 400 kcal over plan this week (Mon +400). Those 400 kcal were spread across the 6 days after that, today included.`]);
+      ? `El presupuesto de hoy es ${f(bud)} kcal, ajustado en \u2212${df} kcal respecto a tu base de ${f(r.tg)}, porque al terminar el lunes llevabas 400 kcal de más sobre el plan esta semana (lun +400). Esas 400 kcal se repartieron entre los 6 días siguientes, hoy incluido.`
+      : `Today's budget is ${f(bud)} kcal, adjusted by \u2212${df} kcal from your base of ${f(r.tg)}, because when you finished Monday you were 400 kcal over plan this week (Mon +400). Those 400 kcal were spread across the 6 days after that, today included.`]);
   }
 });
 t('disclosure behaviour kept: closed by default, data-more, inside .more.tdn', () => {
