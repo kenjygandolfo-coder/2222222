@@ -140,7 +140,7 @@ SHP.<id> = {
 
 El encabezado (`shHead`) pone solo el botón Atrás (`data-a="shback"`, si `up(view)` devuelve algo o `stk` no está vacía), el título `<h3 id="sht" tabindex="-1">` (o `shkt` en la capa compacta) y la X (`data-a="shx"`, 44 px).
 
-Hay registros que se crean en bucle (Finanzas: `for(const k in FNR)SHP[k]={fin:true,...}` con `up`/`onUp` añadidos después). Los paneles actuales: `ql`, `ud`, `skp`, `lgm`, `nap`, `sup`, `hab` (Agua, Pasos, Creatina, Sueño y Suplementos como vistas de una misma hoja), `sr`, `std`, `wcf`, `mw`, `wg`, `wdl`, `mdl` los de Finanzas (`fnAcc`, `fnTx`, `fnMg`, `fnSc`, `fnRl`, `fnRc`, `fnDb`, `fnDd`, `fnIm`) y los del Planner (`ptk`, `pnt`, `phb`, `pbm`, `pev`, `ptb`).
+Hay registros que se crean en bucle (Finanzas: `for(const k in FNR)SHP[k]={fin:true,...}` con `up`/`onUp` añadidos después). Los paneles actuales: `ql`, `ud`, `skp`, `lgm`, `nap`, `sup`, `hab` (Agua, Pasos, Creatina, Sueño y Suplementos como vistas de una misma hoja), `sr`, `std`, `wcf`, `mw`, `wg`, `wdl`, `mdl`, los de Finanzas (`fnAcc`, `fnTx`, `fnMg`, `fnSc`, `fnRl`, `fnRc`, `fnDb`, `fnDd`, `fnIm`) y los del Planner (`ptk`, `pnt`, `phb`, `pbm`, `pev`, `ptb`).
 
 ### Cómo se abre y se cierra
 
