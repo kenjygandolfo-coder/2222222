@@ -69,6 +69,8 @@ t('account deletion converts the surviving side to a normal tx',()=>{const f=bas
 t('finNorm is idempotent with transfers and orphans',()=>{const f=base();mk(f,1,2,1);mk(f,1,3,2,{cat:cid(f,'Other')});mk(f,3,1,3);mk(f,5,1,4);f.tx.push({id:f.ntx++,acct:2,date:'2026-11-05',payee:'',cat:null,amt:-8,notes:'',xfer:77});const a=rt(f);assert.deepEqual(rt(a),a);assert.deepEqual(rt(rt(a)),a)});
 t('transfer between two non-default accounts out of three, then change both accounts',()=>{const f=base(),[o,i]=mk(f,2,5,30000);
  assert.equal(o.acct,2);assert.equal(i.acct,5);assert.ok(finXferSet(f,o.id,{from:3,to:2,amt:30000,date:'2026-11-05'}));assert.equal(o.acct,3);assert.equal(i.acct,2);assert.deepEqual(rt(f),f)});
-t('finMount rebuilds the custom dropdowns (select is display:none) so From/To/Account are visible',()=>{
- const src=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8'),m=/function finMount\([^)]*\)\{[^\n]*/.exec(src)[0];assert.ok(/finImHtml\(\):'';dd\(\);/.test(m));assert.ok(/^select\{display:none\}/m.test(src))});
+t('finance panels rebuild the custom dropdowns (select is display:none) so From/To/Account are visible',()=>{
+ /* group 3: finMount hands the panel to the sheet, and shPaint runs dd() after every innerHTML (first open and repaint) */
+ const src=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8'),m=/function finMount\([^)]*\)\{[\s\S]*?\nconst FNR/.exec(src)[0],p=/function shPaint\(k\)\{[\s\S]*?\nfunction shOpen/.exec(src)[0];
+ assert.ok(/shOpen\(k,/.test(m)&&/shPaint\('m'\)/.test(m));assert.ok(/insertAdjacentHTML\('beforeend',shUnit\(k,L,r\)\);L\.seen=key;dd\(\)/.test(p));assert.ok(/c\.innerHTML=r\.body;[^\n]*shRestore\(sn\);dd\(\)/.test(p));assert.ok(/^select\{display:none\}/m.test(src))});
 console.log(passed+' tests passed');

@@ -38,7 +38,7 @@ export function createDom(hooks = {}) {
     get hidden() { return this.hasAttribute('hidden') } set hidden(v) { v ? this.setAttribute('hidden', '') : this.removeAttribute('hidden') }
     get type() { return (this.getAttribute('type') || (this._tag === 'input' ? 'text' : '')).toLowerCase() }
     get isConnected() { let n = this; while (n.parentNode) n = n.parentNode; return n === root || n === docNode }
-    get options() { return this._tag === 'select' ? this.children.filter(c => c._tag === 'option') : undefined }
+    get options() { return this._tag === 'select' ? qs(this, 'option') : undefined } /* options inside an <optgroup> count (the finance category pickers use them) */
     get value() {
       if (this._v !== undefined) return this._v;
       if (this._tag === 'select') { const o = this.options, s = this._sel !== undefined ? o[this._sel] : (o.find(x => x.hasAttribute('selected')) || o[0]); return s ? (s.getAttribute('value') ?? s.textContent) : '' }

@@ -89,7 +89,7 @@ assert.ok(fn('todoPendCard').includes('modsRemOk(S,S._remAsk.k)'), 'skip-ask row
 /* (f) timers and popups */
 assert.ok(fn('wtick').includes("if(!modOn('health')||"), 'water ticks only with Health');
 assert.ok(fn('mprompt').includes("if(!modOn('health')||"), 'monthly measurements prompt only with Health');
-assert.ok(fn('rqprompt').includes("!modOn('finance')"), 'payment popup (#srdl) only with Finance');
+assert.ok(fn('rqprompt').includes("!modOn('finance')"), 'payment reminder (sheet) only with Finance');
 const due = new Function('S', ['modOn', 'wdue', 'sdue', 'cdue', 'stdue', 'wadue', 'srdue'].map(fn).join('\n') + '\nreturn{wdue,sdue,cdue,stdue,wadue,srdue}')({});
 const D = { done: 1 }, DH = { done: 1, mods: { health: false, finance: true, planner: true } }, DF = { done: 1, mods: { health: true, finance: false, planner: true } };
 assert.ok(due.wdue(D, 't', false, false) && due.sdue(D, 't', false, false) && due.cdue(D, 't', false, false) && due.stdue(D, 't', false, false, 0, 1, null, 0, 0) && due.wadue(D, 't', false, false, 0, 1, null, 0, 0) && due.srdue(D, false, 1, false, null, 0, 0));

@@ -427,6 +427,29 @@ console.table(baseRows);
   console.table(rowsP);
 }
 
+// --- forma-v198 (bottom sheet group 3): the Finance panels (account, transaction, schedule, debt, rule, categories, import) draw their old modal content on the sheet surface ---
+// KEEP IN SYNC WITH the finance text tokens used inside #shm[data-p^="fn"]: --ok-fg (inflow amounts, "Remaining to assign" when 0), --warn-fg (remaining amount, reconcile difference, warnings, danger buttons),
+// --err-fg (.note.err), --mut (.cap, .mut helper text), the 1px --div row dividers (decorative) and the switch track (--line-ui off, accent on).
+{
+  const rowsF = [];
+  const f = (label, fg, bg, min) => { const r = ratio(fg, bg); const ok = r >= min; if (!ok) failed = true; rowsF.push({ element: label, fg, bg, [`vs(>=${min})`]: R(r), result: ok ? 'PASS' : 'FAIL' }); };
+  const SH = { light: SURF.light.card, dark: hslHex(64, 6, 15) };         // --elev
+  const MUT = { light: hslHex(63, 26, 26), dark: DARK_MUT }, INK = { light: '#2B2C1A', dark: DARK_INK };
+  const OKFG = { light: '#2C7A44', dark: '#72CC8D' }, WARNFG = { light: '#775828', dark: '#CBA362' }, ERRFG = { light: '#A82B22', dark: '#EB8C7E' }, LINE_UI = { light: '#8F8567', dark: DARK_LINE };
+  for (const sch of ['light', 'dark']) {
+    const K = SH[sch];
+    f(`inflow amount and Remaining 0 (--ok-fg) on the sheet (${sch})`, OKFG[sch], K, AA_TEXT);
+    f(`remaining amount, reconcile difference, warnings (--warn-fg) on the sheet (${sch})`, WARNFG[sch], K, AA_TEXT);
+    f(`warning note text (--warn-fg) on the 12% --warn note over the sheet (${sch})`, WARNFG[sch], mixHex('#CBA363', K, 0.12), AA_TEXT);
+    f(`error note text (--err-fg) on the 12% --err note over the sheet (${sch})`, ERRFG[sch], mixHex(ERR, K, 0.12), AA_TEXT);
+    f(`account, transaction and rule form labels and amount inputs (--ink) on the sheet (${sch})`, INK[sch], K, AA_TEXT);
+    f(`field captions .cap and .mut (--mut) on the sheet (${sch})`, MUT[sch], K, AA_TEXT);
+    f(`switch track off (--line-ui) on the sheet, boundary (${sch})`, LINE_UI[sch], K, AA_NON);
+  }
+  console.log('\nBottom sheet group 3: Finance panels on the sheet surface (WCAG 2.2)\n');
+  console.table(rowsF);
+}
+
 if (failed) {
   console.error('\nFAIL: one or more contrast checks did not meet the thresholds.');
   process.exit(1);

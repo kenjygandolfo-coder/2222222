@@ -32,10 +32,9 @@ for (const n of ['finHtml', 'finTxHtml', 'finRcHtml', 'finImHtml', 'finScHtml', 
   const code = n == 'finRlHtml' ? parts[n] : parts[n];
   assert.ok(!code.includes('\\u2715') && !code.includes('\u2715'), n + ' has a glyph close');
 }
-for (const n of ['finHtml', 'finTxHtml', 'finRcHtml', 'finImHtml', 'finScHtml', 'finDbHtml', 'finDdHtml', 'finMgHtml', 'srHtmlX', 'srHtmlD', 'srHtml']) {
-  assert.ok(/class="gx" data-a="(finx|srx)" aria-label="Close"[^>]*>\$\{ic\('x','ib'\)\}<\/button>/.test(parts[n]), n + ' close uses ic(x)');
-}
-assert.ok(parts.finRlHtml.includes("ic('x','ib')") || /finx|gx/.test(parts.finRlHtml), 'finRlHtml has a close');
+/* the finance panels sit on the bottom sheet (group 3): the X is the sheet's own icon button, the builders carry no close of their own */
+for (const n of ['finHtml', 'finTxHtml', 'finRcHtml', 'finImHtml', 'finScHtml', 'finDbHtml', 'finDdHtml', 'finRlHtml', 'finMgHtml', 'srHtmlX', 'srHtmlD', 'srHtml']) assert.ok(!parts[n].includes('class="gx"'), n + ' still draws its own close');
+assert.ok(/class="shx" data-a="shx" aria-label="Close">\$\{ic\('x','ib'\)\}/.test(src), 'the sheet close is an ic(x) icon button');
 
 /* icons exist in ICN */
 const icn = src.slice(src.indexOf('const ICN={'), src.indexOf('function ic(n,c)'));
@@ -84,11 +83,11 @@ assert.ok(parts.finRlRow.includes('data-a="rltog"') && /class="chip /.test(parts
 
 /* wrapper, tokens and classes */
 assert.ok(src.includes("body=subRow(info.subs,sub)+'<div class=\"fin\">'+") && src.includes("finView())+'</div>'}"), 'finance body is wrapped in .fin');
-assert.ok(/\.fin b,#finroot b\{font-weight:600\}/.test(src), '.fin b is 600');
-assert.ok(/\.fin,#finroot\{--div:color-mix\(in srgb,var\(--ink\) 10%,transparent\)\}/.test(src), '--div token (light)');
-assert.equal(src.split('\n').filter(l => l.includes('#finroot') && /--div:color-mix\(in srgb,var\(--ink\) 14%,transparent\)/.test(l)).length, 2, '--div dark pair is identical in both selectors');
-assert.ok(/:is\(\.fin,#finroot\) :is\(\.li,\.fbr,\.fbg,\.fbx\)\{border-bottom-color:var\(--div\)\}/.test(src), 'row dividers use --div');
-assert.ok(/#finroot input\[inputmode=decimal\]\{font-variant-numeric:tabular-nums\}/.test(src), 'amount inputs use tabular figures');
+assert.ok(/\.fin b,#shm\[data-p\^="fn"\] b\{font-weight:600\}/.test(src), '.fin b is 600');
+assert.ok(/\.fin,#shm\[data-p\^="fn"\]\{--div:color-mix\(in srgb,var\(--ink\) 10%,transparent\)\}/.test(src), '--div token (light)');
+assert.equal(src.split('\n').filter(l => l.includes('#shm[data-p^="fn"]') && /--div:color-mix\(in srgb,var\(--ink\) 14%,transparent\)/.test(l)).length, 2, '--div dark pair is identical in both selectors');
+assert.ok(/:is\(\.fin,#shm\[data-p\^="fn"\]\) :is\(\.li,\.fbr,\.fbg,\.fbx\)\{border-bottom-color:var\(--div\)\}/.test(src), 'row dividers use --div');
+assert.ok(/#shm\[data-p\^="fn"\] input\[inputmode=decimal\]\{font-variant-numeric:tabular-nums\}/.test(src), 'amount inputs use tabular figures');
 assert.ok(/\.fc\{margin-bottom:12px\}/.test(src) && /\.fdot\{flex:none;width:40px;height:44px;/.test(src), '.fc and .fdot rules');
 assert.ok(/\.fbb\{[^}]*padding:8px 0;[^}]*min-height:44px/.test(src), '.fbb pads 8px and keeps a 44px target');
 for (const n of ['finRow', 'finDebtRow', 'finRlRow', 'finRlSuggest', 'finMgList']) assert.ok(!parts[n].includes('gap:6px'), n + ' still has gap:6px');
@@ -153,7 +152,8 @@ assert.ok(!/style="[^"]*var\(--line\)/.test(parts.finImHtml + parts.finImRev), '
 assert.ok(/\.fir:focus-within\{background/.test(src) && /\.fir:has\(input:checked\)\{background/.test(src) && /\.fim \.fh td\{font-weight:600/.test(src), 'importer rows and header have states');
 for (const n of ['srHtml', 'srHtmlX', 'srHtmlD']) assert.ok(!/style="margin:0 0 (4|8|12)px"/.test(parts[n]), n + ' has repeated inline margins');
 assert.ok(/<b class="fwn">Past due<\/b>/.test(parts.srHtmlD), 'Past due uses the warn class');
-assert.equal((parts.srHtmlX.match(/class="fstk"/g) || []).length + (parts.srHtml.match(/class="fstk"/g) || []).length + (parts.srHtmlD.match(/class="fstk"/g) || []).length, 3, 'button stacks keep the vertical layout');
+/* group 3: the reminder is a sheet panel, its buttons are the sheet footer list (primary actions) and Skip is in the body when there are four */
+for (const n of ['srHtmlX', 'srHtmlD', 'srHtml']) assert.ok(!parts[n].includes('class="fstk"') && /foot:\[\{a:'sryes'/.test(parts[n]) && parts[n].includes("a:'srlater'") && (parts[n].includes('data-a="srskip"') || parts[n].includes("a:'srskip'")), n + ' footer keeps Yes, Not yet and Skip');
 /* copy: the removed chart label is not left in the dictionary */
 assert.ok(!/"Spending breakdown chart"/.test(dict0()), 'orphan key Spending breakdown chart');
 function dict0() { const D1 = src.indexOf('const D={'); return src.slice(D1, src.indexOf('function ts(', D1)); }

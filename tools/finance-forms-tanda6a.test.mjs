@@ -101,6 +101,8 @@ const FIN = (o = {}) => Object.assign({
 }, o);
 const state = fin => ({ p: { sex: 'm', w: 80, wu: 'kg', h: 180, hu: 'cm', age: 30, act: 1.55, goal: 'maint', pct: 0, kcal: 0, mode: 'pct', name: 'Ana' }, mods: { health: true, finance: true, planner: true }, sec: 'finance', subOf: { finance: 'accounts' }, done: true, fin });
 const open = (fin, lang, sub) => { const b = boot(state(fin), lang); if (lang) b.T.setLang(lang); b.T.goSection('finance'); if (sub) b.T.goSub(sub); return b };
+/* the finance panel builders return {icon,title,body,foot} for the bottom sheet (group 3); the footer is a list of buttons or ready markup */
+const H = r => typeof r == 'string' ? r : r.body + (Array.isArray(r.foot) ? r.foot.map(x => '<button class="btn ' + (x.cls || 's') + '" data-a="' + x.a + '">' + x.label + '</button>').join('') : r.foot || '');
 const rule = (re, name) => { const m = css.match(re); assert.ok(m, 'css rule ' + name); return m[0] };
 const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4)); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2] };
 const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05) };
@@ -129,7 +131,7 @@ for (const lang of ['en', 'es']) {
   t('A35 (' + lang + '): account form has formatted placeholders and date, and an On budget switch row', () => {
     const b = open(FIN(), lang, 'accounts');
     b.T.finOpen('new');
-    const h = b.T.finHtml();
+    const h = H(b.T.finHtml());
     assert.deepEqual(b.errs, []);
     assert.ok(h.includes('placeholder="' + b.T.finBare(125000000, 'COP') + '"'), 'starting balance placeholder goes through the formatter');
     assert.ok(!h.includes('1.250.000') || es, 'no hard-coded separators in English');
@@ -143,7 +145,7 @@ for (const lang of ['en', 'es']) {
   t('A52 (' + lang + '): transaction form order and category filtered by type', () => {
     const b = open(FIN(), lang, 'transactions');
     b.T.finTxOpen('new');
-    let h = b.T.finTxHtml();
+    let h = H(b.T.finTxHtml());
     assert.deepEqual(b.errs, []);
     inOrder(h, ['aria-label="Transaction type"', 'id="fin_tp"', 'id="fin_tc"', 'id="fin_tam"', 'id="fin_ta"', 'id="fin_td"', 'id="fin_tn"']);
     assert.ok(/data-v="out"[^>]*>Expense<[\s\S]*data-v="in"[^>]*>Income<[\s\S]*data-v="xfer"[^>]*>Transfer</.test(h), 'Expense, Income, Transfer');
@@ -151,13 +153,13 @@ for (const lang of ['en', 'es']) {
     assert.ok(ci && ce);
     assert.ok(selOf(h, 'fin_tc').includes('<option value="' + ce.id + '"') && !selOf(h, 'fin_tc').includes('<option value="' + ci.id + '"'), 'expense shows expense categories only');
     b.click('txkind', { v: 'in' });
-        h = b.T.finTxHtml();
+        h = H(b.T.finTxHtml());
     assert.ok(selOf(h, 'fin_tc').includes('<option value="' + ci.id + '"') && !selOf(h, 'fin_tc').includes('<option value="' + ce.id + '"'), 'income shows income categories only');
     b.T.gv('tx').cat = ci.id;
     b.click('txkind', { v: 'out' });
     assert.equal(b.T.gv('tx').cat, null, 'switching type clears a category of the other type');
     b.click('txkind', { v: 'xfer' });
-    h = b.T.finTxHtml();
+    h = H(b.T.finTxHtml());
     assert.equal(b.T.gv('tx').kind, 'xfer');
     assert.ok(h.includes('id="fin_xf"') && h.includes('id="fin_xt"') && !h.includes('id="fin_tp"'), 'transfer form');
     assert.ok(h.indexOf('aria-label="Transaction type"') < h.indexOf('id="fin_xf"'), 'type first');
@@ -167,7 +169,7 @@ for (const lang of ['en', 'es']) {
   t('A60 (' + lang + '): scheduled payment form has one type selector and More options', () => {
     const b = open(FIN(), lang, 'schedules');
     b.T.finScOpen('new');
-    let h = b.T.finScHtml();
+    let h = H(b.T.finScHtml());
     assert.deepEqual(b.errs, []);
     assert.equal((h.match(/data-a="scsk"/g) || []).length, 4, 'one selector with four types');
     assert.ok(!h.includes('data-a="sckind"') && !h.includes('Expense/Income'));
@@ -179,7 +181,7 @@ for (const lang of ['en', 'es']) {
     assert.ok(!/<details[^>]*\sopen/.test(h), 'collapsed by default');
     b.click('scsk', { v: 'in' });
     assert.equal(b.T.gv('sc').kind, 'in');
-    h = b.T.finScHtml();
+    h = H(b.T.finScHtml());
     const f = b.T.S().fin, ce = f.cats.find(c => !f.groups.find(g => g.id == c.group).income && !c.hidden);
     assert.ok(!selOf(h, 'sc_cat').includes('<option value="' + ce.id + '"') && selOf(h, 'sc_cat').includes('Income'), 'category filtered by type');
     b.click('scsk', { v: 'card' });
@@ -190,7 +192,7 @@ for (const lang of ['en', 'es']) {
   t('A61 (' + lang + '): rule form reads as a sentence, flat rows, Order select, Remove only with 2+', () => {
     const b = open(FIN(), lang, 'rules');
     b.T.finRlOpen('new');
-    let h = b.T.finRlHtml();
+    let h = H(b.T.finRlHtml());
     assert.deepEqual(b.errs, []);
     assert.ok(h.includes('<span>When</span>') && h.includes('>the payee<') && h.includes('>contains<') && h.includes('>set the category to<'), 'sentence');
     assert.ok(!h.includes('class="card" style="margin:8px 0"'), 'no nested cards');
@@ -199,7 +201,7 @@ for (const lang of ['en', 'es']) {
     assert.ok(!h.includes('data-a="rlop"'), 'no match toggle with one condition');
     b.click('rlcadd');
     b.click('rlaadd');
-    h = b.T.finRlHtml();
+    h = H(b.T.finRlHtml());
     assert.equal((h.match(/Remove condition/g) || []).length, 2);
     assert.equal((h.match(/Remove action/g) || []).length, 2);
     assert.ok(h.includes('data-a="rlop"') && h.includes('<span>and</span>'));
@@ -210,21 +212,21 @@ for (const lang of ['en', 'es']) {
     const b = open(FIN(), lang, 'accounts');
     b.T.finDbOpen('new');
     const seen = [];
-    let h = b.T.finDbHtml();
+    let h = H(b.T.finDbHtml());
     assert.ok(h.includes(es ? 'Paso 1 de 3' : 'Step 1 of 3') && h.includes('<h4 style="margin:0 0 12px">Who and how much</h4>'));
     assert.ok(h.includes('id="db_name"') && h.includes('id="db_orig"') && !h.includes('id="db_rate"') && !h.includes('id="db_due"'));
-    assert.ok(/<div class="fpin"><button class="btn t" data-a="finx">Cancel<\/button><button class="btn p" data-a="dbnext">Next<\/button><\/div>/.test(h));
+    assert.ok(/<button class="btn t" data-a="finx">Cancel<\/button><button class="btn p" data-a="dbnext">Next<\/button>$/.test(h) && !h.includes('fpin'), 'the footer lives in the sheet footer (.shf), not in the body');
     seen.push(h);
     b.click('dbnext');
-    h = b.T.finDbHtml();
+    h = H(b.T.finDbHtml());
     assert.ok(h.includes('<h4 style="margin:0 0 12px">Terms</h4>') && h.includes('id="db_rate"') && h.includes('id="db_term"') && !h.includes('id="db_name"'));
     assert.ok(h.includes('E.A. is what a full year of interest costs'), 'E.A. helper');
     assert.ok(/data-a="dbback">Back<\/button><button class="btn p" data-a="dbnext">Next/.test(h));
     seen.push(h);
     b.click('dbrt', { v: 'nmv' });
-    assert.ok(b.T.finDbHtml().includes('N.M.V. is the yearly rate stated per month'), 'N.M.V. helper');
+    assert.ok(H(b.T.finDbHtml()).includes('N.M.V. is the yearly rate stated per month'), 'N.M.V. helper');
     b.click('dbnext');
-    h = b.T.finDbHtml();
+    h = H(b.T.finDbHtml());
     assert.ok(h.includes('<h4 style="margin:0 0 12px">Reminders</h4>') && h.includes('id="db_due"') && h.includes('id="db_acct"'));
     assert.ok(/data-a="dbback">Back<\/button><button class="btn p" data-a="dbsave">Save debt<\/button>/.test(h) && !h.includes('data-a="dbnext"'), 'Save only on the last step');
     seen.push(h);
@@ -236,7 +238,7 @@ for (const lang of ['en', 'es']) {
     assert.equal(b.T.gv('db').step, 0);
     assert.equal(b.T.finDbStep('db_rate'), 1);
     assert.equal(b.T.finDbStep('db_due'), 2);
-    assert.ok(/\.fpin\{[^}]*position:sticky;bottom:0/.test(css));
+    assert.ok(/\.shf\{[^}]*flex:none/.test(css), 'the sheet footer is pinned outside the scrolling body');
     assert.deepEqual(b.errs, []);
   });
 
@@ -247,11 +249,11 @@ for (const lang of ['en', 'es']) {
     assert.ok(note.includes('2026-12-14' + (es ? ';Supermercado;-52,30' : ',Supermarket,-52.30')), 'example row through the formatter');
     for (const f of ['YYYY-MM-DD', 'DD/MM/YYYY', 'MM/DD/YYYY', '20261214']) assert.ok(note.includes(f), f);
     b.T.sv('im', { acct: 1, step: 'pick' });
-    assert.ok(b.T.finImHtml().includes('Columns needed: date, description, amount'), 'note on the first step');
+    assert.ok(H(b.T.finImHtml()).includes('Columns needed: date, description, amount'), 'note on the first step');
     b.T.finImLoad(1, CSV, 'x.csv');
     const im = b.T.gv('im');
     assert.equal(im.step, 'map');
-    const h = b.T.finImHtml(), pv = h.slice(h.indexOf('id="im_pv"'), h.indexOf('id="im_hdr"'));
+    const h = H(b.T.finImHtml()), pv = h.slice(h.indexOf('id="im_pv"'), h.indexOf('id="im_hdr"'));
     assert.ok(h.includes('First rows as Forma reads them'));
     assert.equal((pv.match(/class="li"/g) || []).length, 5, 'first 5 parsed rows');
     assert.ok(pv.includes('Cafe') && !pv.includes('Rent'), 'rows 1 to 5 only');
