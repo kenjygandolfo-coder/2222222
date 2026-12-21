@@ -1043,6 +1043,7 @@ html.glgo .rt{z-index:var(--z-rt)}html.glgo #mpp{z-index:var(--z-rt)}html.glgo #
 /* forma-v133 unslop touch-ups (Today): focus ring, tabular figures, calmer weights, pending rows */
 .big,.stats b,.ring b,.kpi .big,.tile b,.pbig,.pgn,.fbr,.fbn,.dph b,.hb .cur,.crd,.kpi,.stats,table td,table th,.ttg,#toast,.wkd,.tiles,.how,.li{font-variant-numeric:lining-nums tabular-nums}
 .pend .li{padding:8px 0}
+.pl-tw{border-bottom:1px solid var(--div,var(--line))}.pl-tw:last-child{border:0}.pl-tw>.li{border:0}.pl-tw>.pl-act{margin:0 0 8px}
 .card.pend{margin:16px 0}
 .mdl .cfm-x{flex-wrap:nowrap;align-items:center;gap:8px;justify-content:center;font-size:14px;color:var(--mut);margin-bottom:8px}.udl-r{flex-wrap:nowrap;align-items:center;gap:8px;margin-bottom:6px}.udl-l{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}.udl-t{font-size:12px}.pend .pend-hd{justify-content:space-between;align-items:center;flex-wrap:nowrap;margin-bottom:8px}.pend .li.pend-ask{flex-direction:column;align-items:stretch;gap:8px}.pend .li.pend-row{justify-content:space-between}.pend .pend-btns{display:flex;gap:8px}.pend .pend-btns.nx{flex:none}.pend .pend-ask .pend-btns .btn{flex:1}.pend .pend-btns.nx .btn{flex:none}
 .stats>div{padding:8px 12px}
@@ -1670,7 +1671,7 @@ const toastUndo=m=>{const t=$('#toast'),es=LANG=='es';UNDO_TT=UNDO_TOK;t.innerHT
 /* ===== Build info: triple tap or long press on the Forma logo shows the last update time =====
    UPDATE BUILD_TS AND BUILD_VER ON EVERY CHANGE, together with the CACHE name in sw.js
    (BUILD_VER must equal sw.js CACHE). BUILD_TS is an ISO-8601 UTC string. */
-const BUILD_TS='2026-12-21T22:08:19Z',BUILD_VER='forma-v218';
+const BUILD_TS='2026-12-21T22:14:18Z',BUILD_VER='forma-v219';
 const buildMsg=(ts,ver,lang,lastMod)=>{const d=new Date(lastMod||ts),ok=!isNaN(d.getTime()),s=ok?d.toLocaleString(lang=='es'?'es':'en-US',{dateStyle:'medium',timeStyle:'short'}):String(ts);return(lang=='es'?'Última actualización: ':'Last updated: ')+s+' ('+ver+')'};
 function buildInfo(){const lg=typeof LANG!='undefined'?LANG:'en',show=lm=>toast(buildMsg(BUILD_TS,BUILD_VER,lg,lm));let done=0;const fin=lm=>{if(!done){done=1;show(lm)}};setTimeout(()=>fin(''),1500);try{fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>fin(r.ok?r.headers.get('Last-Modified'):'')).catch(()=>fin(''))}catch(e){fin('')}}
 (function(){const h=document.querySelector('header h1 .brand');if(!h)return;h.style.cssText+=';user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer';
@@ -1714,6 +1715,7 @@ case'jdel':return['Deleted journal entry',['journal/'+d]];
 case'ndel':return['Deleted note',['notes']];
 case'tdel':return['Deleted task',['tasks']];
 case'trep':return[b.dataset.l,['tasks']];
+case'tsnz':return[b.dataset.v=='1'?'Moved to Tomorrow':'Moved to Today',['tasks']];
 case'ttdel':return['Deleted routine',['tt']];
 case'ttbdel':return['Deleted block',['tt']];
 case'supdel':return['Deleted supplement',['sup']];
@@ -3767,7 +3769,8 @@ ${list.length?list.map(row).join(''):'<p class="mut">No bookmarks yet</p>'}`},
 dashboard(){
 const tk=today(),dt=dashboardTasks(S.tasks,tk);
 const pchip=p=>`<span class="pl-pr"><span class="dot pl-${p}" aria-hidden="true"></span>${PLBL[p]}</span>`;
-const trow=(t,od)=>`<label class="li pl-trow"><input type="checkbox" data-a="ttog" data-id="${t.id}" aria-label="Toggle task complete"><span class="pl-t" style="flex:1">${esc(t.title)}${od?`<span class="cap pl-sub st-err"><span>Overdue</span> · ${esc(fmtDs(t.due))}</span>`:''}</span>${pchip(t.prio)}</label>`;
+const snb=(t,v,w)=>`<button type="button" class="btn s" data-a="tsnz" data-id="${t.id}" data-v="${v}" aria-label="Move ${esc(t.title)} to ${w}">${v?'Tomorrow':'Today'}</button>`;
+const trow=(t,od)=>`<div class="pl-tw"><label class="li pl-trow"><input type="checkbox" data-a="ttog" data-id="${t.id}" aria-label="Toggle task complete"><span class="pl-t" style="flex:1">${esc(t.title)}${od?`<span class="cap pl-sub st-err"><span>Overdue</span> · ${esc(fmtDs(t.due))}</span>`:''}</span>${pchip(t.prio)}</label><div class="pl-act">${od?snb(t,0,'today'):''}${snb(t,1,'tomorrow')}</div></div>`;
 const pend=dt.overdue.concat(dt.dueToday),np=pend.length,nd=S.tasks.filter(t=>t&&t.done&&t.due==tk).length,nt=np+nd;
 const pendCard=np?`<div class="card pend"><div class="row pend-hd"><h3 style="margin:0">${ic('pending')}Pending today · ${np}</h3></div>${pend.map(t=>trow(t,t.due<tk)).join('')}</div>`:'';
 const pr=np&&nt?nd/nt:1,cap=np==1?'task left':'tasks left';
@@ -6895,6 +6898,7 @@ else if(a=='tdueclr'){tcap();tdraft.due='';tdraft.rep='';if(tdraft.rmode!='custo
 else if(a=='tsubadd'){tcap();const nv=(tdraft.newsub||'').trim();if(nv){tdraft.subtasks.push({t:nv,done:false});tdraft.newsub=''}shRedraw();const nsb=$('#tk_newsub');if(nsb&&!tdraft.newsub)nsb.value='';return}
 else if(a=='tsubdel'){tcap();tdraft.subtasks.splice(+b.dataset.i,1);shRedraw();return}
 else if(a=='tsave'){tcap();const title=(tdraft.title||'').trim();if(!title)return toast('Add a title');const subs=tdraft.subtasks.map(s=>({t:(s.t||'').trim(),done:!!s.done})).filter(s=>s.t);const fields={title,desc:(tdraft.desc||'').trim(),prio:tdraft.prio||'med',due:tdraft.due||'',remind:remCompute(tdraft.rmode,tdraft.due||'',tdraft.rdate,tdraft.rtime),subtasks:subs},rp=fields.due&&REP_L[tdraft.rep]?tdraft.rep:'';if(rp){fields.rep=rp;if(rp=='monthly')fields.rd=+fields.due.slice(8,10)}if(tedit=='new')S.tasks.push({id:S.nid++,...fields,done:false,created:Date.now()});else{const t=S.tasks.find(x=>x.id==tedit);if(t){const keep=rp=='monthly'&&t.rep=='monthly'&&t.due==fields.due&&t.rd?t.rd:0;delete t.rep;delete t.rd;Object.assign(t,fields);if(keep)t.rd=keep}}save();shClose('done','m');render();toast('Task saved');return}
+else if(a=='tsnz'){const t=S.tasks.find(x=>x.id==+b.dataset.id);if(!t||!t.due)return;const nd=dayAdd(d,b.dataset.v=='1'?1:0),sh=dayDiff(t.due,nd);if(!sh)return;if(/^\d{4}-\d\d-\d\dT/.test(t.remind||''))t.remind=dayAdd(t.remind.slice(0,10),sh)+t.remind.slice(10);t.due=nd;save();render();toastUndo(b.dataset.v=='1'?'Moved to Tomorrow':'Moved to Today');return}
 else if(a=='tdel'){S.tasks=S.tasks.filter(x=>x.id!=+b.dataset.id);save();plShut('ptk');render();toastUndo('Task deleted');return}
 else if(a=='nnew'){ndraft={title:'',body:'',mode:'edit'};nedit='new';plOpen('pnt',b);return}
 else if(a=='nedit'){const n=S.notes.find(x=>x.id==+b.dataset.id);if(!n)return;ndraft={title:n.title||'',body:n.body||'',mode:'edit'};nedit=n.id;plOpen('pnt',b);return}
@@ -7147,7 +7151,7 @@ R.push([/^Keep logging: (\d+) of 3 days$/,'Sigue registrando: $1 de 3 días'],[/
 [/^(\d+) lifts? dropping$/,(m,a)=>a+(a==1?' levantamiento a la baja':' levantamientos a la baja')],[/^(\d+) lifts? stalling$/,(m,a)=>a+(a==1?' levantamiento estancado':' levantamientos estancados')],
 [/^See all \((\d+)\)$/,'Ver todos ($1)']);
 R.push([/^(Original amount|Current balance|Installment|Insurance and other charges) \((COP|USD)\)$/,(m,a,c)=>ts(a)+' ('+c+')'],[/^Installment (\d+) of (\d+)$/,'Cuota $1 de $2'],[/^Paid (\d+)%$/,'Pagado $1%'],[/^Equivalent (E\.A\.|N\.M\.V\.): (.+)$/,'Equivalente $1: $2'],[/^Calculated installment: (.+)$/,'Cuota calculada: $1'],[/^Calculated term: (\d+) months$/,'Plazo calculado: $1 meses'],[/^New term: (\d+) months$/,'Nuevo plazo: $1 meses'],[/^New installment: (.+)$/,'Nueva cuota: $1'],[/^New balance: (.+)$/,'Nuevo saldo: $1'],[/^([3-7]) days before$/,'$1 d\u00edas antes']);
-R.unshift([/^Next: (.+) on (.+)$/,'Siguiente: $1 el $2']);/* Gym home (forma-v156). Generic one word labels are anchored here instead of D so the substring pass cannot touch longer texts. */
+R.unshift([/^Next: (.+) on (.+)$/,'Siguiente: $1 el $2']);R.unshift([/^Tomorrow$/,'Mañana'],[/^Moved to (Today|Tomorrow)$/,(m,w)=>'Movida a '+(w=='Today'?'hoy':'mañana')],[/^Move (.+) to (today|tomorrow)$/,(m,x,w)=>'Mover '+x+' a '+(w=='today'?'hoy':'mañana')]);/* Gym home (forma-v156). Generic one word labels are anchored here instead of D so the substring pass cannot touch longer texts. */
 /* Portion screen numbers: n0 groups thousands with commas, Spanish uses dots. */
 const pes=x=>x.replace(/,/g,'.');
 R.push([/^(\d+(?:[.,]\d+)?) kcal per (100 g|unit)$/,(m,a,u)=>a+' kcal por '+(u=='unit'?'unidad':'100 g')],[/^(\d+)% of daily goal$/,'$1 % de la meta diaria'],[/^(Today|This day): (.+) of (.+) kcal$/,(m,l,a,b)=>(l=='Today'?'Hoy':'Este d\u00eda')+': '+pes(a)+' de '+pes(b)+' kcal'],[/^(Today|This day): (.+) kcal$/,(m,l,a)=>(l=='Today'?'Hoy':'Este d\u00eda')+': '+pes(a)+' kcal'],[/^This puts you (.+) kcal over your goal$/,(m,a)=>'Con esto te pasas '+pes(a)+' kcal de tu meta'],[/^Log (breakfast|lunch|dinner|snack)$/,(m,a)=>'Registrar '+{breakfast:'desayuno',lunch:'almuerzo',dinner:'cena',snack:'merienda'}[a]]);
