@@ -1001,7 +1001,6 @@ html.glgo .rt{z-index:var(--z-rt)}html.glgo #mpp{z-index:var(--z-rt)}html.glgo #
 .pl-t{min-width:0;overflow-wrap:anywhere}
 .pl-sub{display:block}
 .pl-gh{margin:8px 0 4px}
-.pl-now{display:block;width:100%;min-height:44px;margin:0 0 8px;padding:8px 12px;border:1px solid var(--line-ui);border-radius:8px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;overflow-wrap:anywhere}
 .pl-trow{cursor:pointer;min-height:44px}.pl-trow input[type=checkbox]{flex:none}
 .pl .dot{margin-right:8px;vertical-align:baseline}
 .pl .dot.pl-low{background:var(--ok-fg)}.pl .dot.pl-med{background:var(--warn-fg)}.pl .dot.pl-high{background:var(--err-fg)}
@@ -1216,6 +1215,9 @@ html.glgo .rt{z-index:var(--z-rt)}html.glgo #mpp{z-index:var(--z-rt)}html.glgo #
 .tdq .tdm{flex:none;width:44px;padding:0}
 .tdrow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:0 16px;box-sizing:border-box;font:inherit;font-weight:600;text-align:left;cursor:pointer;-webkit-appearance:none;appearance:none}
 .tdrow>span{min-width:0;overflow-wrap:anywhere}
+.pd-t{font-weight:600;font-size:var(--fs-sm);overflow-wrap:anywhere}
+.pd-s{font-size:var(--fs-xs);overflow-wrap:anywhere}
+.tdc .ring b.pd-ok{font-size:20px;text-align:center}
 .tdfin{padding:0 16px}
 .tdfin summary{display:flex;align-items:center;gap:8px;min-height:48px;padding:0}
 .tdfin summary .hst{margin-left:auto}
@@ -1666,7 +1668,7 @@ const toastUndo=m=>{const t=$('#toast'),es=LANG=='es';UNDO_TT=UNDO_TOK;t.innerHT
 /* ===== Build info: triple tap or long press on the Forma logo shows the last update time =====
    UPDATE BUILD_TS AND BUILD_VER ON EVERY CHANGE, together with the CACHE name in sw.js
    (BUILD_VER must equal sw.js CACHE). BUILD_TS is an ISO-8601 UTC string. */
-const BUILD_TS='2026-12-21T21:37:54Z',BUILD_VER='forma-v214';
+const BUILD_TS='2026-12-21T21:45:49Z',BUILD_VER='forma-v215';
 const buildMsg=(ts,ver,lang,lastMod)=>{const d=new Date(lastMod||ts),ok=!isNaN(d.getTime()),s=ok?d.toLocaleString(lang=='es'?'es':'en-US',{dateStyle:'medium',timeStyle:'short'}):String(ts);return(lang=='es'?'Última actualización: ':'Last updated: ')+s+' ('+ver+')'};
 function buildInfo(){const lg=typeof LANG!='undefined'?LANG:'en',show=lm=>toast(buildMsg(BUILD_TS,BUILD_VER,lg,lm));let done=0;const fin=lm=>{if(!done){done=1;show(lm)}};setTimeout(()=>fin(''),1500);try{fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>fin(r.ok?r.headers.get('Last-Modified'):'')).catch(()=>fin(''))}catch(e){fin('')}}
 (function(){const h=document.querySelector('header h1 .brand');if(!h)return;h.style.cssText+=';user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer';
@@ -3755,43 +3757,28 @@ return`${plTitle('Bookmarks','bmnew','New bookmark')}
 ${list.length?list.map(row).join(''):'<p class="mut">No bookmarks yet</p>'}`},
 
 dashboard(){
-/* Planner Dashboard (Phase 6): a day-at-a-glance summary over the data built in
-   Phases 1-5. All blocks reuse existing pure helpers and existing handlers:
-   'View all' buttons carry data-sub so the click handler navigates for free, and
-   habit checkboxes carry data-a="htog" so the change handler toggles+persists.
-   No new JS handlers, no new color tokens. All user text is esc()'d. */
-const tk=today();
-/* TASKS: triage via the pure dashboardTasks() helper; reuse the priority chip. */
-const dt=dashboardTasks(S.tasks,tk);
+const tk=today(),dt=dashboardTasks(S.tasks,tk);
 const pchip=p=>`<span class="pl-pr"><span class="dot pl-${p}" aria-hidden="true"></span>${PLBL[p]}</span>`;
-const trow=(t,col)=>`<label class="li pl-trow"><input type="checkbox" data-a="ttog" data-id="${t.id}" ${t.done?'checked':''} aria-label="Toggle task complete"><span class="pl-t" style="flex:1">${esc(t.title)}${t.due?`<span class="cap pl-sub ${col}">${esc(fmtDs(t.due))}</span>`:''}</span>${pchip(t.prio)}</label>`;
-/* NOW: the block of today's routine that contains the current minute, as a button to the routine subsection. */
-const rt=ttFor(S.tt,tk),nm=ttNowMin(new Date()),nb=rt?rt.blocks.find(b=>b.s<=nm&&nm<b.e):null;
-const nowLine=nb?`<button type="button" class="pl-now" data-sub="routine"><span>Now:</span> <b>${esc(nb.title)}</b><span>, until ${ttFmt(nb.e)}</span></button>`:'';
-let tasksBody;
-if(!dt.pendingCount)tasksBody='<p class="mut">No pending tasks</p><button class="btn s" data-a="dadd" data-v="task">Add task</button>';
-else{let b=`<p class="cap m0 mb8">${dt.pendingCount} <span>Pending tasks</span></p>`;
-if(dt.overdue.length)b+=`<div class="cap st-err pl-gh">Overdue</div>`+dt.overdue.map(t=>trow(t,'st-err')).join('');
-if(dt.dueToday.length)b+=`<div class="cap st-warn pl-gh">Due today</div>`+dt.dueToday.map(t=>trow(t,'st-warn')).join('');
-if(dt.upcoming.length)b+=`<div class="cap st-mut pl-gh">Upcoming</div>`+dt.upcoming.slice(0,3).map(t=>trow(t,'st-mut')).join('');
-tasksBody=b}
-const tasksCard=`<div class="card"><div class="pl-hd"><h3 class="m0">Tasks</h3>${S.tasks.length?'<button class="btn s" data-sub="tasks">View all</button>':''}</div>${nowLine}${tasksBody}</div>`;
-/* HABITS: list habits NOT done today, each a native checkbox wired to htog. */
-const total=S.habits.length,doneToday=S.habits.filter(h=>h.log[tk]).length,notDone=S.habits.slice().filter(h=>!h.log[tk]).sort((a,b)=>a.created-b.created);
-let habitsBody;
-if(!total)habitsBody='<p class="mut">No habits yet</p><button class="btn s" data-a="dadd" data-v="habit">Add habit</button>';
-else if(!notDone.length)habitsBody=`<p class="cap m0 mb8">${doneToday}/${total}</p><p class="mut">All done for today</p>`;
-else habitsBody=`<p class="cap m0 mb8">${doneToday}/${total}</p>`+notDone.map(h=>`<label class="li" style="cursor:pointer"><span class="pl-t">${h.icon&&h.icon.trim()?esc(h.icon):ic('circle-check')} ${esc(h.name)}</span><input type="checkbox" data-a="htog" data-id="${h.id}" aria-label="Toggle habit for today"></label>`).join('');
-const habitsCard=`<div class="card"><div class="pl-hd"><h3 class="m0">Habits today</h3>${total?'<button class="btn s" data-sub="habits">View all</button>':''}</div>${habitsBody}</div>`;
-/* EVENTS: next three upcoming, mirroring the calendar row's date · time format. */
-const evs=upcomingEvents(S.events,tk).slice(0,3);
-const eventsBody=evs.length?evs.map(ev=>`<div class="li"><span class="pl-t">${esc(ev.title)}<span class="cap pl-sub">${esc(fmtDs(ev.date))}${ev.time?' · '+esc(ev.time):''}</span></span></div>`).join(''):'<p class="mut">No upcoming events</p><button class="btn s" data-a="dadd" data-v="event">Add event</button>';
-const eventsCard=`<div class="card"><div class="pl-hd"><h3 class="m0">Upcoming events</h3>${S.events.length?'<button class="btn s" data-sub="calendar">View all</button>':''}</div>${eventsBody}</div>`;
-/* MOOD: today's logged mood (emoji+label+color) or a CTA to log it. */
+const trow=(t,od)=>`<label class="li pl-trow"><input type="checkbox" data-a="ttog" data-id="${t.id}" aria-label="Toggle task complete"><span class="pl-t" style="flex:1">${esc(t.title)}${od?`<span class="cap pl-sub st-err"><span>Overdue</span> · ${esc(fmtDs(t.due))}</span>`:''}</span>${pchip(t.prio)}</label>`;
+const pend=dt.overdue.concat(dt.dueToday),np=pend.length,nd=S.tasks.filter(t=>t&&t.done&&t.due==tk).length,nt=np+nd;
+const pendCard=np?`<div class="card pend"><div class="row pend-hd"><h3 style="margin:0">${ic('pending')}Pending today · ${np}</h3></div>${pend.map(t=>trow(t,t.due<tk)).join('')}</div>`:'';
+const pr=np&&nt?nd/nt:1,cap=np==1?'task left':'tasks left';
+const ring=`<div class="ring" role="img" aria-label="${np?np+' '+cap:'All clear'}"><svg viewBox="0 0 120 120"><circle class="rgt" cx="60" cy="60" r="52" fill="none" stroke-width="10"/><circle class="rga" cx="60" cy="60" r="52" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="${326.7*(1-pr)}" transform="rotate(-90 60 60)"/></svg>${np?`<b>${fmtNum(np)}<span class="mut">${cap}</span></b>`:'<b class="pd-ok">All clear</b>'}</div>`;
+const hn=S.habits.length,hd=S.habits.filter(h=>h.log[tk]).length,nx=S.habits.slice().filter(h=>!h.log[tk]).sort((a,b)=>a.created-b.created)[0];
+const nowM=ttNowMin(new Date()),nowS=ttFmt(nowM),evT=(S.events||[]).filter(e=>e&&e.date==tk),evP=evT.filter(e=>e.time&&e.time<=nowS).length;
+const ups=upcomingEvents(S.events,tk),nev=ups.find(e=>!(e.date==tk&&e.time&&e.time<=nowS));
+const hero=`<div class="card hero bt-hero tdc"><div class="tdr">${ring}<div class="tdmac">${meter('Tasks',nd,nt,'','')}${meter('Habits',hd,hn,'','c')}${meter('Events',evP,evT.length,'','f')}</div></div></div>`;
+const menu=pdq?`<div class="qlo" id="pdmenu"><button class="btn s" data-a="dadd" data-v="habit">${ic('circle-check')}Add habit</button><button class="btn s" data-a="dadd" data-v="event">${ic('plan')}Add event</button><button class="btn s" data-a="dadd" data-v="note">${ic('text')}Add note</button></div>`:'';
+const actions=`<div class="tdlr"><button class="btn p tdlog" data-a="dadd" data-v="task">${ic('plus','ib')}Add task</button><button class="btn s tdlq" data-a="pdq" aria-expanded="${pdq}" aria-controls="pdmenu" aria-label="Add habit, event or note">${ic(pdq?'x':'plus')}</button></div>${menu}`;
+const tHab=`<div class="card tdt${hn&&!nx?' goal-done':''}"><button type="button" class="tdh" data-sub="habits"><span class="tdl">${ic('flame')}Habits</span>${hn?`<span class="tdv"><b>${hd}</b><span class="mut">/${hn}</span></span><span class="bar"><i style="width:${Math.round(hd/hn*100)}%"></i></span>`:'<span class="mut">No habits yet</span>'}${nx?`<span class="pd-t">${nx.icon&&nx.icon.trim()?esc(nx.icon):ic('circle-check')} ${esc(nx.name)}</span>`:hn?'<span class="mut">All done for today</span>':''}</button>${nx?`<div class="tdq"><button class="btn s" data-a="htog" data-id="${nx.id}">Mark next</button></div>`:!hn?'<div class="tdq"><button class="btn s" data-a="dadd" data-v="habit">Add habit</button></div>':''}</div>`;
+const tNext=`<div class="card tdt"><button type="button" class="tdh" data-sub="calendar"><span class="tdl">${ic('plan')}Next event</span>${nev?`<span class="pd-t">${esc(nev.title)}</span><span class="mut pd-s">${esc(fmtDs(nev.date))}${nev.time?' · '+esc(nev.time):''}</span>`:'<span class="mut">No upcoming events</span>'}</button></div>`;
+const rt=ttFor(S.tt,tk),nb=rt?rt.blocks.find(b=>b.s<=nowM&&nowM<b.e):null;
+const tNow=nb?`<div class="card tdt"><button type="button" class="tdh" data-sub="routine"><span class="tdl">${ic('timer')}Now</span><span class="pd-t">${esc(nb.title)}</span><span class="mut pd-s">until ${ttFmt(nb.e)}</span></button></div>`:'';
 const jm=S.journal[tk],mt=jm&&jm.mood?moodMeta(jm.mood):null;
-const moodBody=mt?`<div class="li"><span>Today's mood</span><span class="mood-v" style="flex:none;color:${moodColor(jm.mood)}">${ic(mt[2])}${mt[1]}</span></div>`:`<p class="mut" style="margin:0 0 8px">How are you feeling?</p><button class="btn p" data-sub="journal">Log mood</button>`;
-const moodCard=`<div class="card"><h3 style="margin:0 0 8px">Mood</h3>${moodBody}</div>`;
-return`<h2>Dashboard</h2><p class="cap m0 mb12"><span>Today</span> · ${esc(fmtD(tk))}</p>${tasksCard}${habitsCard}${eventsCard}${moodCard}`},
+const tMood=`<div class="card tdt"><button type="button" class="tdh" data-sub="journal"><span class="tdl">${ic('smile')}Mood</span>${mt?`<span class="pd-t">${ic(mt[2])} ${mt[1]}</span>`:'<span class="pd-t">Log mood</span>'}</button></div>`;
+const tl=[tHab,tNext,tNow,tMood].filter(Boolean),tiles=tl.map((x,i)=>tl.length%2&&i==tl.length-1?x.replace('class="card ','class="card tlast '):x).join('');
+const upRow=ups.length?`<details class="card wd tdfin" data-more="pdup"${moreOpen.pdup?' open':''}><summary><span>Upcoming (${ups.length})</span></summary><div class="bt-wk">${ups.slice(0,3).map(ev=>`<div class="li"><span class="pl-t">${esc(ev.title)}<span class="cap pl-sub">${esc(fmtDs(ev.date))}${ev.time?' · '+esc(ev.time):''}</span></span></div>`).join('')}<button class="btn s" data-sub="calendar">View all</button></div></details>`:'';
+return`<div class="tdy"><div class="dbg"><div><h2 style="margin:0">Today</h2><div class="cap">${esc(new Date(tk+'T00:00').toLocaleDateString(LOC,{weekday:'long',month:'long',day:'numeric'}))}</div></div></div>${pendCard}${hero}${actions}<div class="tdg">${tiles}</div>${upRow}</div>`},
 
 calendar(){
 const tk=today(),ym=calM||tk.slice(0,7),sel=calSel||tk;
@@ -5259,7 +5246,7 @@ function urlHost(u){try{return new URL(u).host}catch(e){return''}}
    evedit: null=closed, 'new'=creating, or an event id=editing. */
 let evedit=null,evdraft={title:'',date:'',time:'',desc:''};
 /* Month grid (tanda 6b): calM is the shown month 'YYYY-MM', calSel the selected day. monthCells gives the day keys of a month padded with nulls so Monday is the first column. */
-let calM=null,calSel=null;
+let calM=null,calSel=null,pdq=false;
 function monthCells(ym){const y=+ym.slice(0,4),m=+ym.slice(5,7)-1,lead=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),c=[];for(let i=0;i<lead;i++)c.push(null);for(let i=1;i<=n;i++)c.push(fmt(new Date(y,m,i)));return c}
 function monthShift(ym,d){return fmt(new Date(+ym.slice(0,4),+ym.slice(5,7)-1+d,1)).slice(0,7)}
 /* Capture whatever is currently typed in the open event editor into evdraft so a
@@ -6869,7 +6856,8 @@ else if(a=='npset'){const raw=v('npv'),hh=parseFloat(raw),nn=(S.nap??={});if(raw
 else if(a=='mood'){moodSet(day,+b.dataset.v)}
 else if(a=='slst'){const s=(S.str??={}),x=+b.dataset.v;if(s[day]==x)delete s[day];else s[day]=x}
 else if(a=='wkp'||a=='wkx'){const x=new Date(wk0+'T00:00');x.setDate(x.getDate()+(a=='wkx'?7:-7));wk0=fmt(x)}
-else if(a=='dadd'){const v=b.dataset.v;goSub(v=='task'?'tasks':v=='habit'?'habits':'calendar');if(v=='task'){tdraft={title:'',desc:'',prio:'med',due:'',remind:'',rmode:'none',rdate:'',rtime:'09:00',subtasks:[],newsub:''};tedit='new';plOpen('ptk',b)}else if(v=='habit'){hdraft={name:'',icon:''};hedit='new';plOpen('phb',b)}else{evdraft={title:'',date:today(),time:'',desc:''};evedit='new';plOpen('pev',b)}return}
+else if(a=='pdq'){pdq=!pdq;render();return}
+else if(a=='dadd'){const v=b.dataset.v;pdq=false;goSub(v=='task'?'tasks':v=='habit'?'habits':v=='note'?'notes':'calendar');if(v=='task'){tdraft={title:'',desc:'',prio:'med',due:'',remind:'',rmode:'none',rdate:'',rtime:'09:00',subtasks:[],newsub:''};tedit='new';plOpen('ptk',b)}else if(v=='habit'){hdraft={name:'',icon:''};hedit='new';plOpen('phb',b)}else if(v=='note'){ndraft={title:'',body:'',mode:'edit'};nedit='new';plOpen('pnt',b)}else{evdraft={title:'',date:today(),time:'',desc:''};evedit='new';plOpen('pev',b)}return}
 else if(a=='tnew'){tdraft={title:'',desc:'',prio:'med',due:'',remind:'',rmode:'none',rdate:'',rtime:'09:00',subtasks:[],newsub:''};tedit='new';plOpen('ptk',b);return}
 else if(a=='tedit'){const t=S.tasks.find(x=>x.id==+b.dataset.id);if(!t)return;tdraft={title:t.title,desc:t.desc||'',prio:t.prio||'med',due:t.due||'',remind:t.remind||'',rmode:remMode(t.due||'',t.remind||''),rdate:(t.remind||'').slice(0,10),rtime:(t.remind||'').slice(11,16)||'09:00',subtasks:(t.subtasks||[]).map(s=>({t:s.t,done:s.done})),newsub:''};tedit=t.id;plOpen('ptk',b);return}
 else if(a=='tcancel'){shTryClose('m','x');return}
@@ -7077,6 +7065,7 @@ const DXM={"Learn more":"Saber más","Ready-made values apply unless you change 
 const DXR={"Erase all data?":"¿Borrar todos los datos?","This deletes everything on this device: meals, workouts, finances, tasks and settings. It can\u2019t be undone.":"Esto borra todo lo guardado en este dispositivo: comidas, entrenamientos, finanzas, tareas y ajustes. No se puede deshacer.","You have never backed up":"Nunca has hecho un respaldo","Back up first":"Hacer respaldo primero","Share backup":"Compartir respaldo","Type ERASE to confirm":"Escribe BORRAR para confirmar","Erase everything":"Borrar todo"};for(const k in DXR)D[k]=DXR[k];
 const DXT={"Log meal":"Registrar comida","Why today's budget changed":"Por qué cambió el presupuesto de hoy","of 8,000":"de 8,000","of 7\u20139 h":"de 7\u20139 h","day streak":"días seguidos","Add one glass":"Añadir un vaso","Remove one glass":"Quitar un vaso","Add":"Añadir"};for(const k in DXT)D[k]=DXT[k];
 const DXQL={"Quick log":"Registro rápido","Log something else":"Registrar otra cosa","Nap":"Siesta"};for(const k in DXQL)D[k]=DXQL[k];
+const DXPD={"All clear":"Todo al día","task left":"tarea por hacer","tasks left":"tareas por hacer","Events":"Eventos","Add note":"Agregar nota","Add habit, event or note":"Agregar hábito, evento o nota","Mark next":"Marcar siguiente","Next event":"Próximo evento"};for(const k in DXPD)D[k]=DXPD[k];
 const DXMS={"Mood & stress":"Ánimo y estrés","Stress":"Estrés","Stress 1":"Estrés 1","Stress 2":"Estrés 2","Stress 3":"Estrés 3","Stress 4":"Estrés 4","Stress 5":"Estrés 5","1 calm · 5 very stressed":"1 calma · 5 muy estresado","Mood, last 7 days":"Ánimo, últimos 7 días","Stress, last 7 days":"Estrés, últimos 7 días","Why it matters":"Por qué importa","Recovery looks at your last 7 days of sleep, stress and mood. Low mood and high stress lower your Recovery, so a quick log here keeps it accurate.":"Recuperación mira tus últimos 7 días de sueño, estrés y ánimo. Un ánimo bajo y mucho estrés bajan tu Recuperación, así que un registro rápido aquí la mantiene precisa.","Write in journal":"Escribir en el diario"};for(const k in DXMS)D[k]=DXMS[k];
 const DXF={"Getting started":"Primeros pasos","Log your first meal":"Registra tu primera comida","Log your weight":"Registra tu peso","Set up your workout routine":"Configura tu rutina","Add an account":"Añade una cuenta","Log an expense":"Registra un gasto","Set a budget":"Define un presupuesto","Add a task":"Añade una tarea","Create a habit":"Crea un hábito","Write a note":"Escribe una nota","Hide getting started":"Ocultar primeros pasos","Show getting started":"Mostrar primeros pasos","All set":"Todo listo"};for(const k in DXF)D[k]=DXF[k];
 const DXH={"(RIR 0): any rep count, e.g. 6 heavy or 20 light. This is just to estimate your strength; your daily sessions still keep heavy compounds 1–2 reps from failure.":"(RIR 0): cualquier número de reps, p. ej. 6 pesadas o 20 ligeras. Es solo para estimar tu fuerza; tus sesiones diarias mantienen los compuestos pesados a 1–2 reps del fallo.","Today's workout":"Hoy te toca","Start workout":"Empezar","Resume workout":"Continuar","Rest day":"Descanso","Create your routine":"Crea tu rutina","Resume or discard your workout in progress first":"Continúa o descarta antes tu entrenamiento en curso","No routine yet. Pick your days per week.":"Aún no tienes rutina. Elige tus días por semana","Progress and records":"Progreso y récords","My routine":"Mi rutina","Train anyway":"Entrenar igual","View or edit":"Ver o editar","Strength tools":"Herramientas de fuerza","Your week":"Tu semana","Gym stats":"Estadísticas del gimnasio","Last workout":"Último entrenamiento"};for(const k in DXH)D[k]=DXH[k];
@@ -7141,6 +7130,7 @@ R.push([/^Best: (.+) × (\d+) \(est\. 1RM (.+)\)$/,'Mejor: $1 × $2 (1RM est. $3
 /* Substring pass: a key that sits inside its own translation (Calendar in Calendario) must not be replaced again in text that is already Spanish, or R rules and re-runs give Calendarioio. */
 R.push([/^Edit: (.+)$/,(m,a)=>'Editar: '+ts(a)]);
 R.push([/^(.+) moved to position (\d+) of (\d+)$/,(m,a,n,t)=>ts(a)+' movido a la posición '+n+' de '+t]);
+R.push([/^until (\d\d:\d\d)$/,'hasta $1']);
 function ts(s){const t=s.trim();if(!t||!/[A-Za-z]/.test(t))return s;const i=s.indexOf(t),l=s.slice(0,i),r=s.slice(i+t.length);if(D[t]!==undefined)return l+D[t]+r;let x=t;for(const[re,f]of R)x=x.replace(re,f);for(const k of DK)if(x.includes(k)){const v=D[k];x=v.includes(k)?x.split(v).map(q=>q.split(k).join(v)).join(v):x.split(k).join(v)}return x===t?s:l+x+r}
 const TA=['placeholder','aria-label','title'];
 function tr(n){if(n.nodeType==3){if(LANG!='es'&&n.__o===undefined)return;const v=n.nodeValue;if(v===n.__t&&n.__l===LANG)return;const o=v===n.__t&&n.__o!==undefined?n.__o:v,g=LANG=='es'?ts(o):o;n.__o=o;n.__t=g;n.__l=LANG;if(g!==v)n.nodeValue=g}

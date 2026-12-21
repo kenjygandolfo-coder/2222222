@@ -55,19 +55,22 @@ const full = () => base({
 
 for (const lang of ['en', 'es']) {
   const L = (en, es) => lang == 'es' ? es : en;
-  t('dashboard empty state shows Add buttons and no View all (' + lang + ')', () => {
+  t('dashboard empty state: Add task, the + menu for habit, event and note, no View all (' + lang + ')', () => {
     const bt = boot(base({}), lang); const m = open(bt, lang, 'dashboard');
-    for (const v of ['task', 'habit', 'event']) assert.ok(m.includes('data-a="dadd" data-v="' + v + '"'), 'Add ' + v);
-    assert.ok(!m.includes('class="btn s" data-sub='), 'no View all when empty');
+    assert.ok(m.includes('data-a="dadd" data-v="task"') && m.includes('data-a="pdq"'), 'Add task and the + button');
+    assert.ok(!m.includes('data-sub="calendar">View all') && !m.includes('Upcoming ('), 'no Upcoming row when empty');
     bt.click('dadd', { v: 'task' }); assert.equal(bt.T.sec(), 'planner'); assert.ok(sheet(bt).includes('id="tk_title"'), 'opens the new task sheet');
-    bt.T.goSub('dashboard'); bt.click('dadd', { v: 'habit' }); assert.ok(sheet(bt).includes('id="hk_name"'));
-    bt.T.goSub('dashboard'); bt.click('dadd', { v: 'event' }); assert.ok(sheet(bt).includes('id="ev_title"'));
+    for (const [v, id] of [['habit', 'hk_name'], ['event', 'ev_title'], ['note', 'nk_title']]) {
+      bt.T.goSub('dashboard'); bt.click('pdq'); assert.ok(bt.main().includes('data-a="dadd" data-v="' + v + '"'), 'menu has ' + v);
+      bt.click('dadd', { v }); assert.ok(sheet(bt).includes('id="' + id + '"'), v + ' sheet');
+    }
     assert.deepEqual(bt.errs, []);
   });
-  t('dashboard with content shows View all and no Add buttons (' + lang + ')', () => {
+  t('dashboard with content shows Upcoming with View all to Calendar, tiles that go to Habits, Calendar and Journal (' + lang + ')', () => {
     const bt = boot(full(), lang); const m = open(bt, lang, 'dashboard');
-    for (const k of ['tasks', 'habits', 'calendar']) assert.ok(m.includes('class="btn s" data-sub="' + k + '"'), 'View all ' + k);
-    assert.ok(!m.includes('data-a="dadd"'));
+    assert.ok(m.includes('data-sub="calendar">View all'), 'View all calendar');
+    for (const k of ['habits', 'calendar', 'journal']) assert.ok(m.includes('class="tdh" data-sub="' + k + '"'), 'tile to ' + k);
+    assert.ok(m.includes('data-a="dadd" data-v="task"') && !m.includes('data-v="habit"') && !m.includes('data-v="event"'), 'only Add task until the menu opens');
     assert.deepEqual(bt.errs, []);
   });
   t('every tab starts with a title row and a labelled icon button (' + lang + ')', () => {
@@ -239,7 +242,7 @@ for (const lang of ['en', 'es']) {
     let m = open(bt, lang, 'tasks'); assert.ok(m.includes(L('Tomorrow', 'Mañana')), 'task due tomorrow');
     m = open(bt, lang, 'calendar'); assert.ok(m.includes(L('Today', 'Hoy') + ' · 10:00'), 'event today');
     m = open(bt, lang, 'dashboard'); assert.ok(m.includes('pl-sub') && m.includes(L('Today', 'Hoy') + ' · 10:00'), 'dashboard event');
-    assert.ok(m.includes(L('Tomorrow', 'Mañana')), 'dashboard task');
+    bt.T.S().tasks[0].due = day(-1); bt.T.save(); m = open(bt, lang, 'dashboard'); assert.ok(m.includes(L('Yesterday', 'Ayer')), 'dashboard overdue task');
   });
 }
 console.log('planner-tanda6b extras ok');
