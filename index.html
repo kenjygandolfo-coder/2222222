@@ -1365,6 +1365,10 @@ textarea:focus,textarea:focus-visible{outline:2px solid var(--acc);outline-offse
 .pl-title h2{margin:0;min-width:0}
 .pl .pl-add{flex:none;width:44px;min-width:44px;height:44px;padding:0;justify-content:center}
 .pl .pl-add .ic{margin:0}
+.pl-open{display:block;flex:1;min-width:0;width:100%;min-height:44px;margin:0;padding:0;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.pl-open:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.pl-open .pl-ot{display:block;margin-top:4px;overflow-wrap:anywhere}
+.pl-open .pl-t{display:block}
 .pl-del,.pl .btn.pl-del{color:var(--err-fg);background:transparent;border-color:transparent;box-shadow:none;min-height:44px}
 .pl-duer{display:flex;align-items:center;gap:8px;margin-top:4px}
 .pl-duer .dp{flex:1;min-width:0}.pl-duer .dpb{width:100%;justify-content:flex-start}
@@ -1660,7 +1664,7 @@ const toastUndo=m=>{const t=$('#toast'),es=LANG=='es';UNDO_TT=UNDO_TOK;t.innerHT
 /* ===== Build info: triple tap or long press on the Forma logo shows the last update time =====
    UPDATE BUILD_TS AND BUILD_VER ON EVERY CHANGE, together with the CACHE name in sw.js
    (BUILD_VER must equal sw.js CACHE). BUILD_TS is an ISO-8601 UTC string. */
-const BUILD_TS='2026-12-21T06:51:08Z',BUILD_VER='forma-v211';
+const BUILD_TS='2026-12-21T06:56:07Z',BUILD_VER='forma-v212';
 const buildMsg=(ts,ver,lang,lastMod)=>{const d=new Date(lastMod||ts),ok=!isNaN(d.getTime()),s=ok?d.toLocaleString(lang=='es'?'es':'en-US',{dateStyle:'medium',timeStyle:'short'}):String(ts);return(lang=='es'?'Última actualización: ':'Last updated: ')+s+' ('+ver+')'};
 function buildInfo(){const lg=typeof LANG!='undefined'?LANG:'en',show=lm=>toast(buildMsg(BUILD_TS,BUILD_VER,lg,lm));let done=0;const fin=lm=>{if(!done){done=1;show(lm)}};setTimeout(()=>fin(''),1500);try{fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>fin(r.ok?r.headers.get('Last-Modified'):'')).catch(()=>fin(''))}catch(e){fin('')}}
 (function(){const h=document.querySelector('header h1 .brand');if(!h)return;h.style.cssText+=';user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer';
@@ -3669,8 +3673,8 @@ gym(){return`${gSubOf()?'':'<h2>Gym planner</h2>'}<div id="gout"></div>`},
 tasks(){
 const pchip=p=>`<span class="pl-pr"><span class="dot pl-${p}" aria-hidden="true"></span>${PLBL[p]}</span>`;
 const subRows=t=>t.subtasks&&t.subtasks.length?`<div class="tsubs">${t.subtasks.map((s,i)=>`<label class="tsub"><input type="checkbox" data-a="tstog" data-id="${t.id}" data-i="${i}" ${s.done?'checked':''} aria-label="Toggle subtask"><span${s.done?' class="done-t"':''}>${esc(s.t)}</span></label>`).join('')}</div>`:'';
-const meta=t=>{const b=[];if(t.due)b.push(`<span class="chip">${ic('plan','ib')}${esc(fmtD(t.due))}</span>`);if(t.remind)b.push(`<span class="chip">${ic('bell','ib')}${esc(remFmt(t.remind))}</span>`);const n=t.subtasks?t.subtasks.length:0;if(n)b.push(`<span class="chip">${ic('check','ib')}${t.subtasks.filter(s=>s.done).length}/${n}</span>`);return b.length?`<div class="chips mt8">${b.join('')}</div>`:''};
-const row=t=>`<div class="card"><div class="li" style="border:0;padding:0;align-items:flex-start"><label style="flex:none;padding-top:2px"><input type="checkbox" data-a="ttog" data-id="${t.id}" ${t.done?'checked':''} aria-label="Toggle task complete"></label><div class="pl-t" style="flex:1"><div class="pl-hd"><b${t.done?' class="done-t"':''}>${esc(t.title)}</b>${pchip(t.prio)}</div>${t.desc?`<p class="mut" style="margin:4px 0 0">${esc(t.desc)}</p>`:''}${meta(t)}${subRows(t)}<div class="pl-act"><button class="btn s" data-a="tedit" data-id="${t.id}">${ic('pencil','ib')}Edit</button><button class="btn s t pl-del" data-a="tdel" data-id="${t.id}">Delete</button></div></div></div></div>`;
+const meta=t=>{const b=[];if(t.due)b.push(`<span class="chip">${ic('plan','ib')}${esc(fmtDs(t.due))}</span>`);if(t.remind)b.push(`<span class="chip">${ic('bell','ib')}${esc(remFmt(t.remind))}</span>`);const n=t.subtasks?t.subtasks.length:0;if(n)b.push(`<span class="chip">${ic('check','ib')}${t.subtasks.filter(s=>s.done).length}/${n}</span>`);return b.length?`<div class="chips mt8">${b.join('')}</div>`:''};
+const row=t=>`<div class="card"><div class="li" style="border:0;padding:0;align-items:flex-start"><label style="flex:none;padding-top:2px"><input type="checkbox" data-a="ttog" data-id="${t.id}" ${t.done?'checked':''} aria-label="Toggle task complete"></label><div class="pl-t" style="flex:1"><div class="pl-hd"><button type="button" class="pl-open" data-a="tedit" data-id="${t.id}"><b${t.done?' class="done-t"':''}>${esc(t.title)}</b>${t.desc?`<span class="mut pl-ot">${esc(t.desc)}</span>`:''}</button>${pchip(t.prio)}</div>${meta(t)}${subRows(t)}</div></div></div>`;
 const pending=S.tasks.filter(t=>!t.done).sort((a,b)=>{if(PORD[a.prio]!=PORD[b.prio])return PORD[a.prio]-PORD[b.prio];if(!!a.due!=!!b.due)return a.due?-1:1;if(a.due&&b.due&&a.due!=b.due)return a.due<b.due?-1:1;return a.created-b.created});
 const done=S.tasks.filter(t=>t.done).sort((a,b)=>b.created-a.created);
 return`${plTitle('Tasks','tnew','New task')}
@@ -3682,7 +3686,7 @@ ${done.length?done.map(row).join(''):'<p class="mut">No tasks yet</p>'}`},
 notes(){
 const nlist=S.notes.slice().sort((a,b)=>(b.updated||0)-(a.updated||0));
 const prev=b=>{const t=mdStrip(b||'');return t.length>120?t.slice(0,120)+'…':t};
-const row=n=>`<div class="card"><div class="pl-hd"><b class="pl-t">${n.title&&n.title.trim()?esc(n.title):'(Untitled)'}</b></div>${prev(n.body)?`<p class="mut pl-t mt4 m0">${esc(prev(n.body))}</p>`:''}<p class="cap mt8">Updated ${esc(fmtD(fmt(new Date(n.updated||n.created||Date.now()))))}</p><div class="pl-act"><button class="btn s" data-a="nedit" data-id="${n.id}">${ic('pencil','ib')}Edit</button><button class="btn s t pl-del" data-a="ndel" data-id="${n.id}">Delete</button></div></div>`;
+const row=n=>`<div class="card"><button type="button" class="pl-open" data-a="nedit" data-id="${n.id}"><b class="pl-t">${n.title&&n.title.trim()?esc(n.title):'(Untitled)'}</b>${prev(n.body)?`<span class="mut pl-ot">${esc(prev(n.body))}</span>`:''}</button><p class="cap mt8">Updated ${esc(fmtDs(fmt(new Date(n.updated||n.created||Date.now()))))}</p></div>`;
 return`${plTitle('Notes','nnew','New note')}
 ${nlist.length?nlist.map(row).join(''):'<p class="mut">No notes yet</p>'}`},
 
@@ -3695,10 +3699,9 @@ const hIcon=h=>SUP_ICONS.includes(h.icon)?ic(h.icon):h.icon&&h.icon.trim()?`<spa
 const es=LANG=='es';
 const mini=h=>`<div class="pl-wk" role="group" aria-label="Last 7 days">${l7(tk).map(x=>{const on=!!h.log[x];return`<button type="button" class="pl-day${on?' on':''}${x==tk?' cur':''}" data-a="hday" data-id="${h.id}" data-d="${x}" aria-pressed="${on}" aria-label="${esc(fmtD(x))}${on?(es?', hecho':', done'):''}"><span class="pl-dw">${dl(x)}</span><span class="pl-dc">${on?ic('check'):''}</span><span class="pl-dn">${fmtNum(+x.slice(8))}</span></button>`}).join('')}</div>`;
 const row=h=>{const st=habitStreaks(h.log),on=!!h.log[tk],stl=streakLabel(st,es);
-return`<div class="card"><div class="pl-hd"><b class="pl-t">${hIcon(h)} ${esc(h.name)}</b><span class="chip pl-streak">${ic('flame')}${stl}</span></div>
+return`<div class="card"><div class="pl-hd"><button type="button" class="pl-open" data-a="hedit" data-id="${h.id}"><b class="pl-t">${hIcon(h)} ${esc(h.name)}</b></button><span class="chip pl-streak">${ic('flame')}${stl}</span></div>
 <button type="button" class="btn ${on?'s':'p'} pl-mark${on?' on':''}" data-a="htog" data-id="${h.id}" aria-pressed="${on}">${ic(on?'check':'circle')}${on?'Done today':'Mark done'}</button>
-${mini(h)}
-<div class="pl-act"><button class="btn s" data-a="hedit" data-id="${h.id}">${ic('pencil','ib')}Edit</button><button class="btn s t pl-del" data-a="hdel" data-id="${h.id}">Delete</button></div></div>`};
+${mini(h)}</div>`};
 /* Ordering: habits NOT done today come first (nudges action), then by created
    ascending so the oldest habit stays near the top within each group. */
 const list=S.habits.slice().sort((a,b)=>{const da=!!a.log[tk],db=!!b.log[tk];if(da!=db)return da?1:-1;return a.created-b.created});
@@ -3740,11 +3743,9 @@ const list=S.bookmarks.slice().sort((a,b)=>(b.updated||0)-(a.updated||0)||(b.cre
    title/desc/tag are esc()'d so injected HTML renders as inert text. */
 const attrEsc=u=>String(u).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const row=bm=>{const host=urlHost(bm.url),disp=bm.title&&bm.title.trim()?esc(bm.title):(host?esc(host):'(Untitled)'),href=attrEsc(bm.url);
-return`<div class="card"><div class="pl-hd"><b class="pl-t">${disp}</b></div>
-<p class="mut pl-t mt4 m0 pl-url">${esc(bm.url)}</p>
-${bm.desc&&bm.desc.trim()?`<p class="mut pl-t mt8 m0">${esc(bm.desc)}</p>`:''}
+return`<div class="card"><button type="button" class="pl-open" data-a="bmedit" data-id="${bm.id}"><b class="pl-t">${disp}</b><span class="mut pl-ot pl-url">${esc(bm.url)}</span>${bm.desc&&bm.desc.trim()?`<span class="mut pl-ot">${esc(bm.desc)}</span>`:''}</button>
 ${bm.tag&&bm.tag.trim()?`<div class="chips mt8"><span class="chip">${esc(bm.tag)}</span></div>`:''}
-<div class="pl-act"><a class="btn s" href="${href}" target="_blank" rel="noopener noreferrer">${ic('external','ib')}Open</a><button class="btn s" data-a="bmedit" data-id="${bm.id}">${ic('pencil','ib')}Edit</button><button class="btn s t pl-del" data-a="bmdel" data-id="${bm.id}">Delete</button></div></div>`};
+<div class="pl-act"><a class="btn s" href="${href}" target="_blank" rel="noopener noreferrer">${ic('external','ib')}Open</a></div></div>`};
 return`${plTitle('Bookmarks','bmnew','New bookmark')}
 ${list.length?list.map(row).join(''):'<p class="mut">No bookmarks yet</p>'}`},
 
@@ -3758,7 +3759,7 @@ const tk=today();
 /* TASKS: triage via the pure dashboardTasks() helper; reuse the priority chip. */
 const dt=dashboardTasks(S.tasks,tk);
 const pchip=p=>`<span class="pl-pr"><span class="dot pl-${p}" aria-hidden="true"></span>${PLBL[p]}</span>`;
-const trow=(t,col)=>`<div class="li"><span class="pl-t">${esc(t.title)}${t.due?`<span class="cap pl-sub ${col}">${esc(fmtD(t.due))}</span>`:''}</span>${pchip(t.prio)}</div>`;
+const trow=(t,col)=>`<div class="li"><span class="pl-t">${esc(t.title)}${t.due?`<span class="cap pl-sub ${col}">${esc(fmtDs(t.due))}</span>`:''}</span>${pchip(t.prio)}</div>`;
 let tasksBody;
 if(!dt.pendingCount)tasksBody='<p class="mut">No pending tasks</p><button class="btn s" data-a="dadd" data-v="task">Add task</button>';
 else{let b=`<p class="cap m0 mb8">${dt.pendingCount} <span>Pending tasks</span></p>`;
@@ -3776,7 +3777,7 @@ else habitsBody=`<p class="cap m0 mb8">${doneToday}/${total}</p>`+notDone.map(h=
 const habitsCard=`<div class="card"><div class="pl-hd"><h3 class="m0">Habits today</h3>${total?'<button class="btn s" data-sub="habits">View all</button>':''}</div>${habitsBody}</div>`;
 /* EVENTS: next three upcoming, mirroring the calendar row's date · time format. */
 const evs=upcomingEvents(S.events,tk).slice(0,3);
-const eventsBody=evs.length?evs.map(ev=>`<div class="li"><span class="pl-t">${esc(ev.title)}<span class="cap pl-sub">${esc(fmtD(ev.date))}${ev.time?' · '+esc(ev.time):''}</span></span></div>`).join(''):'<p class="mut">No upcoming events</p><button class="btn s" data-a="dadd" data-v="event">Add event</button>';
+const eventsBody=evs.length?evs.map(ev=>`<div class="li"><span class="pl-t">${esc(ev.title)}<span class="cap pl-sub">${esc(fmtDs(ev.date))}${ev.time?' · '+esc(ev.time):''}</span></span></div>`).join(''):'<p class="mut">No upcoming events</p><button class="btn s" data-a="dadd" data-v="event">Add event</button>';
 const eventsCard=`<div class="card"><div class="pl-hd"><h3 class="m0">Upcoming events</h3>${S.events.length?'<button class="btn s" data-sub="calendar">View all</button>':''}</div>${eventsBody}</div>`;
 /* MOOD: today's logged mood (emoji+label+color) or a CTA to log it. */
 const jm=S.journal[tk],mt=jm&&jm.mood?moodMeta(jm.mood):null;
@@ -3792,11 +3793,8 @@ const list=upcomingEvents(S.events,tk);
    row() renderer so their Edit/Delete UI stays reachable. */
 const past=pastEvents(S.events,tk);
 /* title/desc are esc()'d so injected HTML renders as inert text. */
-const row=ev=>{const when=esc(fmtD(ev.date))+(ev.time?' · '+esc(ev.time):'');
-return`<div class="card"><div class="pl-hd"><b class="pl-t">${esc(ev.title)}</b></div>
-<p class="mut pl-t mt4 m0">${when}</p>
-${ev.desc&&ev.desc.trim()?`<p class="mut pl-t mt8 m0">${esc(ev.desc)}</p>`:''}
-<div class="pl-act"><button class="btn s" data-a="evedit" data-id="${ev.id}">${ic('pencil','ib')}Edit</button><button class="btn s t pl-del" data-a="evdel" data-id="${ev.id}">Delete</button></div></div>`};
+const row=ev=>{const when=esc(fmtDs(ev.date))+(ev.time?' · '+esc(ev.time):'');
+return`<div class="card"><button type="button" class="pl-open" data-a="evedit" data-id="${ev.id}"><b class="pl-t">${esc(ev.title)}</b><span class="mut pl-ot">${when}</span>${ev.desc&&ev.desc.trim()?`<span class="mut pl-ot">${esc(ev.desc)}</span>`:''}</button></div>`};
 let month='';
 {const by={};(S.events||[]).forEach(e=>{if(e&&e.date)by[e.date]=(by[e.date]||0)+1});
 const y=+ym.slice(0,4),mo=+ym.slice(5,7)-1,es=LANG=='es';
@@ -5757,6 +5755,7 @@ function wbars(w){const mx=Math.max(1,...w.D.map(x=>Math.max(x.t.k,x.bud)))*1.12
 function wdon(w){const k=[w.T.p*4,w.T.c*4,w.T.f*9],t=k[0]+k[1]+k[2];if(!t)return'<p class="mut">Log meals to see your macro split.</p>';const cl=['','c','f'],nm=['Protein','Carbs','Fat'],gr=[w.T.p,w.T.c,w.T.f];
 return`<div class="macb"><div class="pbar">${k.map((v,i)=>`<i${cl[i]?` class="${cl[i]}"`:''} style="width:${v/t*100}%"></i>`).join('')}</div>${nm.map((n,i)=>`<div class="li"><span><i class="dot d${i+1}"></i> ${n}</span><span><b>${Math.round(k[i]/t*100)}%</b> <span class="mut">${fmtNum(Math.round(gr[i]))} g</span></span></div>`).join('')}</div>`}
 const fmtD=v=>new Date(v+'T00:00').toLocaleDateString(LOC,{weekday:'short',month:'short',day:'numeric',year:'numeric'}),dpk=(id,v,fut,ph)=>`<div class="dp"${fut?' data-fut="1"':''}><input type="hidden" id="${id}" value="${v}"><button type="button" class="ddb dpb" data-a="dpo">${ic('plan','ib')} ${v?fmtD(v):ph||fmtD(today())}</button><div class="dpl"></div></div>`;
+const fmtDs=v=>{const k=Math.round((new Date(v+'T00:00')-new Date(today()+'T00:00'))/864e5),es=LANG=='es';if(k==0)return es?'Hoy':'Today';if(k==-1)return es?'Ayer':'Yesterday';if(k==1)return es?'Mañana':'Tomorrow';return v.slice(0,4)==today().slice(0,4)?new Date(v+'T00:00').toLocaleDateString(LOC,{weekday:'short',month:'short',day:'numeric'}):fmtD(v)};
 function dpr(dp){const v=dp.querySelector('input').value||today(),mx=today(),y=+dp.dataset.y,m=+dp.dataset.m,lead=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();
 let h=`<div class="dph"><button type="button" class="dpn" data-a="dpp" aria-label="Previous month">${ic('chevron-left','ib')}</button><b>${MN[m]} ${y}</b><button type="button" class="dpn" data-a="dpx" aria-label="Next month">${ic('chevron-right','ib')}</button></div><div class="dpg">${DOW.split('').map(c=>`<span class="dpw">${c}</span>`).join('')}${'<i></i>'.repeat(lead)}`;
 for(let i=1;i<=n;i++){const d=fmt(new Date(y,m,i));h+=`<button type="button" class="dpc ${d==v?'sel':''} ${d==mx?'tod':''}" data-a="dpd" data-d="${d}" ${d>mx&&!dp.dataset.fut?'disabled':''}>${i}</button>`}

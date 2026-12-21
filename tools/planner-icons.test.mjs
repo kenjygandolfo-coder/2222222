@@ -38,9 +38,9 @@ const have = new Set([...icn.matchAll(/^'?([\w-]+)'?:'/gm)].map(x => x[1]));
 for (const [n, code] of Object.entries(parts)) {
   for (const m of code.matchAll(/\bic\(([^)]*)\)/g)) for (const q of m[1].matchAll(/'([\w-]+)'/g)) if (q[1] != 'ib' && q[1] != 'ok') assert.ok(have.has(q[1]), n + ': missing icon ' + q[1]);
 }
-for (const k of ['plan', 'bell', 'check', 'x', 'pencil']) assert.ok(parts.tasks.includes("ic('" + k + "'"), 'tasks uses the ' + k + ' icon');
+for (const k of ['plan', 'bell', 'check', 'x']) assert.ok(parts.tasks.includes("ic('" + k + "'"), 'tasks uses the ' + k + ' icon');
 assert.ok(!parts.tasks.includes("ic('circle-check'"), 'a done task or subtask shows its checkbox only (tanda 6b)');
-for (const n of ['notes', 'bookmarks', 'calendar']) assert.ok(parts[n].includes("ic('pencil'"), n + ' Edit uses the pencil icon');
+for (const n of ['tasks', 'notes', 'bookmarks', 'calendar']) assert.ok(!parts[n].includes("ic('pencil'"), n + ' cards have no Edit button, so no pencil icon');
 assert.ok(parts.tasks.includes('data-a="tsubdel"') && parts.tasks.includes('aria-label="Remove subtask"'), 'subtask remove keeps data-a and aria-label');
 assert.ok(parts.tasks.includes('data-a="ttog"') && parts.tasks.includes('data-a="tstog"'), 'checkboxes keep data-a');
 assert.ok(parts.tasks.includes('class="dot pl-') && parts.dashboard.includes('class="dot pl-'), 'priority is a dot');
