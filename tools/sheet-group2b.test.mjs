@@ -5,7 +5,7 @@ import { assert, home, SUPS, same, noErr, oneEntry, closedClean, html, js, cssTe
 let n = 0;
 const t = (name, f) => { try { f() } catch (e) { e.message = name + ': ' + e.message; throw e } n++; console.log('ok - ' + name) };
 const FOODS = [{ id: 1, name: 'Rice', b: 'g', k: 130, p: 2.7, c: 28, f: .3 }, { id: 2, name: 'Egg', b: 'u', k: 78, p: 6, c: .6, f: 5 }];
-const meals = () => ({ foods: JSON.parse(JSON.stringify(FOODS)), log: { [TD]: [{ i: 1, q: 200, m: 'Lunch' }, { i: 2, q: 2, m: 'Breakfast' }] } });
+const meals = () => ({ foods: JSON.parse(JSON.stringify(FOODS)), log: { [TD]: [{ i: 1, q: 200, m: 'Lunch', pl: 1 }, { i: 2, q: 2, m: 'Breakfast' }] } });
 const backdrop = b => { b.dom.dispatchClick(b.dom.qs('.shb')[0]); b.flush() };
 const undoN = b => b.T.ev('UNDO.length');
 
@@ -39,7 +39,7 @@ t('(a) Logged meals: dirty rules in the editor (typed amount): backdrop and swip
     if (how == 'x') c.click('shx'); else if (how == 'esc') c.esc(); else c.back(); c.flush(); assert.equal(c.T.SH, null, how); assert.equal(c.T.S().log[TD][0].q, 200, how + ': nothing saved'); assert.equal(c.T.ev('lgEd'), null); closedClean(c, hi0); noErr(c); }
 });
 t('(a) Logged meals: Ate it and Remove still work from the sheet; Remove keeps its undo entry (del)', () => {
-  const b = home(meals()); b.click('lgmo'); b.flush(); b.click('lgma', { i: '0' }); b.flush(); assert.ok(b.T.S().ate[TD]); assert.ok(b.sheet().includes('aria-pressed="true"'));
+  const b = home(meals()); b.click('lgmo'); b.flush(); b.click('lgma', { i: '0' }); b.flush(); assert.equal(b.T.S().log[TD][0].pl, 0); assert.ok(b.sheet().includes('aria-pressed="true"'));
   const u0 = undoN(b); b.click('del', { i: '0' }); b.flush(); assert.equal(b.T.S().log[TD].length, 1); assert.ok(b.T.SH && b.T.SH.id == 'lgm', 'sheet stays open'); assert.ok(!b.sheet().includes('Rice'));
   assert.equal(undoN(b), u0 + 1, 'a delete from the sheet is an undo entry'); noErr(b);
 });

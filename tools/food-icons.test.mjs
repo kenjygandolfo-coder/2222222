@@ -41,7 +41,7 @@ for (const [n, code] of Object.entries(parts)) {
 }
 /* the check mark in "Ate it" is an icon now, not a glyph */
 assert.ok(!/\\u2713|\u2713/.test(parts.lgmSheet), 'lgmSheet has no check glyph');
-assert.ok(/ateOn\(d,i,e\)\?ic\('check','ib'\):''\}Ate it/.test(parts.lgmSheet) && parts.lgmSheet.includes('aria-pressed="${ateOn(d,i,e)}"') && parts.lgmSheet.includes('data-a="lgma"'), 'Ate it keeps aria-pressed and data-a');
+assert.ok(/e\.pl===0\?ic\('check','ib'\):''\}Ate it/.test(parts.lgmSheet) && parts.lgmSheet.includes('aria-pressed="${e.pl===0}"') && parts.lgmSheet.includes('data-a="lgma"'), 'Ate it keeps aria-pressed and data-a');
 
 /* icons exist in ICN */
 const icn = src.slice(src.indexOf('const ICN={'), src.indexOf('function ic(n,c)'));
@@ -92,9 +92,9 @@ assert.ok(/\.phero\{border-radius:12px;position:relative/.test(src) && /\.hero,\
 assert.ok(!/\.phero\{[^}]*border-radius:16px/.test(src), 'no .phero radius 16 left');
 assert.ok(/\.pbar\{gap:2px;height:12px;padding:0;border-radius:6px;border:0;/.test(src) && /\.pbar i\{border-radius:6px;box-shadow:none\}/.test(src), '.pbar is a flat 12px bar with 2px gaps');
 assert.ok(/\.chips>button\.chip\{border-radius:10px\}/.test(src), '.chips>button.chip radius 10');
-const ate = css('.li.ate{');
-assert.ok(/\.li\.ate\{background:var\(--done-bg\);border:1px solid var\(--done-line\)[^}]*padding:8px 12px/.test(ate), '.li.ate: 14% tint, 1px border, padding 8px 12px');
-assert.ok(!src.includes('.li.ate .lgn::after'), 'no CSS-generated check on .lgn');
+const ate = css('.li.mpeat{');
+assert.ok(/\.li\.mpeat\{background:var\(--done-bg\);border:1px solid var\(--done-line\)[^}]*padding:8px 12px/.test(ate), '.li.mpeat: 14% tint, 1px border, padding 8px 12px');
+assert.ok(!src.includes('.li.mpeat .lgn::after'), 'no CSS-generated check on .lgn');
 assert.ok(/\.li \.btn\.ate-on\{[^}]*font-weight:600\}/.test(src), '.ate-on is 600');
 assert.ok(/\.glgc \.li,#mpc \.li,#mpp \.li\{padding:12px 0\}/.test(src), 'modal and plan lists use 12px rows');
 assert.ok(/\.mtr \.ov\{color:var\(--warn-fg\)/.test(src), 'over meter text uses --warn-fg');
