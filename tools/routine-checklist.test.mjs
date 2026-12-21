@@ -1,4 +1,4 @@
-/* Dev-only test (forma-v225): Planner > Routine block checklists (items), progress per date (S.ttl) and the Plan | Day view.
+/* Dev-only test (forma-v226): Planner > Routine block checklists (items), progress per date (S.ttl) and the Plan | Day view.
    Times are built from the real clock. Run: node tools/routine-checklist.test.mjs */
 import fs from 'node:fs';
 import { assert, boot, base, noErr } from './sheet-harness.mjs';

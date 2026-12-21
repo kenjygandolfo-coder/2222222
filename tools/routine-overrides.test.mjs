@@ -1,4 +1,4 @@
-/* Dev-only test (forma-v225): Planner > Routine overrides (S.tt.over), day shortcuts, "Only on a date", the list and the Day select.
+/* Dev-only test (forma-v226): Planner > Routine overrides (S.tt.over), day shortcuts, "Only on a date", the list and the Day select.
    Dates are built from the real clock. Run: node tools/routine-overrides.test.mjs */
 import fs from 'node:fs';
 import { assert, boot, base, noErr } from './sheet-harness.mjs';

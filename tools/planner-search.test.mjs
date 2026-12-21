@@ -1,4 +1,4 @@
-/* Dev-only test for the Planner list search (Notes, Bookmarks) and the folded Completed list in Tasks (forma-v225).
+/* Dev-only test for the Planner list search (Notes, Bookmarks) and the folded Completed list in Tasks (forma-v226).
    Real boot of the page script in a vm with a small DOM stub; en and es. Run: node tools/planner-search.test.mjs */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
