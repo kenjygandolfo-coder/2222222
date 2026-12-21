@@ -1,4 +1,4 @@
-/* Dev-only test (forma-v223): Planner Dashboard redesign (Pending today, ring, Habits, Next event, Now, Mood, Upcoming).
+/* Dev-only test (forma-v224): Planner Dashboard redesign (Pending today, ring, Habits, Next event, Now, Mood, Upcoming).
    Hours are computed from the current clock. Run: node tools/dashboard-now.test.mjs */
 import { assert, boot, base, noErr } from './sheet-harness.mjs';
 const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes() };
@@ -79,7 +79,7 @@ t('Next event tile shows the next upcoming event, or No upcoming events', () => 
 });
 t('Now tile shows the current block and its end, and opens the routine subsection', () => {
   const blk = around(), b = mk([blk]), m = b.main();
-  assert.ok(m.includes('<button type="button" class="tdh" data-sub="routine"><span class="tdl">') && m.includes('<span class="pd-t">Deep work</span><span class="mut pd-s">until ' + hhmm(blk.e) + '</span>'), 'tile');
+  assert.ok(m.includes('<button type="button" class="tdh" data-sub="routine" data-tm="day"><span class="tdl">') && m.includes('<span class="pd-t">Deep work</span><span class="mut pd-s">until ' + hhmm(blk.e) + '</span>'), 'tile');
   b.T.ev('goSub("routine")'); b.flush();
   assert.ok(b.main().includes('id="ttw"'), 'routine timeline shown');
 });
