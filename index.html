@@ -1670,7 +1670,7 @@ const toastUndo=m=>{const t=$('#toast'),es=LANG=='es';UNDO_TT=UNDO_TOK;t.innerHT
 /* ===== Build info: triple tap or long press on the Forma logo shows the last update time =====
    UPDATE BUILD_TS AND BUILD_VER ON EVERY CHANGE, together with the CACHE name in sw.js
    (BUILD_VER must equal sw.js CACHE). BUILD_TS is an ISO-8601 UTC string. */
-const BUILD_TS='2026-12-21T21:54:34Z',BUILD_VER='forma-v216';
+const BUILD_TS='2026-12-21T22:03:40Z',BUILD_VER='forma-v217';
 const buildMsg=(ts,ver,lang,lastMod)=>{const d=new Date(lastMod||ts),ok=!isNaN(d.getTime()),s=ok?d.toLocaleString(lang=='es'?'es':'en-US',{dateStyle:'medium',timeStyle:'short'}):String(ts);return(lang=='es'?'Última actualización: ':'Last updated: ')+s+' ('+ver+')'};
 function buildInfo(){const lg=typeof LANG!='undefined'?LANG:'en',show=lm=>toast(buildMsg(BUILD_TS,BUILD_VER,lg,lm));let done=0;const fin=lm=>{if(!done){done=1;show(lm)}};setTimeout(()=>fin(''),1500);try{fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>fin(r.ok?r.headers.get('Last-Modified'):'')).catch(()=>fin(''))}catch(e){fin('')}}
 (function(){const h=document.querySelector('header h1 .brand');if(!h)return;h.style.cssText+=';user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer';
@@ -3694,6 +3694,7 @@ const nlist=S.notes.slice().sort((a,b)=>(b.updated||0)-(a.updated||0));
 const prev=b=>{const t=mdStrip(b||'');return t.length>120?t.slice(0,120)+'…':t};
 const row=n=>`<div class="card"><button type="button" class="pl-open" data-a="nedit" data-id="${n.id}"><b class="pl-t">${n.title&&n.title.trim()?esc(n.title):'(Untitled)'}</b>${prev(n.body)?`<span class="mut pl-ot">${esc(prev(n.body))}</span>`:''}</button><p class="cap mt8">Updated ${esc(fmtDs(fmt(new Date(n.updated||n.created||Date.now()))))}</p></div>`;
 return`${plTitle('Notes','nnew','New note')}
+${plSeg('notes')}
 ${nlist.length?nlist.map(row).join(''):'<p class="mut">No notes yet</p>'}`},
 
 habits(){
@@ -3736,6 +3737,7 @@ const keys=Object.keys(S.journal).sort().reverse();
 const row=k=>{const e=S.journal[k],mt=moodMeta(e.mood),p=prev(e.text);
 return`<div class="card"><div class="pl-hd"><b class="pl-t">${esc(fmtD(k))}</b>${mt?`<span class="chip mood-v" style="color:${moodColor(e.mood)}">${ic(mt[2])}${mt[1]}</span>`:''}</div>${p?`<p class="mut pl-t mt4 m0">${esc(p)}</p>`:''}<div class="pl-act"><button class="btn s" data-a="jedit" data-d="${k}">Edit</button><button class="btn s t pl-del" data-a="jdel" data-d="${k}">Delete</button></div></div>`};
 return`<h2>Journal</h2>
+${plSeg('journal')}
 ${editor}
 ${summaryCard}
 <h3 style="margin:16px 0 8px">History</h3>
@@ -3743,6 +3745,7 @@ ${keys.length?keys.map(row).join(''):'<p class="mut">No entries yet</p>'}`},
 
 routine(){
 return`<h2>Routine</h2>
+${plSeg('routine')}
 ${ttView()}`},
 
 bookmarks(){
@@ -3756,6 +3759,7 @@ return`<div class="card"><button type="button" class="pl-open" data-a="bmedit" d
 ${bm.tag&&bm.tag.trim()?`<div class="chips mt8"><span class="chip">${esc(bm.tag)}</span></div>`:''}
 <div class="pl-act"><a class="btn s" href="${href}" target="_blank" rel="noopener noreferrer">${ic('external','ib')}Open</a></div></div>`};
 return`${plTitle('Bookmarks','bmnew','New bookmark')}
+${plSeg('bookmarks')}
 ${list.length?list.map(row).join(''):'<p class="mut">No bookmarks yet</p>'}`},
 
 dashboard(){
@@ -3802,6 +3806,7 @@ const y=+ym.slice(0,4),mo=+ym.slice(5,7)-1,es=LANG=='es';
 month=`<div class="card pl-cal"><div class="pl-calh"><button type="button" class="btn s ibtn" data-a="calprev" aria-label="Previous month">${ic('chevron-left')}</button><b>${MN[mo]} ${y}</b><button type="button" class="btn s ibtn" data-a="calnext" aria-label="Next month">${ic('chevron-right')}</button></div><div class="pl-calg">${DOW.split('').map(c=>`<span class="pl-calw" aria-hidden="true">${c}</span>`).join('')}${monthCells(ym).map(d=>d?`<button type="button" class="pl-cald${d==sel?' sel':''}${d==tk?' tod':''}${by[d]?' has':''}${tb[d]?' hast':''}" data-a="calday" data-d="${d}" aria-pressed="${d==sel}" aria-label="${esc(fmtD(d))}${by[d]?(es?', '+by[d]+(by[d]==1?' evento':' eventos'):', '+by[d]+(by[d]==1?' event':' events')):''}${tb[d]?(es?', '+tb[d]+(tb[d]==1?' tarea pendiente':' tareas pendientes'):', '+tb[d]+(tb[d]==1?' task due':' tasks due')):''}">${fmtNum(+d.slice(8))}${by[d]?'<i aria-hidden="true"></i>':''}${tb[d]?'<i class="pt" aria-hidden="true"></i>':''}</button>`:'<i></i>').join('')}</div></div>
 <h3 style="margin:16px 0 8px">${esc(fmtD(sel))}</h3>${dayEv.map(row).join('')+dayTasks.map(trow).join('')||'<p class="mut">No events this day</p>'}`}
 return`${plTitle('Calendar','evnew','New event')}
+${plSeg('calendar')}
 ${month}
 <h3 style="margin:16px 0 8px">Upcoming</h3>${list.length?(list.filter(e=>e.date!=sel).map(row).join('')||'<p class="mut">No other upcoming events</p>'):'<p class="mut">No events yet</p>'}
 ${past.length?`<h3 style="margin:16px 0 8px">Past</h3>${past.map(row).join('')}`:''}`}};
@@ -6335,9 +6340,15 @@ const SECTIONS=[
 ['health','Health',ICO.heart,[['today','Dashboard'],['tracking','Tracking'],['gym','Gym'],['stats','Stats']]],
 ['finance','Finance',ICO.wallet,[['accounts','Accounts'],['transactions','Transactions'],['budget','Budget'],['schedules','Schedules'],['rules','Rules'],['reports','Reports'],['forecast','Forecast']]],
 ['study','Study',ICO.book,null],
-['planner','Planner',ICO.list,[['dashboard','Dashboard'],['tasks','Tasks'],['notes','Notes'],['habits','Habits'],['routine','Routine'],['journal','Journal'],['bookmarks','Bookmarks'],['calendar','Calendar']]],
+['planner','Planner',ICO.list,[['dashboard','Dashboard'],['tasks','Tasks'],['habits','Habits'],['calendar','Calendar'],['notes','Notes']]],
 ['profile','Profile',ICO.person,null]];
 const SECMAP=Object.fromEntries(SECTIONS.map(s=>[s[0],{label:s[1],icon:s[2],subs:s[3]}]));
+/* Planner keeps 8 views and 8 stored subOf keys; the tab bar shows 5. PLGRP maps a view to the tab that owns it, PLLAST remembers (memory only) the last view opened in each group. */
+const PLGRP={journal:'notes',bookmarks:'notes',routine:'calendar'},PLLAST={};
+const PLSEG={notes:['Notes sections',[['notes','Notes'],['bookmarks','Bookmarks'],['journal','Journal']]],calendar:['Calendar view',[['calendar','Month'],['routine','Day']]]};
+function plTab(k){return PLGRP[k]||k}
+function plPick(k){const g=PLSEG[k];if(!g)return k;const l=PLLAST[k];return l&&g[1].some(x=>x[0]==l)?l:k}
+function plSeg(cur){const g=PLSEG[plTab(cur)];if(!g)return'';return`<div class="seg seg2" role="group" aria-label="${g[0]}">${g[1].map(([k,l])=>`<button type="button" class="btn ${k==cur?'on':''}" data-sub="${k}" aria-pressed="${k==cur}">${l}</button>`).join('')}</div>`}
 /* provisional 'Coming soon' copy: [EnglishLine] (translated to ES via the i18n map) */
 const SOON={study:'Manage everything academic'};
 let sec='health';
@@ -6353,7 +6364,7 @@ let tab='today';
 /* render the bottom bar into #nav: the active modules plus Profile. Study is never listed (not a module yet). */
 function navBar(){$('#nav').innerHTML=SECTIONS.filter(x=>modsSecOk(x[0],S)).map(([k,l,ic])=>`<button class="tab ${k==sec?'on':''}" data-sec="${k}"${k==sec?' aria-current="page"':''}><span class="ti" aria-hidden="true">${ic}</span>${k=='profile'&&bkNotice(S,today(),bkEvery(),bkHas())?'<i class="ndot" aria-hidden="true"></i><span class="sr">Backup due</span>':''}<span class="tl">${l}</span></button>`).join('')}
 /* render the sticky subtab chip row (Salud only) */
-function subRow(subs,active){return`<div class="subtabs" role="tablist">${subs.map(([k,l])=>`<button class="stb ${k==active?'on':''}" role="tab" data-sub="${k}"${k==active?' aria-selected="true"':''}>${l}</button>`).join('')}</div>`}
+function subRow(subs,active){if(sec=='planner')active=plTab(active);return`<div class="subtabs" role="tablist">${subs.map(([k,l])=>`<button class="stb ${k==active?'on':''}" role="tab" data-sub="${k}"${k==active?' aria-selected="true"':''}>${l}</button>`).join('')}</div>`}
 /* Every .subtabs strip keeps its active tab centered and fades an edge only when more tabs sit beyond it. */
 function subtabsEdges(el){el.classList.toggle('fl',el.scrollLeft>1);el.classList.toggle('fr',el.scrollLeft+el.clientWidth<el.scrollWidth-1)}
 function subtabsFit(root,reduce,prev){(root||document).querySelectorAll('.subtabs').forEach(el=>{if(!el.__sf){el.__sf=1;el.addEventListener('scroll',()=>subtabsEdges(el),{passive:true})}
@@ -6374,7 +6385,7 @@ try{if(sec=='profile'){legacy='plan';body=V.plan()}
 else if(sec=='health'){
 if(foodsMode){legacy='foods';body=V.foods()}
 else{const sub=subOf.health=='week'?'stats':(subOf.health||'today');legacy=sub;const vk={today:'today',tracking:'tracking',gym:'gym',stats:'stats'}[sub]||'today';body=subRow(info.subs,sub)+V[vk]()}}
-else if(sec=='planner'){const sub=subOf.planner||'dashboard';legacy=sub;body='<div class="pl">'+subRow(info.subs,sub)+(sub=='dashboard'?fsCard('planner')+V.dashboard():sub=='notes'?V.notes():sub=='habits'?V.habits():sub=='routine'?V.routine():sub=='journal'?V.journal():sub=='bookmarks'?V.bookmarks():sub=='calendar'?V.calendar():V.tasks())+'</div>'}
+else if(sec=='planner'){const sub=subOf.planner||'dashboard';legacy=sub;if(PLGRP[sub])PLLAST[PLGRP[sub]]=sub;body='<div class="pl">'+subRow(info.subs,sub)+(sub=='dashboard'?fsCard('planner')+V.dashboard():sub=='notes'?V.notes():sub=='habits'?V.habits():sub=='routine'?V.routine():sub=='journal'?V.journal():sub=='bookmarks'?V.bookmarks():sub=='calendar'?V.calendar():V.tasks())+'</div>'}
 else if(sec=='finance'){const sub=['transactions','budget','schedules','rules','reports','forecast'].includes(subOf.finance)?subOf.finance:'accounts';legacy=sub;body=subRow(info.subs,sub)+'<div class="fin">'+(sub=='budget'||sub=='reports'||sub=='forecast'||sub=='accounts'?'':sub=='schedules'?(S.fin.sched.length?`<div class="row" style="justify-content:flex-end;margin:0 0 8px;gap:8px"><button class="btn s" style="flex:none" data-a="dbadd">Add debt</button><button class="btn p s" style="flex:none" data-a="scadd" aria-label="Add scheduled payment">+</button></div>`:''):sub=='rules'?(S.fin.rules.length?`<div class="row" style="justify-content:flex-end;margin:0 0 8px"><button class="btn p s" style="flex:none" data-a="rladd" aria-label="Add rule">+</button></div>`:''):`<div class="row" style="justify-content:flex-end;margin:0 0 8px"><button class="btn p s" style="flex:none" data-a="txadd" aria-label="Add transaction">+</button></div>`)+(sub=='accounts'?fsCard('finance'):'')+(sub=='transactions'?finTxView():sub=='budget'?finBudgetView():sub=='schedules'?finScView():sub=='rules'?finRlView():sub=='reports'?finRepView():sub=='forecast'?finForecastView():finView())+'</div>'}
 else{/* provisional */const line=SOON[sec]||'';body=`<div class="cs"><div class="csi" aria-hidden="true">${info.icon}</div><h2>${info.label}</h2><div class="cst">Coming soon</div><p>${line}</p></div>`}
 }catch(err){fail=1;legacy='today';body=renderFail(err,info,failSub())}
@@ -6386,7 +6397,7 @@ history.replaceState({modal:0,nav:navCur()},'');
 /* set active section, remember its subtab, re-render + redraw bottom bar */
 function goSection(k){if(!SECMAP[k]||!modsSecOk(k,S))k=modsFirst(S);foodsMode=false;pfSub='';gSub='';sec=k;S.sec=k;save();navPush();navBar();render()}
 /* switch the Salud subtab */
-function goSub(k){foodsMode=false;gSub='';subOf[sec]=k;S.subOf=subOf;save();navPush();render()}
+function goSub(k){foodsMode=false;gSub='';if(sec=='planner'&&PLGRP[k])PLLAST[PLGRP[k]]=k;subOf[sec]=k;S.subOf=subOf;save();navPush();render()}
 /* Compatibility wrapper: map a legacy view key to (section, subtab). Keeps every
    existing caller (go(tab), go('today'), the My-foods/back data-t handlers, obr finish)
    working on top of the two-level router. */
@@ -6433,7 +6444,7 @@ if(a&&a.startsWith('port'))return portClick(a);
 if(/^wm(open|resume|disc|start|x|stay|leave|go|done|cont|step|back|save|bar|ret|ed|mv|sw|pick|add|del|skip|later|fin|finyes|undo|eq|grip|ro)$/.test(a||''))return wmClick(a,b);
 if(b.dataset.lg){setLang(b.dataset.lg);return}
 if(b.dataset.sec){if(b.dataset.sec!=sec)scrollOf[sec]=scrollY;goSection(b.dataset.sec);const y=scrollOf[b.dataset.sec]||0;scrollTo(0,y);return}
-if(b.dataset.sub){goSub(b.dataset.sub);scrollTo(0,0);return}
+if(b.dataset.sub){goSub(sec=='planner'&&b.classList.contains('stb')?plPick(b.dataset.sub):b.dataset.sub);scrollTo(0,0);return}
 if(b.dataset.t){gSub='';go(b.dataset.t);scrollTo(0,0);return}
 if(a=='rts'){const it=gcur().find(x=>x.j==+b.dataset.j);if(!it)return;rtStart(it.n,gRestSec(it.e),it.e.k==H,null,rtCtx(it));return}
 if(a=='rtsm'){const it=gcur().find(x=>x.j==+b.dataset.j);if(!it)return;rtStart(it.n,20,false,'Myo mini-set',rtCtx(it,true));return}
@@ -7077,6 +7088,7 @@ const DXF={"Getting started":"Primeros pasos","Log your first meal":"Registra tu
 const DXH={"(RIR 0): any rep count, e.g. 6 heavy or 20 light. This is just to estimate your strength; your daily sessions still keep heavy compounds 1–2 reps from failure.":"(RIR 0): cualquier número de reps, p. ej. 6 pesadas o 20 ligeras. Es solo para estimar tu fuerza; tus sesiones diarias mantienen los compuestos pesados a 1–2 reps del fallo.","Today's workout":"Hoy te toca","Start workout":"Empezar","Resume workout":"Continuar","Rest day":"Descanso","Create your routine":"Crea tu rutina","Resume or discard your workout in progress first":"Continúa o descarta antes tu entrenamiento en curso","No routine yet. Pick your days per week.":"Aún no tienes rutina. Elige tus días por semana","Progress and records":"Progreso y récords","My routine":"Mi rutina","Train anyway":"Entrenar igual","View or edit":"Ver o editar","Strength tools":"Herramientas de fuerza","Your week":"Tu semana","Gym stats":"Estadísticas del gimnasio","Last workout":"Último entrenamiento"};for(const k in DXH)D[k]=DXH[k];
 const DXP={"My data and goal":"Mis datos y objetivo","Modules":"Módulos","Backup and data":"Respaldo y datos","Appearance and language":"Apariencia e idioma","You":"Tú","Due":"Pendiente","Advanced":"Avanzado","How is it calculated?":"¿Cómo se calcula?","Theme":"Tema"};for(const k in DXP)D[k]=DXP[k];
 const DXW={"Weekly change":"Cambio semanal","Not enough data":"Sin datos suficientes","No weigh-ins yet":"Aún no hay registros de peso","1 month":"1 mes","3 months":"3 meses","Log weight in at least two different weeks to see the chart":"Registra tu peso en al menos dos semanas distintas para ver la gráfica","New measurements":"Nuevas medidas","No measurements yet":"Aún no hay medidas","Measurement (cm)":"Medida (cm)","Skip area":"Saltar","No measurements entered. Nothing was saved":"No se anotó ninguna medida. No se guardó nada"};for(const k in DXW)D[k]=DXW[k];
+const DXPL={"Day":"Día","Notes sections":"Secciones de notas","Calendar view":"Vista del calendario"};for(const k in DXPL)D[k]=DXPL[k];
 const DXQ={"Strength":"Fuerza","Muscles":"Músculos","No workouts yet":"Aún no hay entrenamientos","Log your first session and your progress shows up here.":"Registra tu primera sesión y tu progreso aparecerá aquí.","Progress by exercise":"Progreso por ejercicio","No sessions yet for this exercise.":"Aún no hay sesiones de este ejercicio.","Log a lift with weight to see its chart.":"Registra un ejercicio con peso para ver su gráfica.","Recent records":"Récords recientes","No records yet":"Aún no hay récords","Log max":"Registrar peso máx.","Copied":"Copiado","Could not copy":"No se pudo copiar","on this exercise.":"en este ejercicio.","Estimate your one-rep max (1RM) from a weight and the reps you did. Uses the Epley formula.":"Calcula tu repetición máxima (1RM) a partir de un peso y las reps que hiciste. Usa la fórmula de Epley.","Enter a weight and the reps you can do":"Escribe un peso y las reps que logras"};for(const k in DXQ)D[k]=DXQ[k];
 /* My routine in levels (forma-v160). */
 const DXL={"Change plan":"Cambiar plan","Reorder":"Ordenar","+ Exercise":"+ Ejercicio","Needs equipment":"Falta equipamiento","Method guide: effort scale, golden rules and more.":"Guía del método: escala de esfuerzo, reglas de oro y más.","No exercises yet":"Aún no hay ejercicios"};for(const k in DXL)D[k]=DXL[k];

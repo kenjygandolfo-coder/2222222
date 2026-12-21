@@ -1,4 +1,4 @@
-/* Dev-only test (forma-v216): Planner > Routine shows the daily routine timeline, Planner > Journal does not.
+/* Dev-only test (forma-v217): Planner > Routine shows the daily routine timeline, Planner > Journal does not.
    Run: node tools/routine-subsection.test.mjs */
 import { assert, boot, base, noErr } from './sheet-harness.mjs';
 const DATA = () => ({ tt: { n: 3, templates: [{ id: 't1', name: 'Weekday', blocks: [{ id: 'x1', title: 'Gym', icon: 'dumbbell', color: '#5C1A22', s: 480, e: 540 }] }], assign: {} } });
@@ -13,11 +13,11 @@ t('Routine shows the timeline with no Show/Hide button; Journal has none of it',
   const j = mk('journal').main();
   assert.ok(j.includes('Journal') && !j.includes('class="card tt"') && !j.includes('id="ttw"') && !j.includes('data-a="ttedit"'), 'Journal has no timeline');
 });
-t('the subsection sits after Habits and its tab is selected', () => {
+t('Routine has no tab of its own: it sits under Calendar, with the Month | Day control', () => {
   const m = mk('routine').main();
   const ks = [...m.matchAll(/data-sub="(\w+)"/g)].map(x => x[1]);
-  assert.deepEqual(ks, ['dashboard', 'tasks', 'notes', 'habits', 'routine', 'journal', 'bookmarks', 'calendar']);
-  assert.ok(/class="stb on" role="tab" data-sub="routine"/.test(m));
+  assert.deepEqual(ks, ['dashboard', 'tasks', 'habits', 'calendar', 'notes', 'calendar', 'routine']);
+  assert.ok(/class="stb on" role="tab" data-sub="calendar"/.test(m), 'Routine marks the Calendar tab');
 });
 t('Spanish tab label is Rutina', () => {
   const b = mk('routine'); assert.equal(b.T.ev('D["Routine"]'), 'Rutina');
