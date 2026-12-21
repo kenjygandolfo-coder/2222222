@@ -1186,8 +1186,8 @@ html.glgo .rt{z-index:var(--z-rt)}html.glgo #mpp{z-index:var(--z-rt)}html.glgo #
 .mdr .btn.mdb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;min-width:0;min-height:48px;height:auto;padding:6px 2px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);box-shadow:none;font-size:var(--fs-xs);line-height:16px;font-weight:500;white-space:nowrap;overflow:hidden}
 .mdr .btn.mdb .ic{margin:0;width:24px;height:24px;justify-content:center}
 .mdr .btn.mdb .ic svg{width:24px;height:24px}
-.mdr .btn.mdb .mdl{white-space:nowrap}
-.mdr .btn.mdb.mds .mdl{font:600 16px/1.1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
+.mdr .btn.mdb .mdt{white-space:nowrap}
+.mdr .btn.mdb.mds .mdt{font:600 16px/1.1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
 .mdr .btn.mdb.on{background:color-mix(in srgb,var(--acc) 12%,var(--card));border-color:transparent;box-shadow:0 0 0 2px var(--acc);font-weight:600}
 .mdr .btn.mdb.mds.on.hi{background:color-mix(in srgb,var(--warn-fg) 14%,var(--card));box-shadow:0 0 0 2px var(--warn-fg)}
 .mdr .btn.mdb .ic.mdk{position:absolute;top:2px;right:2px;width:14px;height:14px;color:var(--ink)}
@@ -1653,7 +1653,7 @@ const toastUndo=m=>{const t=$('#toast'),es=LANG=='es';UNDO_TT=UNDO_TOK;t.innerHT
 /* ===== Build info: triple tap or long press on the Forma logo shows the last update time =====
    UPDATE BUILD_TS AND BUILD_VER ON EVERY CHANGE, together with the CACHE name in sw.js
    (BUILD_VER must equal sw.js CACHE). BUILD_TS is an ISO-8601 UTC string. */
-const BUILD_TS='2026-12-21T02:18:58Z',BUILD_VER='forma-v201';
+const BUILD_TS='2026-12-21T02:25:28Z',BUILD_VER='forma-v202';
 const buildMsg=(ts,ver,lang,lastMod)=>{const d=new Date(lastMod||ts),ok=!isNaN(d.getTime()),s=ok?d.toLocaleString(lang=='es'?'es':'en-US',{dateStyle:'medium',timeStyle:'short'}):String(ts);return(lang=='es'?'Última actualización: ':'Last updated: ')+s+' ('+ver+')'};
 function buildInfo(){const lg=typeof LANG!='undefined'?LANG:'en',show=lm=>toast(buildMsg(BUILD_TS,BUILD_VER,lg,lm));let done=0;const fin=lm=>{if(!done){done=1;show(lm)}};setTimeout(()=>fin(''),1500);try{fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>fin(r.ok?r.headers.get('Last-Modified'):'')).catch(()=>fin(''))}catch(e){fin('')}}
 (function(){const h=document.querySelector('header h1 .brand');if(!h)return;h.style.cssText+=';user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer';
@@ -1946,8 +1946,8 @@ function moodOf(d){const e=S.journal&&S.journal[d];return e&&e.mood||0}
 function moodSet(d,v){if(!(v>=1&&v<=5))return;const j=(S.journal??={}),e=j[d],text=e&&e.text!=null?e.text:'',nv=moodOf(d)==v?0:v;
 if(!nv&&!String(text).trim())delete j[d];else j[d]=Object.assign({},e,{mood:nv,text:text,updated:Date.now()});if(jdate==d)jload(d)}
 function moodRows(d,big){const m=moodOf(d),sr=(S.str||{})[d]||0,mt=moodMeta(m),ck=on=>on?ic('check','mdk'):'';
-return`<div class="mdr${big?' big':''}"><div class="mdrh"><b>Mood</b><span class="mut">${mt?mt[1]:'Not logged yet'}</span></div><div class="mdg" role="group" aria-label="Mood">${MOODS.map(([lv,lbl,em])=>`<button class="btn mdb${m==lv?' on':''}" data-a="mood" data-v="${lv}" aria-pressed="${m==lv?'true':'false'}" aria-label="${lbl}">${ic(em)}<span class="mdl">${lbl}</span>${ck(m==lv)}</button>`).join('')}</div>
-<div class="mdrh"><b>Stress</b><span class="mut">${sr?sr+'/5':'Not logged yet'}</span></div><div class="mdg" role="group" aria-label="Stress">${[1,2,3,4,5].map(n=>`<button class="btn mdb mds${sr==n?' on':''}${n>=4?' hi':''}" data-a="slst" data-v="${n}" aria-pressed="${sr==n?'true':'false'}" aria-label="Stress ${n}"><span class="mdl">${n}</span>${ck(sr==n)}</button>`).join('')}</div>
+return`<div class="mdr${big?' big':''}"><div class="mdrh"><b>Mood</b><span class="mut">${mt?mt[1]:'Not logged yet'}</span></div><div class="mdg" role="group" aria-label="Mood">${MOODS.map(([lv,lbl,em])=>`<button class="btn mdb${m==lv?' on':''}" data-a="mood" data-v="${lv}" aria-pressed="${m==lv?'true':'false'}" aria-label="${lbl}">${ic(em)}<span class="mdt">${lbl}</span>${ck(m==lv)}</button>`).join('')}</div>
+<div class="mdrh"><b>Stress</b><span class="mut">${sr?sr+'/5':'Not logged yet'}</span></div><div class="mdg" role="group" aria-label="Stress">${[1,2,3,4,5].map(n=>`<button class="btn mdb mds${sr==n?' on':''}${n>=4?' hi':''}" data-a="slst" data-v="${n}" aria-pressed="${sr==n?'true':'false'}" aria-label="Stress ${n}"><span class="mdt">${n}</span>${ck(sr==n)}</button>`).join('')}</div>
 <p class="mut cap mdc">1 calm \u00b7 5 very stressed</p></div>`}
 function moodCard(d){return`<div class="card tdms"><button class="tdh" data-a="mdo" aria-haspopup="dialog"><span class="tdl">${ic('smile')}Mood &amp; stress</span></button>${moodRows(d)}</div>`}
 function moodDetail(d){const g=x=>(S.journal&&S.journal[x]&&S.journal[x].mood)||0,av=a=>{const l=l7(d).map(a).filter(Boolean);return l.length?l.reduce((p,q)=>p+q,0)/l.length:0},ma=av(g),sa=av(x=>(S.str||{})[x]);

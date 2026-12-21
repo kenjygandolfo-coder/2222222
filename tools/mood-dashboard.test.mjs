@@ -94,4 +94,13 @@ t('Spanish: card, rows and sheet strings are in the dictionary', () => {
   const b = mk({}, 'es');
   for (const k of ['Mood & stress', 'Stress', 'Write in journal', 'Why it matters', '1 calm \u00b7 5 very stressed']) assert.ok(b.T.ev('D[' + JSON.stringify(k) + ']'), k);
 });
+t('(mdl) no element of the Mood card or sheet uses class mdl (it is the modal overlay) and no .mdr CSS selector uses .mdl', () => {
+  const b = mk({}); const card = b.main(); b.click('mdo'); b.flush(); noErr(b); const sheet = b.sheet();
+  for (const h of [card.slice(card.indexOf('class="mdr')), sheet.slice(sheet.indexOf('class="mdr'))]) {
+    assert.ok(h.includes('class="mdr'));
+    assert.ok(!/class="[^"]*\bmdl\b/.test(h), 'mdl class in Mood markup');
+  }
+  const sels = [...cssText.matchAll(/([^{}]*\.mdr[^{}]*)\{/g)].map(m => m[1]);
+  assert.ok(sels.length > 0); assert.ok(sels.every(x => !/\.mdl\b/.test(x)), 'a .mdr selector uses .mdl');
+});
 console.log('PASS: ' + n + ' mood dashboard checks');
