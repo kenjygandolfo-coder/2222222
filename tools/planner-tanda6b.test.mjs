@@ -166,6 +166,27 @@ for (const lang of ['en', 'es']) {
     assert.ok(sheet(bt).includes('value="' + day(40) + '"'), 'new event starts on the selected day');
     assert.deepEqual(bt.errs, []);
   });
+  t('calendar: pending dated tasks get a ring marker and a checkbox row, done tasks do not, events are not repeated in Upcoming (' + lang + ')', () => {
+    const st = full(), d9 = day(9), d10 = day(10);
+    st.tasks = [{ id: 71, title: 'Pay rent', desc: '', prio: 'med', due: d9, done: false, created: 1, subtasks: [] }, { id: 72, title: 'Old chore', desc: '', prio: 'med', due: d9, done: true, created: 2, subtasks: [] }, { id: 73, title: 'Only task', desc: '', prio: 'med', due: d10, done: false, created: 3, subtasks: [] }];
+    st.events = (st.events || []).concat([{ id: 81, title: 'Gala', date: d9, time: '', desc: '' }, { id: 82, title: 'Later gala', date: day(11), time: '', desc: '' }]);
+    const bt = boot(st, lang); let m = open(bt, lang, 'calendar');
+    const cell = d => m.match(new RegExp('<button[^>]*data-d="' + d + '"[^>]*>.*?</button>'))[0];
+    assert.ok(cell(d9).includes('<i class="pt" aria-hidden="true"></i>') && /aria-label="[^"]*(1 task due|1 tarea pendiente)/.test(cell(d9)), 'ring marker and text alternative on the day');
+    assert.ok(cell(d9).includes('<i aria-hidden="true"></i>'), 'event dot stays separate');
+    bt.click('calday', { d: d9 }); m = bt.main();
+    const sec = m.slice(m.indexOf('pl-calg'), m.indexOf('>Upcoming<')), up = m.slice(m.indexOf('>Upcoming<'));
+    assert.ok(sec.indexOf('Gala') > 0 && sec.indexOf('Pay rent') > sec.indexOf('Gala'), 'events first, then tasks');
+    assert.ok(sec.includes('data-a="ttog" data-id="71"') && sec.includes('data-a="tedit" data-id="71"'), 'checkbox and title button');
+    assert.ok(!m.includes('Old chore'), 'done task hidden');
+    assert.ok(!up.includes('>Gala<') && up.includes('Later gala'), 'selected day event not repeated in Upcoming');
+    assert.ok(!sec.includes('No events this day'));
+    bt.click('calday', { d: d10 }); m = bt.main(); assert.ok(m.includes('Only task') && !m.includes('No events this day'), 'task-only day has no empty text');
+    bt.click('calday', { d: day(5) }); m = bt.main(); assert.ok(m.includes('No events this day'), 'empty day keeps the empty text');
+    if (lang == 'es') assert.notEqual(bt.T.ts('No other upcoming events'), 'No other upcoming events');
+    bt.T.S().tasks[0].done = true; bt.T.save(); bt.T.render(); m = bt.main(); assert.ok(!cell(d9).includes('class="pt"'), 'marker gone when the task is done');
+    assert.deepEqual(bt.errs, []);
+  });
   t('bookmarks: Open is a plain button beside the title button, URL is muted text; notes editor has a pinned footer (' + lang + ')', () => {
     const bt = boot(full(), lang); let m = open(bt, lang, 'bookmarks');
     assert.ok(m.includes('<span class="mut pl-ot pl-url">https://a.example/x</span>') && !/<a [^>]*>https:\/\/a\.example/.test(m), 'URL is not a link');
