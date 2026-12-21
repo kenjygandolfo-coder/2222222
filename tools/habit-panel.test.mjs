@@ -1,7 +1,7 @@
-/* Dev-only test (forma-v210): habitPanel, the one template behind the Water and Steps sheets.
+/* Dev-only test (forma-v211): habitPanel, the one template behind the Water and Steps sheets.
    Covers add, remove, the floor at 0, passing the goal, a previous day, folded sections that keep their state across taps on + and reset on close,
    the empty chart line, and EN / ES without undefined or NaN. Run: node tools/habit-panel.test.mjs */
-import { assert, home, noErr, cssText, js } from './sheet-harness.mjs';
+import { assert, home, noErr, cssText, js, boot, base } from './sheet-harness.mjs';
 let n = 0;
 const t = (name, f) => { try { f() } catch (e) { e.message = name + ': ' + e.message; throw e } n++; console.log('ok - ' + name) };
 const $ = (b, sel) => b.dom.qs(sel)[0] || null;
@@ -147,4 +147,75 @@ t('water: exact glasses saves, 0 saves 0, empty and negative are refused, Enter 
   const es = home({}, 'es'); open(es, 'water'); assert.ok(es.sheet().includes('Enter exact glasses') && es.sheet().includes('Glasses today')); assert.equal(es.T.ts('Enter exact glasses'), 'Ingresar vasos exactos'); assert.equal(es.T.ts('Glasses today'), 'Vasos de hoy'); noErr(es);
   es.dom.byId('wgv').value = ''; es.click('wset'); es.flush(); assert.equal(es.toast().textContent, 'Enter your glasses'); assert.equal(es.T.ts('Enter your glasses'), 'Ingresa tus vasos'); assert.equal(es.T.ts('Water saved'), 'Agua guardada');
 });
+
+/* Ruler under the stepper (Water, Steps, Night sleep): the portion ruler. dx is in px, 12 px = one jump. The default drag is slow (200 ms per move) so there is no inertia. */
+const rul = b => b.dom.byId('hrr');
+const drag = (b, dx, o = {}) => { const r = rul(b), t0 = o.t0 ?? 1000, dt = o.dt ?? 200, n = o.n ?? 4; b.fire('pointerdown', r, { pointerId: 1, clientX: 200, timeStamp: t0, button: 0 }); for (let i = 1; i <= n; i++) b.fire('pointermove', r, { pointerId: 1, clientX: 200 + dx * i / n, timeStamp: t0 + i * dt }); b.fire(o.cancel ? 'pointercancel' : 'pointerup', r, { pointerId: 1, clientX: 200 + dx, timeStamp: t0 + n * dt + 1 }); b.flush() };
+const KINDS = { water: { set: (S, d, v) => { S.wa[d] = v }, get: (S, d) => S.wa[d], max: 30, jump: 1 }, steps: { set: (S, d, v) => { (S.stp ??= {})[d] = v }, get: (S, d) => (S.stp || {})[d], max: 100000, jump: 100 }, sleep: { set: (S, d, v) => { (S.slp ??= {})[d] = v }, get: (S, d) => (S.slp || {})[d], max: 24, jump: .25 } };
+t('ruler: sits under the stepper, reuses the portion classes, own pattern id, slider semantics in EN and ES', () => {
+  for (const [lang, lbl] of [['en', { water: 'Glasses of water', steps: 'Steps', sleep: 'Hours of sleep' }], ['es', { water: 'Vasos de agua', steps: 'Pasos', sleep: 'Horas de sueño' }]]) for (const v of ['water', 'steps', 'sleep']) {
+    const b = home({}, lang); open(b, v); const s = b.sheet(), r = rul(b); assert.ok(r, v);
+    assert.ok(s.indexOf('class="wq"') < s.indexOf('id="hrr"') && s.indexOf('id="hrr"') < s.indexOf('class="bar wqp"'), v + ': under the - number + row');
+    assert.equal(r.getAttribute('role'), 'slider'); assert.equal(r.getAttribute('tabindex'), '0'); assert.equal(r.getAttribute('aria-label'), lbl[v]); assert.ok(r.hasAttribute('aria-valuetext') && r.getAttribute('aria-valuetext').length > 0);
+    assert.ok(r.classList.contains('porr') && r.querySelector('.portk') && r.querySelector('.pt1') && r.querySelector('.pt2'), 'reuses .porr .portk .pt1 .pt2');
+    assert.ok(!s.includes('portp') && s.includes('id="hrp"'), 'own pattern id'); assert.equal(r.getAttribute('aria-valuemin'), '0');
+    const w = { water: 60, steps: 120, sleep: 48 }[v]; assert.ok(s.includes(`<pattern id="hrp" width="${w}"`), v + ' long mark every ' + w + ' px');
+    assert.equal((s.match(/ id="hrr"/g) || []).length, 1); noErr(b);
+  }
+  const b = home({}, 'es'); (b.T.S().stp ??= {})[b.T.day] = 5000; open(b, 'steps'); assert.ok(/pasos/.test(rul(b).getAttribute('aria-valuetext')));
+  assert.ok(/\.hrw\{margin:16px 0 0\}/.test(cssText) && /\.porr\{[^}]*touch-action:pan-y/.test(cssText));
+});
+t('ruler: dragging snaps to the jump, repaints number and bar live without a redraw, and saves once on release', () => {
+  for (const v of ['water', 'steps', 'sleep']) {
+    const b = home(); const S = b.T.S(), d = b.T.day, K = KINDS[v]; K.set(S, d, v == 'steps' ? 5234 : v == 'sleep' ? 6 : 4); open(b, v);
+    const r0 = rul(b), before = K.get(S, d), r = rul(b); let saves = 0; const save0 = S; assert.equal(r0, r);
+    b.fire('pointerdown', r, { pointerId: 1, clientX: 200, timeStamp: 1000, button: 0 });
+    const mark = JSON.stringify(S); b.fire('pointermove', r, { pointerId: 1, clientX: 200 - 120, timeStamp: 1200 });
+    assert.strictEqual(rul(b), r0, v + ': not redrawn while dragging'); assert.equal(JSON.stringify(S), mark, 'nothing saved while dragging'); assert.equal(K.get(S, d), before);
+    const want = v == 'steps' ? 6200 : v == 'sleep' ? 6 + 10 * .25 : 4 + 10; assert.equal(r.getAttribute('aria-valuenow'), String(want), v + ' live aria-valuenow'); assert.ok(/--pr/.test(JSON.stringify(r.style)));
+    assert.ok(b.dom.qs('#shroot .wqn')[0].textContent.startsWith(v == 'steps' ? '6,200' : String(want)), v + ' live number: ' + b.dom.qs('#shroot .wqn')[0].textContent);
+    b.fire('pointerup', r, { pointerId: 1, clientX: 80, timeStamp: 1201 }); b.flush();
+    assert.equal(K.get(S, d), want, v + ' saved the snapped value'); assert.notStrictEqual(rul(b), r0, 'redrawn after the release'); assert.equal(rul(b).getAttribute('aria-valuenow'), String(want)); noErr(b);
+  }
+  const b = home(); const S = b.T.S(), d = b.T.day; (S.stp ??= {})[d] = 5234; open(b, 'steps'); drag(b, 12 * 3); assert.equal(S.stp[d], 4900, 'dragging right lowers the value'); drag(b, -12); assert.equal(S.stp[d], 5000);
+  assert.equal(big(b), '5,000 of 8,000 steps'); noErr(b);
+});
+t('ruler: limits (0, 100000, water max(30, current), sleep 0-24) and a value of 0 clears steps and sleep', () => {
+  for (const v of ['water', 'steps', 'sleep']) {
+    const b = home(); const S = b.T.S(), d = b.T.day, K = KINDS[v]; K.set(S, d, v == 'water' ? 5 : 3000 / (v == 'sleep' ? 500 : 1)); open(b, v);
+    drag(b, -12 * 5000, { dt: 1e6 }); assert.equal(K.get(S, d), K.max, v + ' top'); drag(b, 12 * 5000, { t0: 1e8, dt: 1e6 });
+    if (v == 'water') assert.equal(S.wa[d], 0, 'water 0 is kept as 0'); else assert.ok(!(d in ((v == 'steps' ? S.stp : S.slp) || {})), v + ' 0 deletes the record');
+    assert.equal(rul(b).getAttribute('aria-valuenow'), '0'); noErr(b);
+  }
+  const b = home(); const S = b.T.S(), d = b.T.day; S.wa[d] = 45; open(b, 'water'); assert.equal(rul(b).getAttribute('aria-valuemax'), '45'); drag(b, -12 * 100, { dt: 1e6 }); assert.equal(S.wa[d], 45, 'max is the current value when above 30');
+  S.wa[d] = 10; reopen(b, 'water'); assert.equal(rul(b).getAttribute('aria-valuemax'), '30'); noErr(b);
+});
+t('ruler: a touch without a drag changes nothing, a cancelled drag keeps the live value', () => {
+  for (const v of ['water', 'steps', 'sleep']) {
+    const b = home(); const S = b.T.S(), d = b.T.day, K = KINDS[v]; K.set(S, d, v == 'steps' ? 5234 : v == 'sleep' ? 6.5 : 4); open(b, v); const r = rul(b), st = JSON.stringify(S.stp) + JSON.stringify(S.slp) + JSON.stringify(S.wa);
+    b.fire('pointerdown', r, { pointerId: 1, clientX: 200, timeStamp: 1, button: 0 }); b.fire('pointerup', r, { pointerId: 1, clientX: 200, timeStamp: 2 }); b.flush();
+    assert.equal(K.get(S, d), v == 'steps' ? 5234 : v == 'sleep' ? 6.5 : 4, v + ' tap'); drag(b, 3, { n: 1 }); drag(b, -3, { n: 1, t0: 9000 });
+    assert.equal(K.get(S, d), v == 'steps' ? 5234 : v == 'sleep' ? 6.5 : 4, v + ' small wiggle'); assert.equal(JSON.stringify(S.stp) + JSON.stringify(S.slp) + JSON.stringify(S.wa), st); assert.strictEqual(rul(b), r, 'no redraw for a tap');
+    drag(b, -12 * 2, { cancel: true, t0: 20000 }); assert.equal(K.get(S, d), v == 'steps' ? 5400 : v == 'sleep' ? 6.5 + .5 : 6, v + ' cancel keeps the live value'); noErr(b);
+  }
+  const b = home(); const S = b.T.S(), d = b.T.day; open(b, 'steps'); const r = rul(b);
+  b.fire('pointerdown', r, { pointerId: 1, clientX: 200, timeStamp: 1, button: 0 }); b.fire('pointermove', r, { pointerId: 2, clientX: 0, timeStamp: 300 }); b.fire('pointerup', r, { pointerId: 2, clientX: 0, timeStamp: 301 }); b.flush(); assert.ok(!(S.stp || {})[d], 'other pointers are ignored');
+});
+t('ruler: saves in the day the panel shows', () => {
+  for (const v of ['water', 'steps', 'sleep']) {
+    const b = home(); const S = b.T.S(), today = b.T.day, K = KINDS[v]; b.click('dback'); b.flush(); const prev = b.T.day; assert.notEqual(prev, today);
+    open(b, v); assert.equal(rul(b).getAttribute('data-d'), prev); drag(b, -12 * 4); assert.equal(K.get(S, prev), 4 * K.jump, v); assert.ok(!K.get(S, today), v + ' today untouched'); noErr(b);
+  }
+});
+t('ruler: arrow keys, page, home and end move by the jump and save; fast drag with reduced motion saves once on release', () => {
+  const b = home(); const S = b.T.S(), d = b.T.day; (S.stp ??= {})[d] = 5234; open(b, 'steps'); const k = key => { b.fire('keydown', rul(b), { key }); b.flush() };
+  k('ArrowRight'); assert.equal(S.stp[d], 5300); k('ArrowLeft'); assert.equal(S.stp[d], 5200); k('PageUp'); assert.equal(S.stp[d], 6200); k('End'); assert.equal(S.stp[d], 100000); k('ArrowUp'); assert.equal(S.stp[d], 100000); k('Home'); assert.ok(!S.stp[d]); assert.equal(b.focused(), 'hrr', 'focus survives the redraw'); noErr(b);
+  const r = boot(base(), 'en', { reduced: true }); r.T.goSection('health'); r.T.go('today'); r.flush(); const S2 = r.T.S(), d2 = r.T.day; r.click('sov', { v: 'sleep' }); r.flush();
+  drag(r, -12 * 8, { dt: 5 }); assert.equal(S2.slp[d2], 2, 'no inertia: the value at release'); noErr(r);
+});
+t('ruler: unchanged areas (- / + steps, quick buttons, exact sections) and the portion screen stay as they were', () => {
+  const b = home(); open(b, 'steps'); const s = b.sheet(); assert.ok(s.includes('data-a="stadd" data-v="-1000"') && s.includes('data-v="5000"') && s.includes('Enter exact total') && s.includes('data-a="hnum"'));
+  assert.ok(/id="portp"/.test(js) && /<pattern id="portp"/.test(js), 'portion pattern untouched');
+});
+
 console.log('PASS: ' + n + ' habit-panel checks.');

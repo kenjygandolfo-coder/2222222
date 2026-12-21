@@ -924,6 +924,7 @@ input,.ddb,.ftog,.card{border-color:var(--line-ui)}
 .porr{position:relative;width:100%;height:56px;overflow:hidden;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,var(--bg));touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .porr[aria-disabled=true]{opacity:.5;cursor:default}
 .porr::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--olv-t)}
+.hrw{margin:16px 0 0}.hrw .porr:focus-visible{outline:2px solid var(--olv-t);outline-offset:2px}
 .portk{position:absolute;top:0;left:calc(50% - 1200px);transform:translateX(calc(var(--pr,0)*-12px))}
 .pt1{stroke:var(--mut);stroke-width:1}
 .pt2{stroke:var(--mut);stroke-width:2}
@@ -1659,7 +1660,7 @@ const toastUndo=m=>{const t=$('#toast'),es=LANG=='es';UNDO_TT=UNDO_TOK;t.innerHT
 /* ===== Build info: triple tap or long press on the Forma logo shows the last update time =====
    UPDATE BUILD_TS AND BUILD_VER ON EVERY CHANGE, together with the CACHE name in sw.js
    (BUILD_VER must equal sw.js CACHE). BUILD_TS is an ISO-8601 UTC string. */
-const BUILD_TS='2026-12-21T06:39:33Z',BUILD_VER='forma-v210';
+const BUILD_TS='2026-12-21T06:51:08Z',BUILD_VER='forma-v211';
 const buildMsg=(ts,ver,lang,lastMod)=>{const d=new Date(lastMod||ts),ok=!isNaN(d.getTime()),s=ok?d.toLocaleString(lang=='es'?'es':'en-US',{dateStyle:'medium',timeStyle:'short'}):String(ts);return(lang=='es'?'Última actualización: ':'Last updated: ')+s+' ('+ver+')'};
 function buildInfo(){const lg=typeof LANG!='undefined'?LANG:'en',show=lm=>toast(buildMsg(BUILD_TS,BUILD_VER,lg,lm));let done=0;const fin=lm=>{if(!done){done=1;show(lm)}};setTimeout(()=>fin(''),1500);try{fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>fin(r.ok?r.headers.get('Last-Modified'):'')).catch(()=>fin(''))}catch(e){fin('')}}
 (function(){const h=document.querySelector('header h1 .brand');if(!h)return;h.style.cssText+=';user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer';
@@ -1816,13 +1817,35 @@ const l7=d=>[...Array(7)].map((_,i)=>{const x=new Date(d+'T00:00');x.setDate(x.g
 const dl=x=>DOW[(new Date(x+'T00:00').getDay()+6)%7];
 function hmini(d,get,max,cls,goal){if(goal==null)return`<div class="hb">${l7(d).map(x=>{const v=get(x)||0;return`<div class="${x==d?'cur':''}"><i class="${v?cls(v):''}" style="height:${v?Math.max(6,Math.min(100,v/max*100)):6}%"></i><span>${dl(x)}</span></div>`}).join('')}</div>`;
 return`<div class="hgw"><div class="hb hg">${l7(d).map(x=>{const v=get(x)||0;return`<div class="${x==d?'cur':''}"><i class="${v?cls(v):''}" style="height:${v?Math.max(4,Math.min(1,v/max)*52):4}px"></i><span>${dl(x)}</span></div>`}).join('')}</div><i class="hgl" style="bottom:${20+Math.min(1,goal/max)*52}px"></i></div>`}
-/* Habit panel template (Water, Steps): one layout for every habit sheet. o={top,hero:{val,sub,pct,alt,foot},stepper:{minus,plus,quick} (or control: html, no stepper),chart:{t,get,max,goal,cls,fmt,unit} (or charts:[...], goal optional),explain,extras:[{k,t,body,open}]}. Folded sections keep their state in moreOpen under wh:* keys (cleared by SHP.hab beforeClose). */
+/* Habit ruler (Water, Steps, Night sleep): the portion screen ruler, drawn under the stepper. Dragging repaints the number and the bar in place, because a redraw would drop the pointer capture. The value is saved once, on release or when the inertia ends. A touch that never moves 4 px changes nothing. hrc is the ruler on screen (k kind, d day, v saved value, mx top, cur unsaved value, hv builds the hero for a value), hrd the drag, hrq the inertia frame. */
+let hrc=null,hrd=null,hrq=0,hrfc=null;
+const HRK={water:{st:1,lg:5,mn:0},steps:{st:100,lg:10,mn:0},sleep:{st:.25,lg:4,mn:0}};
+function hrSnap(c,v){const k=HRK[c.k];if(!isFinite(v))return k.mn;return Math.min(c.mx,Math.max(k.mn,Math.round(v/k.st)*k.st))}
+function hrNext(c,v,dir,n){const k=HRK[c.k],x=v/k.st,i=dir>0?Math.floor(x+1e-9)+n:Math.ceil(x-1e-9)-n;return hrSnap(c,i*k.st)}
+function hrTxt(k,v){const es=LANG=='es';if(k=='water')return fmtNum(v)+' '+(es?(v==1?'vaso':'vasos'):(v==1?'glass':'glasses'));if(k=='steps')return fmtNum(v)+(es?' pasos':' steps');return fmtNum(v,2)+' h'}
+function hrLbl(k){const es=LANG=='es';return k=='water'?(es?'Vasos de agua':'Glasses of water'):k=='steps'?(es?'Pasos':'Steps'):(es?'Horas de sue\u00f1o':'Hours of sleep')}
+function hrHtml(c){hrc=c;c.cur=null;const k=HRK[c.k],sh=[];for(let i=1;i<k.lg;i++)sh.push('M'+(i*12+.5)+' 36v20');
+return`<div class="hrw"><div class="porr" id="hrr" role="slider" tabindex="0" data-k="${c.k}" data-d="${c.d}" aria-label="${hrLbl(c.k)}" aria-valuemin="${k.mn}" aria-valuemax="${c.mx}" aria-valuenow="${c.v}" aria-valuetext="${hrTxt(c.k,c.v)}" style="--pr:${((c.v/k.st)%k.lg).toFixed(3)}"><svg class="portk" width="2400" height="56" aria-hidden="true"><defs><pattern id="hrp" width="${k.lg*12}" height="56" patternUnits="userSpaceOnUse"><path class="pt1" d="${sh.join('')}"/><path class="pt2" d="M1 24v32"/></pattern></defs><rect width="2400" height="56" fill="url(#hrp)"/></svg></div></div>`}
+function hrPaint(c,v){const r=document.getElementById('hrr');if(!r)return;const k=HRK[c.k],h=c.hv(v),Q=s=>document.querySelector('#shroot '+s),n=Q('.wqn'),m=Q('.wqc>.mut'),i=Q('.wqp i'),e=Q('.wqe'),w=Q('.wqc');
+r.style.setProperty('--pr',((v/k.st)%k.lg).toFixed(3));r.setAttribute('aria-valuenow',String(v));r.setAttribute('aria-valuetext',hrTxt(c.k,v));
+if(n)n.textContent=h.val;if(m)m.innerHTML=h.sub;if(i&&h.pct!=null)i.style.width=Math.max(0,Math.min(100,h.pct))+'%';if(e){const t='Edit: '+h.val;e.setAttribute('aria-label',LANG=='es'?ts(t):t)}if(w)w.setAttribute('aria-live','off')}
+function hrLive(c,v){if(v===(c.cur!=null?c.cur:c.v))return;c.cur=v;hrPaint(c,v)}
+function hrPut(c,v){const d=c.d;if(c.k=='water')(S.wa??={})[d]=v;else{const s=c.k=='steps'?(S.stp??={}):(S.slp??={});if(v)s[d]=v;else delete s[d]}c.v=v;save()}
+function hrCommit(c){if(!c)return;const v=c.cur;c.cur=null;if(v!=null&&v!==c.v)hrPut(c,v);render()}
+function hrStop(){if(hrq&&typeof cancelAnimationFrame=='function')cancelAnimationFrame(hrq);hrq=0;hrfc=null}
+function hrFling(c,v){if(portRed()||typeof requestAnimationFrame!='function'||Math.abs(v)<.3){hrCommit(c);return}const k=HRK[c.k];let pos=c.cur!=null?c.cur:c.v,last=0;hrfc=c;const tick=t=>{const dt=last?Math.min(32,t-last):16;last=t;pos=Math.min(c.mx,Math.max(k.mn,pos-v*dt/12*k.st));v*=Math.pow(.94,dt/16);hrLive(c,hrSnap(c,pos));if(Math.abs(v)<.03||pos<=k.mn||pos>=c.mx){hrq=0;hrfc=null;hrCommit(c);return}hrq=requestAnimationFrame(tick)};hrq=requestAnimationFrame(tick)}
+document.addEventListener('pointerdown',e=>{const r=e.target&&e.target.closest&&e.target.closest('#hrr');if(!r||!hrc||e.button>0)return;const f=hrfc;hrStop();if(f&&f!==hrc){hrCommit(f);return}const c=hrc;hrd={c,id:e.pointerId,x:e.clientX,v0:c.cur!=null?c.cur:c.v,vel:0,lx:e.clientX,lt:e.timeStamp||Date.now(),mv:false};try{r.setPointerCapture(e.pointerId)}catch(_){}});
+document.addEventListener('pointermove',e=>{const d=hrd;if(!d||e.pointerId!=d.id)return;const dx=e.clientX-d.x,t=e.timeStamp||Date.now(),dt=t-d.lt;if(dt>0){d.vel=d.vel*.6+(e.clientX-d.lx)/dt*.4;d.lx=e.clientX;d.lt=t}if(!d.mv){if(Math.abs(dx)<4)return;d.mv=true}hrLive(d.c,hrSnap(d.c,d.v0-dx/12*HRK[d.c.k].st))});
+function hrEnd(e,fl){const d=hrd;if(!d||e.pointerId!=d.id)return;hrd=null;const c=d.c;if(!d.mv){if(c.cur!=null)hrCommit(c);return}if(fl)hrFling(c,d.vel);else hrCommit(c)}
+document.addEventListener('pointerup',e=>hrEnd(e,true));document.addEventListener('pointercancel',e=>hrEnd(e,false));
+document.addEventListener('keydown',e=>{if(!e.target||e.target.id!='hrr'||!hrc)return;const c=hrc,k=e.key,v=c.cur!=null?c.cur:c.v;let q=null;if(k=='ArrowRight'||k=='ArrowUp')q=hrNext(c,v,1,1);else if(k=='ArrowLeft'||k=='ArrowDown')q=hrNext(c,v,-1,1);else if(k=='PageUp')q=hrNext(c,v,1,10);else if(k=='PageDown')q=hrNext(c,v,-1,10);else if(k=='Home')q=HRK[c.k].mn;else if(k=='End')q=c.mx;if(q==null)return;e.preventDefault();hrStop();if(q===v)return;hrLive(c,q);hrCommit(c);const r=document.getElementById('hrr');if(r)r.focus({preventScroll:true})});
+/* Habit panel template (Water, Steps): one layout for every habit sheet. o={top,hero:{val,sub,pct,alt,foot},ruler:{k,d,v,mx,hv} (optional, under the stepper),stepper:{minus,plus,quick} (or control: html, no stepper),chart:{t,get,max,goal,cls,fmt,unit} (or charts:[...], goal optional),explain,extras:[{k,t,body,open}]}. Folded sections keep their state in moreOpen under wh:* keys (cleared by SHP.hab beforeClose). */
 function habitPanel(d,o){const h=o.hero,st=o.stepper,op=(k,df)=>moreOpen['wh:'+k]!==undefined?moreOpen['wh:'+k]:!!df,
 dt=(k,t,body,df)=>`<div class="sov-s"><details class="wd" data-more="wh:${k}"${op(k,df)?' open':''}><summary>${t}</summary>${body}</details></div>`,
 bt=(b,cls)=>`<button class="btn ${cls}wqb" data-a="${b.a}"${b.v!=null?` data-v="${b.v}"`:''} aria-label="${b.l}">${ic(b.ic,'ib')}</button>`,
 cht=c=>{const vals=l7(d).map(x=>c.get(x)||0),has=vals.some(v=>v>0),lg=vals.filter(v=>v>0),av=lg.length?lg.reduce((p,q)=>p+q,0)/lg.length:0;
 return`<div class="sov-s"><h4>${c.t||'Last 7 days'}</h4>${has?`${hmini(d,c.get,c.max,c.cls,c.goal)}<div class="hav"><span class="mut">Avg</span><b>${c.fmt(av)}</b><span class="mut">${c.unit}</span>${c.goal==null?'':`<span class="mut hgs">Goal</span><b>${c.fmt(c.goal)}</b><span class="mut">${c.unit}</span>`}</div>`:'<p class="mut hem">No data yet</p>'}</div>`};
-return`${o.top||''}${d==today()?'':`<p class="mut qld">${new Date(d+'T00:00').toLocaleDateString(LOC,{weekday:'long',month:'long',day:'numeric'})}</p>`}${st?`<div class="wq">${bt(st.minus,'')}<div class="wqc" aria-live="polite" aria-atomic="true">${o.edit?`<button class="wqe" data-a="hnum" data-f="${o.edit}" aria-label="Edit: ${h.val}"><b class="wqn">${h.val}</b>${ic('pencil','wqi')}</button>`:`<b class="wqn">${h.val}</b>`}<span class="mut">${h.sub}</span></div>${bt(st.plus,'p ')}</div>${h.pct==null?h.alt:`<div class="bar wqp" aria-hidden="true"><i style="width:${Math.max(0,Math.min(100,h.pct))}%"></i></div>`}${h.foot||''}${st.quick?`<div class="hq">${st.quick}</div>`:''}`:`<div class="sov-s">${o.control}</div>`}
+return`${o.top||''}${d==today()?'':`<p class="mut qld">${new Date(d+'T00:00').toLocaleDateString(LOC,{weekday:'long',month:'long',day:'numeric'})}</p>`}${st?`<div class="wq">${bt(st.minus,'')}<div class="wqc" aria-live="polite" aria-atomic="true">${o.edit?`<button class="wqe" data-a="hnum" data-f="${o.edit}" aria-label="Edit: ${h.val}"><b class="wqn">${h.val}</b>${ic('pencil','wqi')}</button>`:`<b class="wqn">${h.val}</b>`}<span class="mut">${h.sub}</span></div>${bt(st.plus,'p ')}</div>${o.ruler?hrHtml(o.ruler):''}${h.pct==null?h.alt:`<div class="bar wqp" aria-hidden="true"><i style="width:${Math.max(0,Math.min(100,h.pct))}%"></i></div>`}${h.foot||''}${st.quick?`<div class="hq">${st.quick}</div>`:''}`:`<div class="sov-s">${o.control}</div>`}
 ${(o.charts||[o.chart]).map(cht).join('')}
 ${dt('how','How it works',o.explain)}${(o.extras||[]).map(e=>dt(e.k,e.t,e.body,e.open)).join('')}`}
 /* Inline line icons (lucide style, 24 viewBox). One set for Today: ic(name,cls) returns an aria-hidden svg in a fixed 20px box. */
@@ -1933,24 +1956,25 @@ const st=(S.stp||{})[d]||0,sl=(S.slp||{})[d]||0,sr=(S.str||{})[d]||0,np=(S.nap||
 const slCls=v=>v>=7&&v<=9?'ok':v>=6?'mid':'bad';
 const avg=m=>{const a=l7(d).map(x=>(S[m]||{})[x]||0).filter(Boolean);return a.length?a.reduce((p,q)=>p+q,0)/a.length:0};
 const sa=avg('stp'),la=avg('slp'),na=avg('nap');
-const stS=!st?['Not logged yet','']:st<STEP_MIN?['Keep walking','w']:st<=STEP_MAX?['In the target range','ok']:['Above target','ok'];
-const slS=!sl?['Not logged yet','']:sl<6?['Under-recovered','w']:sl<7?['Almost there','w']:sl<=9?['In the zone','ok']:['Long sleep','w'];
+const stF=v=>!v?['Not logged yet','']:v<STEP_MIN?['Keep walking','w']:v<=STEP_MAX?['In the target range','ok']:['Above target','ok'];
+const slF=v=>!v?['Not logged yet','']:v<6?['Under-recovered','w']:v<7?['Almost there','w']:v<=9?['In the zone','ok']:['Long sleep','w'];
+const stS=stF(st),slS=slF(sl);
 const npS=!np?['No nap today','']:np<=.5?['Power nap','ok']:np<=1.5?['Long nap','w']:['Very long nap','w'];
-return{st,sl,sr,np,slCls,sa,la,na,stS,slS,npS,low:(sl&&sl<6)||sr>=4}}
+return{st,sl,sr,np,stF,slF,slCls,sa,la,na,stS,slS,npS,low:(sl&&sl<6)||sr>=4}}
 function todayLast(keys){return keys.length%2?keys[keys.length-1]:''}
 /* Today tiles (v151): one compact card per habit. The head button opens the habit sheet; the action row is a separate sibling button, so a quick tap never opens the detail. */
 function tdt(k,ico,tt,done,val,sub,pct,act){return`<div class="card tdt${done?' goal-done':''}"><button class="tdh" data-a="sov" data-v="${k}" aria-haspopup="dialog"><span class="tdl">${ic(ico)}${tt}</span><span class="tdv"><b>${val}</b><span class="mut">${sub}</span></span>${pct==null?'':`<span class="bar"><i style="width:${Math.max(0,Math.min(100,pct))}%"></i></span>`}</button><div class="tdq">${act}</div></div>`}
 function hab(d){const h=habd(d);
 return[tdt('steps','steps','Steps',h.st>=STEP_MIN,n0(h.st),'of '+n0(STEP_MIN),h.st/STEP_MIN*100,'<button class="btn p" data-a="stadd" data-v="1000">+'+n0(1000)+'</button>'),
 tdt('sleep','sleep','Night sleep',h.sl>=7,h.sl?fmtNum(r1(h.sl),1):'\u2013','of 7\u20139 h',h.sl/9*100,`<button class="btn p" data-a="sov" data-v="sleep" aria-haspopup="dialog">${h.sl?'Edit':'Log sleep'}</button>`)]}
-function stepsDetail(d){const h=habd(d),mx=Math.max(STEP_MAX,...l7(d).map(x=>(S.stp||{})[x]||0));
-return habitPanel(d,{hero:{val:`${n0(h.st)} of ${n0(STEP_MIN)} steps`,sub:`<span class="hst ${h.stS[1]}">${h.stS[0]}</span>`,pct:h.st/STEP_MIN*100},
+function stepsDetail(d){const h=habd(d),mx=Math.max(STEP_MAX,...l7(d).map(x=>(S.stp||{})[x]||0)),hv=v=>({val:`${n0(v)} of ${n0(STEP_MIN)} steps`,sub:`<span class="hst ${h.stF(v)[1]}">${h.stF(v)[0]}</span>`,pct:v/STEP_MIN*100});
+return habitPanel(d,{hero:hv(h.st),ruler:{k:'steps',d,v:h.st,mx:100000,hv},
 edit:'stv',stepper:{minus:{a:'stadd',v:-1000,l:'Remove 1,000 steps',ic:'minus'},plus:{a:'stadd',v:1000,l:'Add 1,000 steps',ic:'plus'},quick:[1000,2000,5000].map(n=>`<button class="btn" data-a="stadd" data-v="${n}">+${n0(n)}</button>`).join('')},
 chart:{get:x=>(S.stp||{})[x],max:mx,goal:STEP_MIN,cls:v=>v>=STEP_MIN?'ok':'mid',fmt:n0,unit:'steps'},
 explain:'<p class="mut hex">Walking burns fat without taxing your muscle recovery or nervous system.</p>',
 extras:[{k:'exact',t:'Enter exact total',body:`<div class="row sov-row"><label class="f" style="margin:0">Steps today<input id="stv" type="number" min="0" max="100000" step="1" inputmode="numeric" value="${h.st||''}" placeholder="Total steps"></label><button class="btn p" data-a="stset">Save</button></div>`}]})}
-function sleepDetail(d){const h=habd(d),mx=Math.max(9,...l7(d).map(x=>(S.slp||{})[x]||0));
-return habitPanel(d,{hero:{val:`${fmtNum(h.sl,2)} of 7 h`,sub:`<span class="hst ${h.slS[1]}">${h.slS[0]}</span>`,pct:h.sl/7*100,foot:`<p class="mut hml"><button class="btn t" data-a="mdo" aria-haspopup="dialog">${ic('smile')}Log mood &amp; stress</button></p>`},
+function sleepDetail(d){const h=habd(d),mx=Math.max(9,...l7(d).map(x=>(S.slp||{})[x]||0)),hv=v=>({val:`${fmtNum(v,2)} of 7 h`,sub:`<span class="hst ${h.slF(v)[1]}">${h.slF(v)[0]}</span>`,pct:v/7*100});
+return habitPanel(d,{ruler:{k:'sleep',d,v:h.sl,mx:24,hv},hero:{...hv(h.sl),foot:`<p class="mut hml"><button class="btn t" data-a="mdo" aria-haspopup="dialog">${ic('smile')}Log mood &amp; stress</button></p>`},
 edit:'slvo',stepper:{minus:{a:'sladd',v:-.25,l:'Remove 15 min of sleep',ic:'minus'},plus:{a:'sladd',v:.25,l:'Add 15 min of sleep',ic:'plus'}},
 chart:{get:x=>(S.slp||{})[x],max:mx,goal:7,cls:h.slCls,fmt:v=>fmtNum(r1(v),1),unit:'h'},
 explain:'<p class="mut hex">Sleep and stress set how much training volume you can tolerate and how well you build muscle.</p><p class="mut hex">Sleep cycles run about 1 h 30 min, so totals like 6, 7.5 or 9 h usually feel better than waking mid-cycle.</p>',
@@ -5455,8 +5479,8 @@ return!r?`<div class="note info"><b class="sxt">${ic('bell')}Want water reminder
 :r.on&&(!r.wake||r.edit)?`<div class="note info"><b class="sxt">${ic('sleep')}When do you usually sleep?</b><div class="row" style="margin:8px 0;flex-wrap:nowrap"><label class="f" style="margin:0">Wake up${ti('wwk',r.wake||'07:00')}</label><label class="f" style="margin:0">Bed time${ti('wbd',r.bed||'23:00')}</label></div><button class="btn p" data-a="wrs">Save schedule</button></div>`
 :r.on?`<div><div class="mut" style="margin-bottom:8px">Your ${sc.length} glasses of ${gs} ml, ${r.wake} to ${r.bed}</div><div class="chips">${sc.map((m,i)=>`<span class="chip ${i<w?'on':''}">${fT(m)}</span>`).join('')}</div><div class="row" style="gap:8px"><button class="btn s" data-a="wre">Change times</button><button class="btn s t" data-a="wro">Turn off</button></div></div>`
 :`<button class="btn s" data-a="wry">${ic('bell')}Turn on reminders</button>`}
-function waterDetail(d){const g=wgoal(d),gs=wgs(),w=S.wa[d]||0,gl=Math.max(1,Math.round(g.goal/gs)),r=S.wr,sc=wsched(),pend=!!(r&&r.on&&(!r.wake||r.edit)),sm=!r||!r.on?'Off':r.wake&&r.bed&&!r.edit?`On · ${esc(r.wake)} to ${esc(r.bed)}`:'Set times',gg=g.goal/gs;
-return habitPanel(d,{hero:{val:`${w} of ${gl} glasses`,sub:`${n0(w*gs)} ml`,pct:calc().kg&&g.goal>0?w*gs/g.goal*100:null,alt:'<p class="mut wqm">Add your weight in Settings (using 2,000 ml)</p>',foot:d==today()&&sc.length&&w<sc.length?`<p class="mut wqx">${wnext(d)}</p>`:''},
+function waterDetail(d){const g=wgoal(d),gs=wgs(),w=S.wa[d]||0,gl=Math.max(1,Math.round(g.goal/gs)),r=S.wr,sc=wsched(),pend=!!(r&&r.on&&(!r.wake||r.edit)),sm=!r||!r.on?'Off':r.wake&&r.bed&&!r.edit?`On · ${esc(r.wake)} to ${esc(r.bed)}`:'Set times',gg=g.goal/gs,wp=!!calc().kg&&g.goal>0,hv=v=>({val:`${v} of ${gl} glasses`,sub:`${n0(v*gs)} ml`,pct:wp?v*gs/g.goal*100:null});
+return habitPanel(d,{hero:{...hv(w),alt:'<p class="mut wqm">Add your weight in Settings (using 2,000 ml)</p>',foot:d==today()&&sc.length&&w<sc.length?`<p class="mut wqx">${wnext(d)}</p>`:''},ruler:{k:'water',d,v:w,mx:Math.max(30,w),hv},
 edit:'wgv',stepper:{minus:{a:'wm',l:'Remove one glass',ic:'minus'},plus:{a:'wp',l:'Add one glass',ic:'plus'}},
 chart:{get:x=>S.wa[x],max:Math.max(gg*1.25,...l7(d).map(x=>S.wa[x]||0)),goal:gg,cls:v=>v*gs>=g.goal?'ok':'mid',fmt:v=>fmtNum(r1(v),1),unit:'glasses'},
 explain:winfo(d),extras:[{k:'rem',t:`<span>Reminders</span> <span class="mut">${sm}</span>`,body:wremind(d),open:pend},{k:'exact',t:'Enter exact glasses',body:`<div class="row sov-row"><label class="f" style="margin:0">Glasses today<input id="wgv" type="number" min="0" step="1" inputmode="numeric" value="${w}"></label><button class="btn p" data-a="wset">Save</button></div>`}]})}
