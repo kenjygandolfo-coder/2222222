@@ -14,7 +14,7 @@ for (const n of names) {
   const next = names.concat(['habits', 'journal']).map(m => src.indexOf('\n' + m + '(){', i + 1)).filter(k => k > 0);
   const end = next.length ? Math.min(...next) : src.indexOf('\nconst E=(n,s,r', i);
   parts[n] = src.slice(i, n == 'calendar' ? src.indexOf('\nconst E=(n,s,r', i) : end);
-  assert.ok(parts[n].length > 300, n + ' slice too short');
+  assert.ok(parts[n].length > 100, n + ' slice too short');
 }
 /* 6b: habits, journal, routine and the mood chart are checked with the same rules */
 const cut = (a, b) => { const i = src.indexOf(a); assert.ok(i >= 0, 'not found: ' + a); const j = src.indexOf(b, i + 1); assert.ok(j > i, 'end not found: ' + b); return src.slice(i, j); };
@@ -23,6 +23,9 @@ parts.journal = cut('\njournal(){', '\nbookmarks(){');
 parts.ttView = cut('function ttView(){', '/* Hand-written vanilla-JS Markdown');
 /* the Planner editors are sheet panels now: the task panel is part of the tasks checks, the rest sit in the ttView slice */
 parts.tasks += cut('SHP.ptk=', 'SHP.pnt=');
+/* the Planner list renderers moved out of the view methods into plNotesList / plBmList */
+parts.notes += cut('function plNotesList()', 'function plBmList()');
+parts.bookmarks += cut('function plBmList()', '\nfunction ');
 parts.habits += cut('SHP.phb=', 'SHP.pbm=');
 parts.moodChart = cut('function moodChart(journal)', 'const wkStart=');
 for (const [n, code] of Object.entries(parts)) {
