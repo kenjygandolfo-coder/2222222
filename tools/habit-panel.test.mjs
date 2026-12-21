@@ -1,4 +1,4 @@
-/* Dev-only test (forma-v215): habitPanel, the one template behind the Water and Steps sheets.
+/* Dev-only test (forma-v216): habitPanel, the one template behind the Water and Steps sheets.
    Covers add, remove, the floor at 0, passing the goal, a previous day, folded sections that keep their state across taps on + and reset on close,
    the empty chart line, and EN / ES without undefined or NaN. Run: node tools/habit-panel.test.mjs */
 import { assert, home, noErr, cssText, js, boot, base } from './sheet-harness.mjs';
