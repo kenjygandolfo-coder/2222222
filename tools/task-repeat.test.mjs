@@ -1,4 +1,4 @@
-/* Dev-only test (forma-v225): repeating tasks in Planner > Tasks. Optional t.rep ('daily', 'weekly', 'monthly') and t.rd (day of month for monthly).
+/* Dev-only test (forma-v226): repeating tasks in Planner > Tasks. Optional t.rep ('daily', 'weekly', 'monthly') and t.rd (day of month for monthly).
    Checking one off from any view moves its due date forward, clears its subtasks, shifts its reminder and shows a Next: toast with Undo.
    Real boot of the page script in a vm with a small DOM stub, en and es. Run: node tools/task-repeat.test.mjs */
 import assert from 'node:assert/strict';
