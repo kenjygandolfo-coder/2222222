@@ -26,7 +26,7 @@ export function boot(state, lang, opts = {}) {
   let tid = 0;
   const stub = mkStub();
   const vvL = {}, vv = { height: 800, offsetTop: 0, width: 400, addEventListener(t, f) { (vvL[t] = vvL[t] || []).push(f) } };
-  const styleVars = {}, state2 = { reduced: !!opts.reduced };
+  const styleVars = {}, state2 = { reduced: !!opts.reduced }, scrolls = [];
   const dom = createDom({ mutate: () => mo(), docListeners: listeners, errs });
   const SHSEL = /\.sh[a-z]*\b|\[data-ov\]|\.dd\.open|\.dp\.open|#sh[a-z]*\b|\.dd\b|\.dp\b/;
   const domQ = sel => { try { return dom.qs(sel) } catch (e) { return null } };
@@ -54,7 +54,7 @@ export function boot(state, lang, opts = {}) {
       setAttribute(k, v) { attrs[k] = String(v) }, removeAttribute(k) { delete attrs[k] }, getAttribute: k => attrs[k] ?? attrOf(src, id, k), hasAttribute: k => k in attrs,
       get hidden() { return this._hid }, set hidden(v) { if (v !== this._hid) { this._hid = !!v; mo() } },
       get innerHTML() { return this._h }, set innerHTML(v) { this._h = String(v) },
-      focus() { focused = id; dom.active = null }, select() {}, scrollIntoView() {}, closest: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener() {} };
+      focus() { focused = id; dom.active = null }, select() {}, scrollIntoView() {}, getBoundingClientRect: () => ({ top: 640 }), closest: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener() {} };
   };
   /* visible .mdl modals: static ones (flag from element.hidden) plus the ones drawn inside main */
   const modals = () => {
@@ -102,7 +102,7 @@ export function boot(state, lang, opts = {}) {
   }, { get: (o, k) => k in o ? o[k] : stub });
   const win = {
     addEventListener(e, f) { (listeners['w:' + e] = listeners['w:' + e] || []).push(f) },
-    scrollTo() {}, visualViewport: vv, matchMedia: q => ({ matches: /reduce/.test(q) && state2.reduced, addEventListener() {}, addListener() {} }),
+    scrollTo(...a) { scrolls.push(a) }, visualViewport: vv, matchMedia: q => ({ matches: /reduce/.test(q) && state2.reduced, addEventListener() {}, addListener() {} }),
     location: { reload() {}, search: '', hash: '', href: '' }, navigator: { language: lang || 'en', serviceWorker: undefined },
     localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v }, removeItem: k => { delete store[k] } },
     scrollY: 0, scrollBy() {}, innerWidth: 400, innerHeight: 800,
@@ -132,7 +132,7 @@ export function boot(state, lang, opts = {}) {
   const T = ctx.__t;
   const b = {
     T, errs, click, fire, flush, timers, roots, listeners, htmlCls, ctx,
-    dom, vv, vvL, styleVars, state2,
+    dom, vv, vvL, styleVars, state2, scrolls,
     focused: () => dom.active ? (dom.active.id || (dom.active.dataset.a || '') + (dom.active.dataset.id != null ? ':' + dom.active.dataset.id : '')) : focused, main: () => roots.main._h, log: () => roots.logroot._h,
     hist: () => hi, histLen: () => hist.length, back: () => { win.history.back(); flush() },
     set: (id, v) => { const e = idEl(id); assert.ok(e, '#' + id + ' is not rendered'); e.value = v },
