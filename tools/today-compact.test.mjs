@@ -28,7 +28,7 @@ const logMountSrc = fn('logMount');
 /* ---- runtime harness: real today(), hab(), wcard(), supCard(), tdt(), meter(), todayVis(), todayLast(); everything else stubbed ---- */
 function render(S, o = {}) {
   const env = {
-    S, day: '2026-12-20', LOC: 'en-US', moreOpen: o.moreOpen || {},
+    S, day: '2026-12-20', LOC: 'en-US', LANG: 'en', moreOpen: o.moreOpen || {},
     STEP_MIN: 8000, STEP_MAX: 10000,
     n0: v => Math.round(v).toLocaleString('en-US'), r1: v => Math.round(v * 10) / 10,
     ic: (nm, c) => `<i data-ic="${nm}"${c ? ' class="' + c + '"' : ''}></i>`,
