@@ -1,4 +1,4 @@
-/* Dev-only test (forma-v224): Planner > Routine shows the daily routine timeline, Planner > Journal does not.
+/* Dev-only test (forma-v225): Planner > Routine shows the daily routine timeline, Planner > Journal does not.
    Run: node tools/routine-subsection.test.mjs */
 import { assert, boot, base, noErr } from './sheet-harness.mjs';
 const DATA = () => ({ tt: { n: 3, templates: [{ id: 't1', name: 'Weekday', blocks: [{ id: 'x1', title: 'Gym', icon: 'dumbbell', color: '#5C1A22', s: 480, e: 540 }] }], assign: {} } });

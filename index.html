@@ -1573,10 +1573,12 @@ let ln=laneEnd.findIndex(v=>v<=b.s);if(ln<0){ln=laneEnd.length;laneEnd.push(b.e)
 cl.push({b,lane:ln});end=cl.length>1?Math.max(end,b.e):b.e}
 if(cl.length)flush();return out}
 function ttDay(ds){const[y,m,d]=String(ds).split('-').map(Number);return TT_DAYS[(new Date(y,m-1,d).getDay()+6)%7]}
-function ttFor(tt,ds){const id=tt.assign[ttDay(ds)];return tt.templates.find(t=>t.id==id)||null}
+function ttFor(tt,ds){const o=tt.over&&tt.over[ds],p=o&&tt.templates.find(t=>t.id==o);if(p)return p;const id=tt.assign[ttDay(ds)];return tt.templates.find(t=>t.id==id)||null}
 function ttNowMin(d){return d.getHours()*60+d.getMinutes()}
 function ttAssign(tt,day,id){if(TT_DAYS.includes(day)&&tt.templates.some(t=>t.id==id))tt.assign[day]=id;return tt}
-function ttDelTpl(tt,id){if(tt.templates.length<2)return false;tt.templates=tt.templates.filter(t=>t.id!=id);TT_DAYS.forEach(d=>{if(tt.assign[d]==id)tt.assign[d]=tt.templates[0].id});return true}
+function ttDelTpl(tt,id){if(tt.templates.length<2)return false;tt.templates=tt.templates.filter(t=>t.id!=id);TT_DAYS.forEach(d=>{if(tt.assign[d]==id)tt.assign[d]=tt.templates[0].id});if(tt.over)Object.keys(tt.over).forEach(k=>{if(tt.over[k]==id)delete tt.over[k]});return true}
+function ttOver(tt,ds,id){if(!tt.over||typeof tt.over!='object')tt.over={};if(id==null)delete tt.over[ds];else if(tt.templates.some(t=>t.id==id))tt.over[ds]=String(id);return tt}
+function ttDays(tt,which,id){const set=which=='wk'?TT_DAYS.slice(0,5):which=='we'?TT_DAYS.slice(5):TT_DAYS;set.forEach(d=>ttAssign(tt,d,id));return tt}
 function ttDefault(){const B=(id,title,icon,color,s,e)=>({id,title,icon,color,s:s*60,e:e*60});
 return{n:100,templates:[
 {id:'wd',name:'Weekdays',blocks:[B('a1','Sleep','bed','dusk',0,7),B('a2','Breakfast','food','sand',7,8),B('a3','Work','laptop','slate',9,13),B('a4','Lunch','meal','sand',13,14),B('a5','Work','laptop','slate',14,18),B('a6','Gym','dumbbell','wine',18,19),B('a7','Dinner','meal','sand',20,21),B('a8','Sleep','bed','dusk',23,24)]},
@@ -1608,7 +1610,9 @@ tp.push({id:String(t.id),name:String(t.name==null?'':t.name).slice(0,40)||'Routi
 if(!tp.length)return ttDefault();
 const as={},src=x.assign&&typeof x.assign=='object'?x.assign:{};
 TT_DAYS.forEach((d,i)=>{as[d]=tp.some(t=>t.id==src[d])?String(src[d]):(i>4&&tp[1]?tp[1].id:tp[0].id)});
-return{n,templates:tp,assign:as}}
+const ov={},so=x.over&&typeof x.over=='object'&&!Array.isArray(x.over)?x.over:{};
+Object.keys(so).forEach(k=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(k))return;const[y,m,d]=k.split('-').map(Number),u=new Date(Date.UTC(y,m-1,d));if(u.getUTCFullYear()!=y||u.getUTCMonth()!=m-1||u.getUTCDate()!=d)return;if(tp.some(t=>t.id==so[k]))ov[k]=String(so[k])});
+return{n,templates:tp,assign:as,over:ov}}
 /* TT-PURE-END */
 S.tt=ttNorm(S.tt);S.ttl=ttlNorm(S.ttl);
 /* Planner > Bookmarks (Phase 5). Bookmark shape:
@@ -1696,7 +1700,7 @@ const toastUndo=m=>{const t=$('#toast'),es=LANG=='es';UNDO_TT=UNDO_TOK;t.innerHT
 /* ===== Build info: triple tap or long press on the Forma logo shows the last update time =====
    UPDATE BUILD_TS AND BUILD_VER ON EVERY CHANGE, together with the CACHE name in sw.js
    (BUILD_VER must equal sw.js CACHE). BUILD_TS is an ISO-8601 UTC string. */
-const BUILD_TS='2026-12-21T22:58:04Z',BUILD_VER='forma-v224';
+const BUILD_TS='2026-12-21T23:05:00Z',BUILD_VER='forma-v225';
 const buildMsg=(ts,ver,lang,lastMod)=>{const d=new Date(lastMod||ts),ok=!isNaN(d.getTime()),s=ok?d.toLocaleString(lang=='es'?'es':'en-US',{dateStyle:'medium',timeStyle:'short'}):String(ts);return(lang=='es'?'Última actualización: ':'Last updated: ')+s+' ('+ver+')'};
 function buildInfo(){const lg=typeof LANG!='undefined'?LANG:'en',show=lm=>toast(buildMsg(BUILD_TS,BUILD_VER,lg,lm));let done=0;const fin=lm=>{if(!done){done=1;show(lm)}};setTimeout(()=>fin(''),1500);try{fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>fin(r.ok?r.headers.get('Last-Modified'):'')).catch(()=>fin(''))}catch(e){fin('')}}
 (function(){const h=document.querySelector('header h1 .brand');if(!h)return;h.style.cssText+=';user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer';
@@ -5374,7 +5378,7 @@ function jcap(){const t=$('#jk_text');if(t)jdraft.text=t.value}
 const TT_ICL={meal:'Meal',dumbbell:'Gym',bed:'Sleep',steps:'Walk',timer:'Alarm',food:'Cook',laptop:'Laptop','book-open':'Book','person-standing':'Yoga','shower-head':'Shower',bus:'Bus','gamepad-2':'Games',users:'People',coffee:'Coffee','shopping-cart':'Shopping',house:'Home'};
 const ttShow=h=>TT_TOK[h]||h;
 const ttIcon=v=>{v=String(v==null?'':v);return TT_ICONS.includes(v)?ic(v):esc(v)};
-let ttSel=null,ttEd=null,ttd={},ttDrag=null,ttEnter=false,ttMode='plan',ttDs=null,ttSeq=0;
+let ttSel=null,ttEd=null,ttd={},ttDrag=null,ttEnter=false,ttMode='plan',ttDs=null,ttSeq=0,ttOd=null;
 function ttCur(){const t=S.tt.templates;return t.find(x=>x.id==ttSel)||ttFor(S.tt,today())||t[0]}
 function ttCap(){const a=$('#tt_title'),s=$('#tt_s'),e=$('#tt_e'),ni=$('#tt_newitem');if(a)ttd.title=a.value;if(ni)ttd.newitem=ni.value;if(s){const m=ttMin(s.value);if(!isNaN(m)&&m<1440)ttd.s=m}if(e){const m=ttEnd(e.value);if(!isNaN(m))ttd.e=m}}
 function ttNowTick(){const n=$('#ttn');if(!n)return;const m=ttNowMin(new Date());n.style.top=ttPx(m)+'px';const l=n.querySelector('b');if(l)l.textContent=ttFmt(m)}
@@ -5387,7 +5391,7 @@ const lay=ttLayout(cur.blocks),hrs=[];for(let h=0;h<=24;h++)hrs.push(`<div class
 const blocks=cur.blocks.map(b=>{const l=lay[b.id]||{lane:0,lanes:1},sh=ttShow(b.color),ink=ttInk(sh),h=Math.max(ttPx(b.e-b.s),24);
 return`<div class="ttb" data-id="${esc(b.id)}" style="top:${ttPx(b.s)}px;height:${h}px;left:calc(54px + ${l.lane} * (100% - 58px) / ${l.lanes});width:calc((100% - 58px) / ${l.lanes} - 4px);background:${sh};color:${ink}">
 <button class="ttm" data-a="ttedit" data-id="${esc(b.id)}" style="color:${ink}"><span class="tti" aria-hidden="true">${ttIcon(b.icon)}</span><span class="ttx"><b>${esc(b.title||'(Untitled)')}</b><small class="ttt">${ttFmt(b.s)} - ${ttFmt(b.e)}</small></span></button><div class="ttg" role="presentation" aria-label="Drag to move" title="Drag to move">${ic('grip')}</div></div>`}).join('');
-const nm=ttNowMin(new Date());
+const nm=ttNowMin(new Date()),td=today(),ovl=Object.keys(tt.over||{}).filter(k=>k>=td&&tt.templates.some(x=>x.id==tt.over[k])).sort();
 return`<div class="card tt">
 <p class="cap" style="margin:4px 0 8px">Plan an ideal day. Drag the handle on a block to move it, or tap a block to set exact times.</p>
 <div class="chips">${chips}</div>
@@ -5396,10 +5400,15 @@ return`<div class="card tt">
 <div class="more"><details class="wd" data-more="ttset"${moreOpen.ttset?' open':''}><summary style="min-height:44px;display:flex;align-items:center">Routine settings</summary>
 <label class="f">Routine name<input id="tt_name" value="${esc(cur.name)}" maxlength="40" aria-label="Routine name"></label>
 <div class="f" style="margin-top:8px">Use on these days</div><div class="seg" style="gap:4px">${days}</div>
+<div class="seg" style="gap:4px;margin-top:8px"><button class="btn s" data-a="ttdays" data-v="all">All days</button><button class="btn s" data-a="ttdays" data-v="wk">Mon–Fri</button><button class="btn s" data-a="ttdays" data-v="we">Sat–Sun</button></div>
+<div class="f" style="margin-top:8px">Only on a date<div class="pl-duer">${dpk('tt_od',ttOd&&ttOd>=today()?ttOd:today(),1)}<button class="btn s" data-a="ttover">Apply</button></div></div>
+${ovl.length?`<div class="f" style="margin-top:8px">Dates with their own routine</div>${ovl.map(k=>{const t=tt.templates.find(x=>x.id==tt.over[k]);return`<div class="li" style="padding:4px 0"><span>${esc(fmtDs(k))} <span class="cap">${esc(t?t.name:'')}</span></span><button class="btn s t" style="flex:none;min-height:44px" data-a="ttovdel" data-d="${k}">Remove</button></div>`}).join('')}`:''}
 ${tt.templates.length>1?`<div class="row" style="margin:8px 0 0"><button class="btn s t" style="flex:none" data-a="ttdel">Delete routine</button></div>`:''}</details></div></div>`}
 /* Routine > Day: one card per block of the routine assigned to the viewed date, with its checklist. Progress is saved at once in S.ttl. ttMode and ttDs live in memory only. */
+function ttDayPick(ds,f){const own=S.tt.over&&S.tt.over[ds]&&S.tt.templates.some(t=>t.id==S.tt.over[ds]);
+return`<div class="row" style="margin:0 0 8px;align-items:center"><label class="f" style="flex:1;min-width:0;margin:0">Routine<select id="tt_dsel" aria-label="Routine for this date">${f?'':'<option value="" selected disabled>-</option>'}${S.tt.templates.map(t=>`<option value="${esc(t.id)}"${f&&f.id==t.id?' selected':''}>${esc(t.name)}</option>`).join('')}</select></label>${own?`<span class="cap">This date only</span><button class="btn s" style="flex:none;min-height:44px" data-a="ttovdel" data-d="${ds}">Back to default</button>`:''}</div>`}
 function ttDayView(){const ds=ttDs||today(),isT=ds==today(),f=ttFor(S.tt,ds);
-const head=`<div class="pl-calh"><button type="button" class="btn s ibtn" data-a="ttdprev" aria-label="Previous day">${ic('chevron-left')}</button><div class="rdv-d"><b>${esc(new Date(ds+'T00:00').toLocaleDateString(LOC,{weekday:'long',month:'long',day:'numeric'}))}</b>${isT?'<span class="cap">Today</span>':''}</div><button type="button" class="btn s ibtn" data-a="ttdnext" aria-label="Next day">${ic('chevron-right')}</button></div>${isT?'':'<div class="row" style="margin:0 0 8px"><button class="btn s" style="flex:none" data-a="ttdtoday">Today</button></div>'}`;
+const head=`<div class="pl-calh"><button type="button" class="btn s ibtn" data-a="ttdprev" aria-label="Previous day">${ic('chevron-left')}</button><div class="rdv-d"><b>${esc(new Date(ds+'T00:00').toLocaleDateString(LOC,{weekday:'long',month:'long',day:'numeric'}))}</b>${isT?'<span class="cap">Today</span>':''}</div><button type="button" class="btn s ibtn" data-a="ttdnext" aria-label="Next day">${ic('chevron-right')}</button></div>${isT?'':'<div class="row" style="margin:0 0 8px"><button class="btn s" style="flex:none" data-a="ttdtoday">Today</button></div>'}`+ttDayPick(ds,f);
 if(!f||!f.blocks.length)return`<div class="card tt">${head}<p class="mut">${f?'No blocks for this day':'No routine for this day'}</p><button class="btn s" style="flex:none" data-a="ttmode" data-v="plan">Go to Plan</button></div>`;
 const nm=ttNowMin(new Date());
 const cards=f.blocks.slice().sort((p,q)=>p.s-q.s||p.e-q.e).map(b=>{const pr=ttProg(S.ttl,ds,b),cur=isT&&b.s<=nm&&nm<b.e,sh=ttShow(b.color);
@@ -6512,7 +6521,7 @@ document.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.c
 document.addEventListener('pointermove',e=>{if(!ttDrag||e.pointerId!=ttDrag.pid)return;e.preventDefault();if(e.clientY<90)scrollBy(0,-14);else if(e.clientY>innerHeight-120)scrollBy(0,14);const m=ttMove(ttDrag.bk,ttDrag.s0+ttFromPx(e.pageY-ttDrag.y0),5);ttDrag.ns=m.s;ttDrag.el.style.top=ttPx(m.s)+'px';const t=ttDrag.el.querySelector('.ttt');if(t)t.textContent=ttFmt(m.s)+' - '+ttFmt(m.e)});
 function ttDragEnd(e,ok){if(!ttDrag||e.pointerId!=ttDrag.pid)return;const d=ttDrag;ttDrag=null;if(ok&&d.ns!=d.s0){const m=ttMove(d.bk,d.ns,5);d.bk.s=m.s;d.bk.e=m.e;ttCur().blocks.sort((p,q)=>p.s-q.s||p.e-q.e);save()}render()}
 document.addEventListener('pointerup',e=>ttDragEnd(e,true));document.addEventListener('pointercancel',e=>ttDragEnd(e,false));
-document.addEventListener('change',e=>{if(e.target.id!='tt_name')return;const c=ttCur();c.name=(e.target.value||'').trim().slice(0,40)||c.name;save();render()});
+document.addEventListener('change',e=>{if(e.target.id=='tt_od'){ttOd=e.target.value||null;render();return}if(e.target.id=='tt_dsel'){const ds=ttDs||today(),v=e.target.value,def=ttFor({templates:S.tt.templates,assign:S.tt.assign},ds);ttOver(S.tt,ds,def&&def.id==v?null:v);save();render();return}if(e.target.id!='tt_name')return;const c=ttCur();c.name=(e.target.value||'').trim().slice(0,40)||c.name;save();render()});
 setInterval(ttNowTick,60000);
 document.addEventListener('click',guarded(e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,d=today(),v=id=>$('#'+id).value;if(a!='finmenu'&&finMenu)finMenu=false;undoBegin(a,b);
 if(a=='shx'){shTryClose(SK?'k':'m','x');return}if(a=='shback'){if(SH&&SH.id=='mw'&&mw&&mw.i>0)mwStep(-1,0);else shBack();return}
@@ -6981,6 +6990,9 @@ else if(a=='jdel'){const k=b.dataset.d;delete S.journal[k];if(k==jdate){jdraft={
 else if(a=='ttpick'){ttSel=b.dataset.id;render();return}
 else if(a=='ttnew'){const id='x'+(S.tt.n++);S.tt.templates.push({id,name:'Routine '+(S.tt.templates.length+1),blocks:[]});ttSel=id;save();render();return}
 else if(a=='ttday'){ttAssign(S.tt,b.dataset.d,ttCur().id);save();render();return}
+else if(a=='ttdays'){ttDays(S.tt,b.dataset.v,ttCur().id);save();render();return}
+else if(a=='ttover'){const v=ttOd||today();if(v<today())return toast('Pick today or a later date');ttOver(S.tt,v,ttCur().id);ttOd=null;save();render();toast('Saved');return}
+else if(a=='ttovdel'){ttOver(S.tt,b.dataset.d,null);save();render();return}
 else if(a=='ttdel'){const c=ttCur();if(!ttDelTpl(S.tt,c.id))return toast('Keep at least one routine');ttSel=null;save();render();toast('Routine deleted');return}
 else if(a=='ttnow'){const n=$('#ttn');if(n)scrollTo(0,Math.max(0,n.getBoundingClientRect().top+scrollY-200));return}
 else if(a=='ttmode'){ttMode=b.dataset.v=='day'?'day':'plan';render();return}
@@ -7194,6 +7206,7 @@ const DXT8={"Mark all taken":"Marcar todo como tomado","Add creatine (3-5 g)":"A
 for(const k in DXT8)if(!(k in D))D[k]=DXT8[k];
 const DXREP={"Repeat":"Repetir","Does not repeat":"No se repite"};for(const k in DXREP)if(!(k in D))D[k]=DXREP[k];
 const DXTL={"Day":"Día","Checklist":"Lista","Add item":"Añadir ítem","New item":"Nuevo ítem","Remove item":"Quitar ítem","Up to 20 items":"Hasta 20 ítems","Routine view":"Vista de la rutina","Previous day":"Día anterior","Next day":"Día siguiente","No routine for this day":"No hay rutina para este día","No blocks for this day":"No hay bloques para este día","Go to Plan":"Ir a Plan","Done":"Hecho","Today":"Hoy","Now":"Ahora"};for(const k in DXTL)if(!(k in D))D[k]=DXTL[k];
+const DXTO={"All days":"Todos","Mon–Fri":"Lun–Vie","Sat–Sun":"Sáb–Dom","Only on a date":"Solo en una fecha","Apply":"Aplicar","Dates with their own routine":"Fechas con su propia rutina","Routine for this date":"Rutina para esta fecha","This date only":"Solo esta fecha","Back to default":"Volver a la predeterminada","Pick today or a later date":"Elige hoy o una fecha posterior"};for(const k in DXTO)if(!(k in D))D[k]=DXTO[k];
 const DXHP={"How it works":"Cómo funciona","No data yet":"Aún sin datos","Enter exact total":"Ingresar total exacto","Steps updated":"Pasos actualizados","steps":"pasos","Enter exact hours":"Ingresar horas exactas","Log mood & stress":"Registrar ánimo y estrés","Sleep updated":"Sueño actualizado","Sleep added":"Sueño agregado","Journal":"Diario","Enter exact glasses":"Ingresar vasos exactos","Glasses today":"Vasos de hoy","Enter your glasses":"Ingresa tus vasos","Water saved":"Agua guardada"};for(const k in DXHP)if(!(k in D))D[k]=DXHP[k];
 const DK=Object.keys(D).filter(k=>k.length>=7&&k!='Transfer').sort((a,b)=>b.length-a.length),DY={Mon:'Lun',Tue:'Mar',Wed:'Mié',Thu:'Jue',Fri:'Vie',Sat:'Sáb',Sun:'Dom'};
 const prEs=a=>a.replace(/\be1RM\b/g,'1RM est.').replace(/\bMax weight\b/g,'Peso máx.').replace(/\bVolume\b/g,'Volumen');
