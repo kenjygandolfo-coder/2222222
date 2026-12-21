@@ -50,10 +50,10 @@ for (const k of ['plus', 'x', 'check', 'alert', 'pencil', 'food', 'list', 'plan'
 for (const [n, code] of Object.entries(parts)) {
   for (const m of code.matchAll(/\bic\(([^)]*)\)/g)) for (const q of m[1].matchAll(/'([\w-]+)'/g)) if (q[1] != 'ib' && q[1] != 'ok') assert.ok(have.has(q[1]), n + ': missing icon ' + q[1]);
 }
-for (const [n, k] of [['supCard', 'plus'], ['mppOpen', 'plan'], ['res', 'alert'], ['planCard', 'alert'], ['foods', 'pencil'], ['foods', 'food'], ['foods', 'list'], ['foods', 'chevron-left']]) {
+for (const [n, k] of [['mppOpen', 'plan'], ['res', 'alert'], ['planCard', 'alert'], ['foods', 'pencil'], ['foods', 'food'], ['foods', 'list'], ['foods', 'chevron-left']]) {
   assert.ok(parts[n].includes("ic('" + k + "'"), n + ' uses the ' + k + ' icon');
 }
-assert.ok((parts.supCard.match(/ic\('plus'/g) || []).length == 1, 'the supplement add button uses the plus icon (compact tile, v151)');
+assert.ok(!parts.supCard.includes("ic('plus'"), 'the Supplements tile has text buttons only (v204): adding lives in the sheet');
 assert.ok(parts.foods.includes('data-t="today"'), 'back button keeps data-t');
 
 /* minicut and not-for-everyone notes are warning notes */
