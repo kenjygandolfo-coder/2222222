@@ -440,9 +440,9 @@ t('(j) Tracking code paths open the same sheets and still navigate to Tracking o
   const wv = js.slice(js.indexOf('weightView(){'), js.indexOf('bodyView(){'));
   assert.ok(!wv.includes('wrgHtml') && !js.includes('function dashModals('), 'render() no longer draws the form or the wizard');
 });
-t('(k) version: sw.js CACHE and BUILD_VER are forma-v227 in both pages', () => {
+t('(k) version: sw.js CACHE and BUILD_VER are forma-v228 in both pages', () => {
   const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), gym = fs.readFileSync(new URL('../gymapp.html', import.meta.url), 'utf8');
-  assert.ok(sw.includes("const CACHE = 'forma-v227'") && html.includes("BUILD_VER='forma-v227'") && gym.includes("BUILD_VER='forma-v227'"));
+  assert.ok(sw.includes("const CACHE = 'forma-v228'") && html.includes("BUILD_VER='forma-v228'") && gym.includes("BUILD_VER='forma-v228'"));
   const a = /BUILD_TS='([^']+)'/.exec(html)[1], g = /BUILD_TS='([^']+)'/.exec(gym)[1];
   assert.equal(a, g); assert.ok(Date.parse(a) > Date.parse('2026-12-19T01:00:00Z'));
 });
