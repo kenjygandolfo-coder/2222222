@@ -263,7 +263,7 @@ t('(k) tile buttons open Water and Steps in the sheet with the same content as b
 });
 t('(k) Water: climate select (with its dd widget), +/- buttons, reminders block; a tap on + saves and redraws inside the sheet', () => {
   const b = home(); openWater(b);
-  for (const k of ['How your goal is calculated', 'Reminders', 'id="gsz"', 'id="wcl"', 'data-a="wry"']) assert.ok(b.sheet().includes(k), k);
+  for (const k of ['How it works', 'Reminders', 'id="gsz"', 'id="wcl"', 'data-a="wry"']) assert.ok(b.sheet().includes(k), k);
   assert.ok(!b.sheet().includes('id="wgl"'), 'the glasses field is gone');
   const w0 = b.T.S().wa[b.T.day] || 0; b.click('wp'); b.flush();
   assert.equal(b.T.S().wa[b.T.day], w0 + 1); assert.ok(b.T.SH, 'sheet stays open'); assert.ok(b.sheet().includes(`${w0 + 1} of `), 'count redrawn');
@@ -327,7 +327,7 @@ t('(k2) Water panel: EN and ES render without undefined or NaN, and the new stri
   for (const lang of ['en', 'es']) {
     const b = home({}, lang); openWater(b); b.T.S().wr = { on: true, wake: '07:00', bed: '23:00' }; b.click('wp'); b.flush();
     const txt = b.sheet().replace(/<[^>]+>/g, ' '); { const m = b.sheet().replace(/<div class="dd">[\s\S]*?<\/div><\/div>/g, '').match(/.{60}(undefined|NaN).{40}/); /* the harness leaves the dd label of a select undefined (also on main) */ assert.ok(!m, lang + ' no undefined/NaN: ' + (m && m[0])) }
-    const T = b.T.ts; if (lang == 'es') { for (const [k, v] of [['5 of 9 glasses', '5 de 9 vasos'], ['On · 07:00 to 23:00', 'Activo · 07:00 a 23:00'], ['Off', 'Desactivado'], ['Set times', 'Define horarios'], ['How your goal is calculated', 'Cómo se calcula tu meta'], ['Reminders', 'Recordatorios']]) assert.equal(T(k), v, k); }
+    const T = b.T.ts; if (lang == 'es') { for (const [k, v] of [['5 of 9 glasses', '5 de 9 vasos'], ['On · 07:00 to 23:00', 'Activo · 07:00 a 23:00'], ['Off', 'Desactivado'], ['Set times', 'Define horarios'], ['How it works', 'Cómo funciona'], ['Reminders', 'Recordatorios']]) assert.equal(T(k), v, k); }
     else assert.ok(/\d+ of \d+ glasses/.test(txt) && txt.includes('On · 07:00 to 23:00'));
     noErr(b);
   }
@@ -455,7 +455,7 @@ t('(n) the three orphan modals are still in the markup and nothing opens them; g
   assert.equal((js.match(/bkShowDlg\(/g) || []).length, 1, 'bkShowDlg is defined and never called');
   for (const id of ['sdl', 'wadl']) assert.ok(!new RegExp("\\$\\('#" + id + "'\\)\\.hidden\\s*=\\s*false|getElementById\\('" + id + "'\\)\\.hidden\\s*=\\s*false|\\b(d|dp)\\.hidden=false[^;]*" + id).test(js), '#' + id + ' is never shown');
   const gym = fs.readFileSync(new URL('../gymapp.html', import.meta.url), 'utf8'); assert.ok(!gym.includes('shroot') && !gym.includes('--z-sheet') && gym.includes('id="stdl"'), 'gymapp.html is the frozen old copy');
-  const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'); assert.ok(sw.includes("const CACHE = 'forma-v207'") && html.includes("BUILD_VER='forma-v207'"));
+  const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'); assert.ok(sw.includes("const CACHE = 'forma-v208'") && html.includes("BUILD_VER='forma-v208'"));
 });
 /* ================================ one Escape, top layer only ================================ */
 t('(m) Escape: a sheet over each old overlay closes first, then the old overlay on the second press', () => {
