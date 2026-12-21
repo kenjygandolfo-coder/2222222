@@ -37,7 +37,7 @@ t('(b) no linearGradient in JS, no hue-to-hue linear-gradient in CSS', () => {
   assert.ok(!/linearGradient/.test(code), 'SVG linearGradient');
   const rest = css.replace(/repeating-linear-gradient\([^)]*\)/g, '').replace(/linear-gradient\(to right,var\(--ink\) calc\(100% - 28px\),transparent\)/g, '').replace(/linear-gradient\(var\(--bg\) 70%,transparent\)/g, '').replace(/linear-gradient\(to right,transparent 0,#000 calc\(var\(--fl\)\*28px\),#000 calc\(100% - var\(--fr\)\*28px\),transparent 100%\)/g, '');
   assert.ok(!/linear-gradient/.test(rest), 'linear-gradient other than the .subtabs fade: ' + (rest.match(/[^{}]*linear-gradient[^{}]*/) || [''])[0].slice(0, 120));
-  assert.equal((css.match(/repeating-linear-gradient/g) || []).length, 1, 'only the 7-day bar texture');
+  assert.equal((css.match(/repeating-linear-gradient/g) || []).length, 2, 'only the 7-day bar textures (.hb i.mid dashes and the forma-v205 .hb i.bad hatch)');
   assert.equal((css.match(/(?<!repeating-)radial-gradient/g) || []).length, 1, 'only the .wnt dot texture');
   assert.ok(/\.wnt\{[^}]*radial-gradient/.test(css), 'radial-gradient lives in .wnt');
   assert.ok(/\.hb i\.mid::after\{background:repeating-linear-gradient/.test(css), 'repeating gradient lives in .hb i.mid::after');
@@ -151,7 +151,7 @@ t('(k) icon-only buttons have aria-label', () => {
 
 /* (l) unified done state */
 t('(l) --done-bg / --done-line are defined and used by .glx.done, .li.ate and .card.goal-done', () => {
-  assert.ok(/:root,\.card\{--done-bg:color-mix\(in srgb,var\(--olv-t\) 14%,var\(--card\)\);--done-line:color-mix\(in srgb,var\(--olv-t\) 40%,transparent\)\}/.test(css), 'tokens on :root,.card (re-resolved inside remapped wine cards)');
+  assert.ok(/:root,\.card\{--done-bg:color-mix\(in srgb,var\(--st-ok\) 16%,var\(--card\)\);--done-line:color-mix\(in srgb,var\(--st-ok\) 40%,transparent\)\}/.test(css), 'tokens on :root,.card (re-resolved inside remapped wine cards)');
   for (const sel of ['.glx.done', '.li.ate', '.card.goal-done']) {
     const m0 = new RegExp('(?:^|[}\\n])' + sel.replace(/\./g, '\\.') + '\\{').exec(css); assert.ok(m0, sel + ' rule');
     const i = m0.index + 1;

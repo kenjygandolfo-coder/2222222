@@ -564,7 +564,7 @@ h1,h2,h3,.big{text-wrap:balance}p{text-wrap:pretty}
 .seg .btn{font-size:var(--fs-sm);padding-left:4px;padding-right:4px}
 
 /* ===== v6: soft layered shadows (Z axis) ===== */
-:root,.card{--done-bg:color-mix(in srgb,var(--olv-t) 14%,var(--card));--done-line:color-mix(in srgb,var(--olv-t) 40%,transparent)}
+:root,.card{--done-bg:color-mix(in srgb,var(--st-ok) 16%,var(--card));--done-line:color-mix(in srgb,var(--st-ok) 40%,transparent)}
 :root{
 --sh:0 1px 1px rgb(43 44 26 / .04),0 2px 4px rgb(43 44 26 / .04),0 8px 16px rgb(43 44 26 / .06);
 --shh:0 2px 2px rgb(43 44 26 / .05),0 4px 8px rgb(43 44 26 / .06),0 16px 32px rgb(43 44 26 / .08);
@@ -649,10 +649,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
    Two tiers on purpose: the pure tone is a SURFACE/HAIRLINE colour (it only reaches
    ~2.1-3.3:1 on cream, so it can never carry text), the -fg tone is the text/icon
    colour (>=4.5:1 on both cream surfaces). */
-:root{--ok:#3E9E5A;--err:#D9483A;--warn:#CBA363;--info:#748796;
---ok-fg:#2C7A44;--err-fg:#A82B22;--warn-fg:#775828;--info-fg:#4F5D69}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ok-fg:#72CC8D;--err-fg:#EB8C7E;--warn-fg:#CBA362;--info-fg:#94A2AE}}
-:root[data-theme="dark"]{--ok-fg:#72CC8D;--err-fg:#EB8C7E;--warn-fg:#CBA362;--info-fg:#94A2AE}
+/* forma-v205: semantic status tokens (ok/warn/bad/pend/none) + --sc-1..5 scale (worst to best). Same values in the three theme blocks. --ok/--warn/--err and -fg are aliases kept until the audit migrates their uses. */
+:root{--info:#748796;--info-fg:#4F5D69;--st-ok:#2C7A44;--st-ok-fg:#26703F;--st-warn:#A66F10;--st-warn-fg:#775828;--st-bad:#B3261E;--st-bad-fg:#A82B22;--st-pend:#8A8062;--st-pend-fg:var(--mut);--st-none:var(--line);--st-none-fg:var(--mut);--sc-1:#B3261E;--sc-2:#A66F10;--sc-3:#8A8062;--sc-4:#6A8A2E;--sc-5:#2C7A44;--st-bad-bg:color-mix(in srgb,var(--st-bad) 16%,var(--card));--st-ok-bg:color-mix(in srgb,var(--st-ok) 16%,var(--card));--st-warn-bg:color-mix(in srgb,var(--st-warn) 16%,var(--card));--st-pend-bg:color-mix(in srgb,var(--st-pend) 16%,var(--card));--st-none-bg:color-mix(in srgb,var(--st-none) 16%,var(--card));--ok:var(--st-ok);--warn:var(--st-warn);--err:var(--st-bad);--ok-fg:var(--st-ok-fg);--warn-fg:var(--st-warn-fg);--err-fg:var(--st-bad-fg)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--info-fg:#94A2AE;--st-ok:#72CC8D;--st-ok-fg:#72CC8D;--st-warn:#E0B45A;--st-warn-fg:#CEA666;--st-bad:#EB8C7E;--st-bad-fg:#EB8C7E;--st-pend:#9A9A8A;--st-pend-fg:var(--mut);--st-none:var(--line);--st-none-fg:var(--mut);--sc-1:#EB8C7E;--sc-2:#E0B45A;--sc-3:#9A9A8A;--sc-4:#B5D68A;--sc-5:#72CC8D;--st-bad-bg:color-mix(in srgb,var(--st-bad) 16%,var(--card));--st-ok-bg:color-mix(in srgb,var(--st-ok) 16%,var(--card));--st-warn-bg:color-mix(in srgb,var(--st-warn) 16%,var(--card));--st-pend-bg:color-mix(in srgb,var(--st-pend) 16%,var(--card));--st-none-bg:color-mix(in srgb,var(--st-none) 16%,var(--card));}}
+:root[data-theme="dark"]{--info-fg:#94A2AE;--st-ok:#72CC8D;--st-ok-fg:#72CC8D;--st-warn:#E0B45A;--st-warn-fg:#CEA666;--st-bad:#EB8C7E;--st-bad-fg:#EB8C7E;--st-pend:#9A9A8A;--st-pend-fg:var(--mut);--st-none:var(--line);--st-none-fg:var(--mut);--sc-1:#EB8C7E;--sc-2:#E0B45A;--sc-3:#9A9A8A;--sc-4:#B5D68A;--sc-5:#72CC8D;--st-bad-bg:color-mix(in srgb,var(--st-bad) 16%,var(--card));--st-ok-bg:color-mix(in srgb,var(--st-ok) 16%,var(--card));--st-warn-bg:color-mix(in srgb,var(--st-warn) 16%,var(--card));--st-pend-bg:color-mix(in srgb,var(--st-pend) 16%,var(--card));--st-none-bg:color-mix(in srgb,var(--st-none) 16%,var(--card));}
 /* forma-v178: macro bar carbs and fat ramp steps (fat clears 3:1 against carbs and the card) */
 :root{--mac-c:#7A8FB5;--mac-f:#3A3C1E}
 :root[data-theme="dark"]{--mac-c:#D9DAE0;--mac-f:#787B5A}
@@ -669,8 +669,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .note:is(.ok,.warn,.err,.info)>b:first-child,.note:is(.ok,.warn,.err,.info)>.sxt{color:var(--sx-fg)}
 .note>.sxt .ic{color:currentColor}
 /* status pills */
-.hst.w{background:color-mix(in srgb,var(--warn) 18%,var(--card));color:var(--warn-fg)}
-.hst.ok{background:color-mix(in srgb,var(--ok) 18%,var(--card));color:var(--ok-fg)}
+.hst.w{background:var(--st-warn-bg);color:var(--st-warn-fg)}
+.hst.ok{background:var(--st-ok-bg);color:var(--st-ok-fg)}
 .gvt{display:flex;gap:8px;align-items:center;margin:0 0 8px}.gvt .btn{flex:none;margin:0}
 .gvw{border-top:1px solid var(--line)}.gvw:first-of-type{border-top:0}
 .gvr{all:unset;box-sizing:border-box;display:block;width:100%;padding:8px 0 6px;cursor:pointer}.gvr:focus-visible{outline:2px solid var(--olv-t);outline-offset:2px;border-radius:8px}
@@ -682,8 +682,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .gvm{font-size:14px;padding:2px 0}.gvu{margin:8px 0 0;padding-left:20px}.gvu li{font-size:14px;margin:2px 0}
 /* 7-day habit bars: the -fg tier, not the pure tone - a pure-tone fill only reaches
    2.29:1 (sage) / 1.48:1 (ochre) against the empty-bar track and fails 1.4.11 */
-.hb i.ok{background:var(--ok-fg)}
-.hb i.mid{background:var(--warn-fg)}
+.hb i.ok{background:var(--st-ok)}
+.hb i.mid{background:var(--st-warn)}
+.hb i.bad{background:var(--st-bad)}
 /* gym alerts: stalling = warning, recovery issue = danger */
 .note.al{background:color-mix(in srgb,var(--warn) 12%,var(--card));border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);}
 .note.al>b:first-child{color:var(--warn-fg)}
@@ -868,6 +869,8 @@ input,select,.ddb,.ftog{border-color:var(--line-ui)}
 .hb i.ok::after,.hb i.mid::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;border-radius:3px 3px 0 0}
 .hb i.ok::after{background:var(--card);opacity:1}
 .hb i.mid::after{background:repeating-linear-gradient(90deg,var(--card) 0 3px,transparent 3px 6px);opacity:1}
+/* forma-v205: .hb i.bad (sleep under 6 h) carries a diagonal hatch over the whole bar, a shape the ok cap and mid dashes do not share */
+.hb i.bad::after{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(135deg,var(--card) 0 2px,transparent 2px 6px);opacity:.5}
 
 /* ===== FINDING 7a: high-contrast mode (prefers-contrast:more) =====
    Additive only: when the user asks for more contrast, push the structural line
@@ -957,7 +960,7 @@ transition-duration:1ms!important;transition-delay:0ms!important;scroll-behavior
 html.glgo .rt{z-index:var(--z-rt)}html.glgo #mpp{z-index:var(--z-rt)}html.glgo #toast{z-index:var(--z-toast)}
 
 /* v68: goal-met tiles reuse the completed-exercise (.glx.done) look; ring/bar via box-shadow so tile size never changes */
-.suplist{display:flex;flex-direction:column;gap:8px;margin-top:12px}.suprow{display:flex;gap:8px;align-items:stretch}.suprow>.btn:first-child{flex:1;min-width:0;justify-content:flex-start;text-align:left;white-space:normal;overflow-wrap:anywhere}.suprow small{opacity:.75;margin-left:4px}.suprow .ibtn{flex:none;width:40px;min-width:40px}.supall{width:100%;margin-top:12px}.supit{padding-bottom:8px;border-bottom:1px solid var(--line)}.supit:last-child{border-bottom:0}.supst{margin-top:8px;font-size:var(--fs-xs)}.supit .crd{gap:0;margin-top:4px}.supit .crd div{min-width:0}.sdb{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;min-height:44px;min-width:0;padding:4px 0;background:none;border:0;border-radius:8px;color:inherit;font:inherit;cursor:pointer}.sdb i{display:flex;align-items:center;justify-content:center;width:28px;height:28px;max-width:none;box-sizing:border-box}.sdb i.on{color:var(--onpri)}.sdb i.miss{background:transparent;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--err) 40%,transparent);color:var(--err-fg)}.sdb i.pend{background:transparent;border:2px dashed var(--mut)}.sdb .ic svg{width:14px;height:14px}.sdb:focus-visible{outline:2px solid var(--olv-t);outline-offset:-2px}
+.suplist{display:flex;flex-direction:column;gap:8px;margin-top:12px}.suprow{display:flex;gap:8px;align-items:stretch}.suprow>.btn:first-child{flex:1;min-width:0;justify-content:flex-start;text-align:left;white-space:normal;overflow-wrap:anywhere}.suprow small{opacity:.75;margin-left:4px}.suprow .ibtn{flex:none;width:40px;min-width:40px}.supall{width:100%;margin-top:12px}.supit{padding-bottom:8px;border-bottom:1px solid var(--line)}.supit:last-child{border-bottom:0}.supst{margin-top:8px;font-size:var(--fs-xs)}.supit .crd{gap:0;margin-top:4px}.supit .crd div{min-width:0}.sdb{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;min-height:44px;min-width:0;padding:4px 0;background:none;border:0;border-radius:8px;color:inherit;font:inherit;cursor:pointer}.sdb i{display:flex;align-items:center;justify-content:center;width:28px;height:28px;max-width:none;box-sizing:border-box}.sdb i.on{background:var(--st-ok);color:var(--card)}.sdb i.miss{background:transparent;box-shadow:inset 0 0 0 2px var(--st-bad);color:var(--st-bad)}.sdb i.pend{background:transparent;border:2px dashed var(--st-pend)}.sdb .ic svg{width:14px;height:14px}.sdb:focus-visible{outline:2px solid var(--olv-t);outline-offset:-2px}
 .card.goal-done{background:var(--done-bg);border:1px solid var(--done-line);box-shadow:none}
 .goal-done h3{font-weight:500}
 .goal-done h3::after{content:none}
@@ -1188,8 +1191,8 @@ html.glgo .rt{z-index:var(--z-rt)}html.glgo #mpp{z-index:var(--z-rt)}html.glgo #
 .mdr .btn.mdb .ic svg{width:24px;height:24px}
 .mdr .btn.mdb .mdt{white-space:nowrap}
 .mdr .btn.mdb.mds .mdt{font:600 16px/1.1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
-.mdr .btn.mdb.on{background:color-mix(in srgb,var(--acc) 12%,var(--card));border-color:transparent;box-shadow:0 0 0 2px var(--acc);font-weight:600}
-.mdr .btn.mdb.mds.on.hi{background:color-mix(in srgb,var(--warn-fg) 14%,var(--card));box-shadow:0 0 0 2px var(--warn-fg)}
+.mdr .btn.mdb.on{background:color-mix(in srgb,var(--mc,var(--acc)) 14%,var(--card));border-color:transparent;box-shadow:0 0 0 2px var(--mc,var(--acc));font-weight:600}
+.mdr .btn.mdb.mv1{--mc:var(--sc-1)}.mdr .btn.mdb.mv2{--mc:var(--sc-2)}.mdr .btn.mdb.mv3{--mc:var(--sc-3)}.mdr .btn.mdb.mv4{--mc:var(--sc-4)}.mdr .btn.mdb.mv5{--mc:var(--sc-5)}
 .mdr .btn.mdb .ic.mdk{position:absolute;top:2px;right:2px;width:14px;height:14px;color:var(--ink)}
 .mdr .btn.mdb .ic.mdk svg{width:14px;height:14px;stroke-width:2.5}
 .mdr .mdc{margin:0}
@@ -1653,7 +1656,7 @@ const toastUndo=m=>{const t=$('#toast'),es=LANG=='es';UNDO_TT=UNDO_TOK;t.innerHT
 /* ===== Build info: triple tap or long press on the Forma logo shows the last update time =====
    UPDATE BUILD_TS AND BUILD_VER ON EVERY CHANGE, together with the CACHE name in sw.js
    (BUILD_VER must equal sw.js CACHE). BUILD_TS is an ISO-8601 UTC string. */
-const BUILD_TS='2026-12-21T02:41:42Z',BUILD_VER='forma-v204';
+const BUILD_TS='2026-12-21T02:52:06Z',BUILD_VER='forma-v205';
 const buildMsg=(ts,ver,lang,lastMod)=>{const d=new Date(lastMod||ts),ok=!isNaN(d.getTime()),s=ok?d.toLocaleString(lang=='es'?'es':'en-US',{dateStyle:'medium',timeStyle:'short'}):String(ts);return(lang=='es'?'Última actualización: ':'Last updated: ')+s+' ('+ver+')'};
 function buildInfo(){const lg=typeof LANG!='undefined'?LANG:'en',show=lm=>toast(buildMsg(BUILD_TS,BUILD_VER,lg,lm));let done=0;const fin=lm=>{if(!done){done=1;show(lm)}};setTimeout(()=>fin(''),1500);try{fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>fin(r.ok?r.headers.get('Last-Modified'):'')).catch(()=>fin(''))}catch(e){fin('')}}
 (function(){const h=document.querySelector('header h1 .brand');if(!h)return;h.style.cssText+=';user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer';
@@ -1913,7 +1916,7 @@ const hlp=(k,c)=>`<button type="button" class="hlp" data-a="hlp" aria-label="Wha
 const hlpn=(k,c)=>`<p class="note info hlpn" id="${hlpId(k,c)}" hidden>${GLOSS[k][1]}</p>`;
 function habd(d){
 const st=(S.stp||{})[d]||0,sl=(S.slp||{})[d]||0,sr=(S.str||{})[d]||0,np=(S.nap||{})[d]||0;
-const slCls=v=>v>=7&&v<=9?'ok':v>=6?'mid':'';
+const slCls=v=>v>=7&&v<=9?'ok':v>=6?'mid':'bad';
 const avg=m=>{const a=l7(d).map(x=>(S[m]||{})[x]||0).filter(Boolean);return a.length?a.reduce((p,q)=>p+q,0)/a.length:0};
 const sa=avg('stp'),la=avg('slp'),na=avg('nap');
 const stS=!st?['Not logged yet','']:st<STEP_MIN?['Keep walking','w']:st<=STEP_MAX?['In the target range','ok']:['Above target','ok'];
@@ -1947,8 +1950,8 @@ function moodOf(d){const e=S.journal&&S.journal[d];return e&&e.mood||0}
 function moodSet(d,v){if(!(v>=1&&v<=5))return;const j=(S.journal??={}),e=j[d],text=e&&e.text!=null?e.text:'',nv=moodOf(d)==v?0:v;
 if(!nv&&!String(text).trim())delete j[d];else j[d]=Object.assign({},e,{mood:nv,text:text,updated:Date.now()});if(jdate==d)jload(d)}
 function moodRows(d,big){const m=moodOf(d),sr=(S.str||{})[d]||0,mt=moodMeta(m),ck=on=>on?ic('check','mdk'):'';
-return`<div class="mdr${big?' big':''}"><div class="mdrh"><b>Mood</b><span class="mut">${mt?mt[1]:'Not logged yet'}</span></div><div class="mdg" role="group" aria-label="Mood">${MOODS.map(([lv,lbl,em])=>`<button class="btn mdb${m==lv?' on':''}" data-a="mood" data-v="${lv}" aria-pressed="${m==lv?'true':'false'}" aria-label="${lbl}">${ic(em)}<span class="mdt">${lbl}</span>${ck(m==lv)}</button>`).join('')}</div>
-<div class="mdrh"><b>Stress</b><span class="mut">${sr?sr+'/5':'Not logged yet'}</span></div><div class="mdg" role="group" aria-label="Stress">${[1,2,3,4,5].map(n=>`<button class="btn mdb mds${sr==n?' on':''}${n>=4?' hi':''}" data-a="slst" data-v="${n}" aria-pressed="${sr==n?'true':'false'}" aria-label="Stress ${n}"><span class="mdt">${n}</span>${ck(sr==n)}</button>`).join('')}</div>
+return`<div class="mdr${big?' big':''}"><div class="mdrh"><b>Mood</b><span class="mut">${mt?mt[1]:'Not logged yet'}</span></div><div class="mdg" role="group" aria-label="Mood">${MOODS.map(([lv,lbl,em])=>`<button class="btn mdb mv${lv}${m==lv?' on':''}" data-a="mood" data-v="${lv}" aria-pressed="${m==lv?'true':'false'}" aria-label="${lbl}">${ic(em)}<span class="mdt">${lbl}</span>${ck(m==lv)}</button>`).join('')}</div>
+<div class="mdrh"><b>Stress</b><span class="mut">${sr?sr+'/5':'Not logged yet'}</span></div><div class="mdg" role="group" aria-label="Stress">${[1,2,3,4,5].map(n=>`<button class="btn mdb mds mv${6-n}${sr==n?' on':''}${n>=4?' hi':''}" data-a="slst" data-v="${n}" aria-pressed="${sr==n?'true':'false'}" aria-label="Stress ${n}"><span class="mdt">${n}</span>${ck(sr==n)}</button>`).join('')}</div>
 <p class="mut cap mdc">1 calm \u00b7 5 very stressed</p></div>`}
 function moodCard(d){return`<div class="card tdms"><button class="tdh" data-a="mdo" aria-haspopup="dialog"><span class="tdl">${ic('smile')}Mood &amp; stress</span></button>${moodRows(d)}</div>`}
 function moodDetail(d){const g=x=>(S.journal&&S.journal[x]&&S.journal[x].mood)||0,av=a=>{const l=l7(d).map(a).filter(Boolean);return l.length?l.reduce((p,q)=>p+q,0)/l.length:0},ma=av(g),sa=av(x=>(S.str||{})[x]);

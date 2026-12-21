@@ -451,11 +451,11 @@ t('(m) no emoji, no em dash, no exclamation mark in the new sheet code or panels
 /* ================================ what this change did NOT touch ================================ */
 t('(n) the three orphan modals are still in the markup and nothing opens them; gymapp.html and the version are untouched', () => {
   for (const id of ['bkdl', 'sdl', 'wadl']) assert.ok(new RegExp('<div class="mdl" id="' + id + '"').test(staticHtml), '#' + id + ' kept (removed in group 6)');
-  assert.ok(!staticHtml.includes('id="cdl"') && !/function (cclose|cdue)\(/.test(js), '#cdl, cclose and cdue are gone (forma-v204)');
+  assert.ok(!staticHtml.includes('id="cdl"') && !/function (cclose|cdue)\(/.test(js), '#cdl, cclose and cdue are gone (forma-v205)');
   assert.equal((js.match(/bkShowDlg\(/g) || []).length, 1, 'bkShowDlg is defined and never called');
   for (const id of ['sdl', 'wadl']) assert.ok(!new RegExp("\\$\\('#" + id + "'\\)\\.hidden\\s*=\\s*false|getElementById\\('" + id + "'\\)\\.hidden\\s*=\\s*false|\\b(d|dp)\\.hidden=false[^;]*" + id).test(js), '#' + id + ' is never shown');
   const gym = fs.readFileSync(new URL('../gymapp.html', import.meta.url), 'utf8'); assert.ok(!gym.includes('shroot') && !gym.includes('--z-sheet') && gym.includes('id="stdl"'), 'gymapp.html is the frozen old copy');
-  const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'); assert.ok(sw.includes("const CACHE = 'forma-v204'") && html.includes("BUILD_VER='forma-v204'"));
+  const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'); assert.ok(sw.includes("const CACHE = 'forma-v205'") && html.includes("BUILD_VER='forma-v205'"));
 });
 /* ================================ one Escape, top layer only ================================ */
 t('(m) Escape: a sheet over each old overlay closes first, then the old overlay on the second press', () => {
