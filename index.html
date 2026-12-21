@@ -1390,6 +1390,14 @@ textarea:focus,textarea:focus-visible{outline:2px solid var(--acc);outline-offse
 .pl .pl-day.on .pl-dc{background:var(--olv-t);border-color:var(--olv-t);color:var(--card)}
 .pl .pl-day.cur .pl-dc{box-shadow:0 0 0 2px var(--card),0 0 0 3.5px var(--ink)}
 .pl .pl-day.cur .pl-dw,.pl .pl-day.cur .pl-dn{color:var(--ink);font-weight:600}
+.pl .pl-mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:4px}
+.pl .pl-mh{text-align:center;font-size:12px;color:var(--mut);padding:4px 0}
+.pl .pl-md{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:44px;padding:2px 0;border:1px solid var(--line-ui);border-radius:8px;background:transparent;color:var(--ink);font:inherit;font-size:14px;font-variant-numeric:tabular-nums;cursor:pointer}
+.pl .pl-md .ic{margin:0;width:12px;height:12px}.pl .pl-md .ic svg{width:12px;height:12px}
+.pl .pl-md.on{background:var(--olv-t);border-color:var(--olv-t);color:var(--card)}
+.pl .pl-md.cur{box-shadow:0 0 0 2px var(--card),0 0 0 3.5px var(--ink);font-weight:600}
+.pl .pl-md:disabled{opacity:.45;cursor:default}
+.pl .pl-md:focus-visible{outline:2px solid var(--olv-t);outline-offset:2px}
 .pl .seg.pl-mfs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .pl .seg.pl-mfs .btn.pl-mf{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:auto;min-height:64px;min-width:0;padding:8px 2px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);box-shadow:none;overflow:hidden;line-height:16px;text-align:center;white-space:nowrap}
 .pl .seg.pl-mfs .btn.pl-mf .pl-mfl{font-size:12px;line-height:14px;font-weight:500;white-space:nowrap;word-break:normal;overflow-wrap:normal}
@@ -1634,7 +1642,7 @@ coll('notes',x=>{const id=nId(x.id),title=nStr(x.title,300),body=nStr(x.body,200
 x.id=id;x.title=title;x.body=body;x.created=nNum(x.created,now,0);x.updated=nNum(x.updated,x.created,0);return x});
 coll('habits',x=>{const id=nId(x.id),name=nStr(x.name,200).trim();if(!id||!name)return null;
 const lg={};if(nIsObj(x.log))for(const k in x.log)if(nDay(k)&&x.log[k])lg[k]=true;
-x.id=id;x.name=name;x.icon=nStr(x.icon,24);x.created=nNum(x.created,now,0);x.log=lg;return x});
+x.id=id;x.name=name;x.icon=nStr(x.icon,24);x.created=nNum(x.created,now,0);x.log=lg;if(!(Number.isInteger(x.freq)&&x.freq>=1&&x.freq<=6))delete x.freq;return x});
 coll('bookmarks',x=>{const id=nId(x.id),url=nStr(x.url,2000).trim();if(!id||!/^https?:\/\/\S+$/i.test(url))return null;
 x.id=id;x.url=url;x.title=nStr(x.title,300);x.desc=nStr(x.desc,5000);x.tag=nStr(x.tag,60);x.created=nNum(x.created,now,0);x.updated=nNum(x.updated,x.created,0);return x});
 coll('events',x=>{const id=nId(x.id),title=nStr(x.title,300).trim(),date=nDay(x.date);if(!id||!title||!date)return null;
@@ -1671,7 +1679,7 @@ const toastUndo=m=>{const t=$('#toast'),es=LANG=='es';UNDO_TT=UNDO_TOK;t.innerHT
 /* ===== Build info: triple tap or long press on the Forma logo shows the last update time =====
    UPDATE BUILD_TS AND BUILD_VER ON EVERY CHANGE, together with the CACHE name in sw.js
    (BUILD_VER must equal sw.js CACHE). BUILD_TS is an ISO-8601 UTC string. */
-const BUILD_TS='2026-12-21T22:14:18Z',BUILD_VER='forma-v219';
+const BUILD_TS='2026-12-21T22:18:49Z',BUILD_VER='forma-v220';
 const buildMsg=(ts,ver,lang,lastMod)=>{const d=new Date(lastMod||ts),ok=!isNaN(d.getTime()),s=ok?d.toLocaleString(lang=='es'?'es':'en-US',{dateStyle:'medium',timeStyle:'short'}):String(ts);return(lang=='es'?'Última actualización: ':'Last updated: ')+s+' ('+ver+')'};
 function buildInfo(){const lg=typeof LANG!='undefined'?LANG:'en',show=lm=>toast(buildMsg(BUILD_TS,BUILD_VER,lg,lm));let done=0;const fin=lm=>{if(!done){done=1;show(lm)}};setTimeout(()=>fin(''),1500);try{fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>fin(r.ok?r.headers.get('Last-Modified'):'')).catch(()=>fin(''))}catch(e){fin('')}}
 (function(){const h=document.querySelector('header h1 .brand');if(!h)return;h.style.cssText+=';user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer';
@@ -3709,10 +3717,13 @@ const tk=today();
 const hIcon=h=>SUP_ICONS.includes(h.icon)?ic(h.icon):h.icon&&h.icon.trim()?`<span aria-hidden="true">${esc(h.icon)}</span> `:ic('circle-check');
 const es=LANG=='es';
 const mini=h=>`<div class="pl-wk" role="group" aria-label="Last 7 days">${l7(tk).map(x=>{const on=!!h.log[x];return`<button type="button" class="pl-day${on?' on':''}${x==tk?' cur':''}" data-a="hday" data-id="${h.id}" data-d="${x}" aria-pressed="${on}" aria-label="${esc(fmtD(x))}${on?(es?', hecho':', done'):''}"><span class="pl-dw">${dl(x)}</span><span class="pl-dc">${on?ic('check'):''}</span><span class="pl-dn">${fmtNum(+x.slice(8))}</span></button>`}).join('')}</div>`;
-const row=h=>{const st=habitStreaks(h.log),on=!!h.log[tk],stl=streakLabel(st,es);
+const mgrid=h=>{const Y=+tk.slice(0,4),M=+tk.slice(5,7),lead=(new Date(Date.UTC(Y,M-1,1)).getUTCDay()+6)%7,nd=new Date(Date.UTC(Y,M,0)).getUTCDate(),f1=tk.slice(0,8)+'01';let c='';for(let i=0;i<7;i++)c+=`<span class="pl-mh" aria-hidden="true">${DOW[i]}</span>`;for(let i=0;i<lead;i++)c+='<span aria-hidden="true"></span>';for(let i=0;i<nd;i++){const x=dayAdd(f1,i),on=!!h.log[x];c+=`<button type="button" class="pl-md${on?' on':''}${x==tk?' cur':''}" data-a="hday" data-id="${h.id}" data-d="${x}" aria-pressed="${on}" aria-label="${esc(fmtD(x))}${on?(es?', hecho':', done'):''}"${x>tk?' disabled':''}><span>${fmtNum(i+1)}</span>${on?ic('check'):''}</button>`}
+return`<details class="wd" data-more="hm:${h.id}"${moreOpen['hm:'+h.id]?' open':''}><summary>${es?'Mes':'Month'}</summary><div class="pl-mg" role="group" aria-label="${es?'Mes actual':'Current month'}">${c}</div></details>`};
+const row=h=>{const fq=habitFreq(h),st=habitStreaks(h.log),on=!!h.log[tk],stl=fq?weekLabel(habitWeek(h.log,fq,tk),habitWeekStreak(h.log,fq,tk),es):streakLabel(st,es);
 return`<div class="card"><div class="pl-hd"><button type="button" class="pl-open" data-a="hedit" data-id="${h.id}"><b class="pl-t">${hIcon(h)} ${esc(h.name)}</b></button><span class="chip pl-streak">${ic('flame')}${stl}</span></div>
 <button type="button" class="btn ${on?'s':'p'} pl-mark${on?' on':''}" data-a="htog" data-id="${h.id}" aria-pressed="${on}">${ic(on?'check':'circle')}${on?'Done today':'Mark done'}</button>
-${mini(h)}</div>`};
+${mini(h)}
+${mgrid(h)}</div>`};
 /* Ordering: habits NOT done today come first (nudges action), then by created
    ascending so the oldest habit stays near the top within each group. */
 const list=S.habits.slice().sort((a,b)=>{const da=!!a.log[tk],db=!!b.log[tk];if(da!=db)return da?1:-1;return a.created-b.created});
@@ -3775,7 +3786,7 @@ const pend=dt.overdue.concat(dt.dueToday),np=pend.length,nd=S.tasks.filter(t=>t&
 const pendCard=np?`<div class="card pend"><div class="row pend-hd"><h3 style="margin:0">${ic('pending')}Pending today · ${np}</h3></div>${pend.map(t=>trow(t,t.due<tk)).join('')}</div>`:'';
 const pr=np&&nt?nd/nt:1,cap=np==1?'task left':'tasks left';
 const ring=`<div class="ring" role="img" aria-label="${np?np+' '+cap:'All clear'}"><svg viewBox="0 0 120 120"><circle class="rgt" cx="60" cy="60" r="52" fill="none" stroke-width="10"/><circle class="rga" cx="60" cy="60" r="52" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="${326.7*(1-pr)}" transform="rotate(-90 60 60)"/></svg>${np?`<b>${fmtNum(np)}<span class="mut">${cap}</span></b>`:'<b class="pd-ok">All clear</b>'}</div>`;
-const hn=S.habits.length,hd=S.habits.filter(h=>h.log[tk]).length,nx=S.habits.slice().filter(h=>!h.log[tk]).sort((a,b)=>a.created-b.created)[0];
+const hdn=h=>!!h.log[tk]||(habitFreq(h)>0&&habitWeek(h.log,habitFreq(h),tk).met),hn=S.habits.length,hd=S.habits.filter(hdn).length,nx=S.habits.slice().filter(h=>!hdn(h)).sort((a,b)=>a.created-b.created)[0];
 const nowM=ttNowMin(new Date()),nowS=ttFmt(nowM),evT=(S.events||[]).filter(e=>e&&e.date==tk),evP=evT.filter(e=>e.time&&e.time<=nowS).length;
 const ups=upcomingEvents(S.events,tk),nev=ups.find(e=>!(e.date==tk&&e.time&&e.time<=nowS));
 const hero=`<div class="card hero bt-hero tdc"><div class="tdr">${ring}<div class="tdmac">${meter('Tasks',nd,nt,'','')}${meter('Habits',hd,hn,'','c')}${meter('Events',evP,evT.length,'','f')}</div></div></div>`;
@@ -5210,6 +5221,12 @@ const remFmt=r=>/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(r)?fmtD(r.slice(0,10))+' '+r.s
 const REP_L={daily:'Daily',weekly:'Weekly',monthly:'Monthly'};
 const dayAdd=(v,n)=>{const[y,m,d]=v.split('-').map(Number),x=new Date(Date.UTC(y,m-1,d+n));return x.getUTCFullYear()+'-'+String(x.getUTCMonth()+1).padStart(2,'0')+'-'+String(x.getUTCDate()).padStart(2,'0')};
 const dayDiff=(a,b)=>Math.round((Date.UTC(+b.slice(0,4),+b.slice(5,7)-1,+b.slice(8,10))-Date.UTC(+a.slice(0,4),+a.slice(5,7)-1,+a.slice(8,10)))/864e5);
+/* Weekly habits: freq 1 to 6 is times per week, anything else is daily. A week runs Monday to Sunday. Dates stay plain year-month-day strings. */
+function habitFreq(h){const f=h&&h.freq;return Number.isInteger(f)&&f>=1&&f<=6?f:0}
+function habitMon(hoy){const w=new Date(Date.UTC(+hoy.slice(0,4),+hoy.slice(5,7)-1,+hoy.slice(8,10))).getUTCDay();return dayAdd(hoy,-((w+6)%7))}
+function habitWeek(log,freq,hoy){log=log||{};const t=Number.isInteger(freq)&&freq>=1&&freq<=6?freq:0,m=habitMon(hoy);let done=0;for(let i=0;i<7;i++)if(log[dayAdd(m,i)])done++;return{done,target:t,met:t>0&&done>=t}}
+function habitWeekStreak(log,freq,hoy){if(!(Number.isInteger(freq)&&freq>=1&&freq<=6))return 0;let m=habitMon(hoy),n=0;if(habitWeek(log,freq,hoy).met)n=1;m=dayAdd(m,-7);for(let i=0;i<5200;i++){if(!habitWeek(log,freq,m).met)break;n++;m=dayAdd(m,-7)}return n}
+function weekLabel(w,n,es){const f=typeof fmtNum=='function'?fmtNum:String;let t=f(w.done)+'/'+f(w.target)+(es?' esta semana':' this week');if(n>0)t+=es?` · racha de ${f(n)} ${n==1?'semana':'semanas'}`:` · ${f(n)}-week streak`;return t}
 function repNext(due,rep,rd,td){if(rep=='monthly'){const y=+due.slice(0,4),m=+due.slice(5,7)-1,w=Math.min(31,Math.max(1,+rd||+due.slice(8,10)));for(let k=1;k<=2400;k++){const i=y*12+m+k,yy=Math.floor(i/12),mm=i%12,dm=new Date(Date.UTC(yy,mm+1,0)).getUTCDate(),r=yy+'-'+String(mm+1).padStart(2,'0')+'-'+String(Math.min(w,dm)).padStart(2,'0');if(r>td)return r}return ''}
 const st=rep=='weekly'?7:1,k=Math.max(1,Math.floor(dayDiff(due,td)/st)+1);return dayAdd(due,k*st)}
 function repRemind(oldDue,newDue,r){if(!r)return'';const mode=remMode(oldDue,r);if(mode!='custom')return remCompute(mode,newDue,'','');const sh=dayDiff(oldDue,newDue);return remCompute('custom',newDue,dayAdd(r.slice(0,10),sh),r.slice(11,16))}
@@ -5231,10 +5248,10 @@ function ncap(){if(nedit==null)return;const t=$('#nk_title'),b=$('#nk_body');if(
 /* ---- Planner > Habits (Phase 3) ---- */
 /* Transient editor state for the open habit (not persisted until Save).
    hedit: null=closed, 'new'=creating, or a habit id=editing. */
-let hedit=null,hdraft={name:'',icon:''};
+let hedit=null,hdraft={name:'',icon:'',freq:0};
 /* Capture whatever is currently typed in the open habit editor into hdraft so a
    re-render keeps the user's input. Mirrors tcap()/ncap(). */
-function hcap(){if(hedit==null)return;const n=$('#hk_name'),i=$('#hk_icon');if(n)hdraft.name=n.value;if(i)hdraft.icon=i.value}
+function hcap(){if(hedit==null)return;const n=$('#hk_name'),i=$('#hk_icon'),q=$('#hk_freq');if(n)hdraft.name=n.value;if(i)hdraft.icon=i.value;if(q)hdraft.freq=+q.value||0}
 
 /* ---- Planner > Bookmarks (Phase 5) ---- */
 /* Transient editor state for the open bookmark (not persisted until Save).
@@ -5371,9 +5388,10 @@ return{icon:nedit=='new'?'plus':'pencil',title:nedit=='new'?'New note':'Edit not
 <div class="f" style="margin-top:8px">Note</div>
 <div class="seg">${['edit','preview'].map(m=>`<button class="btn ${d.mode==m?'on':''}" data-a="nmode" data-v="${m}">${m=='edit'?'Edit':'Preview'}</button>`).join('')}</div>
 ${d.mode=='preview'?`<div class="md">${mdToHtml(d.body||'')}</div>`:`<label class="f"><textarea id="nk_body" rows="9" placeholder="Write in Markdown…" aria-label="Note">${esc(d.body)}</textarea></label><p class="cap" style="margin:-8px 0 8px">Markdown supported</p>`}`,foot:plSF('nsave',nedit!='new'&&'ndel',nedit)}}};
-SHP.phb={dirty:()=>plDirty('phb'),away:l=>l!='habits',onClose(){hedit=null},render(){const d=hdraft;
+SHP.phb={dirty:()=>plDirty('phb'),away:l=>l!='habits',onClose(){hedit=null},render(){const d=hdraft,es=LANG=='es';
 const cur=SUP_ICONS.includes(d.icon)?d.icon:'',leg=d.icon&&!cur?d.icon:'';
 return{icon:hedit=='new'?'plus':'pencil',title:hedit=='new'?'New habit':'Edit habit',body:`<label class="f">Name<input id="hk_name" value="${esc(d.name)}" placeholder="Habit name"></label>
+<label class="f">${es?'Frecuencia':'Repeat'}<select id="hk_freq">${[0,1,2,3,4,5,6].map(n=>`<option value="${n}"${(+d.freq||0)==n?' selected':''}>${n?(es?`${n} ${n==1?'vez':'veces'} por semana`:`${n}× per week`):(es?'Todos los días':'Every day')}</option>`).join('')}</select></label>
 <div class="f" role="group" aria-labelledby="hk_il"><span id="hk_il">Icon (optional)</span><div class="supic">${SUP_ICONS.map(k=>`<button type="button" class="btn s ibtn supib${cur==k?' on':''}" data-a="hicon" data-v="${k}" aria-pressed="${cur==k?'true':'false'}" aria-label="${SUP_LBL[k]}" title="${SUP_LBL[k]}">${ic(k)}</button>`).join('')}</div><input type="hidden" id="hk_icon" value="${esc(d.icon)}">${leg?`<p class="cap">Saved icon: <span aria-hidden="true">${esc(leg)}</span> Pick one above to replace it.</p>`:''}</div>`,foot:plSF('hsave',hedit!='new'&&'hdel',hedit)}}};
 SHP.pbm={dirty:()=>plDirty('pbm'),away:l=>l!='bookmarks',onClose(){bmedit=null},render(){const d=bmdraft;
 return{icon:bmedit=='new'?'plus':'pencil',title:bmedit=='new'?'New bookmark':'Edit bookmark',body:`<label class="f">URL<input id="bm_url" value="${esc(d.url)}" placeholder="https://example.com" inputmode="url" aria-label="URL"></label>
@@ -6908,10 +6926,10 @@ else if(a=='nsave'){ncap();const title=(ndraft.title||'').trim(),bodyv=ndraft.bo
 else if(a=='ndel'){S.notes=S.notes.filter(x=>x.id!=+b.dataset.id);save();plShut('pnt');render();toastUndo('Note deleted');return}
 else if(a=='hicon'){hcap();hdraft.icon=hdraft.icon==b.dataset.v?'':b.dataset.v;shRedraw();return}
 else if(a=='hday'||a=='htog'){const h=S.habits.find(x=>x.id==+b.dataset.id);if(h){const k=a=='hday'?b.dataset.d:today();if(h.log[k])delete h.log[k];else h.log[k]=true;save();render()}return}
-else if(a=='hnew'){hdraft={name:'',icon:''};hedit='new';plOpen('phb',b);return}
-else if(a=='hedit'){const h=S.habits.find(x=>x.id==+b.dataset.id);if(!h)return;hdraft={name:h.name,icon:h.icon||''};hedit=h.id;plOpen('phb',b);return}
+else if(a=='hnew'){hdraft={name:'',icon:'',freq:0};hedit='new';plOpen('phb',b);return}
+else if(a=='hedit'){const h=S.habits.find(x=>x.id==+b.dataset.id);if(!h)return;hdraft={name:h.name,icon:h.icon||'',freq:habitFreq(h)};hedit=h.id;plOpen('phb',b);return}
 else if(a=='hcancel'){shTryClose('m','x');return}
-else if(a=='hsave'){hcap();const name=(hdraft.name||'').trim();if(!name)return toast('Add a name');const icon=(hdraft.icon||'').trim();if(hedit=='new')S.habits.push({id:S.nid++,name,icon,created:Date.now(),log:{}});else{const h=S.habits.find(x=>x.id==hedit);if(h){h.name=name;h.icon=icon}}save();shClose('done','m');render();toast('Habit saved');return}
+else if(a=='hsave'){hcap();const name=(hdraft.name||'').trim();if(!name)return toast('Add a name');const icon=(hdraft.icon||'').trim();const fq=habitFreq({freq:hdraft.freq});if(hedit=='new'){const nh={id:S.nid++,name,icon,created:Date.now(),log:{}};if(fq)nh.freq=fq;S.habits.push(nh)}else{const h=S.habits.find(x=>x.id==hedit);if(h){h.name=name;h.icon=icon;if(fq)h.freq=fq;else delete h.freq}}save();shClose('done','m');render();toast('Habit saved');return}
 else if(a=='hdel'){S.habits=S.habits.filter(x=>x.id!=+b.dataset.id);save();plShut('phb');render();toastUndo('Habit deleted');return}
 else if(a=='jmood'){jcap();jdraft.mood=+b.dataset.v;render();return}
 else if(a=='jsave'){jcap();const mood=jdraft.mood||0,text=(jdraft.text||'').trim();if(!mood&&!text){const had=!!S.journal[jdate];delete S.journal[jdate];jdraft={mood:0,text:''};save();render();if(had)toast('Entry deleted');return}S.journal[jdate]={mood,text,updated:Date.now()};jdraft={mood,text};save();render();toast('Entry saved');return}
