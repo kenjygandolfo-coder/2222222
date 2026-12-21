@@ -88,7 +88,8 @@ t('mood saved while the Journal editor is on the same day refreshes jdraft; text
 t('CSS: 44px minimum targets, wide card, distinct selected colours for mood and high stress', () => {
   assert.ok(/\.tdg>\.tdms\{grid-column:1\/-1\}/.test(cssText));
   assert.ok(/\.mdr \.btn\.mdb\{[^}]*min-height:48px/.test(cssText));
-  assert.ok(/\.mdr \.btn\.mdb\.on\{[^}]*var\(--acc\)/.test(cssText) && /\.mdr \.btn\.mdb\.mds\.on\.hi\{[^}]*var\(--warn-fg\)/.test(cssText));
+  /* forma-v205: selected colour comes from --sc-1..5 through --mc (mood 5 green; stress inverted so 5 is red), --acc only as fallback */
+  assert.ok(/\.mdr \.btn\.mdb\.on\{[^}]*var\(--mc,var\(--acc\)\)/.test(cssText) && [1, 2, 3, 4, 5].every(i => cssText.includes(`.mdr .btn.mdb.mv${i}{--mc:var(--sc-${i})}`)) && !/\.mds\.on\.hi\{[^}]*--warn-fg/.test(cssText));
 });
 t('Spanish: card, rows and sheet strings are in the dictionary', () => {
   const b = mk({}, 'es');

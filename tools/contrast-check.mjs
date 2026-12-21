@@ -114,7 +114,7 @@ cardRow('mut on card',            hslHex(63, 26, 26), CARD_L, AA_TEXT);
 cardRow('olv-t on card (secondary button text)', '#4B4D2C', CARD_L, AA_TEXT);
 cardRow('line-ui on card (button/field outline)', '#8F8567', CARD_L, AA_NON);
 cardRow('btn.p text on burgundy', '#F8F2E7', '#5C1A22', AA_TEXT);
-cardRow('ok-fg on card',          '#2C7A44', CARD_L, AA_TEXT);
+cardRow('ok-fg on card',          '#26703F', CARD_L, AA_TEXT);
 cardRow('err-fg on card',         '#A82B22', CARD_L, AA_TEXT);
 cardRow('warn-fg on card',        '#775828', CARD_L, AA_TEXT);
 cardRow('info-fg on card',        '#4F5D69', CARD_L, AA_TEXT);
@@ -238,7 +238,7 @@ baseRow('rest up next mut on card dark',  DARK_MUT, SURF.dark.card, AA_TEXT);
 baseRow('ate-on card text on olv-t fill, light', SURF.light.card, '#4B4D2C', AA_TEXT);
 baseRow('ate-on card text on olv-t fill, dark',  SURF.dark.card, '#A6A684', AA_TEXT);
 baseRow('cap.dirty warn-fg on card light', '#775828', SURF.light.card, AA_TEXT);
-baseRow('cap.dirty warn-fg on card dark',  '#CBA362', SURF.dark.card, AA_TEXT);
+baseRow('cap.dirty warn-fg on card dark',  '#CEA666', SURF.dark.card, AA_TEXT);
 // Planner 6b: own checkbox in .pl. Border is --line-ui over --card, the checked fill is --olv-t
 // with a tick in the card colour (light: wine card remaps olv-t to cream, tick #5C1A22).
 baseRow('pl checkbox border on card dark',  DARK_LINE, SURF.dark.card, AA_NON);
@@ -246,16 +246,16 @@ baseRow('pl checkbox tick on olv-t fill, dark',      SURF.dark.card, '#A6A684', 
 baseRow('pl checked fill on card dark',     '#A6A684', SURF.dark.card, AA_NON);
 // routine "now" line uses --err-fg with --card text
 baseRow('now label on card dark',  SURF.dark.card, '#EB8C7E', AA_TEXT);
-// unslop Perfil: Backup-due dot (.ndot, var(--err) #D9483A) with a 1.5px cream ring. The dot sits on the wine active tab
+// unslop Perfil: Backup-due dot (.ndot, var(--err) #B3261E) with a 1.5px cream ring. The dot sits on the wine active tab
 // (light), the cream card nav (light) and the olive nav / cream active tab (dark), so the ring is the contrast anchor.
-const ERR = '#D9483A', RING = '#F3EAD9', DARK_NAV = hslHex(64, 18, 20);
+const ERR = '#B3261E', RING = '#F3EAD9', DARK_NAV = hslHex(64, 18, 20);
 baseRow('ndot vs its cream ring',            ERR,  RING, AA_NON);
 baseRow('ndot ring vs dark olive nav',       RING, DARK_NAV, AA_NON);
 baseRow('ndot vs light nav card (no ring)',  ERR,  SURF.light.card, AA_NON);
 // Perfil Backup card actions on the wine card: Undo uses --mut, Reset uses --warn-fg (#CBA362 inside .card)
-baseRow('pf-reset warn-fg on card dark',     '#CBA362', SURF.dark.card, AA_TEXT);
+baseRow('pf-reset warn-fg on card dark',     '#CEA666', SURF.dark.card, AA_TEXT);
 // Reset-all-data dialog (#rsdl): the Erase everything button (.rs-go) uses --warn-fg for text and border on the same card surfaces
-baseRow('rs-go warn-fg on card dark',        '#CBA362', SURF.dark.card, AA_TEXT);
+baseRow('rs-go warn-fg on card dark',        '#CEA666', SURF.dark.card, AA_TEXT);
 // unslop Onboarding (forma-v144): .ob .opt.on = 8% --pri over --card, ink title, mut description, olive check,
 // --pri border over --bg, olive progress fill over the --line track. Light --pri #5C1A22, dark --pri #A8404F.
 const OB = {
@@ -279,9 +279,9 @@ for (const sch of ['light', 'dark']) {
 // The soft preview segment is data-1 at 50% over --card: decorative (the kcal text and the over-goal note carry the same information), floor 1.5 as for the done line.
 {
   const PL = { light: { ink: '#2B2C1A', mut: MUT_LIGHT, olv: '#4B4D2C', lineUi: '#8F8567', pri: '#5C1A22', d1: '#5C1A22', d2: '#7A8FB5', d3: '#6F7340', warn: '#775828' },
-               dark:  { ink: DARK_INK, mut: DARK_MUT, olv: '#A6A684', lineUi: DARK_LINE, pri: '#A8404F', d1: '#F3EAD9', d2: '#9A9BA3', d3: '#7E815F', warn: '#CBA362' } };
+               dark:  { ink: DARK_INK, mut: DARK_MUT, olv: '#A6A684', lineUi: DARK_LINE, pri: '#A8404F', d1: '#F3EAD9', d2: '#9A9BA3', d3: '#7E815F', warn: '#CEA666' } };
   for (const sch of ['light', 'dark']) {
-    const o = PL[sch], bg = SURF[sch].bg, card = SURF[sch].card, warnTint = mixHex('#CBA363', card, 0.12);
+    const o = PL[sch], bg = SURF[sch].bg, card = SURF[sch].card, warnTint = mixHex(sch === 'light' ? '#A66F10' : '#E0B45A', card, 0.12);
     baseRow(`portion kcal number ink on bg (${sch})`, o.ink, bg, AA_TEXT);
     baseRow(`portion labels mut on bg (${sch})`, o.mut, bg, AA_TEXT);
     baseRow(`portion needle olv-t on bg (${sch})`, o.olv, bg, AA_NON);
@@ -344,8 +344,8 @@ console.table(baseRows);
   w('olive calorie card: focus ring (--onpri) vs olive (dark)', ONP_D, OLV_D, AA_NON);
   w('plain card: summary + chevron (--olv-t) vs card (light)', OLV_L, SURF.light.card, AA_TEXT);
   w('plain card: summary + chevron (--olv-t) vs card (dark)', OLT_D, SURF.dark.card, AA_TEXT);
-  w('warn note: summary + chevron (--olv-t) vs 12% warn over card (light)', OLV_L, mixHex('#CBA363', SURF.light.card, 0.12), AA_TEXT);
-  w('warn note: summary + chevron (--olv-t) vs 12% warn over card (dark)', OLT_D, mixHex('#CBA363', SURF.dark.card, 0.12), AA_TEXT);
+  w('warn note: summary + chevron (--olv-t) vs 12% warn over card (light)', OLV_L, mixHex('#A66F10', SURF.light.card, 0.12), AA_TEXT);
+  w('warn note: summary + chevron (--olv-t) vs 12% warn over card (dark)', OLT_D, mixHex('#E0B45A', SURF.dark.card, 0.12), AA_TEXT);
   console.log('\nDisclosure titles (.wd summary), WCAG 1.4.3 / 1.4.11\n');
   console.table(rowsW);
 }
@@ -359,7 +359,7 @@ console.table(baseRows);
   const SH = { light: SURF.light.card, dark: hslHex(64, 6, 15) };         // --elev
   const PG = { light: SURF.light.bg, dark: SURF.dark.bg };                // page behind the scrim (--bg)
   const INK = { light: '#2B2C1A', dark: DARK_INK }, MUT = { light: hslHex(63, 26, 26), dark: DARK_MUT };
-  const LINE_UI = { light: '#8F8567', dark: DARK_LINE }, OLV_T = { light: '#4B4D2C', dark: '#A6A684' }, WARN = { light: '#775828', dark: '#CBA362' };
+  const LINE_UI = { light: '#8F8567', dark: DARK_LINE }, OLV_T = { light: '#4B4D2C', dark: '#A6A684' }, WARN = { light: '#775828', dark: '#CEA666' };
   for (const sch of ['light', 'dark']) {
     const K = SH[sch], dim = mixHex(SCRIM, PG[sch], 0.5);
     s(`sheet title and body (--ink) on the sheet (${sch})`, INK[sch], K, AA_TEXT);
@@ -390,10 +390,10 @@ console.table(baseRows);
   const MUT = { light: hslHex(63, 26, 26), dark: DARK_MUT }, ERRFG = { light: '#A82B22', dark: '#EB8C7E' }, OLV_T = { light: '#4B4D2C', dark: '#A6A684' };
   const LINE = { light: OB.light.line, dark: OB.dark.line };
   for (const sch of ['light', 'dark']) {
-    const K = SH[sch], tint = mixHex(ERR, SURF[sch].card, 0.12);
+    const K = SH[sch], tint = mixHex(sch === 'light' ? ERR : '#EB8C7E', SURF[sch].card, 0.12);
     g(`field error text (--err-fg) on the 12% --err note over the card (${sch})`, ERRFG[sch], tint, AA_TEXT);
     g(`field error text (--err-fg) on the sheet (${sch})`, ERRFG[sch], K, AA_TEXT);
-    g(`invalid field outline (--err) on the sheet (${sch})`, ERR, K, AA_NON);
+    g(`invalid field outline (--err) on the sheet (${sch})`, sch === 'light' ? ERR : '#EB8C7E', K, AA_NON);
     g(`wizard Cancel and step counter (--mut) on the sheet (${sch})`, MUT[sch], K, AA_TEXT);
     g(`Undo history time (--mut, 12px) on the sheet (${sch})`, MUT[sch], K, AA_TEXT);
     g(`wizard progress bar (--olv-t) on its --line track (${sch})`, OLV_T[sch], LINE[sch], 1.5);
@@ -435,19 +435,44 @@ console.table(baseRows);
   const f = (label, fg, bg, min) => { const r = ratio(fg, bg); const ok = r >= min; if (!ok) failed = true; rowsF.push({ element: label, fg, bg, [`vs(>=${min})`]: R(r), result: ok ? 'PASS' : 'FAIL' }); };
   const SH = { light: SURF.light.card, dark: hslHex(64, 6, 15) };         // --elev
   const MUT = { light: hslHex(63, 26, 26), dark: DARK_MUT }, INK = { light: '#2B2C1A', dark: DARK_INK };
-  const OKFG = { light: '#2C7A44', dark: '#72CC8D' }, WARNFG = { light: '#775828', dark: '#CBA362' }, ERRFG = { light: '#A82B22', dark: '#EB8C7E' }, LINE_UI = { light: '#8F8567', dark: DARK_LINE };
+  const OKFG = { light: '#26703F', dark: '#72CC8D' }, WARNFG = { light: '#775828', dark: '#CEA666' }, ERRFG = { light: '#A82B22', dark: '#EB8C7E' }, LINE_UI = { light: '#8F8567', dark: DARK_LINE };
   for (const sch of ['light', 'dark']) {
     const K = SH[sch];
     f(`inflow amount and Remaining 0 (--ok-fg) on the sheet (${sch})`, OKFG[sch], K, AA_TEXT);
     f(`remaining amount, reconcile difference, warnings (--warn-fg) on the sheet (${sch})`, WARNFG[sch], K, AA_TEXT);
-    f(`warning note text (--warn-fg) on the 12% --warn note over the sheet (${sch})`, WARNFG[sch], mixHex('#CBA363', K, 0.12), AA_TEXT);
-    f(`error note text (--err-fg) on the 12% --err note over the sheet (${sch})`, ERRFG[sch], mixHex(ERR, K, 0.12), AA_TEXT);
+    f(`warning note text (--warn-fg) on the 12% --warn note over the sheet (${sch})`, WARNFG[sch], mixHex(sch === 'light' ? '#A66F10' : '#E0B45A', K, 0.12), AA_TEXT);
+    f(`error note text (--err-fg) on the 12% --err note over the sheet (${sch})`, ERRFG[sch], mixHex(sch === 'light' ? ERR : '#EB8C7E', K, 0.12), AA_TEXT);
     f(`account, transaction and rule form labels and amount inputs (--ink) on the sheet (${sch})`, INK[sch], K, AA_TEXT);
     f(`field captions .cap and .mut (--mut) on the sheet (${sch})`, MUT[sch], K, AA_TEXT);
     f(`switch track off (--line-ui) on the sheet, boundary (${sch})`, LINE_UI[sch], K, AA_NON);
   }
   console.log('\nBottom sheet group 3: Finance panels on the sheet surface (WCAG 2.2)\n');
   console.table(rowsF);
+}
+
+// --- forma-v205: semantic status tokens (--st-*, --sc-1..5). KEEP IN SYNC with the three theme blocks in index.html.
+// Fill/border (graphic) >= 3:1 against card, bg and the sheet (--elev: light = card, dark = --n3 15%); text (--st-X-fg)
+// >= 4.5:1 against its own 16% tint over card and over the sheet. --st-none (--line, absence of data, always paired with a
+// visible label) is exempt from 3:1; its label (--mut) is checked as text.
+{
+  const rowsS = [];
+  const ST = {
+    light: { ok: ['#2C7A44', '#26703F'], warn: ['#A66F10', '#775828'], bad: ['#B3261E', '#A82B22'], pend: ['#8A8062', MUT_LIGHT] },
+    dark:  { ok: ['#72CC8D', '#72CC8D'], warn: ['#E0B45A', '#CEA666'], bad: ['#EB8C7E', '#EB8C7E'], pend: ['#9A9A8A', DARK_MUT] },
+  };
+  const SC = { light: ['#B3261E', '#A66F10', '#8A8062', '#6A8A2E', '#2C7A44'], dark: ['#EB8C7E', '#E0B45A', '#9A9A8A', '#B5D68A', '#72CC8D'] };
+  const g = (label, fg, bg, min) => { const r = ratio(fg, bg); const ok = r >= min; if (!ok) failed = true; rowsS.push({ element: label, fg, bg, [`vs(>=${min})`]: R(r), result: ok ? 'PASS' : 'FAIL' }); };
+  for (const sch of ['light', 'dark']) {
+    const surf = { card: SURF[sch].card, bg: SURF[sch].bg, sheet: sch === 'light' ? SURF.light.card : hslHex(64, 6, 15) };
+    for (const [k, [fill, fg]] of Object.entries(ST[sch])) {
+      for (const [sn, sv] of Object.entries(surf)) g(`--st-${k} on ${sn} (${sch})`, fill, sv, AA_NON);
+      for (const sn of ['card', 'sheet']) g(`--st-${k}-fg on its 16% tint over ${sn} (${sch})`, fg, mixHex(fill, surf[sn], 0.16), AA_TEXT);
+    }
+    SC[sch].forEach((hx, i) => { for (const [sn, sv] of Object.entries(surf)) g(`--sc-${i + 1} on ${sn} (${sch})`, hx, sv, AA_NON); });
+    g(`--st-none label (--mut) on card (${sch})`, sch === 'light' ? MUT_LIGHT : DARK_MUT, surf.card, AA_TEXT);
+  }
+  console.log('\nforma-v205 status tokens (--st-*, --sc-1..5)\n');
+  console.table(rowsS);
 }
 
 if (failed) {
