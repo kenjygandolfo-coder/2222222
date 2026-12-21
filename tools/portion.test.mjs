@@ -539,10 +539,10 @@ t('(f) Undo removes exactly that entry (by identity), keeps other entries and re
   void before;
 });
 
-t('(f) Undo shifts "Ate it" marks like the Remove button does', () => {
-  const b = opened({ log: { [TD]: [{ i: 2, q: 100, m: 'Lunch' }] }, ate: { [TD]: { 0: 2 } } }, 'en', 1);
-  b.click('portreg'); b.S().ate[TD][1] = 1; b.click('portu');
-  assert.deepEqual(JSON.parse(JSON.stringify(b.S().ate[TD])), { 0: 2 });
+t('(f) Undo removes only the logged entry and keeps pl on the others', () => {
+  const b = opened({ log: { [TD]: [{ i: 2, q: 100, m: 'Lunch', pl: 0 }] } }, 'en', 1);
+  b.click('portreg'); assert.equal(b.S().log[TD][1].pl, undefined, 'manual entry has no pl'); b.click('portu');
+  assert.deepEqual(JSON.parse(JSON.stringify(b.S().log[TD])), [{ i: 2, q: 100, m: 'Lunch', pl: 0 }]);
 });
 
 t('(f) closing after logging keeps the entry and returns to the Log meal sheet', () => {

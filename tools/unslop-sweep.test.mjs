@@ -150,9 +150,9 @@ t('(k) icon-only buttons have aria-label', () => {
 });
 
 /* (l) unified done state */
-t('(l) --done-bg / --done-line are defined and used by .glx.done, .li.ate and .card.goal-done', () => {
+t('(l) --done-bg / --done-line are defined and used by .glx.done, .li.mpeat and .card.goal-done', () => {
   assert.ok(/:root,\.card\{--done-bg:color-mix\(in srgb,var\(--st-ok\) 16%,var\(--card\)\);--done-line:color-mix\(in srgb,var\(--st-ok\) 40%,transparent\)\}/.test(css), 'tokens on :root,.card (re-resolved inside remapped wine cards)');
-  for (const sel of ['.glx.done', '.li.ate', '.card.goal-done']) {
+  for (const sel of ['.glx.done', '.li.mpeat', '.card.goal-done']) {
     const m0 = new RegExp('(?:^|[}\\n])' + sel.replace(/\./g, '\\.') + '\\{').exec(css); assert.ok(m0, sel + ' rule');
     const i = m0.index + 1;
     const body = css.slice(i, css.indexOf('}', i));

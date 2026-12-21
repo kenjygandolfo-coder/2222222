@@ -29,7 +29,7 @@ T = '2026-01-11'; assert.equal(mpWeek()[0], '2026-01-05', 'Sunday belongs to the
 fresh();
 let r = mpApplyTo(['2026-01-07'], true);
 assert.deepEqual([r.added, r.had, r.missing, r.ok], [1, 0, 2, 2]);
-assert.deepEqual(S.log['2026-01-07'], [{ i: 1, q: 150, m: 'Lunch' }, { i: 2, q: 2, m: 'Breakfast' }]);
+assert.deepEqual(S.log['2026-01-07'], [{ i: 1, q: 150, m: 'Lunch', pl: 1 }, { i: 2, q: 2, m: 'Breakfast', pl: 1 }]);
 assert.deepEqual(S.rec, [2, 1]);
 
 fresh();
