@@ -104,7 +104,7 @@ function boot(state, lang) {
 }
 const base = o => Object.assign({ p: { sex: 'm', w: 80, wu: 'kg', h: 180, hu: 'cm', age: 30, act: 1.55, goal: 'maint', pct: 0, kcal: 0, mode: 'pct', name: 'Ana' }, mods: { health: true, finance: true, planner: true }, sec: 'planner', subOf: { planner: 'dashboard' }, done: true }, o);
 
-const SECS = [['planner', ['dashboard', 'tasks', 'notes', 'habits', 'journal', 'bookmarks', 'calendar']], ['finance', ['accounts', 'transactions', 'budget', 'schedules', 'rules', 'reports', 'forecast']], ['health', ['today', 'tracking', 'stats']], ['profile', []]];
+const SECS = [['planner', ['dashboard', 'tasks', 'notes', 'habits', 'routine', 'journal', 'bookmarks', 'calendar']], ['finance', ['accounts', 'transactions', 'budget', 'schedules', 'rules', 'reports', 'forecast']], ['health', ['today', 'tracking', 'stats']], ['profile', []]];
 for (const lang of ['en', 'es']) {
   t('malformed saved state: every section renders without the error card (' + lang + ')', () => {
     const st = base(bad());

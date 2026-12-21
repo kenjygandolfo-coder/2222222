@@ -13,7 +13,7 @@ const DATA = () => ({
   events: [{ id: 6, title: 'Dentist', date: TD, time: '10:00', desc: '' }],
   tt: { n: 3, templates: [{ id: 't1', name: 'Weekday', blocks: [{ id: 'x1', title: 'Gym', icon: 'dumbbell', color: '#5C1A22', s: 480, e: 540 }] }], assign: {} },
 });
-const SUBS = { ptk: 'tasks', pnt: 'notes', phb: 'habits', pbm: 'bookmarks', pev: 'calendar', ptb: 'journal' };
+const SUBS = { ptk: 'tasks', pnt: 'notes', phb: 'habits', pbm: 'bookmarks', pev: 'calendar', ptb: 'routine' };
 const mk = (sub, lang) => { const b = boot(base(Object.assign({ sec: 'planner', subOf: { planner: sub } }, DATA())), lang); b.T.goSection('planner'); b.T.ev('goSub(' + JSON.stringify(sub) + ')'); b.flush(); noErr(b); return b };
 const q1 = (b, sel) => b.dom.qs('#shm ' + sel)[0] || null;
 const press = (b, a, sel = '') => { const e = q1(b, '[data-a="' + a + '"]' + sel); assert.ok(e, 'button ' + a + ' is in the sheet'); b.clickEl(e) };
@@ -57,7 +57,7 @@ t('structural changes count as dirty (priority, subtask, icon, colour, time shif
   let b = mk('tasks'); open(b, 'tedit', { id: '1' }); assert.equal(b.T.ev('shDirty("m")'), false); press(b, 'tprio', '[data-v="low"]'); assert.equal(b.T.ev('shDirty("m")'), true); press(b, 'tprio', '[data-v="high"]'); assert.equal(b.T.ev('shDirty("m")'), false);
   press(b, 'tsubdel', '[data-i="0"]'); assert.equal(b.T.ev('shDirty("m")'), true); backdrop(b); assert.equal(sid(b), 'ptk');
   b = mk('habits'); open(b, 'hedit', { id: '3' }); press(b, 'hicon', '[data-v="heart"]'); assert.equal(b.T.ev('shDirty("m")'), true);
-  b = mk('journal'); open(b, 'ttedit', { id: 'x1' }); assert.equal(b.T.ev('shDirty("m")'), false); press(b, 'ttdn'); assert.equal(b.T.ev('shDirty("m")'), true);
+  b = mk('routine'); open(b, 'ttedit', { id: 'x1' }); assert.equal(b.T.ev('shDirty("m")'), false); press(b, 'ttdn'); assert.equal(b.T.ev('shDirty("m")'), true);
   b = mk('notes'); open(b, 'nedit', { id: '2' }); press(b, 'nmode', '[data-v="preview"]'); assert.equal(b.T.ev('shDirty("m")'), false, 'Preview is not data'); noErr(b);
 });
 t('a redraw keeps typed values and the focus (priority click, subtask add, Preview round trip)', () => {
@@ -73,7 +73,7 @@ t('validations unchanged and the sheet stays open with the values intact', () =>
   b = mk('bookmarks'); open(b, 'bmnew'); ty(b, 'bm_url', 'javascript:alert(1)'); press(b, 'bmsave'); assert.equal(sid(b), 'pbm'); assert.equal(b.el('bm_url').value, 'javascript:alert(1)'); assert.equal(S(b).bookmarks.length, 1);
   ty(b, 'bm_url', 'example.com'); press(b, 'bmsave'); assert.equal(b.T.SH, null); assert.equal(S(b).bookmarks[1].url, 'https://example.com/'); assert.equal(S(b).bookmarks[1].title, 'example.com');
   b = mk('calendar'); open(b, 'evnew'); press(b, 'evsave'); assert.equal(sid(b), 'pev'); ty(b, 'ev_title', 'Party'); press(b, 'evsave'); assert.equal(b.T.SH, null); assert.equal(S(b).events.length, 2);
-  b = mk('journal'); open(b, 'ttedit', { id: 'x1' }); ty(b, 'tt_title', ''); press(b, 'ttsave'); assert.equal(sid(b), 'ptb'); ty(b, 'tt_title', 'Run'); ty(b, 'tt_e', '07:00'); press(b, 'ttsave'); assert.equal(sid(b), 'ptb', 'End must be after start'); assert.equal(S(b).tt.templates[0].blocks[0].title, 'Gym');
+  b = mk('routine'); open(b, 'ttedit', { id: 'x1' }); ty(b, 'tt_title', ''); press(b, 'ttsave'); assert.equal(sid(b), 'ptb'); ty(b, 'tt_title', 'Run'); ty(b, 'tt_e', '07:00'); press(b, 'ttsave'); assert.equal(sid(b), 'ptb', 'End must be after start'); assert.equal(S(b).tt.templates[0].blocks[0].title, 'Gym');
   ty(b, 'tt_e', '09:30'); press(b, 'ttsave'); assert.equal(b.T.SH, null); assert.equal(S(b).tt.templates[0].blocks[0].title, 'Run');
   b = mk('notes'); open(b, 'nnew'); press(b, 'nsave'); assert.equal(b.T.SH, null, 'a note needs no title'); assert.equal(S(b).notes.length, 2); noErr(b);
 });
@@ -180,7 +180,7 @@ t('a redraw keeps value, focus and caret in every editor (tprio, tsubadd, tduecl
   let b = mk('tasks'); open(b, 'tnew'); keep(b, 'tk_title', 'tprio', '[data-v="low"]'); ty(b, 'tk_newsub', 'a'); keep(b, 'tk_desc', 'tsubadd'); keep(b, 'tk_desc', 'tprio', '[data-v="high"]');
   b = mk('tasks'); open(b, 'tnew'); CHG(b, 'tk_due', TD); keep(b, 'tk_title', 'tdueclr');
   b = mk('habits'); open(b, 'hnew'); keep(b, 'hk_name', 'hicon', '[data-v="heart"]'); assert.equal(b.el('hk_icon').value, 'heart');
-  b = mk('journal'); open(b, 'ttedit', { id: 'x1' }); const ic = q1(b, '[data-a="tticon"]:not(.on)'), cl = q1(b, '[data-a="ttcol"]:not(.on)'); keep(b, 'tt_title', 'tticon', '[data-v="' + ic.dataset.v + '"]'); keep(b, 'tt_title', 'ttcol', '[data-v="' + cl.dataset.v + '"]'); keep(b, 'tt_title', 'ttup'); keep(b, 'tt_title', 'ttdn');
+  b = mk('routine'); open(b, 'ttedit', { id: 'x1' }); const ic = q1(b, '[data-a="tticon"]:not(.on)'), cl = q1(b, '[data-a="ttcol"]:not(.on)'); keep(b, 'tt_title', 'tticon', '[data-v="' + ic.dataset.v + '"]'); keep(b, 'tt_title', 'ttcol', '[data-v="' + cl.dataset.v + '"]'); keep(b, 'tt_title', 'ttup'); keep(b, 'tt_title', 'ttdn');
   b = mk('notes'); open(b, 'nedit', { id: '2' }); ty(b, 'nk_title', 'abc'); press(b, 'nmode', '[data-v="preview"]'); press(b, 'nmode', '[data-v="edit"]'); assert.equal(b.el('nk_title').value, 'abc'); noErr(b);
 });
 t('prefers-reduced-motion: every editor closes at once (X and Save) and a dirty backdrop does not add the bounce class', () => {
