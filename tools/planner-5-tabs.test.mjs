@@ -1,4 +1,4 @@
-/* Dev-only test (forma-v222): the Planner bar shows 5 tabs; Journal and Bookmarks belong to Notes, Routine to Calendar.
+/* Dev-only test (forma-v223): the Planner bar shows 5 tabs; Journal and Bookmarks belong to Notes, Routine to Calendar.
    Run: node tools/planner-5-tabs.test.mjs */
 import { assert, boot, base, noErr } from './sheet-harness.mjs';
 const mk = (sub, lang) => { const b = boot(base({ sec: 'planner', subOf: { planner: sub } }), lang); b.T.goSection('planner'); b.flush(); noErr(b); return b };
