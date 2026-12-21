@@ -28,7 +28,7 @@ function boot(state, lang) {
   const con = { log() {}, warn() {}, error: (...a) => cerr.push(a) };
   const ctx = vm.createContext(Object.assign({ document: doc, window: win, console: con, Date, Math, JSON, Intl, Promise, URL, Blob: function () {}, MutationObserver: function () { this.observe = () => {} }, IntersectionObserver: function () { this.observe = () => {} }, Notification: undefined, fetch: () => Promise.resolve({}), alert() {}, confirm: () => true, prompt: () => '', screen: {}, getComputedStyle: () => ({ getPropertyValue: () => '' }), CSS: { supports: () => false }, performance: { now: () => 0 }, structuredClone }, win));
   ctx.self = ctx;
-  const probe = '\n;globalThis.__t={S:()=>S,save,render,go,goSection,goSub,setLang:l=>{LANG=l;applyLang()},sec:()=>sec,ts,tdraft:()=>tdraft,remCompute,remMode,monthCells,monthShift,UNDO:()=>UNDO,calM:()=>calM,calSel:()=>calSel,hdraft:()=>hdraft,SH:()=>SH,SHP:()=>SHP};';
+  const probe = '\n;globalThis.__t={S:()=>S,save,render,go,goSection,goSub,setLang:l=>{LANG=l;applyLang()},sec:()=>sec,ts,fmtD,fmtDs,tdraft:()=>tdraft,remCompute,remMode,monthCells,monthShift,UNDO:()=>UNDO,calM:()=>calM,calSel:()=>calSel,hdraft:()=>hdraft,SH:()=>SH,SHP:()=>SHP};';
   try { vm.runInContext(js + probe, ctx, { filename: 'index.html' }) } catch (e) { errs.push(e) }
   const fire = (type, target, extra) => { const ev = Object.assign({ target, preventDefault() {} }, extra); for (const f of listeners[type] || []) { try { f(ev) } catch (e) { errs.push(e) } } };
   const click = (a, o = {}) => { const bt = { dataset: Object.assign({ a }, o), classList: { contains: () => false }, id: '' }; bt.closest = () => bt; bt.parentNode = { querySelector: () => null, querySelectorAll: () => [] }; const ev = { target: { closest: s => (s == 'button' || s == '[data-a="' + a + '"]' ? bt : null), classList: { contains: () => false } }, preventDefault() {}, composedPath: () => [] }; for (const f of listeners.click || []) { try { f(ev) } catch (e) { errs.push(e) } } };
@@ -80,11 +80,15 @@ for (const lang of ['en', 'es']) {
     }
     assert.ok(/\.pl \.pl-add\{[^}]*width:44px[^}]*height:44px/.test(css), '44px icon button');
   });
-  t('delete is a quiet danger button apart from Edit (' + lang + ')', () => {
+  t('cards have no Edit or Delete buttons; only the Journal keeps its quiet danger Delete (' + lang + ')', () => {
     const bt = boot(full(), lang);
-    for (const [sub, a] of [['tasks', 'tdel'], ['notes', 'ndel'], ['habits', 'hdel'], ['bookmarks', 'bmdel'], ['calendar', 'evdel'], ['journal', 'jdel']]) {
-      const m = open(bt, lang, sub); assert.ok(m.includes('class="btn s t pl-del" data-a="' + a + '"'), sub);
+    for (const [sub, a, e] of [['tasks', 'tdel', 'tedit'], ['notes', 'ndel', 'nedit'], ['habits', 'hdel', 'hedit'], ['bookmarks', 'bmdel', 'bmedit'], ['calendar', 'evdel', 'evedit']]) {
+      const m = open(bt, lang, sub);
+      assert.ok(!m.includes('data-a="' + a + '"') && !m.includes('pl-del'), sub + ' no Delete on the card');
+      assert.ok(!/class="btn[^"]*"[^>]*data-a="[a-z]*edit"/.test(m), sub + ' no Edit button on the card');
+      assert.ok(m.includes('<button type="button" class="pl-open" data-a="' + e + '" data-id="'), sub + ' title is a button');
     }
+    const mj = open(bt, lang, 'journal'); assert.ok(mj.includes('class="btn s t pl-del" data-a="jdel"'), 'journal keeps jdel');
     assert.ok(/\.pl \.btn\.pl-del\{[^}]*color:var\(--err-fg\)/.test(css), 'danger colour');
     assert.ok(!/class="btn s t" data-a="(tdel|ndel|hdel|bmdel|evdel|jdel)"/.test(js), 'no loud delete left');
   });
@@ -159,11 +163,12 @@ for (const lang of ['en', 'es']) {
     assert.ok(sheet(bt).includes('value="' + day(40) + '"'), 'new event starts on the selected day');
     assert.deepEqual(bt.errs, []);
   });
-  t('bookmarks: Open, Edit, Delete share one layout, URL is muted text; notes editor has a pinned footer (' + lang + ')', () => {
+  t('bookmarks: Open is a plain button beside the title button, URL is muted text; notes editor has a pinned footer (' + lang + ')', () => {
     const bt = boot(full(), lang); let m = open(bt, lang, 'bookmarks');
-    assert.ok(m.includes('<p class="mut pl-t mt4 m0 pl-url">https://a.example/x</p>') && !/<a [^>]*>https:\/\/a\.example/.test(m), 'URL is not a link');
+    assert.ok(m.includes('<span class="mut pl-ot pl-url">https://a.example/x</span>') && !/<a [^>]*>https:\/\/a\.example/.test(m), 'URL is not a link');
     assert.ok(/<a class="btn s" href="https:\/\/a\.example\/x"[^>]*>/.test(m) && !m.includes('text-decoration:underline'), 'Open is a plain button');
-    assert.ok(m.indexOf('href="https://a.example/x" target') < m.indexOf('data-a="bmedit"') && m.indexOf('data-a="bmedit"') < m.indexOf('data-a="bmdel"'));
+    assert.ok(m.indexOf('data-a="bmedit"') < m.indexOf('href="https://a.example/x" target') && !m.includes('data-a="bmdel"'), 'Open stays outside the title button, Delete is gone');
+    assert.ok(/<button type="button" class="pl-open"[^>]*>(?:(?!<\/button>)[\s\S])*https:\/\/a\.example\/x(?:(?!<\/button>)[\s\S])*<\/button>/.test(m) && !/<button[^>]*pl-open[^>]*>(?:(?!<\/button>)[\s\S])*<(a|button|input) /.test(m), 'title button holds the text and nests no control');
     bt.click('bmedit', { id: '5' }); m = sheet(bt); assert.ok(m.includes('data-a="bmsave"') && m.includes('data-a="bmdel" data-id="5"'));
     bt.click('bmcancel'); open(bt, lang, 'notes'); bt.click('nedit', { id: '2' }); m = sheet(bt);
     assert.ok(m.includes('<button class="btn p" data-a="nsave">') && m.includes('<button class="btn s" data-a="ncancel">'), 'Save primary, Cancel secondary');
@@ -206,3 +211,35 @@ await ta('Delete shows a toast with Undo for 6 seconds and Undo restores the ite
   }
 });
 console.log('planner tanda 6b ok (' + n + ')');
+
+for (const lang of ['en', 'es']) {
+  t('tapping a card title opens its edit sheet (' + lang + ')', () => {
+    for (const [sub, e, id, sid, fld] of [['tasks', 'tedit', '1', 'ptk', 'id="tk_title"'], ['notes', 'nedit', '2', 'pnt', 'id="nk_title"'], ['habits', 'hedit', '4', 'phb', 'id="hk_name"'], ['bookmarks', 'bmedit', '5', 'pbm', 'id="bm_url"'], ['calendar', 'evedit', '6', 'pev', 'id="ev_title"']]) {
+      const bt = boot(full(), lang), m = open(bt, lang, sub);
+      const mm = new RegExp('<button type="button" class="pl-open" data-a="' + e + '" data-id="(\\d+)"').exec(m);
+      assert.ok(mm && mm[1] == id, sub + ' card button carries data-a and data-id');
+      bt.click(mm[0].match(/data-a="([^"]+)"/)[1], { id: mm[1] });
+      assert.equal(bt.T.SH().id, sid, sub + ' sheet'); assert.ok(sheet(bt).includes(fld), sub + ' edit form');
+      assert.deepEqual(bt.errs, []);
+    }
+  });
+  t('fmtDs: Today, Yesterday, Tomorrow, same year short, other year like fmtD (' + lang + ')', () => {
+    const bt = boot(base({}), lang); if (lang == 'es') bt.T.setLang('es');
+    const f = bt.T.fmtDs, es = lang == 'es';
+    assert.equal(f(TK), es ? 'Hoy' : 'Today'); assert.equal(f(day(-1)), es ? 'Ayer' : 'Yesterday'); assert.equal(f(day(1)), es ? 'Mañana' : 'Tomorrow');
+    const yr = TK.slice(0, 4), far = [yr + '-01-10', yr + '-06-15', yr + '-11-20'].find(k => Math.abs(new Date(k + 'T00:00') - new Date(TK + 'T00:00')) > 2 * 864e5);
+    const exp = new Date(far + 'T00:00').toLocaleDateString(es ? 'es' : 'en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    assert.equal(f(far), exp); assert.ok(!f(far).includes(yr), 'no year this year');
+    if (!es) assert.ok(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), [A-Z][a-z]{2} \d{1,2}$/.test(f(far)), 'Sat, Dec 19 shape: ' + f(far));
+    const other = (+yr + 1) + '-03-05'; assert.equal(f(other), bt.T.fmtD(other)); assert.ok(f(other).includes(String(+yr + 1)));
+    assert.equal(bt.T.fmtD(far), new Date(far + 'T00:00').toLocaleDateString(es ? 'es' : 'en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }), 'fmtD unchanged');
+  });
+  t('lists and dashboard show short dates (' + lang + ')', () => {
+    const bt = boot(full(), lang); const L = (en, es) => lang == 'es' ? es : en;
+    let m = open(bt, lang, 'tasks'); assert.ok(m.includes(L('Tomorrow', 'Mañana')), 'task due tomorrow');
+    m = open(bt, lang, 'calendar'); assert.ok(m.includes(L('Today', 'Hoy') + ' · 10:00'), 'event today');
+    m = open(bt, lang, 'dashboard'); assert.ok(m.includes('pl-sub') && m.includes(L('Today', 'Hoy') + ' · 10:00'), 'dashboard event');
+    assert.ok(m.includes(L('Tomorrow', 'Mañana')), 'dashboard task');
+  });
+}
+console.log('planner-tanda6b extras ok');
