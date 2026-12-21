@@ -14,7 +14,7 @@ t('(a) Logged meals: the Today row opens a normal sheet with the same list; one 
   const b = home(meals()); const hi0 = b.hist(); b.click('lgmo'); b.flush();
   assert.equal(b.T.SH.id, 'lgm'); const h = b.sheet();
   assert.ok(h.includes('data-ov="sheet"') && h.includes('Logged meals') && h.includes('data-a="shx"') && !h.includes('data-a="shback"'));
-  assert.ok(h.includes('Rice') && h.includes('Egg') && h.includes('data-a="lgma"') && h.includes('data-a="lgme"') && h.includes('data-a="del"') && h.includes('2</span><span class="mut">items'));
+  assert.ok(h.includes('Rice') && h.includes('Egg') && h.includes('data-a="lgma"') && h.includes('data-a="lgme"') && !h.includes('data-a="del"') && h.includes('2</span><span class="mut">items'));
   assert.ok(!h.includes('data-a="lgmx"'), 'the old Close button is gone'); oneEntry(b, hi0);
   b.click('shx'); b.flush(); assert.equal(b.T.SH, null); closedClean(b, hi0); noErr(b);
 });

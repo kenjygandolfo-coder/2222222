@@ -133,7 +133,7 @@ t('(f) meals row shows the day count and opens the logged meals modal', () => {
   const S = base(); S.log['2026-12-20'] = [];
   assert.ok(render(S).includes("Today's meals (0)"), 'live zero');
   assert.ok(todaySrc.includes('nm=(S.log[d]||[]).length') && fn('lgmBody').includes("(S.log[d]||[]).length"), 'same count as the logged meals sheet');
-  assert.ok(src.includes("else if(a=='lgmo'){lgEd=null;shOpen('lgm',{opener:b});return}") && fn('lgmBody').includes('data-a="lgme"') && fn('lgmBody').includes('data-a="del"'), 'sheet content unchanged: edit and remove');
+  assert.ok(src.includes("else if(a=='lgmo'){lgEd=null;shOpen('lgm',{opener:b});return}") && fn('lgmBody').includes('data-a="lgme"') && fn('lgmEdit').includes('data-a="del"'), 'row opens the editor; the editor has Remove');
 });
 
 t('(g) Finish day row expands and reuses wkfin with the same conditions', () => {
