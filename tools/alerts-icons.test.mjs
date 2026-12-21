@@ -77,7 +77,7 @@ assert.ok(!/#toast::before/.test(src), 'no #toast::before');
 assert.ok(!/#toast\{[^}]*padding:[^;}]*24/.test(src), '#toast padding 24');
 
 /* 5. dialogs a11y */
-for (const id of ['cfm', 'cpy', 'sdl', 'cdl', 'wadl', 'bkdl', 'rsdl']) {
+for (const id of ['cfm', 'cpy', 'sdl', 'wadl', 'bkdl', 'rsdl']) {
   const b = block(id);
   const open = b.slice(0, b.indexOf('>') + 1);
   assert.ok(/role="dialog"/.test(open) && /aria-modal="true"/.test(open), '#' + id + ' role=dialog aria-modal');

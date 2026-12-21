@@ -69,7 +69,7 @@ assert.ok(src.includes('goSection(modsFirst(S));if(!S.done)') && !src.includes("
 assert.ok(src.includes("if(modOn('finance'))finSchedRun(true)"), 'no auto-posting at launch when Finance is off');
 
 /* (e) pending rows and reminder switches */
-const rr = new Function('S', ['modOn', 'todayVis', 'remCfg', 'remMin', 'remRows', 'modsRemOk', 'remTypes', 'remSwitches'].map(fn).join('\n') + '\nconst ic=()=>"";const LANG="en";return{remRows,remSwitches}');
+const rr = new Function('S', ['modOn', 'todayVis', 'supMigrate', 'supSummary', 'remCfg', 'remMin', 'remRows', 'modsRemOk', 'remTypes', 'remSwitches'].map(fn).join('\n') + '\nconst ic=()=>"";const LANG="en";return{remRows,remSwitches}');
 const S0 = { done: 1, rem: { m: 1, st: 1, c: 1 }, firstDay: '2000-01-01', tv: { steps: true, creatine: true } };
 const ctx = { steps: 0, stepMin: 8000, mdue: true, pay: [{ id: 1, date: '2026-12-01', name: 'Rent', dlb: 'x', amt: '1' }] };
 const keys = (s) => rr(s).remRows(s, '2026-12-01', 600, ctx).map(x => x.k);
@@ -90,10 +90,10 @@ assert.ok(fn('todoPendCard').includes('modsRemOk(S,S._remAsk.k)'), 'skip-ask row
 assert.ok(fn('wtick').includes("if(!modOn('health')||"), 'water ticks only with Health');
 assert.ok(fn('mprompt').includes("if(!modOn('health')||"), 'monthly measurements prompt only with Health');
 assert.ok(fn('rqprompt').includes("!modOn('finance')"), 'payment reminder (sheet) only with Finance');
-const due = new Function('S', ['modOn', 'wdue', 'sdue', 'cdue', 'stdue', 'wadue', 'srdue'].map(fn).join('\n') + '\nreturn{wdue,sdue,cdue,stdue,wadue,srdue}')({});
+const due = new Function('S', ['modOn', 'wdue', 'sdue', 'stdue', 'wadue', 'srdue'].map(fn).join('\n') + '\nreturn{wdue,sdue,stdue,wadue,srdue}')({});
 const D = { done: 1 }, DH = { done: 1, mods: { health: false, finance: true, planner: true } }, DF = { done: 1, mods: { health: true, finance: false, planner: true } };
-assert.ok(due.wdue(D, 't', false, false) && due.sdue(D, 't', false, false) && due.cdue(D, 't', false, false) && due.stdue(D, 't', false, false, 0, 1, null, 0, 0) && due.wadue(D, 't', false, false, 0, 1, null, 0, 0) && due.srdue(D, false, 1, false, null, 0, 0));
-assert.ok(!due.wdue(DH, 't', false, false) && !due.sdue(DH, 't', false, false) && !due.cdue(DH, 't', false, false) && !due.stdue(DH, 't', false, false, 0, 1, null, 0, 0) && !due.wadue(DH, 't', false, false, 0, 1, null, 0, 0) && due.srdue(DH, false, 1, false, null, 0, 0));
+assert.ok(due.wdue(D, 't', false, false) && due.sdue(D, 't', false, false) && due.stdue(D, 't', false, false, 0, 1, null, 0, 0) && due.wadue(D, 't', false, false, 0, 1, null, 0, 0) && due.srdue(D, false, 1, false, null, 0, 0));
+assert.ok(!due.wdue(DH, 't', false, false) && !due.sdue(DH, 't', false, false) && !due.stdue(DH, 't', false, false, 0, 1, null, 0, 0) && !due.wadue(DH, 't', false, false, 0, 1, null, 0, 0) && due.srdue(DH, false, 1, false, null, 0, 0));
 assert.ok(!due.srdue(DF, false, 1, false, null, 0, 0) && due.wdue(DF, 't', false, false));
 assert.ok(fn('render').includes("if(modOn('health'))mpAutoRun()"), 'meal-plan autorun only with Health');
 

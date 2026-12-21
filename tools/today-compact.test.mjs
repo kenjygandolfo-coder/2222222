@@ -83,9 +83,9 @@ t('(c) the sheet holds the whole meal form', () => {
 });
 
 t('(d) tiles follow todayVis and todayLast with no gaps', () => {
-  const keys = ['water', 'steps', 'sleep', 'creatine', 'sup'];
+  const keys = ['water', 'steps', 'sleep', 'sup'];
   const mk = vis => { const S = base(); S.tv = { mood: false }; keys.forEach(k => { S.tv[k] = vis.includes(k); }); S.sup.items = [{ id: 1, name: 'D3' }]; return S; };
-  for (const vis of [keys, keys.slice(0, 4), ['water', 'steps', 'sleep'], ['steps', 'creatine'], ['sleep'], ['water', 'creatine', 'sup'], []]) {
+  for (const vis of [keys, keys.slice(0, 3), ['water', 'steps'], ['steps', 'sup'], ['sleep'], ['water', 'sleep', 'sup'], []]) {
     const h = render(mk(vis)), tl = tilesOf(h);
     assert.equal(tl.length, vis.length, 'tile count for ' + vis);
     assert.equal(h.includes('class="tdg"'), vis.length > 0, 'grid only when something is visible');
@@ -93,7 +93,7 @@ t('(d) tiles follow todayVis and todayLast with no gaps', () => {
     if (vis.length % 2) assert.ok(tl[tl.length - 1].includes('tlast'), 'the wide tile is the last');
     keys.forEach(k => assert.equal(h.includes(`data-v="${k}"`), vis.includes(k), k + ' visibility'));
   }
-  const S = mk(keys); assert.deepEqual([...render(S).matchAll(/class="tdh" data-a="sov" data-v="(\w+)"/g)].map(m => m[1]), ['water', 'steps', 'sleep', 'creatine', 'sup'], 'Customize Today order');
+  const S = mk(keys); assert.deepEqual([...render(S).matchAll(/class="tdh" data-a="sov" data-v="(\w+)"/g)].map(m => m[1]), ['water', 'steps', 'sleep', 'sup'], 'Customize Today order');
   assert.ok(/\.tdg\{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/.test(css) && /\.tdg \.tlast\{grid-column:1\/-1\}/.test(css), 'two columns, wide last tile');
 });
 
@@ -101,11 +101,11 @@ t('(d2) one-tap actions, separate from the tap that opens the detail', () => {
   const S = base(), h = render(S);
   assert.ok(h.includes('data-a="wp">+1 glass</button>') && h.includes('data-a="wm" aria-label="Remove one glass"'), 'water +1 and minus');
   assert.ok(h.includes('data-a="stadd" data-v="1000">+1,000</button>'), 'steps +1,000');
-  assert.ok(h.includes('data-a="crtog"') && h.includes('Mark as taken'), 'creatine one tap');
+  assert.ok(!h.includes('data-a="crtog"') && !h.includes('data-v="creatine"'), 'no creatine tile any more');
   assert.ok(/data-a="sov" data-v="sleep" aria-haspopup="dialog">Log sleep<\/button>/.test(h), 'sleep opens the detail (no invented quick value)');
   for (const x of h.split(/<div class="card (?:tlast )?tdt/).slice(1)) {
     const head = x.slice(0, x.indexOf('</button>') + 9), q = x.slice(x.indexOf('<div class="tdq">'));
-    assert.ok(!/data-a="(wp|wm|stadd|crtog)"/.test(head), 'quick buttons are not inside the head button');
+    assert.ok(!/data-a="(wp|wm|stadd)"/.test(head), 'quick buttons are not inside the head button');
     assert.ok(q.includes('data-a='), 'every tile has an action');
   }
   /* the extra step amounts moved into the steps detail */

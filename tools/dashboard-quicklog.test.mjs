@@ -180,30 +180,32 @@ t('(d) Nap: Back returns to the options; X, Escape and the history Back close th
 });
 
 /* ================================ Supplements ================================ */
-t('(e) Supplements: the same sheet shows creatine first, then my supplements, then + Add supplement', () => {
+t('(e) Supplements: the same sheet shows my supplements, then + Add supplement (creatine is a normal item, no special row)', () => {
   const b = home({ sup: SUPS }); const hi0 = b.hist();
   b.openSheet(); b.click('qls'); b.flush();
   const h = b.sheet();
   assert.equal((!!b.T.SH&&b.T.SH.view=='s'), true); assert.equal((!!b.T.SH), true);
   assert.ok(/<h3 id="sht" tabindex="-1">[\s\S]*?Supplements<\/h3>/.test(h));
   assert.ok(/<button class="shbk" data-a="shback" aria-label="Back">/.test(h), 'a Back button takes you to the options (same sheet)');
-  const o = [idx(h, 'data-a="crtog"'), idx(h, 'data-a="suptog" data-id="1"'), idx(h, 'data-a="suptog" data-id="2"'), idx(h, 'class="btn s qlad" data-a="supo" data-id="new"')];
-  assert.deepEqual(o, [...o].sort((x, y) => x - y), 'creatine, supplements, add');
-  assert.ok(h.includes('Creatine') && h.includes('Vitamin D') && h.includes('Add supplement'));
+  assert.ok(!h.includes('data-a="crtog"') && !h.includes('id="qlc"'), 'no special creatine row');
+  const o = [idx(h, 'data-a="suptog" data-id="1"'), idx(h, 'data-a="suptog" data-id="2"'), idx(h, 'class="btn s qlad" data-a="supo" data-id="new"')];
+  assert.deepEqual(o, [...o].sort((x, y) => x - y), 'supplements, add');
+  assert.ok(h.includes('Vitamin D') && h.includes('Add supplement'));
   assert.ok(b.hist() == hi0 + 1 && b.T.hd == 1, 'switching the view adds no history entry');
   b.clickEl(b.dom.qs('.shbk')[0]);
   assert.equal(b.T.SH.view, 'm', 'Back returns to the options'); assert.ok(b.sheet().includes('data-a="qlw"') && !b.sheet().includes('data-a="shback"'));
   assert.ok(b.hist() == hi0 + 1 && b.T.hd == 1, 'and still one history entry'); assert.equal(b.focused(), 'sht', 'focus on the title of the view');
   noErr(b);
 });
-t('(e) Supplements: Creatine uses the crtog action on the viewed day; the sheet stays open and keeps focus on the same button', () => {
-  const b = home({ sup: SUPS }); b.T.day = YD; b.T.render(); b.openSheet(); b.click('qls'); b.flush();
-  b.dom.qs('[data-a="crtog"]')[0].focus();
-  b.click('crtog'); b.flush();
-  assert.equal(b.T.S().cre[YD], 1); assert.equal(b.T.S().cre[TD], undefined);
+t('(e) Supplements: a migrated Creatine item is marked with suptog on the viewed day, like any other item', () => {
+  const sup = { mig: 1, nid: 2, items: [{ id: 1, name: 'Creatine', dose: '3-5 g', emoji: 'creatine' }], log: {} };
+  const b = home({ sup }); b.T.day = YD; b.T.render(); b.openSheet(); b.click('qls'); b.flush();
+  assert.ok(!b.sheet().includes('data-a="crtog"'));
+  b.dom.qs('[data-a="suptog"][data-id="1"]')[0].focus();
+  b.click('suptog', { id: '1' }); b.flush();
+  same(b.T.S().sup.log, { [YD]: { 1: 1 } }); assert.equal(b.T.S().cre[YD], undefined, 'S.cre is read-only now');
   assert.ok(b.sheet().includes('aria-pressed="true"') && (!!b.T.SH) && (!!b.T.SH&&b.T.SH.view=='s'), 'still open and updated');
-  assert.equal(b.focused(), 'qlc', 'focus restored after the redraw (same button, by id)');
-  b.click('crtog'); b.flush(); assert.equal(b.T.S().cre[YD], undefined, 'second tap unmarks, like the card'); noErr(b);
+  b.click('suptog', { id: '1' }); b.flush(); same(b.T.S().sup.log, {}, 'second tap unmarks'); noErr(b);
 });
 t('(e) Supplements: marking one uses supToggle on the viewed day and does not turn the Dashboard supplements card on', () => {
   for (const tv of [undefined, { sup: false }, { sup: true }]) {
@@ -231,10 +233,10 @@ t('(e) Supplements: + Add supplement REPLACES the content with the supplement fo
   assert.equal(b.T.SH.id, 'ql'); assert.equal(b.T.SH.view, 's', 'Save returns to the Supplements view'); assert.ok(b.sheet().includes('Magnesium'), 'and the new item is listed');
   oneEntry(b, hi0); noErr(b);
 });
-t('(e) Supplements: with none yet the sheet offers creatine and a single Add supplement button', () => {
+t('(e) Supplements: with none yet the sheet offers a single Add supplement button and no creatine row', () => {
   const b = home(); b.openSheet(); b.click('qls'); b.flush();
   const h = b.sheet();
-  assert.ok(h.includes('data-a="crtog"') && h.includes('No supplements yet'));
+  assert.ok(!h.includes('data-a="crtog"') && h.includes('No supplements yet'));
   assert.equal((h.match(/data-a="supo" data-id="new"/g) || []).length, 1); noErr(b);
 });
 t('(e) Supplements: X, Escape and Back close the whole sheet from the supplements view', () => {
@@ -438,9 +440,9 @@ t('(j) Tracking code paths open the same sheets and still navigate to Tracking o
   const wv = js.slice(js.indexOf('weightView(){'), js.indexOf('bodyView(){'));
   assert.ok(!wv.includes('wrgHtml') && !js.includes('function dashModals('), 'render() no longer draws the form or the wizard');
 });
-t('(k) version: sw.js CACHE and BUILD_VER are forma-v202 in both pages', () => {
+t('(k) version: sw.js CACHE and BUILD_VER are forma-v203 in both pages', () => {
   const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), gym = fs.readFileSync(new URL('../gymapp.html', import.meta.url), 'utf8');
-  assert.ok(sw.includes("const CACHE = 'forma-v202'") && html.includes("BUILD_VER='forma-v202'") && gym.includes("BUILD_VER='forma-v202'"));
+  assert.ok(sw.includes("const CACHE = 'forma-v203'") && html.includes("BUILD_VER='forma-v203'") && gym.includes("BUILD_VER='forma-v203'"));
   const a = /BUILD_TS='([^']+)'/.exec(html)[1], g = /BUILD_TS='([^']+)'/.exec(gym)[1];
   assert.equal(a, g); assert.ok(Date.parse(a) > Date.parse('2026-12-19T01:00:00Z'));
 });
