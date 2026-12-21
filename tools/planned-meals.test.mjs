@@ -1,6 +1,7 @@
-/* Dev-only test (forma-v206): planned meals. A log entry may carry pl (absent = manual, 1 = planned, 0 = from a plan and eaten) and S.ate is gone.
+/* Dev-only test (forma-v207): planned meals. A log entry may carry pl (absent = manual, 1 = planned, 0 = from a plan and eaten) and S.ate is gone.
    The REAL index.html script boots in a vm (tools/sheet-harness.mjs); nothing is mirrored.
    Run: node tools/planned-meals.test.mjs */
+import { readFileSync } from 'node:fs';
 import { assert, home, noErr, TD, YD, addDays } from './sheet-harness.mjs';
 let n = 0;
 const t = (name, f) => { try { f() } catch (e) { e.message = name + ': ' + e.message; throw e } n++; console.log('ok - ' + name) };
@@ -47,20 +48,93 @@ t('manual plan (mpApplyTo) and automatic plan (mpAutoRun) create pl:1', () => {
   noErr(b); noErr(c);
 });
 
-t('lgma toggles 1 <-> 0, manual rows have no button, the counter follows pl', () => {
+t('lgma toggles 1 <-> 0, manual rows have no circle, the counter follows pl', () => {
   const b = H({ log: { [TD]: [{ i: 1, q: 200, m: 'Lunch', pl: 1 }, { i: 2, q: 2, m: 'Breakfast' }] } });
   b.click('lgmo'); b.flush();
   let h = b.sheet();
-  assert.equal((h.match(/data-a="lgma"/g) || []).length, 1, 'only the planned row has the button');
-  assert.ok(h.includes('1 / 2 <span>eaten</span>'));
+  assert.equal((h.match(/data-a="lgma"/g) || []).length, 1, 'only the planned row has the circle');
+  assert.ok(h.includes('1 of 2 eaten'));
   b.click('lgma', { i: '0' }); b.flush();
   assert.equal(b.T.S().log[TD][0].pl, 0);
-  h = b.sheet(); assert.ok(h.includes('aria-pressed="true"') && h.includes('mpeat') && h.includes('2 / 2 <span>eaten</span>'));
+  h = b.sheet(); assert.ok(h.includes('aria-pressed="true"') && h.includes('mpeat') && h.includes('2 of 2 eaten'));
   b.click('lgma', { i: '0' }); b.flush();
   assert.equal(b.T.S().log[TD][0].pl, 1);
   b.click('lgma', { i: '1' }); b.flush();
   assert.ok(!('pl' in b.T.S().log[TD][1]), 'manual entry is not toggled');
   noErr(b);
+});
+
+const rowOf = (h, i) => { const k = h.indexOf('class="li lgr', h.indexOf('data-i="' + i + '"') - 80); return h.slice(k, h.indexOf('</button></div>', k)) };
+
+t('circle markup: aria-pressed and label follow pl, "Planned" label only when planned, no old buttons, 44 px in CSS', () => {
+  const b = H({ log: { [TD]: [{ i: 1, q: 200, m: 'Lunch', pl: 1 }, { i: 2, q: 2, m: 'Lunch', pl: 0 }, { i: 1, q: 50, m: 'Snack' }] } });
+  b.click('lgmo'); b.flush();
+  const h = b.sheet();
+  const rows = h.split('class="li lgr').slice(1);
+  assert.equal(rows.length, 3);
+  const [r0, r1, r2] = rows;
+  assert.ok(r0.includes('aria-pressed="false"') && r0.includes('aria-label="Mark as eaten"') && r0.includes('>Planned<') && !r0.includes('<svg'.repeat(2)));
+  assert.ok(r1.includes('aria-pressed="true"') && r1.includes('aria-label="Mark as planned"') && !r1.includes('>Planned<') && r1.includes('<svg'));
+  assert.ok(!r2.includes('data-a="lgma"') && !r2.includes('aria-pressed') && !r2.includes('>Planned<'), 'manual row: no circle, no mark');
+  assert.ok(!/Ate it|>Edit<|>Remove</.test(h), 'old row buttons are gone');
+  assert.ok((h.match(/class="lgro" data-a="lgme"/g) || []).length === 3, 'every row has a focusable button that opens the editor');
+  const src = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(/\.lgck\{[^}]*width:44px;height:44px;[^}]*border-radius:50%/.test(src) && /\.lgck\{[^}]*dashed var\(--st-pend\)/.test(src) && /\.lgck\[aria-pressed="true"\]\{[^}]*var\(--st-ok\)/.test(src));
+  noErr(b);
+});
+
+t('Mark all eaten: only with pl:1 entries, one undoable action with its own label', () => {
+  const b = H({ log: { [TD]: [{ i: 1, q: 100, m: 'Lunch', pl: 1 }, { i: 2, q: 1, m: 'Lunch', pl: 1 }, { i: 1, q: 50, m: 'Snack' }, { i: 2, q: 1, m: 'Snack', pl: 0 }] } });
+  b.click('lgmo'); b.flush();
+  assert.ok(b.sheet().includes('2 of 4 eaten') && b.sheet().includes('data-a="lgmall"'));
+  const u0 = b.T.ev('UNDO.length');
+  b.click('lgmall'); b.flush(); b.timers.length && b.flush();
+  assert.deepEqual(J(b.T.S().log[TD].map(e => e.pl)), [0, 0, null, 0]);
+  assert.ok(b.sheet().includes('4 of 4 eaten') && !b.sheet().includes('data-a="lgmall"'));
+  assert.ok(b.T.ev('UNDO.length') <= u0 + 1);
+  assert.equal(b.T.ev('undoSpec("lgmall",{dataset:{}})[0]'), 'Marked all meals eaten');
+  b.T.ev('undoDo(UNDO.length-1)'); b.flush();
+  assert.deepEqual(J(b.T.S().log[TD].map(e => e.pl)), [1, 1, null, 0]);
+  const m = H({ log: { [TD]: [{ i: 1, q: 100, m: 'Lunch' }] } });
+  m.click('lgmo'); m.flush();
+  assert.ok(!m.sheet().includes('lgmall') && !m.sheet().includes('eaten'));
+  noErr(b); noErr(m);
+});
+
+t('editor: row opens it, chips change the meal, amount is kept, Save writes q and m, Cancel does not, Remove deletes with undo', () => {
+  const mk = () => H({ log: { [TD]: [{ i: 1, q: 200, m: 'Lunch', pl: 1 }, { i: 2, q: 2, m: 'Breakfast' }] } });
+  const b = mk();
+  b.click('lgmo'); b.flush(); b.click('lgme', { i: '0' }); b.flush();
+  let h = b.sheet();
+  assert.ok(h.includes('id="lgq"') && ['Breakfast', 'Lunch', 'Dinner', 'Snack'].every(M => h.includes('data-v="' + M + '"')));
+  assert.ok(h.includes('data-v="Lunch" aria-pressed="true"') && h.includes('data-a="lgms"') && h.includes('data-a="lgmc"') && h.includes('data-a="del"'));
+  b.set('lgq', '250'); b.click('lgmt', { v: 'Dinner' }); b.flush();
+  h = b.sheet();
+  assert.ok(h.includes('data-v="Dinner" aria-pressed="true"') && h.includes('value="250"'), 'chip keeps the typed amount');
+  assert.equal(b.T.S().log[TD][0].m, 'Lunch', 'nothing saved before Save');
+  b.click('lgms', { i: '0' }); b.flush();
+  assert.deepEqual(J([b.T.S().log[TD][0].q, b.T.S().log[TD][0].m, b.T.S().log[TD][0].pl]), [250, 'Dinner', 1]);
+  /* invalid amount keeps validation */
+  b.click('lgme', { i: '0' }); b.flush(); b.set('lgq', '0'); b.click('lgms', { i: '0' }); b.flush();
+  assert.equal(b.T.S().log[TD][0].q, 250);
+  /* Cancel */
+  b.click('lgmt', { v: 'Snack' }); b.flush(); b.click('lgmc'); b.flush();
+  assert.equal(b.T.S().log[TD][0].m, 'Dinner');
+  /* Remove from the editor */
+  b.click('lgme', { i: '1' }); b.flush(); b.click('del', { i: '1' }); b.flush();
+  assert.equal(b.T.S().log[TD].length, 1);
+  b.T.ev('undoDo(UNDO.length-1)'); b.flush();
+  assert.equal(b.T.S().log[TD].length, 2);
+  noErr(b);
+});
+
+t('dashboard row: (E/N eaten) with planned or plan-eaten entries, (N) otherwise', () => {
+  const a = H({ log: { [TD]: [{ i: 1, q: 100, m: 'Lunch', pl: 1 }, { i: 2, q: 1, m: 'Lunch', pl: 0 }, { i: 1, q: 50, m: 'Snack' }] } });
+  assert.ok(a.main().includes("<span>Today's meals (2/3 eaten)</span>"), 'E counts entries without pl:1');
+  const c = H({ log: { [TD]: [{ i: 1, q: 100, m: 'Lunch' }, { i: 2, q: 1, m: 'Lunch' }] } });
+  assert.ok(c.main().includes("<span>Today's meals (2)</span>"));
+  for (const [en, es] of [["Today's meals (2/3 eaten)", 'Comidas de hoy (2/3 comidas)'], ['Meals this day (1/4 eaten)', 'Comidas del día (1/4 comidas)'], ['2 of 4 eaten', '2 de 4 comidas'], ['Mark all eaten', 'Marcar todas como comidas']]) assert.equal(ev(a, 'ts(' + JSON.stringify(en) + ')'), es);
+  noErr(a); noErr(c);
 });
 
 t('a day without any pl shows no eaten counter', () => {

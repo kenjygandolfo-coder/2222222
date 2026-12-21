@@ -39,9 +39,9 @@ for (const [n, code] of Object.entries(parts)) {
   assert.ok(!/font-weight:\s*700/.test(code), n + ' has font-weight:700');
   assert.ok(!code.includes('\\u2715') && !code.includes('\\u25B2') && !code.includes('\\u203a') && !code.includes('\\u2039'), n + ' has a glyph icon escape');
 }
-/* the check mark in "Ate it" is an icon now, not a glyph */
+/* the check mark in the eaten circle is an icon, not a glyph */
 assert.ok(!/\\u2713|\u2713/.test(parts.lgmSheet), 'lgmSheet has no check glyph');
-assert.ok(/e\.pl===0\?ic\('check','ib'\):''\}Ate it/.test(parts.lgmSheet) && parts.lgmSheet.includes('aria-pressed="${e.pl===0}"') && parts.lgmSheet.includes('data-a="lgma"'), 'Ate it keeps aria-pressed and data-a');
+assert.ok(/e\.pl!==1\?ic\('check','ib'\):''/.test(parts.lgmSheet) && parts.lgmSheet.includes('aria-pressed="${e.pl!==1}"') && parts.lgmSheet.includes('data-a="lgma"'), 'eaten circle keeps check icon, aria-pressed and data-a');
 
 /* icons exist in ICN */
 const icn = src.slice(src.indexOf('const ICN={'), src.indexOf('function ic(n,c)'));
