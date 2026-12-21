@@ -1175,6 +1175,25 @@ html.glgo .rt{z-index:var(--z-rt)}html.glgo #mpp{z-index:var(--z-rt)}html.glgo #
 .qld{margin:0 0 12px}
 .tdg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .tdg>.card{margin:0}.tdg .tlast{grid-column:1/-1}
+/* Mood & stress (forma-v200): wide Today card and the same two rows in the sheet. Selected = ring + check mark + bold label (not colour alone); high stress rings in the warning tone, mood in the accent. */
+.tdg>.tdms{grid-column:1/-1}
+.tdms{display:flex;flex-direction:column;gap:12px;min-width:0;padding:12px}
+.mdr{display:flex;flex-direction:column;gap:8px;min-width:0}
+.mdrh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
+.mdrh b{font-size:var(--fs-sm);font-weight:600}
+.mdrh .mut{font-size:var(--fs-xs);text-align:right;overflow-wrap:anywhere}
+.mdr .mdg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 4px}
+.mdr .btn.mdb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;min-width:0;min-height:48px;height:auto;padding:6px 2px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);box-shadow:none;font-size:var(--fs-xs);line-height:16px;font-weight:500;white-space:nowrap;overflow:hidden}
+.mdr .btn.mdb .ic{margin:0;width:24px;height:24px;justify-content:center}
+.mdr .btn.mdb .ic svg{width:24px;height:24px}
+.mdr .btn.mdb .mdl{white-space:nowrap}
+.mdr .btn.mdb.mds .mdl{font:600 16px/1.1 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
+.mdr .btn.mdb.on{background:color-mix(in srgb,var(--acc) 12%,var(--card));border-color:transparent;box-shadow:0 0 0 2px var(--acc);font-weight:600}
+.mdr .btn.mdb.mds.on.hi{background:color-mix(in srgb,var(--warn-fg) 14%,var(--card));box-shadow:0 0 0 2px var(--warn-fg)}
+.mdr .btn.mdb .ic.mdk{position:absolute;top:2px;right:2px;width:14px;height:14px;color:var(--ink)}
+.mdr .btn.mdb .ic.mdk svg{width:14px;height:14px;stroke-width:2.5}
+.mdr .mdc{margin:0}
+.mdr.big .btn.mdb{min-height:64px}
 .tdt{display:flex;flex-direction:column;gap:8px;min-width:0;padding:12px}
 .tdh{display:flex;flex-direction:column;gap:4px;width:100%;min-width:0;min-height:44px;padding:0;border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-appearance:none;appearance:none}
 .tdl{display:flex;align-items:center;gap:8px;min-width:0;font-size:var(--fs-sm);font-weight:600;overflow-wrap:anywhere}
@@ -1634,7 +1653,7 @@ const toastUndo=m=>{const t=$('#toast'),es=LANG=='es';UNDO_TT=UNDO_TOK;t.innerHT
 /* ===== Build info: triple tap or long press on the Forma logo shows the last update time =====
    UPDATE BUILD_TS AND BUILD_VER ON EVERY CHANGE, together with the CACHE name in sw.js
    (BUILD_VER must equal sw.js CACHE). BUILD_TS is an ISO-8601 UTC string. */
-const BUILD_TS='2026-12-21T06:00:00Z',BUILD_VER='forma-v200';
+const BUILD_TS='2026-12-21T02:18:58Z',BUILD_VER='forma-v201';
 const buildMsg=(ts,ver,lang,lastMod)=>{const d=new Date(lastMod||ts),ok=!isNaN(d.getTime()),s=ok?d.toLocaleString(lang=='es'?'es':'en-US',{dateStyle:'medium',timeStyle:'short'}):String(ts);return(lang=='es'?'Última actualización: ':'Last updated: ')+s+' ('+ver+')'};
 function buildInfo(){const lg=typeof LANG!='undefined'?LANG:'en',show=lm=>toast(buildMsg(BUILD_TS,BUILD_VER,lg,lm));let done=0;const fin=lm=>{if(!done){done=1;show(lm)}};setTimeout(()=>fin(''),1500);try{fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>fin(r.ok?r.headers.get('Last-Modified'):'')).catch(()=>fin(''))}catch(e){fin('')}}
 (function(){const h=document.querySelector('header h1 .brand');if(!h)return;h.style.cssText+=';user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer';
@@ -1667,6 +1686,7 @@ case'mpdel':return['Removed from meal plan',['mplan']];
 case'wdel':return['Deleted weigh-in',['wt/'+d,'p/w']];
 case'mdel':return['Deleted measurement',['ms/'+d]];
 case'npdel':return['Cleared nap',['nap/'+day]];
+case'mood':return['Mood',['journal/'+day]];
 case'gdel':return['Deleted workout',['gym/wl/'+b.dataset.k,'gym/adis','gym/dl']];
 case'gdelm':return['Deleted workout',['gym/wl/'+glgKey,'gym/adis','gym/dl']];
 case'bmdel':return['Deleted bookmark',['bookmarks']];
@@ -1921,6 +1941,20 @@ return`<div class="sov-s"><h4>Log sleep</h4><div class="fld"><label class="f" fo
 function napDetail(d){const h=habd(d);
 return`<div class="sov-s"><h4>Last 7 days</h4>${hmini(d,x=>(S.nap||{})[x],2,v=>v<=.5?'ok':'mid')}<div class="hav"><span class="mut">Avg</span><b>${h.na?r1(h.na):'–'}</b></div></div>
 <div class="sov-s"><div class="note info"><b class="sxt">How naps fit in</b><div class="mut" style="margin-top:4px">Naps count towards recovery but not towards your 7–9 h night target. Keep them before mid-afternoon so they do not push back your bedtime.</div></div></div>`}
+/* Mood & stress (forma-v200): one card and one sheet for S.journal[d].mood (1-5) and S.str[d] (1-5). Both rows save on tap and never touch the journal text. */
+function moodOf(d){const e=S.journal&&S.journal[d];return e&&e.mood||0}
+function moodSet(d,v){if(!(v>=1&&v<=5))return;const j=(S.journal??={}),e=j[d],text=e&&e.text!=null?e.text:'',nv=moodOf(d)==v?0:v;
+if(!nv&&!String(text).trim())delete j[d];else j[d]=Object.assign({},e,{mood:nv,text:text,updated:Date.now()});if(jdate==d)jload(d)}
+function moodRows(d,big){const m=moodOf(d),sr=(S.str||{})[d]||0,mt=moodMeta(m),ck=on=>on?ic('check','mdk'):'';
+return`<div class="mdr${big?' big':''}"><div class="mdrh"><b>Mood</b><span class="mut">${mt?mt[1]:'Not logged yet'}</span></div><div class="mdg" role="group" aria-label="Mood">${MOODS.map(([lv,lbl,em])=>`<button class="btn mdb${m==lv?' on':''}" data-a="mood" data-v="${lv}" aria-pressed="${m==lv?'true':'false'}" aria-label="${lbl}">${ic(em)}<span class="mdl">${lbl}</span>${ck(m==lv)}</button>`).join('')}</div>
+<div class="mdrh"><b>Stress</b><span class="mut">${sr?sr+'/5':'Not logged yet'}</span></div><div class="mdg" role="group" aria-label="Stress">${[1,2,3,4,5].map(n=>`<button class="btn mdb mds${sr==n?' on':''}${n>=4?' hi':''}" data-a="slst" data-v="${n}" aria-pressed="${sr==n?'true':'false'}" aria-label="Stress ${n}"><span class="mdl">${n}</span>${ck(sr==n)}</button>`).join('')}</div>
+<p class="mut cap mdc">1 calm \u00b7 5 very stressed</p></div>`}
+function moodCard(d){return`<div class="card tdms"><button class="tdh" data-a="mdo" aria-haspopup="dialog"><span class="tdl">${ic('smile')}Mood &amp; stress</span></button>${moodRows(d)}</div>`}
+function moodDetail(d){const g=x=>(S.journal&&S.journal[x]&&S.journal[x].mood)||0,av=a=>{const l=l7(d).map(a).filter(Boolean);return l.length?l.reduce((p,q)=>p+q,0)/l.length:0},ma=av(g),sa=av(x=>(S.str||{})[x]);
+return`<div class="sov-s">${moodRows(d,true)}</div>
+<div class="sov-s"><h4>Mood, last 7 days</h4>${hmini(d,g,5,v=>v>=4?'ok':v==3?'mid':'')}<div class="hav"><span class="mut">Avg</span><b>${ma?r1(ma):'\u2013'}</b></div></div>
+<div class="sov-s"><h4>Stress, last 7 days</h4>${hmini(d,x=>(S.str||{})[x],5,v=>v<=2?'ok':v==3?'mid':'')}<div class="hav"><span class="mut">Avg</span><b>${sa?r1(sa):'\u2013'}</b></div></div>
+<div class="sov-s more"><details class="wd" data-more="mdwhy"${moreOpen.mdwhy?' open':''}><summary>Why it matters</summary><p class="mut">Recovery looks at your last 7 days of sleep, stress and mood. Low mood and high stress lower your Recovery, so a quick log here keeps it accurate.</p></details></div>${modOn('planner')?`<div class="sov-s"><button class="btn s" data-a="mdj">${ic('book-open')}Write in journal</button></div>`:''}`}
 function creDetail(d){const h=habd(d);
 return`<div class="sov-s"><h4>Last 7 days</h4><div class="crd" style="margin-top:0">${l7(d).map(x=>`<div class="${x==d?'cur':''}"><i class="${(S.cre||{})[x]?'on':''}"></i><span>${dl(x)}</span></div>`).join('')}</div></div>
 <div class="sov-s"><div class="tiles" style="grid-template-columns:repeat(2,1fr);margin:0"><div class="tile"><b style="font:600 28px 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums tabular-nums;display:block">${h.cs}</b><span class="mut">Day streak</span></div><div class="tile"><b style="font:600 28px 'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums tabular-nums;display:block">${l7(d).filter(x=>(S.cre||{})[x]).length}/7</b><span class="mut">This week</span></div></div></div>
@@ -2026,7 +2060,7 @@ function bkNotice(s,t,every,has){return remCfg(s).b?!!bkdue(s.bkLast,every,s.bkF
 function remMigrate(s,t){const n=o=>o&&typeof o=='object'?Object.keys(o).length:0;if(!s.rem||typeof s.rem!='object')s.rem={c:n(s.cre)>0?1:0,st:n(s.stp)>0?1:0};if(!s.firstDay)s.firstDay=s.done&&n(s.ms)>0?'2000-01-01':t;if(!s.bkFirst)s.bkFirst=t;return s}
 /* ===== Customize Today: S.tv = {water,steps,sleep,creatine,sup} booleans. Missing key = default (cards on, supplements panel off).
    S.sup = {nid, items:[{id,name,dose,emoji}], log:{date:{id:1}}}. Hidden cards keep their data. ===== */
-const TV_KEYS=['water','steps','sleep','creatine','sup'];
+const TV_KEYS=['water','steps','sleep','creatine','sup','mood'];
 function todayVis(s,key){const v=s&&s.tv;if(v&&typeof v=='object'&&typeof v[key]=='boolean')return v[key];return key!='sup'}
 function todayVisSet(s,key,on){if(!TV_KEYS.includes(key))return s;if(!s.tv||typeof s.tv!='object')s.tv={};s.tv[key]=!!on;return s}
 function supMigrate(s){if(!s.tv||typeof s.tv!='object'||Array.isArray(s.tv))s.tv={};if(!s.sup||typeof s.sup!='object'||Array.isArray(s.sup))s.sup={};const u=s.sup;if(!Array.isArray(u.items))u.items=[];u.items=u.items.filter(x=>x&&typeof x=='object'&&x.id!=null&&String(x.name||'').trim());if(!u.log||typeof u.log!='object'||Array.isArray(u.log))u.log={};u.nid=Math.max(+u.nid||0,1+u.items.reduce((m,x)=>Math.max(m,+x.id||0),0));return s}
@@ -2232,8 +2266,8 @@ document.addEventListener('pointerdown',function(e){const t=e.target;if(!SH||SK|
 document.addEventListener('pointermove',function(e){const d=shDr;if(!d||!d.s)return;d.dy=Math.max(0,e.clientY-d.y);d.s.style.transition='none';d.s.style.transform='translateY('+d.dy+'px)';const u=shE('shm'),b=u&&u.querySelector('.shb'),H=d.s.getBoundingClientRect().height||1;if(b)b.style.opacity=String(Math.max(0,1-d.dy/H))});
 document.addEventListener('pointerup',function(e){shDrEnd(e,true)});document.addEventListener('pointercancel',function(e){shDrEnd(e,false)});
 /* Panels. Quick log: options view, and a Supplements view in the same sheet (Back returns to the options). */
-SHP.ql={today:true,v0:'m',up:v=>v=='s'?'m':null,render(v){const d=day,dl=d==today()?'':`<p class="mut qld">${new Date(d+'T00:00').toLocaleDateString(LOC,{weekday:'long',month:'long',day:'numeric'})}</p>`,o=(a,i,l)=>`<button class="btn s" data-a="${a}" aria-haspopup="dialog">${ic(i)}${l}</button>`;
-return v=='s'?{icon:'sup',title:'Supplements',body:dl+qlSup(d)}:{icon:'plus',title:'Quick log',body:dl+`<div class="qlo">${o('qlw','scale','Weight')}${o('napo','bed','Nap')}<button class="btn s" data-a="qls">${ic('sup')}Supplements</button>${o('qlm','ruler','Measurements')}</div>`}}};
+SHP.ql={today:true,v0:'m',up:v=>v=='s'||v=='ms'?'m':null,render(v){const d=day,dl=d==today()?'':`<p class="mut qld">${new Date(d+'T00:00').toLocaleDateString(LOC,{weekday:'long',month:'long',day:'numeric'})}</p>`,o=(a,i,l)=>`<button class="btn s" data-a="${a}" aria-haspopup="dialog">${ic(i)}${l}</button>`;
+return v=='ms'?{icon:'smile',title:'Mood &amp; stress',body:dl+moodRows(d,true)}:v=='s'?{icon:'sup',title:'Supplements',body:dl+qlSup(d)}:{icon:'plus',title:'Quick log',body:dl+`<div class="qlo">${o('qlw','scale','Weight')}${o('napo','bed','Nap')}<button class="btn s" data-a="qlms" aria-haspopup="dialog">${ic('smile')}Mood &amp; stress</button><button class="btn s" data-a="qls">${ic('sup')}Supplements</button>${o('qlm','ruler','Measurements')}</div>`}}};
 /* Undo history: a normal sheet. From the logo long press, Shift+Enter or Profile it opens on its own; over another sheet it replaces the content (Back returns). The list is the undo stack: Undo (data-a=udone) restores that entry and everything after it. */
 SHP.ud={onClose(){udDrop()},onLeave(){udEd=null},render(){return{icon:'undo',title:'Undo history',body:`<p class="mut">Tap Undo to bring back that item and everything deleted after it.</p><div id="udb">${undoList()}</div>`}}};
 /* Skip calories, Logged meals, Naps and the supplement editor (group 2, part B). The bodies are built next to their data above. */
@@ -3496,7 +3530,7 @@ return`<div class="f">Date${dpk('wdt',wdt)}</div><label class="f">Weight (${wu})
 const V={
 today(){const vis=['water','steps','sleep','creatine','sup'].filter(k=>todayVis(S,k)),lk=todayLast(vis),hb=vis.some(k=>k=='steps'||k=='sleep'||k=='creatine')?hab(day):[],TL={water:()=>wcard(day),steps:()=>hb[0],sleep:()=>hb[1],creatine:()=>hb[2],sup:()=>supCard(day)};
 /* tiles follow the Customize Today order (water, steps, sleep, creatine, supplements) in 2 columns; hidden ones leave no gap and with an odd count only the last visible tile is wide (.tlast) */
-const tiles=vis.map(k=>{const x=TL[k]();return k==lk?x.replace('class="card ','class="card tlast '):x}).join(''),d=day,dg=dayGoal(d),t=tot(d),bud=dg.k,left=Math.round(bud-t.k),pr=bud?Math.min(1,t.k/bud):(t.k?1:0),over=left<0,goal={cut:'Losing fat',maint:'Maintaining',bulk:'Building muscle'}[S.p.goal],nb='style="min-width:48px;flex:none"',ga=galmini(),nm=(S.log[d]||[]).length,
+const tiles=vis.map(k=>{const x=TL[k]();return k==lk?x.replace('class="card ','class="card tlast '):x}).join('')+(todayVis(S,'mood')?moodCard(day):''),d=day,dg=dayGoal(d),t=tot(d),bud=dg.k,left=Math.round(bud-t.k),pr=bud?Math.min(1,t.k/bud):(t.k?1:0),over=left<0,goal={cut:'Losing fat',maint:'Maintaining',bulk:'Building muscle'}[S.p.goal],nb='style="min-width:48px;flex:none"',ga=galmini(),nm=(S.log[d]||[]).length,
 nt=dgWhy(d,dg).map(x=>`<p class="mut">${esc(x)}</p>`).join('');
 return`<div class="tdy"><div class="dbg"><div><h2 style="margin:0">${d==today()?'Today':d}</h2><div class="cap">${new Date(d+'T00:00').toLocaleDateString(LOC,{weekday:'long',month:'long',day:'numeric'})}</div></div><div class="row" style="flex:none;gap:8px"><button class="btn s" ${nb} data-a="dback" aria-label="Previous day">${ic('chevron-left','ib')}</button><button class="btn s" ${nb} data-a="dnext" aria-label="Next day">${ic('chevron-right','ib')}</button></div></div>
 <div class="tdcl">${d==today()?fsCard('health'):''}${ga?`<div class="bt-alt">${ga}</div>`:''}${todoPendCard(d)}
@@ -5407,6 +5441,8 @@ function wtick(){const w=S.wr;if(!modOn('health')||!w||!w.on||!w.wake||!todayVis
 /* Water, Steps, Creatine, Night sleep and Supplements are views of one habit sheet (SHP.hab). Add nap and the supplement editor replace its content (Back returns). */
 const SHV={water:['Water',waterDetail,'water'],steps:['Steps',stepsDetail,'steps'],creatine:['Creatine',creDetail,'creatine'],sleep:['Night sleep',sleepDetail,'sleep'],sup:['Supplements',supList,'sup']};
 SHP.hab={dirty:'auto',beforeClose(){delete moreOpen['wh:how'];delete moreOpen['wh:rem']},render(v){const x=SHV[v];return{icon:x[2],title:x[0],body:x[1](day)}}};
+/* Mood & stress: the card header opens this sheet (same pattern as SHP.hab); Write in journal leaves Today, which closes it. */
+SHP.mood={today:true,dirty:'auto',render(){return{icon:'smile',title:'Mood &amp; stress',body:moodDetail(day)}}};
 let wdt=today(),mdt=today();
 /* The plan follows the newest VALID weigh-in; out-of-range entries (old data or a backup) stay stored but are skipped. */
 function syncw(){const ks=Object.keys(S.wt).sort().filter(k=>wValid(S.wt[k],S.p.wu).ok);if(ks.length)S.p.w=S.wt[ks[ks.length-1]]}
@@ -5430,7 +5466,7 @@ function bkMark(){const e=document.getElementById('bkpl');if(e)e.textContent=bkL
 function bkExport(){S.bkLast=new Date().toISOString();save();const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='forma-backup-'+today()+'.json';l.click();bkMark();toast('Backup downloaded')}
 function bkShare(){const prev=S.bkLast;S.bkLast=new Date().toISOString();const f=new File([JSON.stringify(S)],'forma-backup-'+today()+'.json',{type:'application/json'});try{navigator.share({files:[f],title:'Forma backup'}).then(()=>{save();bkMark();toast('Backup shared')}).catch(()=>{S.bkLast=prev})}catch(e){S.bkLast=prev}}
 function bkclose(){const d=$('#bkdl');if(d)d.hidden=true;lockSync()}
-function tvSwitches(){const es=LANG=='es';return`<div class="seg pf-sw">${[['water','water','Water'],['steps','steps','Steps'],['sleep','sleep','Night sleep'],['creatine','creatine','Creatine'],['sup','sup','Supplements panel']].map(([k,n,l])=>{const on=todayVis(S,k);return`<button class="btn pf-b ${on?'on':''}" data-a="tvtog" data-k="${k}" aria-pressed="${on?'true':'false'}">${ic(n)}<span>${l}</span><span class="pf-st">${on?ic('check')+(es?'Activado':'On'):(es?'Desactivado':'Off')}</span></button>`}).join('')}</div>`}
+function tvSwitches(){const es=LANG=='es';return`<div class="seg pf-sw">${[['water','water','Water'],['steps','steps','Steps'],['sleep','sleep','Night sleep'],['creatine','creatine','Creatine'],['sup','sup','Supplements panel'],['mood','smile','Mood &amp; stress']].map(([k,n,l])=>{const on=todayVis(S,k);return`<button class="btn pf-b ${on?'on':''}" data-a="tvtog" data-k="${k}" aria-pressed="${on?'true':'false'}">${ic(n)}<span>${l}</span><span class="pf-st">${on?ic('check')+(es?'Activado':'On'):(es?'Desactivado':'Off')}</span></button>`}).join('')}</div>`}
 function remSwitches(h){const c=remCfg(S),es=LANG=='es';return`<div class="seg pf-sw">${remTypes().filter(x=>(h&&x[0]!='p')||modsRemOk(S,x[0])).map(([k,n,l])=>`<button class="btn pf-b ${c[k]?'on':''}" data-a="remtog" data-k="${k}" aria-pressed="${c[k]?'true':'false'}">${ic(n)}<span>${l}</span><span class="pf-st">${c[k]?ic('check')+(es?'Activado':'On'):(es?'Desactivado':'Off')}</span></button>`).join('')}</div>${h||modOn('health')?`<div class="row pf-tm"><label class="f">Creatine from<input id="remcf" type="time" value="${c.creFrom}"></label></div>`:''}`}
 function bkBanner(){if(!bkNotice(S,today(),bkEvery(),bkHas()))return'';return`<div class="card" id="bknote"><h3>${ic('save')}Time for a backup</h3><p class="mut" id="bkdt2">${bkLastTxt()}</p><div class="row"><button class="btn s" data-a="exp">Back up now</button>${bkCanShare()?'<button class="btn s" data-a="bksh">Share</button>':''}<button class="btn s" data-a="bktod">Not today</button></div></div>`}
 function bkdismiss(){bklater=true;bkclose();rqprompt()}
@@ -6498,6 +6534,9 @@ else if(a=='logo'){logo=true;fsel=null}
 else if(a=='logx')logo=false;
 else if(a=='qlo'){shOpen('ql',{opener:b});return}
 else if(a=='qls'){shOpen('ql',{view:'s'});return}
+else if(a=='qlms'){shOpen('ql',{view:'ms'});return}
+else if(a=='mdo'){shOpen('mood',{opener:b});return}
+else if(a=='mdj'){if(!modOn('planner'))return;jdate=day;jload(day);goSection('planner');goSub('journal');scrollTo(0,0);return}
 else if(a=='lgmo'){lgEd=null;shOpen('lgm',{opener:b});return}
 else if(a=='napo'){shOpen('nap',{opener:b});return}
 else if(a=='supo'){supOpen(b.dataset.id=='new'?'new':+b.dataset.id,b);return}
@@ -6767,6 +6806,7 @@ else if(a=='stset'){const raw=v('stv'),n=Math.round(+raw);if(raw===''||!(n>=0))r
 else if(a=='stadd'){const s=(S.stp??={});s[day]=Math.min(100000,(s[day]||0)+(+b.dataset.v));toast('Steps added')}
 else if(a=='slset'){const raw=($('#slvo')?v('slvo'):v('slv')),h=parseFloat(raw),s=(S.slp??={});if(raw===''){delete s[day];toast('Sleep cleared')}else{if(!(h>=0&&h<=24))return toast('Enter hours between 0 and 24');if(h)s[day]=Math.round(h*4)/4;else delete s[day];toast('Sleep saved')}}
 else if(a=='npset'){const raw=v('npv'),hh=parseFloat(raw),nn=(S.nap??={});if(raw===''){delete nn[day];toast('Nap cleared')}else{if(!(hh>=0&&hh<=6))return toast('Enter nap hours between 0 and 6');if(hh)nn[day]=Math.round(hh*4)/4;else delete nn[day];toast('Nap saved')}}
+else if(a=='mood'){moodSet(day,+b.dataset.v)}
 else if(a=='slst'){const s=(S.str??={}),x=+b.dataset.v;if(s[day]==x)delete s[day];else s[day]=x}
 else if(a=='crtog'||a=='cgo'){const c=(S.cre??={}),k=a=='cgo'?today():day;if(a=='cgo'){c[k]=1;cclose()}else if(c[k])delete c[k];else c[k]=1;toast(c[k]?'Creatine logged':'Creatine unmarked')}
 else if(a=='wkp'||a=='wkx'){const x=new Date(wk0+'T00:00');x.setDate(x.getDate()+(a=='wkx'?7:-7));wk0=fmt(x)}
@@ -6979,6 +7019,7 @@ const DXM={"Learn more":"Saber más","Ready-made values apply unless you change 
 const DXR={"Erase all data?":"¿Borrar todos los datos?","This deletes everything on this device: meals, workouts, finances, tasks and settings. It can\u2019t be undone.":"Esto borra todo lo guardado en este dispositivo: comidas, entrenamientos, finanzas, tareas y ajustes. No se puede deshacer.","You have never backed up":"Nunca has hecho un respaldo","Back up first":"Hacer respaldo primero","Share backup":"Compartir respaldo","Type ERASE to confirm":"Escribe BORRAR para confirmar","Erase everything":"Borrar todo"};for(const k in DXR)D[k]=DXR[k];
 const DXT={"Log meal":"Registrar comida","Why today's budget changed":"Por qué cambió el presupuesto de hoy","of 8,000":"de 8,000","of 7\u20139 h":"de 7\u20139 h","day streak":"días seguidos","Add one glass":"Añadir un vaso","Remove one glass":"Quitar un vaso","Add":"Añadir"};for(const k in DXT)D[k]=DXT[k];
 const DXQL={"Quick log":"Registro rápido","Log something else":"Registrar otra cosa","Nap":"Siesta"};for(const k in DXQL)D[k]=DXQL[k];
+const DXMS={"Mood & stress":"Ánimo y estrés","Stress":"Estrés","Stress 1":"Estrés 1","Stress 2":"Estrés 2","Stress 3":"Estrés 3","Stress 4":"Estrés 4","Stress 5":"Estrés 5","1 calm · 5 very stressed":"1 calma · 5 muy estresado","Mood, last 7 days":"Ánimo, últimos 7 días","Stress, last 7 days":"Estrés, últimos 7 días","Why it matters":"Por qué importa","Recovery looks at your last 7 days of sleep, stress and mood. Low mood and high stress lower your Recovery, so a quick log here keeps it accurate.":"Recuperación mira tus últimos 7 días de sueño, estrés y ánimo. Un ánimo bajo y mucho estrés bajan tu Recuperación, así que un registro rápido aquí la mantiene precisa.","Write in journal":"Escribir en el diario"};for(const k in DXMS)D[k]=DXMS[k];
 const DXF={"Getting started":"Primeros pasos","Log your first meal":"Registra tu primera comida","Log your weight":"Registra tu peso","Set up your workout routine":"Configura tu rutina","Add an account":"Añade una cuenta","Log an expense":"Registra un gasto","Set a budget":"Define un presupuesto","Add a task":"Añade una tarea","Create a habit":"Crea un hábito","Write a note":"Escribe una nota","Hide getting started":"Ocultar primeros pasos","Show getting started":"Mostrar primeros pasos","All set":"Todo listo"};for(const k in DXF)D[k]=DXF[k];
 const DXH={"(RIR 0): any rep count, e.g. 6 heavy or 20 light. This is just to estimate your strength; your daily sessions still keep heavy compounds 1–2 reps from failure.":"(RIR 0): cualquier número de reps, p. ej. 6 pesadas o 20 ligeras. Es solo para estimar tu fuerza; tus sesiones diarias mantienen los compuestos pesados a 1–2 reps del fallo.","Today's workout":"Hoy te toca","Start workout":"Empezar","Resume workout":"Continuar","Rest day":"Descanso","Create your routine":"Crea tu rutina","Resume or discard your workout in progress first":"Continúa o descarta antes tu entrenamiento en curso","No routine yet. Pick your days per week.":"Aún no tienes rutina. Elige tus días por semana","Progress and records":"Progreso y récords","My routine":"Mi rutina","Train anyway":"Entrenar igual","View or edit":"Ver o editar","Strength tools":"Herramientas de fuerza","Your week":"Tu semana","Gym stats":"Estadísticas del gimnasio","Last workout":"Último entrenamiento"};for(const k in DXH)D[k]=DXH[k];
 const DXP={"My data and goal":"Mis datos y objetivo","Modules":"Módulos","Backup and data":"Respaldo y datos","Appearance and language":"Apariencia e idioma","You":"Tú","Due":"Pendiente","Advanced":"Avanzado","How is it calculated?":"¿Cómo se calcula?","Theme":"Tema"};for(const k in DXP)D[k]=DXP[k];
