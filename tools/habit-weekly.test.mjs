@@ -1,4 +1,4 @@
-/* Dev-only test (forma-v220): weekly habits (h.freq) and the month grid on Planner > Habits.
+/* Dev-only test (forma-v221): weekly habits (h.freq) and the month grid on Planner > Habits.
    Pure helpers habitWeek / habitWeekStreak, the frequency chip, the dashboard count and "Mark next", the Month disclosure, normState, EN and ES.
    Run: node tools/habit-weekly.test.mjs */
 import { assert, boot, base, noErr, addDays, TD } from './sheet-harness.mjs';
