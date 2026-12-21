@@ -41,7 +41,7 @@ const svg = k => (icn.match(new RegExp('^' + k + ":'(.*)',?$", 'm')) || [])[1];
 assert.notEqual(svg('sup'), svg('creatine'));
 assert.notEqual(svg('pending'), svg('plan'));
 /* v151: tiles are built by tdt(key, icon, ...), so the icon names sit in the tdt() calls */
-assert.ok(parts.supCard.includes("tdt('sup','sup'") && parts.hab.includes("tdt('creatine','creatine'") && parts.tdt.includes('${ic(ico)}'));
+assert.ok(parts.supCard.includes("tdt('sup','sup'") && parts.hab.includes("tdt('steps','steps'") && !parts.hab.includes("tdt('creatine'") && parts.tdt.includes('${ic(ico)}'));
 assert.ok(parts.todoPendCard.includes("ic('pending')") && parts.logHtml.includes("ic('search','ib')") && todayView.includes("ic('plus'"));
 /* system glyphs are line icons: no bare close/chevron/undo/theme glyph inside buttons */
 for (const g of ['\u2715', '\u2039', '\u203a', '\u21b6']) assert.ok(!new RegExp('<button[^>]*>' + g + '</button>').test(src.replace(/<button[^>]*data-icx[^>]*>[^<]*<\/button>/g, '')), 'bare glyph button ' + g);

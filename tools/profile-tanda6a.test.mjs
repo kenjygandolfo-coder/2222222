@@ -112,7 +112,7 @@ for (const lang of ['en', 'es']) {
   t('A25 (' + lang + '): Reminders has no inert Morning until control and no duplicate card title', () => {
     const { b, h } = pf('rem', lang);
     assert.ok(!h.includes('Morning until') && !h.includes('remme'), 'inert control gone');
-    assert.ok(h.includes('id="remcf"') && h.includes('Creatine from'), 'creatine time is kept');
+    assert.ok(h.includes('id="remcf"') && h.includes('Supplements from'), 'supplements reminder time is kept');
     assert.ok(!/<h3>[^]*Reminders<\/h3>/.test(h) && h.includes('id="pft"'), 'page title only');
     assert.ok(!js.includes("e.target.id=='remme'"), 'handler removed');
     if (es) assert.equal(b.T.ts('Creatine from'), 'Creatina desde');
@@ -207,7 +207,7 @@ t('P13: textareas get a 2px --acc focus ring and no free resize', () => {
 t('version is forma-v178 everywhere', () => {
   const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   const gym = fs.readFileSync(new URL('../gymapp.html', import.meta.url), 'utf8');
-  assert.ok(sw.includes("CACHE = 'forma-v202'") && html.includes("BUILD_VER='forma-v202'") && gym.includes("BUILD_VER='forma-v202'"));
+  assert.ok(sw.includes("CACHE = 'forma-v203'") && html.includes("BUILD_VER='forma-v203'") && gym.includes("BUILD_VER='forma-v203'"));
 });
 
 console.log('profile-tanda6a: ' + n + ' checks passed');

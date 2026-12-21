@@ -247,19 +247,19 @@ t('(j) focus on a button is kept by its data-a and data-id after a redraw (Suppl
   assert.equal(b.dom.active.dataset.a, 'suptog'); assert.equal(b.dom.active.dataset.id, '1'); noErr(b);
 });
 
-/* ================================ Water, Steps, Creatine moved from #sov; Sleep and Supplements followed in group 2 ================================ */
-t('(k) tile buttons open Water, Steps and Creatine in the sheet with the same content as before; the #sov drawer is not used for them', () => {
-  for (const [v, probe, title] of [['water', 'data-a="wp"', 'Water'], ['steps', 'id="stv"', 'Steps'], ['creatine', 'Day streak', 'Creatine']]) {
+/* ================================ Water and Steps moved from #sov; Sleep and Supplements followed in group 2 ================================ */
+t('(k) tile buttons open Water and Steps in the sheet with the same content as before; the #sov drawer is not used for them', () => {
+  for (const [v, probe, title] of [['water', 'data-a="wp"', 'Water'], ['steps', 'id="stv"', 'Steps']]) {
     const b = home(); const hi0 = b.hist(); b.click('sov', { v }); b.flush();
     assert.ok(b.T.SH && b.T.SH.id == 'hab' && b.T.SH.view == v, v); assert.ok(b.sheet().includes(probe), v + ' content'); assert.ok(new RegExp('<h3 id="sht"[^>]*>[\\s\\S]*?' + title + '</h3>').test(b.sheet()));
     oneEntry(b, hi0);
     const body = $(b, '#shc').innerHTML.replace(/<div class="dd">[\s\S]*?<\/div><\/div>/g, '');
-    const want = b.T.ev('({water:waterDetail,steps:stepsDetail,creatine:creDetail})["' + v + '"](day)');
+    const want = b.T.ev('({water:waterDetail,steps:stepsDetail})["' + v + '"](day)');
     assert.equal(body.replace(/<select[^>]*data-dd[^>]*>/g, '<select>').replace(/\s+/g, ' ').length > 0, true);
     for (const piece of want.match(/<h4>[^<]+<\/h4>/g) || []) assert.ok(body.includes(piece), v + ' keeps ' + piece);
     noErr(b);
   }
-  assert.ok(js.includes("const SHV={water:['Water',waterDetail,'water'],steps:['Steps',stepsDetail,'steps'],creatine:['Creatine',creDetail,'creatine'],sleep:['Night sleep',sleepDetail,'sleep'],sup:['Supplements',supList,'sup']}"), 'same render functions');
+  assert.ok(js.includes("const SHV={water:['Water',waterDetail,'water'],steps:['Steps',stepsDetail,'steps'],sleep:['Night sleep',sleepDetail,'sleep'],sup:['Supplements',supList,'sup']}"), 'same render functions');
 });
 t('(k) Water: climate select (with its dd widget), +/- buttons, reminders block; a tap on + saves and redraws inside the sheet', () => {
   const b = home(); openWater(b);
@@ -337,9 +337,9 @@ t('(k) Steps: quick add and Save keep working from the sheet (same handlers, sam
   assert.equal(b.T.S().stp[TD], 2000); assert.ok(b.T.SH); assert.equal(b.dom.byId('stv').value, '2000');
   b.dom.byId('stv').value = '9500'; b.click('stset'); b.flush(); assert.equal(b.T.S().stp[TD], 9500); assert.ok(b.T.SH); noErr(b);
 });
-t('(k) Creatine: the sheet shows the streak and the week; the card button (crtog) is separate and still toggles', () => {
-  const b = home(); b.click('sov', { v: 'creatine' }); b.flush(); assert.ok(b.sheet().includes('This week') && b.sheet().includes('How to take it'));
-  b.click('crtog'); b.flush(); assert.equal(b.T.S().cre[TD], 1); assert.ok(b.T.SH, 'sheet redraws, stays open'); assert.ok(/Day streak<\/span>/.test(b.sheet())); noErr(b);
+t('(k) Creatine is no longer a habit view: no creatine view in SHV, no crtog/cgo actions, no creDetail', () => {
+  const b = home(); b.click('sov', { v: 'creatine' }); b.flush(); assert.equal(b.T.SH, null, 'unknown view opens nothing');
+  assert.ok(!/creDetail|a=='crtog'|a=='cgo'|data-a="crtog"/.test(js)); noErr(b);
 });
 t('(k) Sleep and Supplements open in the same sheet component (views of SHP.hab); the old side drawer is gone', () => {
   const b = home({ sup: { items: [{ id: 1, name: 'Zinc', dose: '', emoji: '' }], nid: 2, log: {} } });
@@ -349,7 +349,7 @@ t('(k) Sleep and Supplements open in the same sheet component (views of SHP.hab)
   assert.ok(!/id="sov"|function sovr|function sov\(|const SOVS|sovO/.test(html + js), 'no #sov markup or code left'); noErr(b);
 });
 t('(k) the nap, supplement-edit and weight actions inside the sheet keep their data-a names; undo names are unchanged', () => {
-  for (const a of ['qlw', 'napo', 'qls', 'qlm', 'crtog', 'suptog', 'supo']) assert.ok(js.includes('data-a="' + a + '"') || js.includes("a=='" + a + "'"), a);
+  for (const a of ['qlw', 'napo', 'qls', 'qlm', 'suptog', 'supo']) assert.ok(js.includes('data-a="' + a + '"') || js.includes("a=='" + a + "'"), a);
   const spec = fn('undoSpec'); for (const a of ['tdel', 'ndel', 'hdel', 'bmdel', 'evdel', 'gdelm', 'supdel', 'ttdel']) assert.ok(new RegExp("case'" + a + "'").test(spec), 'undoSpec still has ' + a);
 });
 
@@ -449,12 +449,13 @@ t('(m) no emoji, no em dash, no exclamation mark in the new sheet code or panels
 });
 
 /* ================================ what this change did NOT touch ================================ */
-t('(n) the four orphan modals are still in the markup and nothing opens them; gymapp.html and the version are untouched', () => {
-  for (const id of ['bkdl', 'cdl', 'sdl', 'wadl']) assert.ok(new RegExp('<div class="mdl" id="' + id + '"').test(staticHtml), '#' + id + ' kept (removed in group 6)');
+t('(n) the three orphan modals are still in the markup and nothing opens them; gymapp.html and the version are untouched', () => {
+  for (const id of ['bkdl', 'sdl', 'wadl']) assert.ok(new RegExp('<div class="mdl" id="' + id + '"').test(staticHtml), '#' + id + ' kept (removed in group 6)');
+  assert.ok(!staticHtml.includes('id="cdl"') && !/function (cclose|cdue)\(/.test(js), '#cdl, cclose and cdue are gone (forma-v203)');
   assert.equal((js.match(/bkShowDlg\(/g) || []).length, 1, 'bkShowDlg is defined and never called');
-  for (const id of ['cdl', 'sdl', 'wadl']) assert.ok(!new RegExp("\\$\\('#" + id + "'\\)\\.hidden\\s*=\\s*false|getElementById\\('" + id + "'\\)\\.hidden\\s*=\\s*false|\\b(d|dp)\\.hidden=false[^;]*" + id).test(js), '#' + id + ' is never shown');
+  for (const id of ['sdl', 'wadl']) assert.ok(!new RegExp("\\$\\('#" + id + "'\\)\\.hidden\\s*=\\s*false|getElementById\\('" + id + "'\\)\\.hidden\\s*=\\s*false|\\b(d|dp)\\.hidden=false[^;]*" + id).test(js), '#' + id + ' is never shown');
   const gym = fs.readFileSync(new URL('../gymapp.html', import.meta.url), 'utf8'); assert.ok(!gym.includes('shroot') && !gym.includes('--z-sheet') && gym.includes('id="stdl"'), 'gymapp.html is the frozen old copy');
-  const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'); assert.ok(sw.includes("const CACHE = 'forma-v202'") && html.includes("BUILD_VER='forma-v202'"));
+  const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'); assert.ok(sw.includes("const CACHE = 'forma-v203'") && html.includes("BUILD_VER='forma-v203'"));
 });
 /* ================================ one Escape, top layer only ================================ */
 t('(m) Escape: a sheet over each old overlay closes first, then the old overlay on the second press', () => {

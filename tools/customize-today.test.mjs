@@ -19,7 +19,7 @@ const api = new Function(tvk + names.map(fn).join('\n') + '\nreturn{' + names.jo
 const { todayVis, todayVisSet, supMigrate, supSummary, supToggle, supSave, supDel, remRows } = api;
 
 // defaults: old data without S.tv
-for (const k of ['water', 'steps', 'sleep', 'creatine']) assert.equal(todayVis({}, k), true, k);
+for (const k of ['water', 'steps', 'sleep']) assert.equal(todayVis({}, k), true, k);
 assert.equal(todayVis({}, 'sup'), false);
 assert.equal(todayVis(null, 'water'), true);
 assert.equal(todayVis({ tv: 'bad' }, 'steps'), true);
@@ -35,7 +35,7 @@ assert.equal('bogus' in s.tv, false);
 // migration
 const o = { sup: { items: [{ id: 3, name: 'D3' }, { id: 4, name: '  ' }, null], log: [] } };
 supMigrate(o);
-assert.deepEqual(o.tv, {});
+assert.deepEqual(o.tv, { sup: true }, 'has supplements and no explicit choice: the card is shown');
 assert.equal(o.sup.items.length, 1);
 assert.deepEqual(o.sup.log, {});
 assert.equal(o.sup.nid, 4);
@@ -68,13 +68,16 @@ assert.equal(supSave(t, 'new', 'Zinc').id, 3);
 assert.equal(supSummary({ sup: { items: [] } }, 'x').all, false);
 
 // hidden cards produce no pending rows; data stays
-const base = { rem: { s: 0, c: 1, st: 1, w: 0, m: 0, p: 0 }, firstDay: '2020-01-01', cre: {}, stp: { '2026-12-14': 100 } };
+const base = { rem: { s: 0, c: 1, st: 1, w: 0, m: 0, p: 0 }, firstDay: '2020-01-01', sup: { mig: 1, nid: 2, items: [{ id: 1, name: 'Zinc', dose: '', emoji: '' }], log: {} }, stp: { '2026-12-14': 100 } };
 const ctx = { steps: 100, stepMin: 8000 };
 const keys = x => remRows(x, '2026-12-14', 12 * 60, ctx).map(r => r.k).sort().join(',');
 assert.equal(keys(base), 'c,st');
-assert.equal(keys({ ...base, tv: { creatine: false } }), 'st');
+assert.equal(keys({ ...base, tv: { sup: false } }), 'c,st', 'the supplements row does not depend on the card being visible');
+assert.equal(keys({ ...base, sup: { ...base.sup, log: { '2026-12-14': { 1: 1 } } } }), 'st', 'all taken: no supplements row');
+assert.equal(keys({ ...base, sup: { mig: 1, nid: 1, items: [], log: {} } }), 'st', 'no supplements: no row');
+assert.equal(remRows(base, '2026-12-14', 12 * 60, ctx).find(r => r.k == 'c').lb, 'Supplements');
 assert.equal(keys({ ...base, tv: { steps: false } }), 'c');
-const hid = { ...base, tv: { creatine: false, steps: false, sleep: false } };
+const hid = { ...base, sup: { ...base.sup, log: { '2026-12-14': { 1: 1 } } }, tv: { steps: false, sleep: false } };
 assert.equal(keys(hid), '');
 assert.equal(hid.stp['2026-12-14'], 100);
 const early = remRows({ ...base, tv: { sleep: false } }, '2026-12-14', 8 * 60, ctx).map(r => r.k);
