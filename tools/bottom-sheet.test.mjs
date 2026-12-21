@@ -58,7 +58,7 @@ t('(c) one sheet at a time: opening another panel replaces the content, shows Ba
   b.openSheet(); oneEntry(b, hi0);
   b.T.ev("shOpen('hab',{view:'water'})"); b.flush();
   assert.equal($$(b, '[data-ov]').length, 1, 'still one layer'); assert.equal(b.T.SH.id, 'hab'); assert.equal(b.T.SH.stk.length, 1);
-  assert.ok(b.sheet().includes('id="wgl"') && !b.sheet().includes('data-a="qlw"'), 'content replaced');
+  assert.ok(b.sheet().includes('data-a="wp"') && !b.sheet().includes('data-a="qlw"'), 'content replaced');
   assert.ok($(b, '.shbk'), 'Back button'); oneEntry(b, hi0);
   b.clickEl($(b, '.shbk')); assert.equal(b.T.SH.id, 'ql'); assert.ok(b.sheet().includes('data-a="qlw"') && !$(b, '.shbk')); oneEntry(b, hi0);
   b.T.ev("shOpen('hab',{view:'steps'})"); b.back();
@@ -249,7 +249,7 @@ t('(j) focus on a button is kept by its data-a and data-id after a redraw (Suppl
 
 /* ================================ Water, Steps, Creatine moved from #sov; Sleep and Supplements followed in group 2 ================================ */
 t('(k) tile buttons open Water, Steps and Creatine in the sheet with the same content as before; the #sov drawer is not used for them', () => {
-  for (const [v, probe, title] of [['water', 'id="wgl"', 'Water'], ['steps', 'id="stv"', 'Steps'], ['creatine', 'Day streak', 'Creatine']]) {
+  for (const [v, probe, title] of [['water', 'data-a="wp"', 'Water'], ['steps', 'id="stv"', 'Steps'], ['creatine', 'Day streak', 'Creatine']]) {
     const b = home(); const hi0 = b.hist(); b.click('sov', { v }); b.flush();
     assert.ok(b.T.SH && b.T.SH.id == 'hab' && b.T.SH.view == v, v); assert.ok(b.sheet().includes(probe), v + ' content'); assert.ok(new RegExp('<h3 id="sht"[^>]*>[\\s\\S]*?' + title + '</h3>').test(b.sheet()));
     oneEntry(b, hi0);
@@ -261,12 +261,76 @@ t('(k) tile buttons open Water, Steps and Creatine in the sheet with the same co
   }
   assert.ok(js.includes("const SHV={water:['Water',waterDetail,'water'],steps:['Steps',stepsDetail,'steps'],creatine:['Creatine',creDetail,'creatine'],sleep:['Night sleep',sleepDetail,'sleep'],sup:['Supplements',supList,'sup']}"), 'same render functions');
 });
-t('(k) Water: climate select (with its dd widget), glasses field, reminders block; changing glasses saves and redraws inside the sheet', () => {
+t('(k) Water: climate select (with its dd widget), +/- buttons, reminders block; a tap on + saves and redraws inside the sheet', () => {
   const b = home(); openWater(b);
-  for (const k of ['Log water', 'How your goal is calculated', 'Reminders', 'id="gsz"', 'id="wcl"', 'data-a="wry"']) assert.ok(b.sheet().includes(k), k);
-  const g = b.dom.byId('wgl'); g.value = '6'; b.fire('change', g); b.flush();
-  assert.equal(b.T.S().wa[b.T.day], 6); assert.equal(b.dom.byId('wgl').value, '6'); assert.ok(b.T.SH, 'sheet stays open');
+  for (const k of ['How your goal is calculated', 'Reminders', 'id="gsz"', 'id="wcl"', 'data-a="wry"']) assert.ok(b.sheet().includes(k), k);
+  assert.ok(!b.sheet().includes('id="wgl"'), 'the glasses field is gone');
+  const w0 = b.T.S().wa[b.T.day] || 0; b.click('wp'); b.flush();
+  assert.equal(b.T.S().wa[b.T.day], w0 + 1); assert.ok(b.T.SH, 'sheet stays open'); assert.ok(b.sheet().includes(`${w0 + 1} of `), 'count redrawn');
   b.click('wry'); b.flush(); assert.ok(b.T.SH && b.sheet().includes('When do you usually sleep?'), 'reminder setup shows inside the sheet'); noErr(b);
+});
+
+/* ================================ Water panel: count, +/- buttons, progress, folded sections ================================ */
+const wd = (b, d) => b.T.ev('waterDetail(' + JSON.stringify(d || b.T.day) + ')');
+const wcount = b => (b.sheet().match(/<b class="wqn"[^>]*>([^<]*)<\/b>/) || [])[1];
+const wdet = (b, k) => $(b, '[data-more="wh:' + k + '"]');
+const toggle = (b, el, on) => { el.open = on; b.fire('toggle', el); b.flush() };
+t('(k2) Water panel: big count with ml, aria-live, 48 px +/- buttons with labels, progress bar, and + / - save in the sheet', () => {
+  const b = home(); openWater(b); const S = b.T.S(), d = b.T.day, gl = Math.max(1, b.T.ev('Math.round(wgoal(day).goal/wgs())')), gs = b.T.ev('wgs()');
+  S.wa[d] = 5; b.T.go('today'); openWater(b); b.flush();
+  assert.equal(wcount(b), `5 of ${gl} glasses`); assert.ok(b.sheet().includes(`${b.T.ev('n0(5*wgs())')} ml`), 'ml line');
+  assert.ok(/<div class="wqc" aria-live="polite"/.test(b.sheet()), 'live region');
+  assert.ok(b.sheet().includes('data-a="wm" aria-label="Remove one glass"') && b.sheet().includes('aria-label="Add one glass"'), 'labels');
+  assert.ok(/\.wq \.wqb\{[^}]*width:48px[^}]*height:48px/.test(cssText) && /\.wq \.wqb:focus-visible\{outline/.test(cssText), '48 px and visible focus');
+  assert.ok(b.sheet().includes('class="bar wqp"') && b.sheet().includes(`width:${Math.min(100, 5 * gs / b.T.ev('wgoal(day).goal') * 100)}%`), 'progress');
+  b.click('wp'); b.flush(); assert.equal(S.wa[d], 6); assert.equal(wcount(b), `6 of ${gl} glasses`);
+  b.click('wm'); b.flush(); b.click('wm'); b.flush(); assert.equal(S.wa[d], 4); assert.equal(wcount(b), `4 of ${gl} glasses`);
+  S.wa[d] = 0; b.T.go('today'); openWater(b); b.click('wm'); b.flush(); assert.equal(S.wa[d], 0, 'never below 0'); assert.equal(wcount(b), `0 of ${gl} glasses`);
+  S.wa[d] = gl; b.T.go('today'); openWater(b); b.click('wp'); b.flush(); assert.equal(S.wa[d], gl + 1); assert.ok(b.sheet().includes('width:100%'), 'bar capped at 100%'); assert.equal(wcount(b), `${gl + 1} of ${gl} glasses`);
+  noErr(b);
+});
+t('(k2) Water panel: without weight the bar gives way to the short add-weight line; the next-reminder line only shows today with a reminder pending', () => {
+  const b = home(); openWater(b); const S = b.T.S(), d = b.T.day;
+  assert.ok(!b.sheet().includes('class="wqx"') && !b.sheet().includes('wqx'), 'no reminders: no next line');
+  S.wr = { on: true, wake: '07:00', bed: '23:00' }; S.wa[d] = 1; assert.ok(wd(b, d).includes('class="mut wqx"') && wd(b, d).includes('next at'), 'today with reminder');
+  S.wa[d] = 99; assert.ok(!wd(b, d).includes('wqx'), 'no upcoming reminder');
+  S.wa[d] = 1; const prev = b.T.ev('fmt(new Date(new Date(day+"T00:00").getTime()-86400000))'); assert.ok(!wd(b, prev).includes('wqx'), 'past day: no next line');
+  assert.ok(wd(b, prev).includes('class="mut qld"') && !wd(b, d).includes('qld'), 'date shown only for another day');
+  assert.ok(wd(b, d).includes('class="bar wqp"') && !wd(b, d).includes('wqm'));
+  b.T.ev('(()=>{const c=calc;calc=()=>Object.assign({},c(),{kg:0})})()'); assert.ok(wd(b, d).includes('Add your weight in Settings') && !wd(b, d).includes('class="bar wqp"'), 'no weight');
+});
+t('(k2) Water panel: the +/- buttons log on the day shown (previous day) and leave today alone', () => {
+  const b = home(); const S = b.T.S(); const today = b.T.day; b.click('dback'); b.flush(); const prev = b.T.day; assert.notEqual(prev, today);
+  openWater(b); const t0 = S.wa[today] || 0; b.click('wp'); b.flush(); b.click('wp'); b.flush();
+  assert.equal(S.wa[prev], 2); assert.equal(S.wa[today] || 0, t0); assert.ok(b.sheet().includes('class="mut qld"'), 'date line'); noErr(b);
+});
+t('(k2) Water panel: both sections start folded, stay open through taps on + (and glass size / climate changes), reset when the sheet closes', () => {
+  const b = home(); openWater(b); assert.ok(wdet(b, 'how') && wdet(b, 'rem')); assert.ok(!wdet(b, 'how').open && !wdet(b, 'rem').open);
+  assert.ok(!/data-more="wh:how" open|data-more="wh:rem" open/.test(b.sheet()), 'folded markup');
+  toggle(b, wdet(b, 'how'), true); b.click('wp'); b.flush(); assert.ok(/data-more="wh:how" open/.test(b.sheet()), 'how stays open after +'); assert.ok(!/data-more="wh:rem" open/.test(b.sheet()));
+  const c = b.dom.byId('wcl'); c.value = '1'; b.fire('change', c); b.flush(); assert.ok(/data-more="wh:how" open/.test(b.sheet()), 'still open after climate change');
+  const g = b.dom.byId('gsz'); g.value = '300'; b.fire('change', g); b.flush(); assert.ok(/data-more="wh:how" open/.test(b.sheet()), 'still open after glass size change');
+  toggle(b, wdet(b, 'how'), false); b.click('wp'); b.flush(); assert.ok(!/data-more="wh:how" open/.test(b.sheet()), 'closing is remembered too');
+  toggle(b, wdet(b, 'rem'), true); b.T.ev("shClose('x')"); b.flush(); assert.equal(b.T.SH, null);
+  openWater(b); assert.ok(!/data-more="wh:(how|rem)" open/.test(b.sheet()), 'a new sheet starts folded'); noErr(b);
+});
+t('(k2) Water panel: Reminders summary says On with the times, or Off, and opens by itself while the schedule is pending', () => {
+  const b = home(); const S = b.T.S(); openWater(b);
+  assert.ok(/<summary><span>Reminders<\/span> <span class="mut">Off<\/span>/.test(b.sheet()), 'Off'); assert.ok(!/data-more="wh:rem" open/.test(b.sheet()));
+  b.click('wry'); b.flush(); assert.ok(S.wr.on && !S.wr.wake); assert.ok(/data-more="wh:rem" open/.test(b.sheet()), 'pending: opens by itself'); assert.ok(b.sheet().includes('When do you usually sleep?'));
+  S.wr = { on: true, wake: '07:00', bed: '23:00' }; b.T.go('today'); b.T.ev("shClose('x')"); b.flush(); openWater(b);
+  assert.ok(b.sheet().includes('On · 07:00 to 23:00') && !/data-more="wh:rem" open/.test(b.sheet()), 'On with times, folded');
+  S.wr = { on: true, wake: '07:00', bed: '23:00', edit: 1 }; assert.ok(/data-more="wh:rem" open/.test(wd(b)), 'edit opens it');
+  noErr(b);
+});
+t('(k2) Water panel: EN and ES render without undefined or NaN, and the new strings are translated', () => {
+  for (const lang of ['en', 'es']) {
+    const b = home({}, lang); openWater(b); b.T.S().wr = { on: true, wake: '07:00', bed: '23:00' }; b.click('wp'); b.flush();
+    const txt = b.sheet().replace(/<[^>]+>/g, ' '); { const m = b.sheet().replace(/<div class="dd">[\s\S]*?<\/div><\/div>/g, '').match(/.{60}(undefined|NaN).{40}/); /* the harness leaves the dd label of a select undefined (also on main) */ assert.ok(!m, lang + ' no undefined/NaN: ' + (m && m[0])) }
+    const T = b.T.ts; if (lang == 'es') { for (const [k, v] of [['5 of 9 glasses', '5 de 9 vasos'], ['On · 07:00 to 23:00', 'Activo · 07:00 a 23:00'], ['Off', 'Desactivado'], ['Set times', 'Define horarios'], ['How your goal is calculated', 'Cómo se calcula tu meta'], ['Reminders', 'Recordatorios']]) assert.equal(T(k), v, k); }
+    else assert.ok(/\d+ of \d+ glasses/.test(txt) && txt.includes('On · 07:00 to 23:00'));
+    noErr(b);
+  }
 });
 t('(k) Steps: quick add and Save keep working from the sheet (same handlers, same stored data)', () => {
   const b = home(); openSteps(b); b.click('stadd', { v: '2000' }); b.flush();
@@ -390,7 +454,7 @@ t('(n) the four orphan modals are still in the markup and nothing opens them; gy
   assert.equal((js.match(/bkShowDlg\(/g) || []).length, 1, 'bkShowDlg is defined and never called');
   for (const id of ['cdl', 'sdl', 'wadl']) assert.ok(!new RegExp("\\$\\('#" + id + "'\\)\\.hidden\\s*=\\s*false|getElementById\\('" + id + "'\\)\\.hidden\\s*=\\s*false|\\b(d|dp)\\.hidden=false[^;]*" + id).test(js), '#' + id + ' is never shown');
   const gym = fs.readFileSync(new URL('../gymapp.html', import.meta.url), 'utf8'); assert.ok(!gym.includes('shroot') && !gym.includes('--z-sheet') && gym.includes('id="stdl"'), 'gymapp.html is the frozen old copy');
-  const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'); assert.ok(sw.includes("const CACHE = 'forma-v199'") && html.includes("BUILD_VER='forma-v199'"));
+  const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'); assert.ok(sw.includes("const CACHE = 'forma-v200'") && html.includes("BUILD_VER='forma-v200'"));
 });
 /* ================================ one Escape, top layer only ================================ */
 t('(m) Escape: a sheet over each old overlay closes first, then the old overlay on the second press', () => {
