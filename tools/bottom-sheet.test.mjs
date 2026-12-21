@@ -390,7 +390,7 @@ t('(n) the four orphan modals are still in the markup and nothing opens them; gy
   assert.equal((js.match(/bkShowDlg\(/g) || []).length, 1, 'bkShowDlg is defined and never called');
   for (const id of ['cdl', 'sdl', 'wadl']) assert.ok(!new RegExp("\\$\\('#" + id + "'\\)\\.hidden\\s*=\\s*false|getElementById\\('" + id + "'\\)\\.hidden\\s*=\\s*false|\\b(d|dp)\\.hidden=false[^;]*" + id).test(js), '#' + id + ' is never shown');
   const gym = fs.readFileSync(new URL('../gymapp.html', import.meta.url), 'utf8'); assert.ok(!gym.includes('shroot') && !gym.includes('--z-sheet') && gym.includes('id="stdl"'), 'gymapp.html is the frozen old copy');
-  const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'); assert.ok(sw.includes("const CACHE = 'forma-v199'") && html.includes("BUILD_VER='forma-v199'"));
+  const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'); assert.ok(sw.includes("const CACHE = 'forma-v200'") && html.includes("BUILD_VER='forma-v200'"));
 });
 /* ================================ one Escape, top layer only ================================ */
 t('(m) Escape: a sheet over each old overlay closes first, then the old overlay on the second press', () => {

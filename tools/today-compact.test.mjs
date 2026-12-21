@@ -40,8 +40,8 @@ function render(S, o = {}) {
     finOn: () => !!o.closed, wkfin: () => '<div class="bt-wk" data-fin="1"></div>',
     wgoal: () => ({ goal: 2000 }), wgs: () => 250, dashModals: () => '',
   };
-  const names = ['habd', 'tdt', 'hab', 'wcard', 'supCard', 'supMigrate', 'supSummary', 'todayVis', 'todayLast'];
-  const body = [line(/const meter=.*/), line(/const TV_KEYS=.*/), ...names.map(fn), 'const V={' + todaySrc + '};', 'return V.today()'].join('\n');
+  const names = ['habd', 'tdt', 'hab', 'wcard', 'supCard', 'supMigrate', 'supSummary', 'todayVis', 'todayLast', 'moodOf', 'moodRows', 'moodCard'];
+  const body = [line(/const meter=.*/), line(/const TV_KEYS=.*/), line(/const MOODS=.*/), line(/const moodMeta=.*/), ...names.map(fn), 'const V={' + todaySrc + '};', 'return V.today()'].join('\n');
   return new Function(...Object.keys(env), body)(...Object.values(env));
 }
 const base = () => ({ p: { goal: 'cut' }, log: { '2026-12-20': [{ i: 1, q: 100 }, { i: 2, q: 1 }, { i: 3, q: 1 }] }, wa: {}, stp: {}, slp: {}, cre: {}, sup: { items: [], log: {} } });
@@ -84,7 +84,7 @@ t('(c) the sheet holds the whole meal form', () => {
 
 t('(d) tiles follow todayVis and todayLast with no gaps', () => {
   const keys = ['water', 'steps', 'sleep', 'creatine', 'sup'];
-  const mk = vis => { const S = base(); S.tv = {}; keys.forEach(k => { S.tv[k] = vis.includes(k); }); S.sup.items = [{ id: 1, name: 'D3' }]; return S; };
+  const mk = vis => { const S = base(); S.tv = { mood: false }; keys.forEach(k => { S.tv[k] = vis.includes(k); }); S.sup.items = [{ id: 1, name: 'D3' }]; return S; };
   for (const vis of [keys, keys.slice(0, 4), ['water', 'steps', 'sleep'], ['steps', 'creatine'], ['sleep'], ['water', 'creatine', 'sup'], []]) {
     const h = render(mk(vis)), tl = tilesOf(h);
     assert.equal(tl.length, vis.length, 'tile count for ' + vis);
