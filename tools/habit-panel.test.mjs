@@ -1,4 +1,4 @@
-/* Dev-only test (forma-v209): habitPanel, the one template behind the Water and Steps sheets.
+/* Dev-only test (forma-v210): habitPanel, the one template behind the Water and Steps sheets.
    Covers add, remove, the floor at 0, passing the goal, a previous day, folded sections that keep their state across taps on + and reset on close,
    the empty chart line, and EN / ES without undefined or NaN. Run: node tools/habit-panel.test.mjs */
 import { assert, home, noErr, cssText, js } from './sheet-harness.mjs';
@@ -119,5 +119,32 @@ t('sleep and mood: EN and ES render without undefined or NaN, new strings transl
   }
   const T = home({}, 'es').T.ts;
   for (const [k, v] of [['7.5 of 7 h', '7.5 de 7 h'], ['Add 15 min of sleep', 'Sumar 15 min de sueño'], ['Remove 15 min of sleep', 'Restar 15 min de sueño'], ['Enter exact hours', 'Ingresar horas exactas'], ['Log mood & stress', 'Registrar ánimo y estrés'], ['Naps', 'Siestas'], ['Sleep added', 'Sueño agregado']]) assert.equal(T(k), v, k);
+});
+t('tap the number: opens "exact", focuses the field, number is a 44 px button with a label (Water, Steps, Sleep)', () => {
+  assert.ok(/\.wqe\{[^}]*min-width:44px[^}]*min-height:44px/.test(cssText) && /\.wqe:focus-visible\{outline/.test(cssText));
+  for (const [v, id, kind] of [['water', 'wgv', 'glasses'], ['steps', 'stv', 'steps'], ['sleep', 'slvo', 'h']]) {
+    for (const lang of ['en', 'es']) {
+      const b = home({}, lang); open(b, v); let s = b.sheet();
+      assert.ok(new RegExp('<button class="wqe" data-a="hnum" data-f="' + id + '" aria-label="Edit: [^"]+"><b class="wqn">').test(s), v + lang);
+      assert.ok(!/class="wqe[^"]*wqb|wqb[^"]*wqe/.test(s)); assert.ok(!/data-more="wh:exact" open/.test(s), 'closed before the tap');
+      b.click('hnum', { f: id }); b.flush(); s = b.sheet();
+      assert.ok(/data-more="wh:exact" open/.test(s), v + ' opened'); assert.equal(b.focused(), id, v + ' focused in the same tap'); noErr(b);
+    }
+  }
+  const e = home({}, 'es'); open(e, 'water'); const lb = e.sheet().match(/data-a="hnum"[^>]*aria-label="([^"]+)"/)[1]; assert.ok(/^Editar: 0 de \d+ vasos$/.test(e.T.ts(lb)), 'ES label ' + e.T.ts(lb));
+  assert.equal(e.T.ts('Edit: 9,500 of 8,000 steps'), 'Editar: 9,500 de 8,000 pasos'); assert.equal(e.T.ts('Edit: 7.5 of 7 h'), 'Editar: 7.5 de 7 h');
+});
+t('water: exact glasses saves, 0 saves 0, empty and negative are refused, Enter saves, past day respected', () => {
+  const b = home(); const S = b.T.S(), d = b.T.day; S.wa[d] = 3; open(b, 'water'); const s = b.sheet();
+  assert.ok(/<summary>Reminders|<summary><span>Reminders/.test(s) && s.indexOf('Reminders') < s.indexOf('Enter exact glasses'), 'after Reminders');
+  assert.ok(/Glasses today<input id="wgv" type="number" min="0"/.test(s) && /data-a="wset">Save</.test(s));
+  b.dom.byId('wgv').value = '7'; b.click('wset'); b.flush(); assert.equal(S.wa[d], 7); assert.ok(b.sheet().includes('>7 of '));
+  b.dom.byId('wgv').value = '0'; b.click('wset'); b.flush(); assert.equal(S.wa[d], 0); assert.ok(d in S.wa);
+  for (const bad of ['', '-2']) { S.wa[d] = 5; b.dom.byId('wgv').value = bad; b.click('wset'); b.flush(); assert.equal(S.wa[d], 5, 'kept for "' + bad + '"'); assert.equal(b.toast().textContent, 'Enter your glasses'); }
+  assert.ok(/wgv:'wset'/.test(js), 'Enter map');
+  const c = home(); const S2 = c.T.S(), today = c.T.day; c.click('dback'); c.flush(); const prev = c.T.day; assert.notEqual(prev, today);
+  open(c, 'water'); c.dom.byId('wgv').value = '4'; c.click('wset'); c.flush(); assert.equal(S2.wa[prev], 4); assert.ok(!S2.wa[today]);
+  const es = home({}, 'es'); open(es, 'water'); assert.ok(es.sheet().includes('Enter exact glasses') && es.sheet().includes('Glasses today')); assert.equal(es.T.ts('Enter exact glasses'), 'Ingresar vasos exactos'); assert.equal(es.T.ts('Glasses today'), 'Vasos de hoy'); noErr(es);
+  es.dom.byId('wgv').value = ''; es.click('wset'); es.flush(); assert.equal(es.toast().textContent, 'Enter your glasses'); assert.equal(es.T.ts('Enter your glasses'), 'Ingresa tus vasos'); assert.equal(es.T.ts('Water saved'), 'Agua guardada');
 });
 console.log('PASS: ' + n + ' habit-panel checks.');
