@@ -63,10 +63,10 @@ t('header opens the sheet with larger rows, two 7-day charts, folded Why it matt
   const b = mk({}); b.click('mdo'); b.flush(); noErr(b);
   const h = b.sheet();
   assert.equal(b.T.SH.id, 'mood'); assert.ok(h.includes('Mood &amp; stress</h3>') && h.includes('class="mdr big"'));
-  assert.equal((h.match(/class="hb"/g) || []).length, 2);
-  assert.ok(/<details class="wd" data-more="mdwhy"><summary>Why it matters/.test(h));
+  assert.equal((h.match(/<p class="mut hem">No data yet<\/p>/g) || []).length, 2, 'two charts, each with the one-line empty state');
+  assert.ok(/<details class="wd" data-more="wh:how"><summary>How it works/.test(h) && h.includes('Low mood and high stress lower your Recovery'));
   assert.ok(h.includes('data-a="mdj"'));
-  b.click('mood', { v: '3' }); b.flush(); assert.equal(J(b)[TD].mood, 3); assert.ok(b.sheet().includes('aria-pressed="true"'), 'sheet repainted in place');
+  b.click('mood', { v: '3' }); b.flush(); assert.equal(J(b)[TD].mood, 3); assert.equal((b.sheet().match(/class="hb"/g) || []).length, 1, 'Mood chart now has data'); assert.ok(b.sheet().includes('Mood, last 7 days') && b.sheet().includes('Stress, last 7 days')); assert.ok(b.sheet().includes('aria-pressed="true"'), 'sheet repainted in place');
   b.click('mdj'); b.flush(); noErr(b);
   assert.equal(b.T.SH, null, 'sheet closed on navigation'); assert.equal(b.T.ev('sec'), 'planner'); assert.equal(b.T.ev('subOf.planner'), 'journal'); assert.equal(b.T.ev('jdate'), TD);
 });
@@ -93,7 +93,7 @@ t('CSS: 44px minimum targets, wide card, distinct selected colours for mood and 
 });
 t('Spanish: card, rows and sheet strings are in the dictionary', () => {
   const b = mk({}, 'es');
-  for (const k of ['Mood & stress', 'Stress', 'Write in journal', 'Why it matters', '1 calm \u00b7 5 very stressed']) assert.ok(b.T.ev('D[' + JSON.stringify(k) + ']'), k);
+  for (const k of ['Mood & stress', 'Stress', 'Write in journal', 'Why it matters', 'Log mood & stress', '1 calm \u00b7 5 very stressed']) assert.ok(b.T.ev('D[' + JSON.stringify(k) + ']'), k);
 });
 t('(mdl) no element of the Mood card or sheet uses class mdl (it is the modal overlay) and no .mdr CSS selector uses .mdl', () => {
   const b = mk({}); const card = b.main(); b.click('mdo'); b.flush(); noErr(b); const sheet = b.sheet();

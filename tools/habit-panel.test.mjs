@@ -1,4 +1,4 @@
-/* Dev-only test (forma-v208): habitPanel, the one template behind the Water and Steps sheets.
+/* Dev-only test (forma-v209): habitPanel, the one template behind the Water and Steps sheets.
    Covers add, remove, the floor at 0, passing the goal, a previous day, folded sections that keep their state across taps on + and reset on close,
    the empty chart line, and EN / ES without undefined or NaN. Run: node tools/habit-panel.test.mjs */
 import { assert, home, noErr, cssText, js } from './sheet-harness.mjs';
@@ -67,5 +67,57 @@ t('EN and ES render without undefined or NaN and the new strings are translated'
   }
   const b = home({}, 'es'), T = b.T.ts;
   for (const [k, v] of [['How it works', 'Cómo funciona'], ['No data yet', 'Aún sin datos'], ['Enter exact total', 'Ingresar total exacto'], ['6,000 of 8,000 steps', '6,000 de 8,000 pasos'], ['Add 1,000 steps', 'Sumar 1,000 pasos'], ['Remove 1,000 steps', 'Restar 1,000 pasos'], ['Steps updated', 'Pasos actualizados'], ['steps', 'pasos']]) assert.equal(T(k), v, k);
+});
+
+const sbig = b => (b.sheet().match(/<b class="wqn"[^>]*>([^<]*)<\/b>/) || [])[1];
+t('sleep: uses the template, + and - move 15 min, floor 0, ceiling 24, saved on tap', () => {
+  assert.ok(/function sleepDetail\(d\)\{[^]*?return habitPanel\(/.test(js) && /function moodDetail\(d\)\{[^]*?return habitPanel\(/.test(js));
+  const b = home(); const S = b.T.S(), d = b.T.day; delete (S.slp || {})[d]; open(b, 'sleep');
+  assert.equal(sbig(b), '0 of 7 h'); assert.equal((b.sheet().match(/class="btn (p )?wqb"[^>]*aria-label="[^"]+"/g) || []).length, 2);
+  b.click('sladd', { v: '0.25' }); b.flush(); assert.equal(S.slp[d], 0.25); assert.equal(sbig(b), '0.25 of 7 h');
+  b.click('sladd', { v: '-0.25' }); b.flush(); assert.ok(!S.slp[d]); b.click('sladd', { v: '-0.25' }); b.flush(); assert.ok(!S.slp[d], 'never below 0');
+  for (let i = 0; i < 30; i++) b.click('sladd', { v: '0.25' }); b.flush(); assert.equal(S.slp[d], 7.5); S.slp[d] = 23.9; b.click('sladd', { v: '0.25' }); b.flush(); assert.equal(S.slp[d], 24); b.click('sladd', { v: '0.25' }); b.flush(); assert.equal(S.slp[d], 24);
+  assert.ok(b.sheet().includes('aria-label="Remove 15 min of sleep"') && b.sheet().includes('aria-label="Add 15 min of sleep"')); noErr(b);
+});
+t('sleep: exact hours and Naps are folded, slset still saves, Add nap opens, Stress today is gone, link opens Mood & stress', () => {
+  const b = home(); const S = b.T.S(), d = b.T.day; S.slp = {}; open(b, 'sleep'); let s = b.sheet();
+  assert.ok(!s.includes('Stress today') && !s.includes('data-a="slst"'), 'no stress block in Sleep');
+  assert.ok(/<summary>Enter exact hours<\/summary>[^]*id="slvo"[^]*data-a="slset"/.test(s) && /<summary>Naps<\/summary>[^]*data-a="napo"/.test(s));
+  assert.ok(s.indexOf('How it works') < s.indexOf('Enter exact hours') && s.indexOf('Enter exact hours') < s.indexOf('Naps'));
+  assert.ok(s.includes('Sleep cycles run about 1 h 30 min') && s.includes('Sleep and stress set how much training volume'));
+  b.dom.byId('slvo').value = '6.5'; b.click('slset'); b.flush(); assert.equal(S.slp[d], 6.5); assert.equal(sbig(b), '6.5 of 7 h');
+  b.click('napo'); b.flush(); assert.equal(b.T.SH.id, 'nap');
+  reopen(b, 'sleep'); b.click('mdo'); b.flush(); assert.equal(b.T.SH.id, 'mood'); assert.ok(b.sheet().includes('class="mdr big"')); noErr(b);
+});
+t('sleep: chart has the 7 h goal line, average in hours, empty state; state resets on close', () => {
+  const b = home(); const S = b.T.S(), d = b.T.day; S.slp = {}; open(b, 'sleep'); assert.ok(b.sheet().includes('<p class="mut hem">No data yet</p>'));
+  S.slp[d] = 8; reopen(b, 'sleep'); const s = b.sheet(); assert.ok(s.includes('class="hgl"') && /class="hav"><span class="mut">Avg<\/span><b>8<\/b><span class="mut">h<\/span><span class="mut hgs">Goal<\/span><b>7<\/b>/.test(s));
+  assert.ok(b.sheet().includes('class="hst ok"')); toggle(b, det(b, 'nap'), true); b.click('sladd', { v: '0.25' }); b.flush(); assert.ok(/data-more="wh:nap" open/.test(b.sheet()));
+  reopen(b, 'sleep'); assert.ok(!/data-more="wh:(how|nap|exact)" open/.test(b.sheet())); noErr(b);
+});
+t('mood: control stays, two charts with average and empty state, How it works, journal only with Planner', () => {
+  const b = home(); const S = b.T.S(), d = b.T.day; S.journal = {}; S.str = {}; b.click('mdo'); b.flush(); let s = b.sheet();
+  assert.equal(b.T.SH.id, 'mood'); assert.ok(s.includes('class="mdr big"') && !s.includes('class="wq"') && !s.includes('class="hgl"'));
+  assert.equal((s.match(/<p class="mut hem">No data yet<\/p>/g) || []).length, 2); assert.ok(/<summary>How it works<\/summary>[^]*Low mood and high stress lower your Recovery/.test(s) && !s.includes('Why it matters'));
+  b.click('mood', { v: '4' }); b.click('slst', { v: '2' }); b.flush(); s = b.sheet();
+  assert.equal(S.journal[d].mood, 4); assert.equal(S.str[d], 2);
+  assert.ok(/Mood, last 7 days<\/h4>[^]*class="hav"><span class="mut">Avg<\/span><b>4<\/b><span class="mut">\/ 5<\/span><\/div>/.test(s) && /Stress, last 7 days<\/h4>[^]*<b>2<\/b>/.test(s) && !s.includes('Goal'));
+  assert.equal((s.match(/class="hb"/g) || []).length, 2);
+  assert.ok(/<summary>Journal<\/summary>[^]*data-a="mdj"/.test(s)); S.mods = { planner: false }; b.T.ev("shClose('x')"); b.flush(); b.click('mdo'); b.flush(); assert.ok(!b.sheet().includes('data-a="mdj"') && !b.sheet().includes('Write in journal'), 'no journal without Planner'); noErr(b);
+});
+t('mood: an unsaved journal draft survives a mood tap (no jload), a clean draft is reloaded', () => {
+  const b = home(); const S = b.T.S(), d = b.T.day; S.journal = { [d]: { mood: 2, text: 'saved' } };
+  b.T.ev(`jdate='${d}';jdraft={mood:2,text:'typing now'}`); b.T.ev(`moodSet('${d}',5)`);
+  assert.equal(b.T.ev('jdraft.text'), 'typing now'); assert.equal(b.T.ev('jdraft.mood'), 5); assert.equal(S.journal[d].text, 'saved'); assert.equal(S.journal[d].mood, 5);
+  b.T.ev(`jdraft={mood:5,text:'saved'}`); b.T.ev(`moodSet('${d}',3)`); assert.equal(b.T.ev('jdraft.mood'), 3); assert.equal(b.T.ev('jdraft.text'), 'saved');
+});
+t('sleep and mood: EN and ES render without undefined or NaN, new strings translated', () => {
+  for (const lang of ['en', 'es']) for (const data of [0, 1]) for (const v of ['sleep', 'mood']) {
+    const b = home({}, lang); const S = b.T.S(), d = b.T.day; if (data) { (S.slp ??= {})[d] = 7.25; (S.str ??= {})[d] = 3; (S.journal ??= {})[d] = { mood: 4, text: '' } }
+    if (v == 'sleep') { open(b, 'sleep'); b.click('sladd', { v: '0.25' }) } else b.click('mdo'); b.flush();
+    const m = b.sheet().replace(/<div class="dd">[\s\S]*?<\/div><\/div>/g, '').match(/.{60}(undefined|NaN).{40}/); assert.ok(!m, lang + v + ': ' + (m && m[0])); noErr(b);
+  }
+  const T = home({}, 'es').T.ts;
+  for (const [k, v] of [['7.5 of 7 h', '7.5 de 7 h'], ['Add 15 min of sleep', 'Sumar 15 min de sueño'], ['Remove 15 min of sleep', 'Restar 15 min de sueño'], ['Enter exact hours', 'Ingresar horas exactas'], ['Log mood & stress', 'Registrar ánimo y estrés'], ['Naps', 'Siestas'], ['Sleep added', 'Sueño agregado']]) assert.equal(T(k), v, k);
 });
 console.log('PASS: ' + n + ' habit-panel checks.');

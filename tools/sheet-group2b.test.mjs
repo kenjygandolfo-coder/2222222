@@ -91,11 +91,11 @@ t('(c) Naps dirty rules: typed hours bounce the backdrop and swipe; X, Escape an
 });
 
 /* ================================ Night sleep and Supplements (old #sov) ================================ */
-t('(d) Night sleep: a view of the habit sheet with the same content (hours, Add nap, stress, week, why it matters); Save, stress and Enter keep working', () => {
+t('(d) Night sleep: a view of the habit sheet with the same content (hours, Add nap, week, how it works, link to Mood & stress); Save, stress and Enter keep working', () => {
   const b = home(); const hi0 = b.hist(); b.click('sov', { v: 'sleep' }); b.flush(); const h = b.sheet();
-  assert.ok(b.T.SH.id == 'hab' && h.includes('Night sleep') && h.includes('id="slvo"') && h.includes('data-a="napo"') && h.includes('Stress today') && h.includes('Last 7 days') && h.includes('Why it matters') && h.includes('data-a="slst"')); oneEntry(b, hi0);
+  assert.ok(b.T.SH.id == 'hab' && h.includes('Night sleep') && h.includes('id="slvo"') && h.includes('data-a="napo"') && !h.includes('Stress today') && !h.includes('data-a="slst"') && h.includes('data-a="mdo"') && h.includes('Last 7 days') && h.includes('How it works')); oneEntry(b, hi0);
   b.set('slvo', '7.5'); b.click('slset'); b.flush(); assert.equal(b.T.S().slp[TD], 7.5); assert.ok(b.T.SH, 'stays open');
-  b.click('slst', { v: '2' }); b.flush(); assert.equal(b.T.S().str[TD], 2); noErr(b);
+  noErr(b);
   b.click('shx'); b.flush(); closedClean(b, hi0);
 });
 t('(d) Night sleep: hours typed and not saved bounce the backdrop (dirty form); X closes', () => {
