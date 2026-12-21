@@ -83,7 +83,7 @@ for (const lang of ['en', 'es']) {
     }
     assert.ok(/\.pl \.pl-add\{[^}]*width:44px[^}]*height:44px/.test(css), '44px icon button');
   });
-  t('cards have no Edit or Delete buttons; only the Journal keeps its quiet danger Delete (' + lang + ')', () => {
+  t('cards have no Edit or Delete buttons; only the Journal editor keeps its quiet danger Delete (' + lang + ')', () => {
     const bt = boot(full(), lang);
     for (const [sub, a, e] of [['tasks', 'tdel', 'tedit'], ['notes', 'ndel', 'nedit'], ['habits', 'hdel', 'hedit'], ['bookmarks', 'bmdel', 'bmedit'], ['calendar', 'evdel', 'evedit']]) {
       const m = open(bt, lang, sub);
@@ -91,9 +91,9 @@ for (const lang of ['en', 'es']) {
       assert.ok(!/class="btn[^"]*"[^>]*data-a="[a-z]*edit"/.test(m), sub + ' no Edit button on the card');
       assert.ok(m.includes('<button type="button" class="pl-open" data-a="' + e + '" data-id="'), sub + ' title is a button');
     }
-    const mj = open(bt, lang, 'journal'); assert.ok(mj.includes('class="btn s t pl-del" data-a="jdel"'), 'journal keeps jdel');
+    const mj = open(bt, lang, 'journal'); assert.ok(mj.includes('class="btn t pl-del" data-a="jdel" data-d="' + TK + '"'), 'journal editor keeps its Delete');
     assert.ok(/\.pl \.btn\.pl-del\{[^}]*color:var\(--err-fg\)/.test(css), 'danger colour');
-    assert.ok(!/class="btn s t" data-a="(tdel|ndel|hdel|bmdel|evdel|jdel)"/.test(js), 'no loud delete left');
+    assert.ok(!/class="btn s t" data-a="(tdel|ndel|hdel|bmdel|evdel)"/.test(js), 'no loud delete left');
   });
   t('mood buttons: five column grid, 64px tall, 12px label, selected ring (' + lang + ')', () => {
     const bt = boot(full(), lang); const m = open(bt, lang, 'journal');
@@ -264,6 +264,26 @@ for (const lang of ['en', 'es']) {
     m = open(bt, lang, 'calendar'); assert.ok(m.includes(L('Today', 'Hoy') + ' · 10:00'), 'event today');
     m = open(bt, lang, 'dashboard'); assert.ok(m.includes('pl-sub') && m.includes(L('Today', 'Hoy') + ' · 10:00'), 'dashboard event');
     bt.T.S().tasks[0].due = day(-1); bt.T.save(); m = open(bt, lang, 'dashboard'); assert.ok(m.includes(L('Yesterday', 'Ayer')), 'dashboard overdue task');
+  });
+}
+
+for (const lang of ['en', 'es']) {
+  await ta('journal history cards have no Edit or Delete; tapping one loads its day into the editor; editor Delete offers Undo (' + lang + ')', async () => {
+    const old = day(-5), es = lang == 'es', st = full(); st.journal[old] = { mood: 2, text: 'x'.repeat(200) + ' old entry', updated: 1 };
+    const bt = boot(st, lang), m = open(bt, lang, 'journal');
+    const cards = [...m.matchAll(/<div class="card"><button type="button" class="pl-open" data-a="jedit" data-d="([\d-]+)" aria-label="([^"]*)">(.*?)<\/button><\/div>/g)];
+    assert.equal(cards.length, 2, 'both history entries are cards with one open button');
+    for (const c of cards) { assert.ok(!/data-a="jdel"|>Edit<|>Delete<|Editar<|Eliminar<|Borrar</.test(c[0]), 'no Edit or Delete in card'); assert.ok(!/<button/.test(c[3]), 'no nested button'); assert.ok(c[0].includes('chip mood-v'), 'mood chip stays'); assert.ok(c[2].startsWith('Edit entry of ' + bt.T.fmtD(c[1])), 'aria-label names the date') }
+    assert.ok(!m.includes('pl-act'), 'no action row in the Journal view');
+    const oc = cards.find(c => c[1] == old); assert.ok(oc[0].includes('x'.repeat(120) + '…') && !oc[0].includes('x'.repeat(121)), 'preview cut at 120');
+    bt.click('jedit', { d: old }); const m2 = bt.main();
+    assert.ok(m2.includes('data-a="jdel" data-d="' + old + '"'), 'editor now holds the old day with its Delete');
+    assert.ok(m2.includes('old entry'), 'its text is in the editor');
+    bt.click('jdel', { d: old }); assert.ok(!(old in bt.T.S().journal), 'deleted'); await bt.flush(); assert.equal(bt.reg.toast.className, 'on act');
+    assert.ok(bt.reg.toast.innerHTML.includes('data-a="tundo"') && bt.reg.toast.innerHTML.includes(es ? 'Deshacer' : 'Undo'));
+    bt.click('tundo', { tok: (/data-tok="([^"]+)"/.exec(bt.reg.toast.innerHTML) || [])[1] }); assert.ok(old in bt.T.S().journal, 'Undo restores');
+    if (es) assert.ok(bt.T.ts('Edit entry of ' + bt.T.fmtD(old)).startsWith('Editar entrada del '), 'ES aria-label');
+    assert.deepEqual(bt.errs, []);
   });
 }
 console.log('planner-tanda6b extras ok');
