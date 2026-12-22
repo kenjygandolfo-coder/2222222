@@ -1420,7 +1420,13 @@ textarea:focus,textarea:focus-visible{outline:2px solid var(--acc);outline-offse
 .pl .pl-cald i.pt{background:transparent;box-shadow:inset 0 0 0 1.5px var(--olv-t)}
 .pl .pl-cald.has.hast i{margin-left:-8px}.pl .pl-cald.has.hast i.pt{margin-left:2px}
 .pl .pl-cald.tod{box-shadow:inset 0 0 0 1.5px var(--ink);font-weight:600}
-.pl .pl-cald.sel{background:color-mix(in srgb,var(--olv-t) 16%,var(--card))}
+.pl .pl-cald.sel{background:color-mix(in srgb,var(--olv-t) 16%,var(--card));font-weight:600}
+/* own-routine marker: a small diamond, so it differs from the dot and the ring by shape */
+.pl .pl-cald i.rr{width:5px;height:5px;margin-left:-2.5px;border-radius:1px;transform:rotate(45deg)}
+.pl .pl-cald.has.hasr i,.pl .pl-cald.hast.hasr i{margin-left:-8px}
+.pl .pl-cald.has.hasr i.rr,.pl .pl-cald.hast.hasr i.rr{margin-left:2.5px}
+.pl .pl-cald.hast.hasr:not(.has) i.pt{margin-left:-8px}
+.pl .pl-cald.has.hast.hasr i{margin-left:-11px}.pl .pl-cald.has.hast.hasr i.pt{margin-left:-3px}.pl .pl-cald.has.hast.hasr i.rr{margin-left:5.5px}
 #toast.act{pointer-events:auto;gap:12px;justify-content:space-between}
 #toast .tundo{flex:none;min-height:44px;margin:-12px -8px -12px 0;color:var(--bg);background:transparent;border-color:transparent;text-decoration:none;font-weight:600}
 /* forma-v185 tanda 7 A9: desktop layout at 1024px and up. The floating bottom bar becomes a fixed 240px left rail (the header wordmark sits at its top, Profile at its bottom); main fills the rest (max 1200px, 32px padding). Today, Stats and Gym home use two columns, every other screen is one column capped at 720px. Below 1024px none of this applies. nav#nav carries an id so it also beats the dark-theme nav rules. */
@@ -1710,7 +1716,7 @@ const toastUndo=m=>{const t=$('#toast'),es=LANG=='es';UNDO_TT=UNDO_TOK;t.innerHT
 /* ===== Build info: triple tap or long press on the Forma logo shows the last update time =====
    UPDATE BUILD_TS AND BUILD_VER ON EVERY CHANGE, together with the CACHE name in sw.js
    (BUILD_VER must equal sw.js CACHE). BUILD_TS is an ISO-8601 UTC string. */
-const BUILD_TS='2026-12-21T23:40:26Z',BUILD_VER='forma-v228';
+const BUILD_TS='2026-12-21T23:58:14Z',BUILD_VER='forma-v229';
 const buildMsg=(ts,ver,lang,lastMod)=>{const d=new Date(lastMod||ts),ok=!isNaN(d.getTime()),s=ok?d.toLocaleString(lang=='es'?'es':'en-US',{dateStyle:'medium',timeStyle:'short'}):String(ts);return(lang=='es'?'Última actualización: ':'Last updated: ')+s+' ('+ver+')'};
 function buildInfo(){const lg=typeof LANG!='undefined'?LANG:'en',show=lm=>toast(buildMsg(BUILD_TS,BUILD_VER,lg,lm));let done=0;const fin=lm=>{if(!done){done=1;show(lm)}};setTimeout(()=>fin(''),1500);try{fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>fin(r.ok?r.headers.get('Last-Modified'):'')).catch(()=>fin(''))}catch(e){fin('')}}
 (function(){const h=document.querySelector('header h1 .brand');if(!h)return;h.style.cssText+=';user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer';
@@ -3824,29 +3830,30 @@ const upRow=ups.length?`<details class="card wd tdfin" data-more="pdup"${moreOpe
 return`<div class="tdy"><div class="dbg"><div><h2 style="margin:0">Today</h2><div class="cap">${esc(new Date(tk+'T00:00').toLocaleDateString(LOC,{weekday:'long',month:'long',day:'numeric'}))}</div></div></div>${pendCard}${hero}${actions}<div class="tdg">${tiles}</div>${upRow}</div>`},
 
 calendar(){
-const tk=today(),ym=calM||tk.slice(0,7),sel=calSel||tk;
-/* Upcoming events (today or later), sorted ascending by date then time. */
+const tk=today(),ym=calM||tk.slice(0,7),sel=calSel||tk,es=LANG=='es';
 const list=upcomingEvents(S.events,tk);
-/* Past events (date strictly before today), most recent first, reusing the same
-   row() renderer so their Edit/Delete UI stays reachable. */
 const past=pastEvents(S.events,tk);
-/* title/desc are esc()'d so injected HTML renders as inert text. */
 const row=ev=>{const when=esc(fmtDs(ev.date))+(ev.time?' · '+esc(ev.time):'');
 return`<div class="card"><button type="button" class="pl-open" data-a="evedit" data-id="${ev.id}"><b class="pl-t">${esc(ev.title)}</b><span class="mut pl-ot">${when}</span>${ev.desc&&ev.desc.trim()?`<span class="mut pl-ot">${esc(ev.desc)}</span>`:''}</button></div>`};
-let month='';
-{const by={},tb={};(S.events||[]).forEach(e=>{if(e&&e.date)by[e.date]=(by[e.date]||0)+1});
+const by={},tb={};(S.events||[]).forEach(e=>{if(e&&e.date)by[e.date]=(by[e.date]||0)+1});
 (S.tasks||[]).forEach(t=>{if(t&&!t.done&&t.due)tb[t.due]=(tb[t.due]||0)+1});
-const dayTasks=(S.tasks||[]).filter(t=>t&&!t.done&&t.due==sel).sort((a,b)=>a.created-b.created);
+const own=d=>{const o=S.tt.over&&S.tt.over[d];return!!o&&S.tt.templates.some(t=>t.id==o)};
 const dayEv=(S.events||[]).filter(e=>e&&e.date==sel).sort((a,b)=>(a.time||'')<(b.time||'')?-1:1);
-const trow=t=>`<div class="card"><div class="li" style="border:0;padding:0;align-items:flex-start"><label style="flex:none;padding-top:2px"><input type="checkbox" data-a="ttog" data-id="${t.id}" aria-label="Toggle task complete"></label><div class="pl-t" style="flex:1"><button type="button" class="pl-open" data-a="tedit" data-id="${t.id}"><b>${esc(t.title)}</b></button></div></div></div>`;
-const y=+ym.slice(0,4),mo=+ym.slice(5,7)-1,es=LANG=='es';
-month=`<div class="card pl-cal"><div class="pl-calh"><button type="button" class="btn s ibtn" data-a="calprev" aria-label="Previous month">${ic('chevron-left')}</button><b>${MN[mo]} ${y}</b><button type="button" class="btn s ibtn" data-a="calnext" aria-label="Next month">${ic('chevron-right')}</button></div><div class="pl-calg">${DOW.split('').map(c=>`<span class="pl-calw" aria-hidden="true">${c}</span>`).join('')}${monthCells(ym).map(d=>d?`<button type="button" class="pl-cald${d==sel?' sel':''}${d==tk?' tod':''}${by[d]?' has':''}${tb[d]?' hast':''}" data-a="calday" data-d="${d}" aria-pressed="${d==sel}" aria-label="${esc(fmtD(d))}${by[d]?(es?', '+by[d]+(by[d]==1?' evento':' eventos'):', '+by[d]+(by[d]==1?' event':' events')):''}${tb[d]?(es?', '+tb[d]+(tb[d]==1?' tarea pendiente':' tareas pendientes'):', '+tb[d]+(tb[d]==1?' task due':' tasks due')):''}">${fmtNum(+d.slice(8))}${by[d]?'<i aria-hidden="true"></i>':''}${tb[d]?'<i class="pt" aria-hidden="true"></i>':''}</button>`:'<i></i>').join('')}</div></div>
-<h3 style="margin:16px 0 8px">${esc(fmtD(sel))}</h3>${dayEv.map(row).join('')+dayTasks.map(trow).join('')||'<p class="mut">No events this day</p>'}`}
+const cell=d=>{const r=own(d);return`<button type="button" class="pl-cald${d==sel?' sel':''}${d==tk?' tod':''}${by[d]?' has':''}${tb[d]?' hast':''}${r?' hasr':''}" data-a="calday" data-d="${d}" aria-pressed="${d==sel}" aria-label="${esc(fmtD(d))}${by[d]?(es?', '+by[d]+(by[d]==1?' evento':' eventos'):', '+by[d]+(by[d]==1?' event':' events')):''}${tb[d]?(es?', '+tb[d]+(tb[d]==1?' tarea pendiente':' tareas pendientes'):', '+tb[d]+(tb[d]==1?' task due':' tasks due')):''}${r?(es?', rutina propia':', own routine'):''}">${fmtNum(+d.slice(8))}${by[d]?'<i aria-hidden="true"></i>':''}${tb[d]?'<i class="pt" aria-hidden="true"></i>':''}${r?'<i class="rr" aria-hidden="true"></i>':''}</button>`};
+const dw=DOW.split('').map(c=>`<span class="pl-calw" aria-hidden="true">${c}</span>`).join('');
+const sw=`<div class="row" style="margin:8px 0 0;justify-content:center"><button type="button" class="btn s" style="flex:none;min-height:44px" data-a="calmode">${calWk?'Month view':'Week view'}</button></div>`;
+let month;
+if(calWk){const w0=habitMon(sel),wd=[0,1,2,3,4,5,6].map(i=>dayAdd(w0,i)),sd=d=>new Date(d+'T00:00').toLocaleDateString(LOC,{month:'short',day:'numeric'});
+month=`<div class="card pl-cal"><div class="pl-calh"><button type="button" class="btn s ibtn" data-a="calprev" aria-label="Previous week">${ic('chevron-left')}</button><b>${esc(sd(wd[0]))} - ${esc(sd(wd[6]))}</b><button type="button" class="btn s ibtn" data-a="calnext" aria-label="Next week">${ic('chevron-right')}</button></div><div class="pl-calg">${dw}${wd.map(cell).join('')}</div>${sw}</div>`}
+else{const y=+ym.slice(0,4),mo=+ym.slice(5,7)-1;
+month=`<div class="card pl-cal"><div class="pl-calh"><button type="button" class="btn s ibtn" data-a="calprev" aria-label="Previous month">${ic('chevron-left')}</button><b>${MN[mo]} ${y}</b><button type="button" class="btn s ibtn" data-a="calnext" aria-label="Next month">${ic('chevron-right')}</button></div><div class="pl-calg">${dw}${monthCells(ym).map(d=>d?cell(d):'<i></i>').join('')}</div>${sw}</div>`}
+const up=list.filter(e=>e.date!=sel),fold=(k,t,l)=>l.length?`<details class="card wd tdfin" data-more="${k}"${moreOpen[k]?' open':''}><summary><span>${t} (${l.length})</span></summary><div class="bt-wk">${l.map(row).join('')}</div></details>`:'';
 return`${plTitle('Calendar','evnew','New event')}
 ${plSeg('calendar')}
 ${month}
-<h3 style="margin:16px 0 8px">Upcoming</h3>${list.length?(list.filter(e=>e.date!=sel).map(row).join('')||'<p class="mut">No other upcoming events</p>'):'<p class="mut">No events yet</p>'}
-${past.length?`<h3 style="margin:16px 0 8px">Past</h3>${past.map(row).join('')}`:''}`}};
+<h3 style="margin:16px 0 8px">${esc(fmtD(sel))}</h3>${dayEv.map(row).join('')||'<p class="mut">No events this day</p>'}
+${ttDayPanel(sel,{cal:1})}
+${fold('calup','Upcoming',up)}${fold('calpast','Past',past)}`}};
 
 const E=(n,s,r,rir,k,alt=[],x='')=>({n,s,r,rir,k,alt,x}),H='H',I='I';
 const D3=[['Mon','Session A',[E('Hack squat',3,'6–8','2',H,['Pendulum squat','Smith squat']),E('Flat bench press',3,'6–8','2',H,['Machine chest press']),E('Lat pulldown',3,'8–10','1–0',I,['Neutral-grip pulldown']),E('Romanian deadlift',2,'6–8','2',H,['Hip thrust']),E('T-bar row',3,'8–10','1–0',I,['Seated cable row']),E('Lateral raise',3,'10–12','0 last set',I,['Cable lateral raise']),E('EZ-bar curl',2,'8–12','0',I,['Incline biceps curl']),E('Cable pushdown',2,'8–12','0',I,['Overhead triceps extension'])]],
@@ -5334,7 +5341,7 @@ function urlHost(u){try{return new URL(u).host}catch(e){return''}}
    evedit: null=closed, 'new'=creating, or an event id=editing. */
 let evedit=null,evdraft={title:'',date:'',time:'',desc:''};
 /* Month grid (tanda 6b): calM is the shown month 'YYYY-MM', calSel the selected day. monthCells gives the day keys of a month padded with nulls so Monday is the first column. */
-let calM=null,calSel=null,pdq=false;
+let calM=null,calSel=null,calWk=true,pdq=false;
 function monthCells(ym){const y=+ym.slice(0,4),m=+ym.slice(5,7)-1,lead=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),c=[];for(let i=0;i<lead;i++)c.push(null);for(let i=1;i<=n;i++)c.push(fmt(new Date(y,m,i)));return c}
 function monthShift(ym,d){return fmt(new Date(+ym.slice(0,4),+ym.slice(5,7)-1+d,1)).slice(0,7)}
 /* Capture whatever is currently typed in the open event editor into evdraft so a
@@ -5422,8 +5429,8 @@ return`<div class="card tt">
 ${ovl.length?`<div class="f" style="margin-top:8px">Dates with their own routine</div>${ovl.map(k=>{const t=tt.templates.find(x=>x.id==tt.over[k]);return`<div class="li" style="padding:4px 0"><span>${esc(fmtDs(k))} <span class="cap">${esc(t?t.name:'')}</span></span><button class="btn s t" style="flex:none;min-height:44px" data-a="ttovdel" data-d="${k}">Remove</button></div>`}).join('')}`:''}
 ${tt.templates.length>1?`<div class="row" style="margin:8px 0 0"><button class="btn s t" style="flex:none" data-a="ttdel">Delete routine</button></div>`:''}</details></div></div>`}
 /* Routine > Day: one card per block of the routine assigned to the viewed date, with its checklist. Progress is saved at once in S.ttl. ttMode and ttDs live in memory only. */
-function ttDayPick(ds,f){const own=S.tt.over&&S.tt.over[ds]&&S.tt.templates.some(t=>t.id==S.tt.over[ds]);
-return`<div class="row" style="margin:0 0 8px;align-items:center"><label class="f" style="flex:1;min-width:0;margin:0">Routine<select id="tt_dsel" aria-label="Routine for this date">${f?'':'<option value="" selected disabled>-</option>'}${S.tt.templates.map(t=>`<option value="${esc(t.id)}"${f&&f.id==t.id?' selected':''}>${esc(t.name)}</option>`).join('')}</select></label>${own?`<span class="cap">This date only</span><button class="btn s" style="flex:none;min-height:44px" data-a="ttovdel" data-d="${ds}">Back to default</button>`:''}</div>`}
+function ttDayPick(ds,f,cal){const own=S.tt.over&&S.tt.over[ds]&&S.tt.templates.some(t=>t.id==S.tt.over[ds]);
+return`<div class="row" style="margin:0 0 8px;align-items:center"><label class="f" style="flex:1;min-width:0;margin:0">Routine<select id="tt_dsel"${cal?` data-d="${ds}"`:''} aria-label="Routine for this date">${f?'':'<option value="" selected disabled>-</option>'}${S.tt.templates.map(t=>`<option value="${esc(t.id)}"${f&&f.id==t.id?' selected':''}>${esc(t.name)}</option>`).join('')}</select></label>${own?`<span class="cap">This date only</span><button class="btn s" style="flex:none;min-height:44px" data-a="ttovdel" data-d="${ds}">Back to default</button>`:''}</div>`}
 /* Tasks shown on a date in the Day view: per block id (Map) the ones assigned to it, and the rest due that date. Each entry is {t,ld}, ld true for a repeating task checked off that date. */
 function habBlks(h){return h&&Array.isArray(h.blks)?h.blks:[]}
 function ttAllBlks(){const o=[];for(const t of S.tt.templates)for(const b of t.blocks.slice().sort((p,q)=>p.s-q.s||p.e-q.e))o.push({t,b});return o}
@@ -5436,9 +5443,9 @@ function ttBlkHabProg(ds,b){const l=ttHabsIn(b.id);return{done:l.filter(h=>h.log
 function ttDayTasks(ds,f){const ids=f?f.blocks.map(b=>b.id):[],by=new Map(),oth=[];for(const t of S.tasks){const inb=!!t.blk&&ids.includes(t.blk);if(t.due==ds){if(inb){if(!by.has(t.blk))by.set(t.blk,[]);by.get(t.blk).push({t,ld:false})}else oth.push({t,ld:false})}else if(t.ld==ds&&inb){if(!by.has(t.blk))by.set(t.blk,[]);by.get(t.blk).push({t,ld:true})}}return{by,oth}}
 function ttTkRow(x){const t=x.t,on=x.ld||t.done,subs=x.ld?'':(t.subtasks||[]).map((u,i)=>u.done?'':`<label class="tsub rdv-su"><input type="checkbox" data-a="tstog" data-id="${t.id}" data-i="${i}" aria-label="${esc(u.t)}"><span>${esc(u.t)}</span></label>`).join('');
 return`<div class="rdv-tk"><div class="rdv-tr"><label class="rdv-cb"><input type="checkbox" data-a="ttog" data-id="${t.id}"${on?' checked':''}${x.ld?' disabled':''} aria-label="${esc(t.title)}"></label><button type="button" class="pl-open" data-a="tedit" data-id="${t.id}"><span class="pl-t${on?' done-t':''}">${esc(t.title)}</span></button></div>${subs}</div>`}
-function ttDayView(){const ds=ttDs||today(),isT=ds==today(),f=ttFor(S.tt,ds),dt=ttDayTasks(ds,f),ohl=ttHabsOther(f),oh=ohl.length?`<div class="card rdv"><div class="rdv-h"><span class="rdv-x"><b>Other habits</b></span></div>${ohl.map(h=>ttHbRow(h,ds)).join('')}</div>`:'',oc=dt.oth.length?`<div class="card rdv"><div class="rdv-h"><span class="rdv-x"><b>Other tasks</b></span></div>${dt.oth.map(ttTkRow).join('')}</div>`:'';
-const head=`<div class="pl-calh"><button type="button" class="btn s ibtn" data-a="ttdprev" aria-label="Previous day">${ic('chevron-left')}</button><div class="rdv-d"><b>${esc(new Date(ds+'T00:00').toLocaleDateString(LOC,{weekday:'long',month:'long',day:'numeric'}))}</b>${isT?'<span class="cap">Today</span>':''}</div><button type="button" class="btn s ibtn" data-a="ttdnext" aria-label="Next day">${ic('chevron-right')}</button></div>${isT?'':'<div class="row" style="margin:0 0 8px"><button class="btn s" style="flex:none" data-a="ttdtoday">Today</button></div>'}`+ttDayPick(ds,f);
-if(!f||!f.blocks.length)return`<div class="card tt">${head}<p class="mut">${f?'No blocks for this day':'No routine for this day'}</p><button class="btn s" style="flex:none" data-a="ttmode" data-v="plan">Go to Plan</button></div>${oc}${oh}`;
+function ttDayPanel(ds,opts){const o=opts||{},isT=ds==today(),f=ttFor(S.tt,ds),dt=ttDayTasks(ds,f),ohl=ttHabsOther(f),oh=ohl.length?`<div class="card rdv"><div class="rdv-h"><span class="rdv-x"><b>Other habits</b></span></div>${ohl.map(h=>ttHbRow(h,ds)).join('')}</div>`:'',oc=dt.oth.length?`<div class="card rdv"><div class="rdv-h"><span class="rdv-x"><b>Other tasks</b></span></div>${dt.oth.map(ttTkRow).join('')}</div>`:'';
+const head=(o.pre||'')+ttDayPick(ds,f,o.cal);
+if(!f||!f.blocks.length)return`<div class="card tt">${head}<p class="mut">${f?'No blocks for this day':'No routine for this day'}</p><button class="btn s" style="flex:none" ${o.cal?'data-a="calplan"':'data-a="ttmode" data-v="plan"'}>Go to Plan</button></div>${oc}${oh}`;
 const nm=ttNowMin(new Date());
 const cards=f.blocks.slice().sort((p,q)=>p.s-q.s||p.e-q.e).map(b=>{const pr=ttProg(S.ttl,ds,b),cur=isT&&b.s<=nm&&nm<b.e,sh=ttShow(b.color);
 const its=b.items&&b.items.length?b.items:[{id:'_',t:'Done'}],bt=esc(b.title||'(Untitled)');
@@ -5446,6 +5453,7 @@ const tk=dt.by.get(b.id)||[],hb=ttHabsIn(b.id),hp=ttBlkHabProg(ds,b),base=b.item
 const rows=its.map(x=>{const on=ttProg(S.ttl,ds,{id:b.id,items:x.id=='_'?null:[x]}).done==1;return`<label class="rdv-it"><input type="checkbox" data-a="ttit" data-d="${ds}" data-b="${esc(b.id)}" data-i="${esc(x.id)}" ${on?'checked':''} aria-label="${x.id=='_'?bt:esc(x.t)}"><span class="pl-t">${esc(x.t)}</span></label>`}).join('');
 return`<div class="card rdv${cur?' rdv-now':''}"${cur?' aria-current="time"':''}><div class="rdv-h"><button type="button" class="pl-open" data-a="ttedit" data-id="${esc(b.id)}" data-tp="${esc(f.id)}"><span class="rdv-i" aria-hidden="true" style="color:${sh}">${ttIcon(b.icon)}</span><span class="rdv-x"><b>${bt}</b><span class="cap">${ttFmt(b.s)} - ${ttFmt(b.e)}${cur?' · <span>Now</span>':''}</span></span></button>${tot?`<span class="rdv-p" aria-label="${dn} of ${tot}">${dn}/${tot}</span>`:''}</div>${rows}${tk.map(ttTkRow).join('')}${hb.map(h=>ttHbRow(h,ds)).join('')}</div>`}).join('');
 return`<div class="tt">${head}${cards}${oc}${oh}</div>`}
+function ttDayView(){const ds=ttDs||today(),isT=ds==today();return ttDayPanel(ds,{pre:`<div class="pl-calh"><button type="button" class="btn s ibtn" data-a="ttdprev" aria-label="Previous day">${ic('chevron-left')}</button><div class="rdv-d"><b>${esc(new Date(ds+'T00:00').toLocaleDateString(LOC,{weekday:'long',month:'long',day:'numeric'}))}</b>${isT?'<span class="cap">Today</span>':''}</div><button type="button" class="btn s ibtn" data-a="ttdnext" aria-label="Next day">${ic('chevron-right')}</button></div>${isT?'':'<div class="row" style="margin:0 0 8px"><button class="btn s" style="flex:none" data-a="ttdtoday">Today</button></div>'}`})}
 
 /* Planner editors on the bottom sheet. The structural draft (priority, subtasks, due date, mode, icon, colour, minutes) lives in tdraft/ndraft/hdraft/bmdraft/evdraft/ttd; typed text is kept by shSnap across a repaint and read into the draft by the *cap() helpers before a structural change or a save. Panels close with away() when the Planner sub-tab changes under them. */
 SHP.ptk={dirty:()=>plDirty('ptk'),away:l=>l!='tasks',onClose(){tedit=null},render(){const d=tdraft;
@@ -6459,12 +6467,12 @@ const SECTIONS=[
 ['health','Health',ICO.heart,[['today','Dashboard'],['tracking','Tracking'],['gym','Gym'],['stats','Stats']]],
 ['finance','Finance',ICO.wallet,[['accounts','Accounts'],['transactions','Transactions'],['budget','Budget'],['schedules','Schedules'],['rules','Rules'],['reports','Reports'],['forecast','Forecast']]],
 ['study','Study',ICO.book,null],
-['planner','Planner',ICO.list,[['dashboard','Dashboard'],['tasks','Tasks'],['habits','Habits'],['calendar','Calendar'],['notes','Notes']]],
+['planner','Planner',ICO.list,[['calendar','Calendar'],['dashboard','Dashboard'],['tasks','Tasks'],['habits','Habits'],['notes','Notes']]],
 ['profile','Profile',ICO.person,null]];
 const SECMAP=Object.fromEntries(SECTIONS.map(s=>[s[0],{label:s[1],icon:s[2],subs:s[3]}]));
 /* Planner keeps 8 views and 8 stored subOf keys; the tab bar shows 5. PLGRP maps a view to the tab that owns it, PLLAST remembers (memory only) the last view opened in each group. */
 const PLGRP={journal:'notes',bookmarks:'notes',routine:'calendar'},PLLAST={};
-const PLSEG={notes:['Notes sections',[['notes','Notes'],['bookmarks','Bookmarks'],['journal','Journal']]],calendar:['Calendar view',[['calendar','Month'],['routine','Day']]]};
+const PLSEG={notes:['Notes sections',[['notes','Notes'],['bookmarks','Bookmarks'],['journal','Journal']]],calendar:['Calendar view',[['calendar','Calendar'],['routine','Routine']]]};
 function plTab(k){return PLGRP[k]||k}
 function plPick(k){const g=PLSEG[k];if(!g)return k;const l=PLLAST[k];return l&&g[1].some(x=>x[0]==l)?l:k}
 function plSeg(cur){const g=PLSEG[plTab(cur)];if(!g)return'';return`<div class="seg seg2" role="group" aria-label="${g[0]}">${g[1].map(([k,l])=>`<button type="button" class="btn ${k==cur?'on':''}" data-sub="${k}" aria-pressed="${k==cur}">${l}</button>`).join('')}</div>`}
@@ -6495,7 +6503,8 @@ window.addEventListener('resize',()=>subtabsFit(document,true,null));
 function renderFail(err,info,sub){console.error('Forma: section render failed',sec,err);const es=LANG=='es';let tabs='';try{if(info&&info.subs&&sec!='profile')tabs=subRow(info.subs,sub)}catch(x){}
 return tabs+`<div class="card rpf" role="alert"><h3>${es?'No se pudo mostrar esta sección':'This section could not be shown'}</h3><p class="mut">${es?'Algo en tus datos guardados no tiene el formato esperado. Reparar datos lo corrige y conserva lo que se pueda.':'Something in your saved data is not in the expected shape. Repair data fixes it and keeps what it can.'}</p><div class="row"><button class="btn p" data-a="repair">${es?'Reparar datos':'Repair data'}</button><button class="btn" data-a="repairhome">${es?'Volver al panel':'Back to dashboard'}</button></div></div>`}
 /* Error boundary for event handlers and section mount: same card as a failed render. */
-const failSub=()=>sec=='planner'?(subOf.planner||'dashboard'):sec=='finance'?(subOf.finance||'accounts'):sec=='health'?(subOf.health||'today'):'';
+const PLVIEWS=['calendar','dashboard','tasks','habits','notes','routine','journal','bookmarks'],plSub=()=>PLVIEWS.includes(subOf.planner)?subOf.planner:'calendar';
+const failSub=()=>sec=='planner'?plSub():sec=='finance'?(subOf.finance||'accounts'):sec=='health'?(subOf.health||'today'):'';
 function showFail(err){try{const o=$('#ob');if(o&&!o.hidden){console.error('Forma: handler failed',err);return}const m=$('#main');if(!m){console.error('Forma: handler failed',err);return}m.innerHTML=renderFail(err,SECMAP[sec],failSub());delete m.dataset.lay;const t=$('#toast');if(t)t.className=''}catch(x){console.error(x)}}
 const guarded=f=>function(){try{return f.apply(this,arguments)}catch(err){showFail(err)}};
 /* render the active section into #main */
@@ -6504,7 +6513,7 @@ try{if(sec=='profile'){legacy='plan';body=V.plan()}
 else if(sec=='health'){
 if(foodsMode){legacy='foods';body=V.foods()}
 else{const sub=subOf.health=='week'?'stats':(subOf.health||'today');legacy=sub;const vk={today:'today',tracking:'tracking',gym:'gym',stats:'stats'}[sub]||'today';body=subRow(info.subs,sub)+V[vk]()}}
-else if(sec=='planner'){const sub=subOf.planner||'dashboard';legacy=sub;if(PLGRP[sub])PLLAST[PLGRP[sub]]=sub;body='<div class="pl">'+subRow(info.subs,sub)+(sub=='dashboard'?fsCard('planner')+V.dashboard():sub=='notes'?V.notes():sub=='habits'?V.habits():sub=='routine'?V.routine():sub=='journal'?V.journal():sub=='bookmarks'?V.bookmarks():sub=='calendar'?V.calendar():V.tasks())+'</div>'}
+else if(sec=='planner'){const sub=plSub();legacy=sub;if(PLGRP[sub])PLLAST[PLGRP[sub]]=sub;body='<div class="pl">'+subRow(info.subs,sub)+(sub=='dashboard'?fsCard('planner')+V.dashboard():sub=='notes'?V.notes():sub=='habits'?V.habits():sub=='routine'?V.routine():sub=='journal'?V.journal():sub=='bookmarks'?V.bookmarks():sub=='calendar'?V.calendar():V.tasks())+'</div>'}
 else if(sec=='finance'){const sub=['transactions','budget','schedules','rules','reports','forecast'].includes(subOf.finance)?subOf.finance:'accounts';legacy=sub;body=subRow(info.subs,sub)+'<div class="fin">'+(sub=='budget'||sub=='reports'||sub=='forecast'||sub=='accounts'?'':sub=='schedules'?(S.fin.sched.length?`<div class="row" style="justify-content:flex-end;margin:0 0 8px;gap:8px"><button class="btn s" style="flex:none" data-a="dbadd">Add debt</button><button class="btn p s" style="flex:none" data-a="scadd" aria-label="Add scheduled payment">+</button></div>`:''):sub=='rules'?(S.fin.rules.length?`<div class="row" style="justify-content:flex-end;margin:0 0 8px"><button class="btn p s" style="flex:none" data-a="rladd" aria-label="Add rule">+</button></div>`:''):`<div class="row" style="justify-content:flex-end;margin:0 0 8px"><button class="btn p s" style="flex:none" data-a="txadd" aria-label="Add transaction">+</button></div>`)+(sub=='accounts'?fsCard('finance'):'')+(sub=='transactions'?finTxView():sub=='budget'?finBudgetView():sub=='schedules'?finScView():sub=='rules'?finRlView():sub=='reports'?finRepView():sub=='forecast'?finForecastView():finView())+'</div>'}
 else{/* provisional */const line=SOON[sec]||'';body=`<div class="cs"><div class="csi" aria-hidden="true">${info.icon}</div><h2>${info.label}</h2><div class="cst">Coming soon</div><p>${line}</p></div>`}
 }catch(err){fail=1;legacy='today';body=renderFail(err,info,failSub())}
@@ -6556,7 +6565,7 @@ document.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.c
 document.addEventListener('pointermove',e=>{if(!ttDrag||e.pointerId!=ttDrag.pid)return;e.preventDefault();if(e.clientY<90)scrollBy(0,-14);else if(e.clientY>innerHeight-120)scrollBy(0,14);const m=ttMove(ttDrag.bk,ttDrag.s0+ttFromPx(e.pageY-ttDrag.y0),5);ttDrag.ns=m.s;ttDrag.el.style.top=ttPx(m.s)+'px';const t=ttDrag.el.querySelector('.ttt');if(t)t.textContent=ttFmt(m.s)+' - '+ttFmt(m.e)});
 function ttDragEnd(e,ok){if(!ttDrag||e.pointerId!=ttDrag.pid)return;const d=ttDrag;ttDrag=null;if(ok&&d.ns!=d.s0){const m=ttMove(d.bk,d.ns,5);d.bk.s=m.s;d.bk.e=m.e;ttCur().blocks.sort((p,q)=>p.s-q.s||p.e-q.e);save()}render()}
 document.addEventListener('pointerup',e=>ttDragEnd(e,true));document.addEventListener('pointercancel',e=>ttDragEnd(e,false));
-document.addEventListener('change',e=>{if(e.target.id=='tt_od'){ttOd=e.target.value||null;render();return}if(e.target.id=='tt_dsel'){const ds=ttDs||today(),v=e.target.value,def=ttFor({templates:S.tt.templates,assign:S.tt.assign},ds);ttOver(S.tt,ds,def&&def.id==v?null:v);save();render();return}if(e.target.id!='tt_name')return;const c=ttCur();c.name=(e.target.value||'').trim().slice(0,40)||c.name;save();render()});
+document.addEventListener('change',e=>{if(e.target.id=='tt_od'){ttOd=e.target.value||null;render();return}if(e.target.id=='tt_dsel'){const ds=(e.target.dataset&&e.target.dataset.d)||ttDs||today(),v=e.target.value,def=ttFor({templates:S.tt.templates,assign:S.tt.assign},ds);ttOver(S.tt,ds,def&&def.id==v?null:v);save();render();return}if(e.target.id!='tt_name')return;const c=ttCur();c.name=(e.target.value||'').trim().slice(0,40)||c.name;save();render()});
 setInterval(ttNowTick,60000);
 document.addEventListener('click',guarded(e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,d=today(),v=id=>$('#'+id).value;if(a!='finmenu'&&finMenu)finMenu=false;undoBegin(a,b);
 if(a=='shx'){shTryClose(SK?'k':'m','x');return}if(a=='shback'){if(SH&&SH.id=='mw'&&mw&&mw.i>0)mwStep(-1,0);else shBack();return}
@@ -7051,7 +7060,9 @@ else if(a=='bmedit'){const bm=S.bookmarks.find(x=>x.id==+b.dataset.id);if(!bm)re
 else if(a=='bmcancel'){shTryClose('m','x');return}
 else if(a=='bmsave'){bmcap();const url=safeUrl(bmdraft.url);if(!url)return toast('Enter a valid URL');const title=(bmdraft.title||'').trim()||urlHost(url);const fields={url,title,desc:(bmdraft.desc||'').trim(),tag:(bmdraft.tag||'').trim()};if(bmedit=='new')S.bookmarks.push({id:S.nid++,...fields,created:Date.now(),updated:Date.now()});else{const bm=S.bookmarks.find(x=>x.id==bmedit);if(bm){Object.assign(bm,fields);bm.updated=Date.now()}}save();shClose('done','m');render();toast('Bookmark saved');return}
 else if(a=='bmdel'){S.bookmarks=S.bookmarks.filter(x=>x.id!=+b.dataset.id);save();plShut('pbm');render();toastUndo('Bookmark deleted');return}
-else if(a=='calprev'||a=='calnext'){calM=monthShift(calM||today().slice(0,7),a=='calnext'?1:-1);render();return}
+else if(a=='calprev'||a=='calnext'){if(calWk){calSel=dayAdd(calSel||today(),a=='calnext'?7:-7);calM=calSel.slice(0,7)}else calM=monthShift(calM||today().slice(0,7),a=='calnext'?1:-1);render();return}
+else if(a=='calmode'){calWk=!calWk;render();return}
+else if(a=='calplan'){ttMode='plan';scrollTo(0,0);goSub('routine');return}
 else if(a=='calday'){calSel=b.dataset.d;calM=calSel.slice(0,7);render();return}
 else if(a=='evnew'){evdraft={title:'',date:calSel||today(),time:'',desc:''};evedit='new';plOpen('pev',b);return}
 else if(a=='evedit'){const ev=S.events.find(x=>x.id==+b.dataset.id);if(!ev)return;evdraft={title:ev.title||'',date:ev.date||today(),time:ev.time||'',desc:ev.desc||''};evedit=ev.id;plOpen('pev',b);return}
@@ -7220,7 +7231,7 @@ const DXF={"Getting started":"Primeros pasos","Log your first meal":"Registra tu
 const DXH={"(RIR 0): any rep count, e.g. 6 heavy or 20 light. This is just to estimate your strength; your daily sessions still keep heavy compounds 1–2 reps from failure.":"(RIR 0): cualquier número de reps, p. ej. 6 pesadas o 20 ligeras. Es solo para estimar tu fuerza; tus sesiones diarias mantienen los compuestos pesados a 1–2 reps del fallo.","Today's workout":"Hoy te toca","Start workout":"Empezar","Resume workout":"Continuar","Rest day":"Descanso","Create your routine":"Crea tu rutina","Resume or discard your workout in progress first":"Continúa o descarta antes tu entrenamiento en curso","No routine yet. Pick your days per week.":"Aún no tienes rutina. Elige tus días por semana","Progress and records":"Progreso y récords","My routine":"Mi rutina","Train anyway":"Entrenar igual","View or edit":"Ver o editar","Strength tools":"Herramientas de fuerza","Your week":"Tu semana","Gym stats":"Estadísticas del gimnasio","Last workout":"Último entrenamiento"};for(const k in DXH)D[k]=DXH[k];
 const DXP={"My data and goal":"Mis datos y objetivo","Modules":"Módulos","Backup and data":"Respaldo y datos","Appearance and language":"Apariencia e idioma","You":"Tú","Due":"Pendiente","Advanced":"Avanzado","How is it calculated?":"¿Cómo se calcula?","Theme":"Tema"};for(const k in DXP)D[k]=DXP[k];
 const DXW={"Weekly change":"Cambio semanal","Not enough data":"Sin datos suficientes","No weigh-ins yet":"Aún no hay registros de peso","1 month":"1 mes","3 months":"3 meses","Log weight in at least two different weeks to see the chart":"Registra tu peso en al menos dos semanas distintas para ver la gráfica","New measurements":"Nuevas medidas","No measurements yet":"Aún no hay medidas","Measurement (cm)":"Medida (cm)","Skip area":"Saltar","No measurements entered. Nothing was saved":"No se anotó ninguna medida. No se guardó nada"};for(const k in DXW)D[k]=DXW[k];
-const DXPL={"No matches":"Sin resultados","Search notes":"Buscar notas","Search bookmarks":"Buscar marcadores","Day":"Día","Notes sections":"Secciones de notas","Calendar view":"Vista del calendario"};for(const k in DXPL)D[k]=DXPL[k];
+const DXPL={"No matches":"Sin resultados","Search notes":"Buscar notas","Search bookmarks":"Buscar marcadores","Day":"Día","Notes sections":"Secciones de notas","Calendar view":"Vista del calendario","Previous week":"Semana anterior","Next week":"Semana siguiente","Month view":"Vista mensual","Week view":"Vista semanal"};for(const k in DXPL)D[k]=DXPL[k];
 const DXQ={"Strength":"Fuerza","Muscles":"Músculos","No workouts yet":"Aún no hay entrenamientos","Log your first session and your progress shows up here.":"Registra tu primera sesión y tu progreso aparecerá aquí.","Progress by exercise":"Progreso por ejercicio","No sessions yet for this exercise.":"Aún no hay sesiones de este ejercicio.","Log a lift with weight to see its chart.":"Registra un ejercicio con peso para ver su gráfica.","Recent records":"Récords recientes","No records yet":"Aún no hay récords","Log max":"Registrar peso máx.","Copied":"Copiado","Could not copy":"No se pudo copiar","on this exercise.":"en este ejercicio.","Estimate your one-rep max (1RM) from a weight and the reps you did. Uses the Epley formula.":"Calcula tu repetición máxima (1RM) a partir de un peso y las reps que hiciste. Usa la fórmula de Epley.","Enter a weight and the reps you can do":"Escribe un peso y las reps que logras"};for(const k in DXQ)D[k]=DXQ[k];
 /* My routine in levels (forma-v160). */
 const DXL={"Change plan":"Cambiar plan","Reorder":"Ordenar","+ Exercise":"+ Ejercicio","Needs equipment":"Falta equipamiento","Method guide: effort scale, golden rules and more.":"Guía del método: escala de esfuerzo, reglas de oro y más.","No exercises yet":"Aún no hay ejercicios"};for(const k in DXL)D[k]=DXL[k];

@@ -13,10 +13,10 @@ t('Routine shows the timeline with no Show/Hide button; Journal has none of it',
   const j = mk('journal').main();
   assert.ok(j.includes('Journal') && !j.includes('class="card tt"') && !j.includes('id="ttw"') && !j.includes('data-a="ttedit"'), 'Journal has no timeline');
 });
-t('Routine has no tab of its own: it sits under Calendar, with the Month | Day control', () => {
+t('Routine has no tab of its own: it sits under Calendar, with the Calendar | Routine control', () => {
   const m = mk('routine').main();
   const ks = [...m.matchAll(/data-sub="(\w+)"/g)].map(x => x[1]);
-  assert.deepEqual(ks, ['dashboard', 'tasks', 'habits', 'calendar', 'notes', 'calendar', 'routine']);
+  assert.deepEqual(ks, ['calendar', 'dashboard', 'tasks', 'habits', 'notes', 'calendar', 'routine']);
   assert.ok(/class="stb on" role="tab" data-sub="calendar"/.test(m), 'Routine marks the Calendar tab');
 });
 t('Spanish tab label is Rutina', () => {

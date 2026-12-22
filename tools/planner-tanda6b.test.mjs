@@ -150,6 +150,8 @@ for (const lang of ['en', 'es']) {
   });
   t('calendar: month grid with dots, today ring, day selection, month buttons (' + lang + ')', () => {
     const bt = boot(full(), lang); let m = open(bt, lang, 'calendar');
+    assert.equal([...m.matchAll(/data-a="calday"/g)].length, 7, 'starts on the week strip');
+    bt.click('calmode'); m = bt.main();
     const cells = [...m.matchAll(/class="pl-cald[^"]*" data-a="calday" data-d="([\d-]+)"/g)].map(x => x[1]);
     assert.equal(cells.length, new Date(+TK.slice(0, 4), +TK.slice(5, 7), 0).getDate(), 'one button per day');
     assert.ok(/pl-cald[^"]* tod/.test(m), 'today ring');
@@ -157,7 +159,7 @@ for (const lang of ['en', 'es']) {
     if (lang == 'es') for (const k of ['Previous month', 'Next month', 'No events this day', 'Upcoming']) assert.notEqual(bt.T.ts(k), k, 'es: ' + k);
     assert.ok(m.includes('aria-label="Previous month"') && m.includes('data-a="calnext"') && /\.pl-calh \.ibtn\{[^}]*height:44px/.test(css));
     assert.ok(m.includes('Dentist'), 'selected day events shown');
-    assert.ok(m.indexOf('>Upcoming<') > m.indexOf('pl-calg'), 'Upcoming list follows the grid');
+    assert.ok(m.indexOf('<span>Upcoming (') > m.indexOf('pl-calg') && !/data-more="calup" open/.test(m), 'Upcoming list follows the grid, folded');
     const mn = (lang == 'es' ? ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'] : ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'])[+TK.slice(5, 7) - 1];
     assert.ok(m.includes('<b>' + mn + ' ' + TK.slice(0, 4) + '</b>'), 'month title');
     bt.click('calnext'); assert.equal(bt.T.calM(), bt.T.monthShift(TK.slice(0, 7), 1)); bt.click('calprev'); bt.click('calprev'); assert.equal(bt.T.calM(), bt.T.monthShift(TK.slice(0, 7), -1));
@@ -170,21 +172,21 @@ for (const lang of ['en', 'es']) {
     const st = full(), d9 = day(9), d10 = day(10);
     st.tasks = [{ id: 71, title: 'Pay rent', desc: '', prio: 'med', due: d9, done: false, created: 1, subtasks: [] }, { id: 72, title: 'Old chore', desc: '', prio: 'med', due: d9, done: true, created: 2, subtasks: [] }, { id: 73, title: 'Only task', desc: '', prio: 'med', due: d10, done: false, created: 3, subtasks: [] }];
     st.events = (st.events || []).concat([{ id: 81, title: 'Gala', date: d9, time: '', desc: '' }, { id: 82, title: 'Later gala', date: day(11), time: '', desc: '' }]);
-    const bt = boot(st, lang); let m = open(bt, lang, 'calendar');
+    const bt = boot(st, lang); let m = open(bt, lang, 'calendar'); bt.click('calday', { d: d9 }); m = bt.main();
     const cell = d => m.match(new RegExp('<button[^>]*data-d="' + d + '"[^>]*>.*?</button>'))[0];
     assert.ok(cell(d9).includes('<i class="pt" aria-hidden="true"></i>') && /aria-label="[^"]*(1 task due|1 tarea pendiente)/.test(cell(d9)), 'ring marker and text alternative on the day');
     assert.ok(cell(d9).includes('<i aria-hidden="true"></i>'), 'event dot stays separate');
-    bt.click('calday', { d: d9 }); m = bt.main();
-    const sec = m.slice(m.indexOf('pl-calg'), m.indexOf('>Upcoming<')), up = m.slice(m.indexOf('>Upcoming<'));
+    const sec = m.slice(m.indexOf('pl-calg'), m.indexOf('<span>Upcoming (')), up = m.slice(m.indexOf('<span>Upcoming ('));
     assert.ok(sec.indexOf('Gala') > 0 && sec.indexOf('Pay rent') > sec.indexOf('Gala'), 'events first, then tasks');
     assert.ok(sec.includes('data-a="ttog" data-id="71"') && sec.includes('data-a="tedit" data-id="71"'), 'checkbox and title button');
-    assert.ok(!m.includes('Old chore'), 'done task hidden');
+    assert.ok(/data-id="72"[^>]* checked/.test(sec) && cell(d9).includes('aria-label') && !/2 tasks due|2 tareas/.test(cell(d9)), 'done task is listed checked in the day panel and not counted on the strip');
     assert.ok(!up.includes('>Gala<') && up.includes('Later gala'), 'selected day event not repeated in Upcoming');
     assert.ok(!sec.includes('No events this day'));
-    bt.click('calday', { d: d10 }); m = bt.main(); assert.ok(m.includes('Only task') && !m.includes('No events this day'), 'task-only day has no empty text');
+    assert.ok(!/data-more="calup" open/.test(m), 'Upcoming stays folded');
+    bt.click('calday', { d: d10 }); m = bt.main(); assert.ok(m.includes('Only task') && m.includes('data-a="ttog" data-id="73"'), 'task-only day lists the task');
     bt.click('calday', { d: day(5) }); m = bt.main(); assert.ok(m.includes('No events this day'), 'empty day keeps the empty text');
     if (lang == 'es') assert.notEqual(bt.T.ts('No other upcoming events'), 'No other upcoming events');
-    bt.T.S().tasks[0].done = true; bt.T.save(); bt.T.render(); m = bt.main(); assert.ok(!cell(d9).includes('class="pt"'), 'marker gone when the task is done');
+    bt.click('calday', { d: d9 }); bt.T.S().tasks[0].done = true; bt.T.save(); bt.T.render(); m = bt.main(); assert.ok(!cell(d9).includes('class="pt"'), 'marker gone when the task is done');
     assert.deepEqual(bt.errs, []);
   });
   t('bookmarks: Open is a plain button beside the title button, URL is muted text; notes editor has a pinned footer (' + lang + ')', () => {
