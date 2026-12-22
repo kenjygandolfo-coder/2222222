@@ -11,7 +11,7 @@ const tap = (b, sub, stb) => { const el = { dataset: { sub }, classList: { conta
 const sub = b => b.T.ev('subOf.planner');
 
 t('the bar has 5 tabs in order', () => {
-  assert.deepEqual(tabs(mk('dashboard').main()).map(x => x[0]), ['dashboard', 'tasks', 'habits', 'calendar', 'notes']);
+  assert.deepEqual(tabs(mk('dashboard').main()).map(x => x[0]), ['calendar', 'dashboard', 'tasks', 'habits', 'notes']);
 });
 t('each stored subOf key opens its view with the right tab selected', () => {
   const want = { dashboard: 'dashboard', tasks: 'tasks', notes: 'notes', habits: 'habits', routine: 'calendar', journal: 'notes', bookmarks: 'notes', calendar: 'calendar' };
@@ -28,7 +28,7 @@ t('Notes, Bookmarks and Journal show the Notes | Bookmarks | Journal control', (
     assert.deepEqual(s[0].filter(x => x[1]).map(x => x[2]), ['true']);
   }
 });
-t('Calendar and Routine show Month | Day, once, with one + button on Calendar', () => {
+t('Calendar and Routine show Calendar | Routine, once, with one + button on Calendar', () => {
   const c = mk('calendar').main(), r = mk('routine').main();
   assert.deepEqual(segs(c), [[['calendar', true, 'true'], ['routine', false, 'false']]]);
   assert.deepEqual(segs(r), [[['calendar', false, 'false'], ['routine', true, 'true']]]);
@@ -54,8 +54,8 @@ t('existing shortcuts still reach their view', () => {
 });
 t('Spanish labels', () => {
   const b = mk('calendar', 'es');
-  assert.equal(b.T.ev('D["Day"]'), 'Día');
-  assert.equal(b.T.ev('D["Month"]'), 'Mes');
+  assert.equal(b.T.ev('D["Calendar"]'), 'Calendario');
+  assert.equal(b.T.ev('D["Routine"]'), 'Rutina');
   assert.equal(b.T.ev('D["Notes sections"]'), 'Secciones de notas');
   assert.equal(b.T.ev('D["Calendar view"]'), 'Vista del calendario');
 });
