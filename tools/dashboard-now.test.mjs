@@ -1,4 +1,4 @@
-/* Dev-only test (forma-v226): Planner Dashboard redesign (Pending today, ring, Habits, Next event, Now, Mood, Upcoming).
+/* Dev-only test (forma-v226): Planner Dashboard redesign (Pending today, ring, today events, day panel, Open calendar, Mood).
    Hours are computed from the current clock. Run: node tools/dashboard-now.test.mjs */
 import { assert, boot, base, noErr } from './sheet-harness.mjs';
 const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes() };
@@ -54,44 +54,45 @@ t('header: Today and the long date, no day arrows; Add task and the + menu reuse
   b.click('dadd', { v: 'note' }); b.flush(); noErr(b);
   assert.equal(b.T.ev('subOf.planner'), 'notes'); assert.equal(b.T.SH.id, 'pnt', 'new note sheet');
 });
-t('Habits tile: x/y, Mark next marks the first habit not done', () => {
+t('Habits meter counts done habits; the Habits tile and Mark next are gone', () => {
   const H = [{ id: 1, name: 'Run', icon: '', created: 1, log: { [TK]: true } }, { id: 2, name: 'Read', icon: '', created: 2, log: {} }, { id: 3, name: 'Stretch', icon: '', created: 3, log: {} }];
   const b = mk([], 'en', { habits: H }); let m = b.main();
-  assert.ok(m.includes('<b>1</b><span class="mut">/3</span>') && m.includes(' Read</span>') && m.includes('data-a="htog" data-id="2">Mark next'), 'next is Read');
-  b.click('htog', { id: '2' }); b.flush(); noErr(b);
-  assert.equal(!!b.T.S().habits[1].log[TK], true);
-  m = b.main(); assert.ok(m.includes('data-a="htog" data-id="3">Mark next') && m.includes('<b>2</b><span class="mut">/3</span>'), 'moves on to Stretch');
-  b.click('htog', { id: '3' }); b.flush();
-  m = b.main(); assert.ok(!m.includes('Mark next') && m.includes('All done for today') && m.includes('goal-done'), 'all done');
-  assert.ok(/<span>Habits<\/span><span class="mut nf">3 \/ 3 /.test(m), 'Habits meter');
+  assert.ok(/<span>Habits<\/span><span class="mut nf">1 \/ 3 /.test(m), 'Habits meter 1 / 3');
+  assert.ok(!m.includes('Mark next') && !m.includes('class="tdh" data-sub="habits"') && !m.includes('goal-done'), 'no Habits tile');
+  b.T.S().habits[1].log[TK] = true; b.T.S().habits[2].log[TK] = true; b.T.ev('render()'); b.flush();
+  assert.ok(/<span>Habits<\/span><span class="mut nf">3 \/ 3 /.test(b.main()), 'Habits meter 3 / 3');
 });
-t('Next event tile shows the next upcoming event, or No upcoming events', () => {
-  const nowS = hhmm(nowMin());
-  const later = nowMin() < 1380 ? hhmm(nowMin() + 30) : '', ev = [{ id: 1, title: 'Gone', date: TK, time: '00:00', desc: '' }, { id: 2, title: 'Dentist', date: day(2), time: '09:30', desc: '' }];
-  if (later) ev.unshift({ id: 3, title: 'Soon', date: TK, time: later, desc: '' });
-  const m = mk([], 'en', { events: ev }).main();
-  const card = m.slice(m.indexOf('Next event'), m.indexOf('Next event') + 400);
-  assert.ok(card.includes(later ? '>Soon<' : '>Dentist<'), 'next event is the first one still ahead: ' + card);
-  assert.ok(!card.includes('Gone'), 'a passed event today is skipped');
-  assert.ok(m.includes('Upcoming (3)') && m.includes('data-sub="calendar">View all'), 'upcoming row');
-  const e = mk([], 'en', { events: [] }).main();
-  assert.ok(e.includes('No upcoming events') && !e.includes('Upcoming (') && !e.includes('View all'), 'no events');
+t('Next event, Now and Upcoming are gone; today events show as Calendar rows', () => {
+  const ev = [{ id: 1, title: 'Gym', date: TK, time: '07:00', desc: '' }, { id: 2, title: 'Dentist', date: day(2), time: '09:30', desc: '' }];
+  const m = mk([around()], 'en', { events: ev }).main();
+  assert.ok(!m.includes('Next event') && !m.includes('Upcoming') && !m.includes('View all') && !m.includes('data-more="pdup"'), 'removed');
+  assert.ok(!m.includes('data-sub="routine" data-tm="day"'), 'no Now tile');
+  assert.ok(m.includes('data-a="evedit" data-id="1"') && !m.includes('data-id="2"><b'), 'only today events');
 });
-t('Now tile shows the current block and its end, and opens the routine subsection', () => {
-  const blk = around(), b = mk([blk]), m = b.main();
-  assert.ok(m.includes('<button type="button" class="tdh" data-sub="routine" data-tm="day"><span class="tdl">') && m.includes('<span class="pd-t">Deep work</span><span class="mut pd-s">until ' + hhmm(blk.e) + '</span>'), 'tile');
-  b.T.ev('goSub("routine")'); b.flush();
-  assert.ok(b.main().includes('id="ttw"'), 'routine timeline shown');
+t('without blocks: today panel says so, no selector, no Go to Plan; with a routine: blocks, no selector', () => {
+  let m = mk([]).main();
+  assert.ok(m.includes('No blocks for this day') && !m.includes('id="tt_dsel"') && !m.includes('Go to Plan'), 'empty routine');
+  const blk = around(); m = mk([blk]).main();
+  assert.ok(m.includes('class="card rdv rdv-now"') && m.includes('Deep work') && !m.includes('id="tt_dsel"'), 'block shown');
 });
-t('Now tile is absent without a current block or without blocks', () => {
-  assert.ok(!mk([away()]).main().includes('class="tdh" data-sub="routine"'), 'block elsewhere in the day');
-  assert.ok(!mk([]).main().includes('class="tdh" data-sub="routine"'), 'empty routine');
+t('no task title appears twice: Pending today only, none in the day panel', () => {
+  const T = [{ id: 1, title: 'Pay rent', desc: '', prio: 'high', due: TK, remind: '', done: false, subtasks: [], created: 1 }, { id: 2, title: 'Call Ana', desc: '', prio: 'low', due: day(-2), remind: '', done: false, subtasks: [], created: 2 }, { id: 3, title: 'File taxes', desc: '', prio: 'low', due: TK, blk: 'x1', remind: '', done: false, subtasks: [], created: 3 }];
+  for (const blocks of [[], [around()]]) {
+    const m = mk(blocks, 'en', { tasks: T }).main().replace(/aria-label="[^"]*"/g, '');
+    for (const x of ['Pay rent', 'Call Ana', 'File taxes']) assert.equal(m.split(x).length - 1, 1, x + ' once');
+    assert.ok(!m.includes('data-a="ttask"') && !m.includes('Other tasks'), 'panel has no task rows');
+  }
 });
-t('tiles pair up in two columns and an odd last tile is .tlast', () => {
-  const three = mk([]).main(), four = mk([around()]).main();
-  assert.equal((three.match(/class="card tlast tdt/g) || []).length, 1, 'three tiles: the last (Mood) is wide');
-  assert.ok(/class="card tlast tdt"><button type="button" class="tdh" data-sub="journal"/.test(three), 'Mood is the wide one');
-  assert.equal((four.match(/class="card tlast/g) || []).length, 0, 'four tiles: none');
+t('Open calendar selects today in week mode and opens the Calendar subsection', () => {
+  const b = mk([]); assert.ok(b.main().includes('data-a="calopen"') && b.main().includes('Open calendar'));
+  b.T.ev('calSel="2000-01-03";calWk=false'); b.click('calopen'); b.flush(); noErr(b);
+  assert.equal(b.T.ev('subOf.planner'), 'calendar'); assert.equal(b.T.ev('calSel'), TK); assert.equal(b.T.ev('calWk'), true);
+  assert.ok(b.main().includes('pl-cal'), 'calendar shown');
+});
+t('single tile (Mood) is wide', () => {
+  const m = mk([around()]).main();
+  assert.equal((m.match(/class="card tdt/g) || []).length + (m.match(/class="card tlast tdt/g) || []).length, 1, 'one tile');
+  assert.ok(/class="card tlast tdt"><button type="button" class="tdh" data-sub="journal"/.test(m), 'Mood is .tlast');
 });
 t('Mood tile: logged mood or Log mood, opens Journal', () => {
   let m = mk([]).main();
@@ -99,11 +100,11 @@ t('Mood tile: logged mood or Log mood, opens Journal', () => {
   m = mk([], 'en', { journal: { [TK]: { mood: 4, text: '', updated: 1 } } }).main();
   assert.ok(m.includes('data-sub="journal"') && !m.includes('Log mood'), 'shows the logged mood');
 });
-t('Spanish text: every new string of the dashboard has a translation', () => {
-  const blk = around(), b = mk([blk], 'es', { habits: [{ id: 1, name: 'Run', icon: '', created: 1, log: {} }], events: [{ id: 1, title: 'Cena', date: day(1), time: '20:00', desc: '' }] }), m = b.main();
+t('Spanish text: every string of the dashboard has a translation', () => {
+  const b = mk([around()], 'es', { events: [{ id: 1, title: 'Cena', date: TK, time: '20:00', desc: '' }] }), m = b.main();
   assert.equal(b.T.ev('LANG'), 'es');
-  const pairs = [['Today', 'Hoy'], ['Pending today · 2', 'Pendientes de hoy · 2'], ['Add task', 'Agregar tarea'], ['Mark next', 'Marcar siguiente'], ['Next event', 'Próximo evento'], ['Now', 'Ahora'], ['until 18:30', 'hasta 18:30'], ['Upcoming (3)', 'Próximos (3)'], ['View all', 'Ver todo'], ['Log mood', 'Registrar ánimo'], ['Events', 'Eventos'], ['Habits', 'Hábitos'], ['Tasks', 'Tareas'], ['Overdue', 'Vencidas'], ['tasks left', 'tareas por hacer'], ['task left', 'tarea por hacer'], ['3 tasks left', '3 tareas por hacer'], ['All clear', 'Todo al día'], ['Add habit, event or note', 'Agregar hábito, evento o nota'], ['Add habit', 'Agregar hábito'], ['Add event', 'Agregar evento'], ['Add note', 'Agregar nota'], ['No upcoming events', 'Sin eventos próximos'], ['No habits yet', 'Aún no hay hábitos'], ['All done for today', 'Todo hecho por hoy'], ['Mood', 'Estado de ánimo']];
+  const pairs = [['Today', 'Hoy'], ['Pending today · 2', 'Pendientes de hoy · 2'], ['Add task', 'Agregar tarea'], ['Open calendar', 'Abrir calendario'], ['Log mood', 'Registrar ánimo'], ['Events', 'Eventos'], ['Habits', 'Hábitos'], ['Tasks', 'Tareas'], ['Overdue', 'Vencidas'], ['tasks left', 'tareas por hacer'], ['task left', 'tarea por hacer'], ['3 tasks left', '3 tareas por hacer'], ['All clear', 'Todo al día'], ['Add habit, event or note', 'Agregar hábito, evento o nota'], ['Add habit', 'Agregar hábito'], ['Add event', 'Agregar evento'], ['Add note', 'Agregar nota'], ['Mood', 'Estado de ánimo']];
   for (const [en, es] of pairs) assert.equal(b.T.ev('ts(' + JSON.stringify(en) + ')'), es, en);
-  for (const x of ['Pending today', 'Next event', 'Mark next', 'Log mood', 'aria-label="Add habit, event or note"', 'Upcoming (1)']) assert.ok(m.includes(x), 'markup carries the source string ' + x);
+  for (const x of ['Pending today', 'Open calendar', 'Log mood', 'aria-label="Add habit, event or note"']) assert.ok(m.includes(x), 'markup carries the source string ' + x);
 });
 console.log('dashboard-now ok (' + n + ')');

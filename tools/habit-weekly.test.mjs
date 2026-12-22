@@ -61,29 +61,28 @@ t('Mark done and the 7-day strip still toggle for a weekly habit', () => {
   b.click('hday', { id: '1', d: addDays(-2) }); assert.ok(b.T.S().habits[0].log[addDays(-2)]);
   b.click('htog', { id: '1' }); assert.ok(!b.T.S().habits[0].log[TD]);
 });
-t('dashboard: a weekly habit that met its goal counts as done and Mark next skips it', () => {
+const HM = (d, n) => new RegExp('<span>Habits</span><span class="mut nf">' + d + ' / ' + n + ' ');
+t('dashboard: a weekly habit that met its goal counts as done in the Habits meter', () => {
   const mon = b0.T.ev('habitMon(today())');
   /* two days of this week up to today; target 1 so it is met by one of them */
   const a = hab({ id: 1, name: 'Weekly', freq: 1, created: 1, log: { [TD]: true } });
   const c = hab({ id: 2, name: 'Daily', created: 2, log: {} });
   let m = mk([a, c], 'dashboard').main();
-  assert.ok(m.includes('<b>1</b><span class="mut">/2</span>'), 'one of two done');
-  assert.ok(m.includes('data-a="htog" data-id="2"'), 'Mark next points at the daily one');
+  assert.ok(HM(1, 2).test(m), 'one of two done');
   /* met earlier in the week and not marked today */
   const prevDay = addDays(-1) >= mon ? addDays(-1) : null;
   if (prevDay) {
     m = mk([hab({ id: 1, name: 'Weekly', freq: 1, created: 1, log: { [prevDay]: true } }), c], 'dashboard').main();
-    assert.ok(m.includes('<b>1</b><span class="mut">/2</span>'), 'met without today still counts');
-    assert.ok(m.includes('data-a="htog" data-id="2"') && !m.includes('data-a="htog" data-id="1"'), 'Mark next skips the met one');
+    assert.ok(HM(1, 2).test(m), 'met without today still counts');
   }
   m = mk([hab({ id: 1, freq: 3, created: 1, log: { [TD]: true } }), c], 'dashboard').main();
-  assert.ok(m.includes('<b>1</b><span class="mut">/2</span>'));
+  assert.ok(HM(1, 2).test(m));
 });
-t('dashboard: a weekly habit below its goal still counts as pending and a daily habit is unchanged', () => {
+t('dashboard: a weekly habit below its goal still counts as pending and a daily habit is unchanged in the meter', () => {
   const m = mk([hab({ id: 1, freq: 3, created: 1, log: {} }), hab({ id: 2, created: 2, log: { [TD]: true } })], 'dashboard').main();
-  assert.ok(m.includes('<b>1</b><span class="mut">/2</span>') && m.includes('data-a="htog" data-id="1"'));
+  assert.ok(HM(1, 2).test(m));
   const m2 = mk([hab({ id: 2, created: 2, log: { [TD]: true } })], 'dashboard').main();
-  assert.ok(m2.includes('All done for today') && !m2.includes('Mark next'));
+  assert.ok(HM(1, 1).test(m2) && !m2.includes('Mark next'));
 });
 t('month: closed by default, buttons for every day of the month with aria, future disabled, today marked', () => {
   const b = mk([hab({ log: { [TD]: true } })]); const m = b.main();

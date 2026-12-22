@@ -66,10 +66,10 @@ for (const lang of ['en', 'es']) {
     }
     assert.deepEqual(bt.errs, []);
   });
-  t('dashboard with content shows Upcoming with View all to Calendar, tiles that go to Habits, Calendar and Journal (' + lang + ')', () => {
+  t('dashboard with content has Open calendar and the Mood tile, and no Upcoming, View all or Habits and Next event tiles (' + lang + ')', () => {
     const bt = boot(full(), lang); const m = open(bt, lang, 'dashboard');
-    assert.ok(m.includes('data-sub="calendar">View all'), 'View all calendar');
-    for (const k of ['habits', 'calendar', 'journal']) assert.ok(m.includes('class="tdh" data-sub="' + k + '"'), 'tile to ' + k);
+    assert.ok(m.includes('data-a="calopen"') && !m.includes('data-sub="calendar">View all') && !m.includes('Upcoming ('), 'Open calendar, no Upcoming');
+    assert.ok(m.includes('class="tdh" data-sub="journal"') && !m.includes('class="tdh" data-sub="habits"') && !m.includes('class="tdh" data-sub="calendar"'), 'only the Mood tile');
     assert.ok(m.includes('data-a="dadd" data-v="task"') && !m.includes('data-v="habit"') && !m.includes('data-v="event"'), 'only Add task until the menu opens');
     assert.deepEqual(bt.errs, []);
   });
@@ -264,7 +264,7 @@ for (const lang of ['en', 'es']) {
     const bt = boot(full(), lang); const L = (en, es) => lang == 'es' ? es : en;
     let m = open(bt, lang, 'tasks'); assert.ok(m.includes(L('Tomorrow', 'Mañana')), 'task due tomorrow');
     m = open(bt, lang, 'calendar'); assert.ok(m.includes(L('Today', 'Hoy') + ' · 10:00'), 'event today');
-    m = open(bt, lang, 'dashboard'); assert.ok(m.includes('pl-sub') && m.includes(L('Today', 'Hoy') + ' · 10:00'), 'dashboard event');
+    m = open(bt, lang, 'dashboard'); assert.ok(m.includes(L('Today', 'Hoy') + ' · 10:00'), 'dashboard event');
     bt.T.S().tasks[0].due = day(-1); bt.T.save(); m = open(bt, lang, 'dashboard'); assert.ok(m.includes(L('Yesterday', 'Ayer')), 'dashboard overdue task');
   });
 }

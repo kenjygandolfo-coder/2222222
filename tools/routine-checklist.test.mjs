@@ -144,16 +144,11 @@ t('Editor: the 20-item limit hides the field', () => {
   b.click('ttedit', { id: 'x1' }); b.flush();
   assert.ok(!b.sheet().includes('id="tt_newitem"') && b.sheet().includes('Up to 20 items'));
 });
-t('Dashboard Now tile shows 2/4 for a block with items and opens Routine in Day', () => {
+t('Dashboard has no Now tile; the day panel shows the block with its 2/4 progress and no routine selector', () => {
   const b = mk('dashboard', { ttl: { [TK]: { x1: { i1: true, i3: true } } } });
   const r = b.main();
-  assert.ok(/data-sub="routine" data-tm="day"[^>]*>[\s\S]*Deep work<\/span><span class="mut pd-s">until [\s\S]*?<span class="mut pd-s"[^>]*>2\/4<\/span>/.test(r), 'tile has 2/4');
-  const nb = mk('dashboard', { tt: tt([{ id: 'x1', title: 'Deep work', icon: 'laptop', color: 'slate', s: Math.max(0, nowMin() - 30), e: Math.min(1440, nowMin() + 30) }]) }).main();
-  assert.ok(nb.includes('Deep work') && !/>\d\/\d</.test(nb.slice(nb.indexOf('Deep work'), nb.indexOf('Deep work') + 200)), 'no progress without items');
-  const c = b.listeners.click, tile = { dataset: { sub: 'routine', tm: 'day' }, classList: { contains: () => false }, closest: () => tile, parentNode: { querySelector: () => null } };
-  for (const f of c) f({ target: { closest: s => (s == '[data-sub]' || s == 'button' ? tile : null), classList: { contains: () => false } }, preventDefault() {}, composedPath: () => [] });
-  b.flush(); noErr(b);
-  assert.ok(b.main().includes('data-a="ttit"') && !b.main().includes('id="ttw"'), 'Routine opened in Day');
+  assert.ok(!r.includes('data-sub="routine" data-tm="day"') && !r.includes('id="tt_dsel"'), 'no Now tile, no selector');
+  assert.ok(/Deep work[\s\S]*?aria-label="2 of 4">2\/4</.test(r), 'panel has 2/4');
 });
 t('Backup, import and repair keep S.ttl; an old state without it gets an empty one', () => {
   const ttl = { [TK]: { x1: { i1: true } } };
