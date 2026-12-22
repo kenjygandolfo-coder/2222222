@@ -1,4 +1,4 @@
-/* Dev-only test (forma-v230): Planner > Calendar opens first, with a Monday-Sunday week strip, markers (event dot, task ring, own-routine diamond),
+/* Dev-only test (forma-v231): Planner > Calendar opens first, with a Monday-Sunday week strip, markers (event dot, task ring, own-routine diamond),
    the selected day's events and routine panel, and Upcoming/Past folded. Dates are fixed except "today". Run: node tools/calendar-week-strip.test.mjs */
 import { assert, boot, base, noErr, cssText } from './sheet-harness.mjs';
 const A = 'Mon Tue Wed Thu Fri Sat Sun'.split(' ');
@@ -10,10 +10,14 @@ const cell = (m, d) => m.match(new RegExp('<button[^>]*data-d="' + d + '"[^>]*>.
 let n = 0;
 const t = (name, f) => { try { f() } catch (e) { e.message = name + ': ' + e.message; throw e } n++; console.log('ok - ' + name) };
 
-t('Calendar is the first tab and the default; an unknown stored value also opens it', () => {
+t('Calendar is the last tab; Dashboard is the default and an unknown stored value also opens it; a stored calendar opens Calendar', () => {
   for (const sp of [undefined, 'xyz']) {
+    const d = mk({ subOf: sp ? { planner: sp } : {} });
+    assert.equal(d.T.ev('failSub()'), 'dashboard'); assert.ok(/class="stb on" role="tab" data-sub="dashboard"/.test(d.main()), String(sp));
+  }
+  for (const sp of ['calendar']) {
     const b = mk({ subOf: sp ? { planner: sp } : {} }); const m = b.main();
-    assert.deepEqual([...m.matchAll(/class="stb (on)?"[^>]*data-sub="(\w+)"/g)].map(x => x[2]), ['calendar', 'dashboard', 'tasks', 'habits', 'notes']);
+    assert.deepEqual([...m.matchAll(/class="stb (on)?"[^>]*data-sub="(\w+)"/g)].map(x => x[2]), ['dashboard', 'tasks', 'habits', 'notes', 'calendar']);
     assert.ok(/class="stb on" role="tab" data-sub="calendar"/.test(m) && m.includes('class="pl-calg"'), String(sp));
     assert.equal(b.T.ev('failSub()'), 'calendar');
   }

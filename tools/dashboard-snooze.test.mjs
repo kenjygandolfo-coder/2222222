@@ -8,7 +8,6 @@ const day = k => { const d = new Date(TK + 'T00:00'); d.setDate(d.getDate() + k)
 const task = o => Object.assign({ id: 1, title: 'Pay rent', desc: '', prio: 'med', due: TK, remind: '', done: false, subtasks: [], created: 1 }, o);
 const mk = (tasks, lang) => { const b = boot(base({ sec: 'planner', subOf: { planner: 'dashboard' }, tasks }), lang); b.T.goSection('planner'); b.T.ev('goSub("dashboard")'); b.flush(); noErr(b); return b };
 const get = (b, id) => b.T.S().tasks.find(x => x.id == id);
-const ringN = m => (m.match(/<div class="ring"[^>]*>.*?<\/svg><b[^>]*>(.*?)<\/b>/s) || [])[1] || '';
 const snz = (m, id, v) => m.includes(`data-a="tsnz" data-id="${id}" data-v="${v}"`);
 let n = 0;
 const t = (name, f) => { try { f() } catch (e) { e.message = name + ': ' + e.message; throw e } n++; console.log('ok - ' + name) };
@@ -36,17 +35,17 @@ t('overdue to Today: due is today, reminder shifts by the same days and keeps th
   assert.ok(snz(m, 2, 1) && !snz(m, 2, 0) && !m.includes('Overdue'), 'row regrouped to due today');
   assert.ok(b.toast().innerHTML.includes('Moved to Today') && b.toast().innerHTML.includes('Undo'));
 });
-t('overdue to Tomorrow: the row leaves the card and the ring and Tasks meter update', () => {
+t('overdue to Tomorrow: the row leaves the card and the count updates', () => {
   const b = mk([task({ id: 1, due: TK }), task({ id: 2, title: 'Call Ana', due: day(-2) })]);
-  let m = b.main(); assert.ok(m.includes('Pending today · 2') && ringN(m).startsWith('2<'));
+  let m = b.main(); assert.ok(m.includes('Pending today · 2'));
   b.click('tsnz', { id: '2', v: '1' }); b.flush(); noErr(b);
   assert.equal(get(b, 2).due, day(1));
   m = b.main();
-  assert.ok(m.includes('Pending today · 1') && ringN(m).startsWith('1<') && ringN(m).includes('task left'), 'ring');
+  assert.ok(m.includes('Pending today · 1'), 'count');
   assert.ok(!m.includes('data-id="2"'), 'row gone');
   assert.ok(b.toast().innerHTML.includes('Moved to Tomorrow'));
   b.click('tsnz', { id: '1', v: '1' }); b.flush();
-  m = b.main(); assert.ok(!m.includes('Pending today') && m.includes('All clear'), 'last one moved: all clear');
+  m = b.main(); assert.ok(!m.includes('Pending today'), 'last one moved: card gone');
 });
 t('due today to Tomorrow moves a reminder by one day; no remind stays empty; rep and rd untouched', () => {
   const b = mk([task({ id: 1, remind: TK + 'T08:00', rep: 'monthly', rd: 3 }), task({ id: 2, title: 'Plain' })]);

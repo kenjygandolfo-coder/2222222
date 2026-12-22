@@ -62,27 +62,10 @@ t('Mark done and the 7-day strip still toggle for a weekly habit', () => {
   b.click('htog', { id: '1' }); assert.ok(!b.T.S().habits[0].log[TD]);
 });
 const HM = (d, n) => new RegExp('<span>Habits</span><span class="mut nf">' + d + ' / ' + n + ' ');
-t('dashboard: a weekly habit that met its goal counts as done in the Habits meter', () => {
-  const mon = b0.T.ev('habitMon(today())');
-  /* two days of this week up to today; target 1 so it is met by one of them */
-  const a = hab({ id: 1, name: 'Weekly', freq: 1, created: 1, log: { [TD]: true } });
+t('dashboard: no hero ring or meters are drawn, whatever the habits', () => {
   const c = hab({ id: 2, name: 'Daily', created: 2, log: {} });
-  let m = mk([a, c], 'dashboard').main();
-  assert.ok(HM(1, 2).test(m), 'one of two done');
-  /* met earlier in the week and not marked today */
-  const prevDay = addDays(-1) >= mon ? addDays(-1) : null;
-  if (prevDay) {
-    m = mk([hab({ id: 1, name: 'Weekly', freq: 1, created: 1, log: { [prevDay]: true } }), c], 'dashboard').main();
-    assert.ok(HM(1, 2).test(m), 'met without today still counts');
-  }
-  m = mk([hab({ id: 1, freq: 3, created: 1, log: { [TD]: true } }), c], 'dashboard').main();
-  assert.ok(HM(1, 2).test(m));
-});
-t('dashboard: a weekly habit below its goal still counts as pending and a daily habit is unchanged in the meter', () => {
-  const m = mk([hab({ id: 1, freq: 3, created: 1, log: {} }), hab({ id: 2, created: 2, log: { [TD]: true } })], 'dashboard').main();
-  assert.ok(HM(1, 2).test(m));
-  const m2 = mk([hab({ id: 2, created: 2, log: { [TD]: true } })], 'dashboard').main();
-  assert.ok(HM(1, 1).test(m2) && !m2.includes('Mark next'));
+  const m = mk([hab({ id: 1, name: 'Weekly', freq: 1, created: 1, log: { [TD]: true } }), c], 'dashboard').main();
+  assert.ok(!HM(1, 2).test(m) && !m.includes('class="ring"') && !m.includes('Mark next'));
 });
 t('month: closed by default, buttons for every day of the month with aria, future disabled, today marked', () => {
   const b = mk([hab({ log: { [TD]: true } })]); const m = b.main();
