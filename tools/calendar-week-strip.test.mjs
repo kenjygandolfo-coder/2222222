@@ -1,4 +1,4 @@
-/* Dev-only test (forma-v231): Planner > Calendar opens first, with a Monday-Sunday week strip, markers (event dot, task ring, own-routine diamond),
+/* Dev-only test (forma-v232): Planner > Calendar opens first, with a Monday-Sunday week strip, markers (event dot, task ring, own-routine diamond),
    the selected day's events and routine panel, and Upcoming/Past folded. Dates are fixed except "today". Run: node tools/calendar-week-strip.test.mjs */
 import { assert, boot, base, noErr, cssText } from './sheet-harness.mjs';
 const A = 'Mon Tue Wed Thu Fri Sat Sun'.split(' ');

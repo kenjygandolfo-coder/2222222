@@ -1,4 +1,4 @@
-/* Dev-only test (forma-v231): Planner Dashboard redesign (Pending today, week strip, day panel, View month, Mood; no hero ring or meters).
+/* Dev-only test (forma-v232): Planner Dashboard redesign (Pending today, week strip, day panel, View month, Mood; no hero ring or meters).
    Hours are computed from the current clock. Run: node tools/dashboard-now.test.mjs */
 import { assert, boot, base, noErr } from './sheet-harness.mjs';
 const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes() };
