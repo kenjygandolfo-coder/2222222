@@ -1382,6 +1382,7 @@ textarea:focus,textarea:focus-visible{outline:2px solid var(--acc);outline-offse
 .pl-open:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .pl-open .pl-ot{display:block;margin-top:4px;overflow-wrap:anywhere}
 .pl-open .pl-t{display:block}
+.nf-bar{display:flex;align-items:center;gap:12px;margin:0 0 8px}.nf-h{margin:0;min-width:0;font-size:16px;line-height:1.3;overflow-wrap:anywhere}.nf-b{min-height:44px;flex:none}.nf-act{margin:0 0 12px}.nf-card{background:transparent;border:1px solid var(--line)}.nf-path{font-weight:500}
 .pl-del,.pl .btn.pl-del{color:var(--err-fg);background:transparent;border-color:transparent;box-shadow:none;min-height:44px}
 .pl-duer{display:flex;align-items:center;gap:8px;margin-top:4px}
 .pl-duer .dp{flex:1;min-width:0}.pl-duer .dpb{width:100%;justify-content:flex-start}
@@ -1675,6 +1676,9 @@ x.subtasks=(Array.isArray(x.subtasks)?x.subtasks:[]).map(u=>typeof u=='string'?{
 x.created=nNum(x.created,now,0);return x});
 coll('notes',x=>{const id=nId(x.id),title=nStr(x.title,300),body=nStr(x.body,200000);if(!id||(!title.trim()&&!body.trim()))return null;
 x.id=id;x.title=title;x.body=body;x.created=nNum(x.created,now,0);x.updated=nNum(x.updated,x.created,0);return x});
+if(Array.isArray(s.nfold)){const fl=[],seen={};for(const x of s.nfold){const id=nIsObj(x)?nId(x.id):0,name=nIsObj(x)?nStr(x.name,40).trim():'';if(!id||!name||seen[id]){r.dropped++;continue}seen[id]=1;const f={id,name},p=nId(x.parent);if(p&&p!=id)f.parent=p;fl.push(f)}
+const top={};fl.forEach(f=>{if(!f.parent)top[f.id]=1});fl.forEach(f=>{if(f.parent&&!top[f.parent])delete f.parent});if(fl.length)s.nfold=fl;else delete s.nfold}else delete s.nfold;
+{const known={};(s.nfold||[]).forEach(f=>{known[f.id]=1});for(const n of s.notes){const q=nId(n.fold);if(q&&known[q])n.fold=q;else delete n.fold}}
 coll('habits',x=>{const id=nId(x.id),name=nStr(x.name,200).trim();if(!id||!name)return null;
 const lg={};if(nIsObj(x.log))for(const k in x.log)if(nDay(k)&&x.log[k])lg[k]=true;
 x.id=id;x.name=name;x.icon=nStr(x.icon,24);x.created=nNum(x.created,now,0);x.log=lg;if(!(Number.isInteger(x.freq)&&x.freq>=1&&x.freq<=6))delete x.freq;
@@ -1686,7 +1690,7 @@ coll('events',x=>{const id=nId(x.id),title=nStr(x.title,300).trim(),date=nDay(x.
 x.id=id;x.title=title;x.date=date;x.time=/^([01]\d|2[0-3]):[0-5]\d$/.test(String(x.time))?x.time:'';x.desc=nStr(x.desc,5000);x.created=nNum(x.created,now,0);return x});
 coll('foods',x=>{const id=nId(x.id),name=nStr(x.name,200).trim();if(!id||!name)return null;
 x.id=id;x.name=name;x.cat=nStr(x.cat,60);x.b=x.b=='u'?'u':'g';for(const n of['k','p','c','f'])x[n]=nNum(x[n],0,0,1e6);return x});
-const maxId=Math.max(0,...['tasks','notes','habits','bookmarks','events','foods'].flatMap(k=>s[k].map(y=>y.id)));
+const maxId=Math.max(0,...['tasks','notes','habits','bookmarks','events','foods'].flatMap(k=>s[k].map(y=>y.id)),...(s.nfold||[]).map(y=>y.id));
 s.nid=Math.max(nNum(s.nid,10,0),maxId+1);dup.forEach(y=>{y.id=s.nid++});
 const dmap=(k,fn)=>{const o=nIsObj(s[k])?s[k]:{},out={};for(const d in o){if(!nDay(d))continue;const v=fn(o[d]);if(v===undefined){r.dropped++;continue}out[d]=v}s[k]=out};
 dmap('journal',e=>{if(typeof e=='string')e={text:e};if(!nIsObj(e))return;const mood=Math.round(nNum(e.mood,0,0,5)),text=nStr(e.text,50000);if(!mood&&!text.trim())return;e.mood=mood;e.text=text;e.updated=nNum(e.updated,now,0);return e});
@@ -1716,7 +1720,7 @@ const toastUndo=m=>{const t=$('#toast'),es=LANG=='es';UNDO_TT=UNDO_TOK;t.innerHT
 /* ===== Build info: triple tap or long press on the Forma logo shows the last update time =====
    UPDATE BUILD_TS AND BUILD_VER ON EVERY CHANGE, together with the CACHE name in sw.js
    (BUILD_VER must equal sw.js CACHE). BUILD_TS is an ISO-8601 UTC string. */
-const BUILD_TS='2026-12-22T00:29:02Z',BUILD_VER='forma-v232';
+const BUILD_TS='2026-12-22T00:47:03Z',BUILD_VER='forma-v233';
 const buildMsg=(ts,ver,lang,lastMod)=>{const d=new Date(lastMod||ts),ok=!isNaN(d.getTime()),s=ok?d.toLocaleString(lang=='es'?'es':'en-US',{dateStyle:'medium',timeStyle:'short'}):String(ts);return(lang=='es'?'Última actualización: ':'Last updated: ')+s+' ('+ver+')'};
 function buildInfo(){const lg=typeof LANG!='undefined'?LANG:'en',show=lm=>toast(buildMsg(BUILD_TS,BUILD_VER,lg,lm));let done=0;const fin=lm=>{if(!done){done=1;show(lm)}};setTimeout(()=>fin(''),1500);try{fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>fin(r.ok?r.headers.get('Last-Modified'):'')).catch(()=>fin(''))}catch(e){fin('')}}
 (function(){const h=document.querySelector('header h1 .brand');if(!h)return;h.style.cssText+=';user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer';
@@ -1758,6 +1762,7 @@ case'evdel':return['Deleted event',['events']];
 case'hdel':return['Deleted habit',['habits']];
 case'jdel':return['Deleted journal entry',['journal/'+d]];
 case'ndel':return['Deleted note',['notes']];
+case'nfdel':return['Deleted folder',['notes','nfold']];
 case'tdel':return['Deleted task',['tasks']];
 case'trep':return[b.dataset.l,['tasks']];
 case'tsnz':return[b.dataset.v=='1'?'Moved to Tomorrow':'Moved to Today',['tasks']];
@@ -5214,15 +5219,27 @@ function foodsLib(){const q=fsq.trim().toLowerCase(),l=S.foods.filter(f=>!f.del&
 /* Planner shared UI (tanda 6b): title row with a 44px icon add button, pinned editor footer, quiet danger delete. */
 function plTitle(title,a,label,x){return`<div class="pl-title"><h2>${title}</h2>${x||''}<button class="btn p ibtn pl-add" data-a="${a}" aria-label="${label}" title="${label}">${ic('plus')}</button></div>`}
 /* Planner list search: text lives only in plq (memory), one slot per list, cleared on subsection change. */
-const plq={nsq:'',bsq:''};const PLMIN=4;
-function plqReset(){plq.nsq='';plq.bsq=''}
+const plq={nsq:'',bsq:'',nf:0};const PLMIN=4;
+function plqReset(){plq.nsq='';plq.bsq='';plq.nf=0}
 function plNorm(t){return String(t==null?'':t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
 function plHit(q,parts){const w=plNorm(q).split(/\s+/).filter(Boolean);if(!w.length)return true;const h=plNorm(parts.join(' '));return w.every(x=>h.includes(x))}
 function plSrch(id,lbl,n,v){return n>=PLMIN?`<label class="f lfq lfs">${ic('search','ib')}<input id="${id}" type="search" placeholder="Search" aria-label="${lbl}" autocomplete="off" value="${esc(v)}"></label>`:''}
-function plNotesList(){const all=S.notes.slice().sort((a,b)=>(b.updated||0)-(a.updated||0)),q=all.length>=PLMIN?plq.nsq:'',nlist=all.filter(n=>plHit(q,[n.title,n.body]));
+function nfs(){return Array.isArray(S.nfold)?S.nfold:[]}
+function nfName(a,b){return plNorm(a.name)<plNorm(b.name)?-1:plNorm(a.name)>plNorm(b.name)?1:a.id-b.id}
+function nfPath(id){const f=nfs().find(x=>x.id==id);if(!f)return'';const p=f.parent&&nfs().find(x=>x.id==f.parent);return p?p.name+' / '+f.name:f.name}
+function nfCnt(id){const ids=new Set([id]);nfs().forEach(f=>{if(f.parent==id)ids.add(f.id)});return S.notes.filter(n=>ids.has(n.fold)).length}
+function nfOpts(sel){const fl=nfs(),out=['<option value="">No folder</option>'],opt=f=>`<option value="${f.id}"${f.id==sel?' selected':''}>${esc(nfPath(f.id))}</option>`;fl.filter(f=>!f.parent).sort(nfName).forEach(f=>{out.push(opt(f));fl.filter(x=>x.parent==f.id).sort(nfName).forEach(x=>out.push(opt(x)))});return out.join('')}
+function nfNotes(k){return LANG=='es'?k+(k==1?' nota':' notas'):k+(k==1?' note':' notes')}
+function plNotesList(){const all=S.notes.slice().sort((a,b)=>(b.updated||0)-(a.updated||0)),q=all.length>=PLMIN?plq.nsq:'',fl=nfs();
 const prev=b=>{const t=mdStrip(b||'');return t.length>120?t.slice(0,120)+'…':t};
-const row=n=>`<div class="card"><button type="button" class="pl-open" data-a="nedit" data-id="${n.id}"><b class="pl-t">${n.title&&n.title.trim()?esc(n.title):'(Untitled)'}</b>${prev(n.body)?`<span class="mut pl-ot">${esc(prev(n.body))}</span>`:''}</button><p class="cap mt8">Updated ${esc(fmtDs(fmt(new Date(n.updated||n.created||Date.now()))))}</p></div>`;
-return nlist.length?nlist.map(row).join(''):all.length?'<p class="mut">No matches</p>':'<p class="mut">No notes yet</p>'}
+const row=(n,path)=>`<div class="card"><button type="button" class="pl-open" data-a="nedit" data-id="${n.id}"><b class="pl-t">${n.title&&n.title.trim()?esc(n.title):'(Untitled)'}</b>${path?`<span class="mut pl-ot nf-path">${esc(path)}</span>`:''}${prev(n.body)?`<span class="mut pl-ot">${esc(prev(n.body))}</span>`:''}</button><p class="cap mt8">Updated ${esc(fmtDs(fmt(new Date(n.updated||n.created||Date.now()))))}</p></div>`;
+if(plNorm(q).trim()){const hit=all.filter(n=>plHit(q,[n.title,n.body]));return hit.length?hit.map(n=>row(n,n.fold?nfPath(n.fold):'')).join(''):'<p class="mut">No matches</p>'}
+let cur=fl.find(f=>f.id==plq.nf);if(!cur)plq.nf=0;
+const subs=cur?(cur.parent?[]:fl.filter(f=>f.parent==cur.id)):fl.filter(f=>!f.parent),mine=all.filter(n=>cur?n.fold==cur.id:!n.fold);
+const fcard=f=>{const k=fl.filter(x=>x.parent==f.id).length;return`<div class="card nf-card"><button type="button" class="pl-open" data-a="nfopen" data-id="${f.id}"><b class="pl-t">${esc(f.name)}</b><span class="mut pl-ot">${nfNotes(nfCnt(f.id))}${k?' · '+(LANG=='es'?k+(k==1?' carpeta':' carpetas'):k+(k==1?' folder':' folders')):''}</span></button></div>`};
+const head=cur?`<div class="nf-bar"><button type="button" class="btn s nf-b" data-a="nfback">${ic('chevron-left','ib')}Back</button><h3 class="nf-h">${esc(nfPath(cur.id))}</h3></div><div class="pl-act nf-act">${cur.parent?'':'<button type="button" class="btn s nf-b" data-a="nfnew">New folder</button>'}<button type="button" class="btn s nf-b" data-a="nfren">Rename</button><button type="button" class="btn s nf-b" data-a="nfdelask">Delete folder</button></div>`:`<div class="pl-act nf-act"><button type="button" class="btn s nf-b" data-a="nfnew">New folder</button></div>`;
+const none=!subs.length&&!mine.length?`<p class="mut">${cur?'This folder is empty':'No notes yet'}</p>`:'';
+return head+subs.sort(nfName).map(fcard).join('')+mine.map(n=>row(n,'')).join('')+none}
 function plBmList(){/* Order: most recently updated first, then most recently created. */
 const all=S.bookmarks.slice().sort((a,b)=>(b.updated||0)-(a.updated||0)||(b.created||0)-(a.created||0)),q=all.length>=PLMIN?plq.bsq:'',list=all.filter(b=>plHit(q,[b.title,b.url,b.desc,b.tag]));
 /* The URL is muted text; Open is the only link and is styled like Edit. href is attribute-escaped like mdInline().
@@ -5236,8 +5253,8 @@ return list.length?list.map(row).join(''):all.length?'<p class="mut">No matches<
 /* Planner editors are bottom-sheet panels (SHP.ptk, pnt, phb, pbm, pev, ptb). plSF builds the fixed foot: Save, Cancel and, when editing, Delete. */
 function plSF(save,del,id){return`<button class="btn p" data-a="${save}">Save</button><button class="btn s" data-a="${save.replace(/save$/,'cancel')}">Cancel</button>${del?`<button class="btn shd" data-a="${del}" data-id="${id}">Delete</button>`:''}`}
 /* dirty = the draft (structure and typed text) differs from the draft taken when the sheet opened. PLK gives a comparable string, PLC syncs typed text into the draft first. The note Edit/Preview mode is not data. */
-const PLB={},PLK={ptk:()=>JSON.stringify(tdraft),pnt:()=>JSON.stringify([ndraft.title,ndraft.body]),phb:()=>JSON.stringify(hdraft),pbm:()=>JSON.stringify(bmdraft),pev:()=>JSON.stringify(evdraft),ptb:()=>JSON.stringify(ttd)};
-const PLC={ptk:()=>tcap(),pnt:()=>ncap(),phb:()=>hcap(),pbm:()=>bmcap(),pev:()=>evcap(),ptb:()=>ttCap()};
+const PLB={},PLK={ptk:()=>JSON.stringify(tdraft),pnt:()=>JSON.stringify([ndraft.title,ndraft.body,ndraft.fold||0]),nfd:()=>JSON.stringify(nfd.name),phb:()=>JSON.stringify(hdraft),pbm:()=>JSON.stringify(bmdraft),pev:()=>JSON.stringify(evdraft),ptb:()=>JSON.stringify(ttd)};
+const PLC={ptk:()=>tcap(),pnt:()=>ncap(),nfd:()=>nfcap(),phb:()=>hcap(),pbm:()=>bmcap(),pev:()=>evcap(),ptb:()=>ttCap()};
 function plOpen(id,b){PLB[id]=PLK[id]();shOpen(id,{opener:b})}
 function plDirty(id){PLC[id]();return PLK[id]()!=PLB[id]}
 function plShut(id){if(SH&&SH.id==id)shClose('done','m')}
@@ -5278,10 +5295,11 @@ tdraft.subtasks.forEach((s,i)=>{const el=$('#tk_sub'+i);if(el)s.t=el.value})}
 
 /* ---- Planner > Notes (Phase 2) ---- */
 /* Transient editor state for the open note (not persisted until Save). */
-let nedit=null,ndraft={title:'',body:'',mode:'edit'};
+let nedit=null,ndraft={title:'',body:'',mode:'edit',fold:0},nfd={mode:'',id:0,parent:0,name:''};
 /* Capture whatever is currently typed in the open note editor into ndraft so a
    structural change keeps the user's input. Mirrors tcap(). */
-function ncap(){if(nedit==null)return;const t=$('#nk_title'),b=$('#nk_body');if(t)ndraft.title=t.value;if(b)ndraft.body=b.value}
+function ncap(){if(nedit==null)return;const t=$('#nk_title'),b=$('#nk_body'),f=$('#nk_fold');if(t)ndraft.title=t.value;if(b)ndraft.body=b.value;if(f)ndraft.fold=+f.value||0}
+function nfcap(){const e=$('#nf_name');if(e)nfd.name=e.value}
 
 /* ---- Planner > Habits (Phase 3) ---- */
 /* Transient editor state for the open habit (not persisted until Save).
@@ -5473,9 +5491,13 @@ ${d.subtasks.map((s,i)=>`<div class="row" style="flex-wrap:nowrap;margin-bottom:
 <div class="row" style="flex-wrap:nowrap"><input id="tk_newsub" value="${esc(d.newsub)}" placeholder="New subtask"><button class="btn s" style="flex:none" data-a="tsubadd">Add subtask</button></div>`,foot:plSF('tsave',tedit!='new'&&'tdel',tedit)}}};
 SHP.pnt={dirty:()=>plDirty('pnt'),away:l=>l!='notes',onClose(){nedit=null},render(){const d=ndraft;
 return{icon:nedit=='new'?'plus':'pencil',title:nedit=='new'?'New note':'Edit note',body:`<label class="f">Title<input id="nk_title" value="${esc(d.title)}" placeholder="(Untitled)"></label>
+${nfs().length||d.fold?`<label class="f">Folder<select id="nk_fold">${nfOpts(d.fold)}</select></label>`:''}
 <div class="f" style="margin-top:8px">Note</div>
 <div class="seg">${['edit','preview'].map(m=>`<button class="btn ${d.mode==m?'on':''}" data-a="nmode" data-v="${m}">${m=='edit'?'Edit':'Preview'}</button>`).join('')}</div>
 ${d.mode=='preview'?`<div class="md">${mdToHtml(d.body||'')}</div>`:`<label class="f"><textarea id="nk_body" rows="9" placeholder="Write in Markdown…" aria-label="Note">${esc(d.body)}</textarea></label><p class="cap" style="margin:-8px 0 8px">Markdown supported</p>`}`,foot:plSF('nsave',nedit!='new'&&'ndel',nedit)}}};
+SHP.nfd={dirty:()=>nfd.mode!='del'&&plDirty('nfd'),away:l=>l!='notes',onClose(){nfd.mode=''},render(){const d=nfd;
+if(d.mode=='del'){const f=nfs().find(x=>x.id==d.id),k=f?nfs().filter(x=>x.parent==f.id).length:0;return{icon:'x',title:'Delete folder',body:`<p><b>${esc(f?f.name:'')}</b></p><p class="mut">${f?nfNotes(nfCnt(f.id))+(k?' · '+(LANG=='es'?k+(k==1?' carpeta':' carpetas'):k+(k==1?' folder':' folders')):''):''}</p><p>Notes and subfolders move up one level. No notes are deleted.</p>`,foot:`<button class="btn shd nf-b" data-a="nfdel">Delete folder</button><button class="btn s nf-b" data-a="nfcancel">Cancel</button>`}}
+return{icon:d.mode=='new'?'plus':'pencil',title:d.mode=='new'?'New folder':'Rename folder',body:`<label class="f">Folder name<input id="nf_name" value="${esc(d.name)}" maxlength="40" placeholder="Folder name" autocomplete="off"></label>`,foot:`<button class="btn p nf-b" data-a="nfsave">Save</button><button class="btn s nf-b" data-a="nfcancel">Cancel</button>`}}};
 SHP.phb={dirty:()=>plDirty('phb'),away:l=>l!='habits',onClose(){hedit=null},render(){const d=hdraft,es=LANG=='es';
 const cur=SUP_ICONS.includes(d.icon)?d.icon:'',leg=d.icon&&!cur?d.icon:'';
 return{icon:hedit=='new'?'plus':'pencil',title:hedit=='new'?'New habit':'Edit habit',body:`<label class="f">Name<input id="hk_name" value="${esc(d.name)}" placeholder="Habit name"></label>
@@ -7015,12 +7037,22 @@ else if(a=='tsubdel'){tcap();tdraft.subtasks.splice(+b.dataset.i,1);shRedraw();r
 else if(a=='tsave'){tcap();const title=(tdraft.title||'').trim();if(!title)return toast('Add a title');const subs=tdraft.subtasks.map(s=>({t:(s.t||'').trim(),done:!!s.done})).filter(s=>s.t);const fields={title,desc:(tdraft.desc||'').trim(),prio:tdraft.prio||'med',due:tdraft.due||'',remind:remCompute(tdraft.rmode,tdraft.due||'',tdraft.rdate,tdraft.rtime),subtasks:subs},rp=fields.due&&REP_L[tdraft.rep]?tdraft.rep:'';if(rp=='days'){const dy=TT_DAYS.filter(x=>(tdraft.days||[]).includes(x));if(!dy.length)return toast('Pick at least one day');fields.days=dy}const bf=fields.due&&tdraft.blk?ttFor(S.tt,fields.due):null;if(bf&&bf.blocks.some(b=>b.id==tdraft.blk))fields.blk=tdraft.blk;if(rp){fields.rep=rp;if(rp=='monthly')fields.rd=+fields.due.slice(8,10)}if(tedit=='new')S.tasks.push({id:S.nid++,...fields,done:false,created:Date.now()});else{const t=S.tasks.find(x=>x.id==tedit);if(t){const keep=rp=='monthly'&&t.rep=='monthly'&&t.due==fields.due&&t.rd?t.rd:0;delete t.rep;delete t.rd;delete t.days;delete t.blk;if(!rp)delete t.ld;Object.assign(t,fields);if(keep)t.rd=keep}}save();shClose('done','m');render();toast('Task saved');return}
 else if(a=='tsnz'){const t=S.tasks.find(x=>x.id==+b.dataset.id);if(!t||!t.due)return;const nd=dayAdd(d,b.dataset.v=='1'?1:0),sh=dayDiff(t.due,nd);if(!sh)return;if(/^\d{4}-\d\d-\d\dT/.test(t.remind||''))t.remind=dayAdd(t.remind.slice(0,10),sh)+t.remind.slice(10);t.due=nd;save();render();toastUndo(b.dataset.v=='1'?'Moved to Tomorrow':'Moved to Today');return}
 else if(a=='tdel'){S.tasks=S.tasks.filter(x=>x.id!=+b.dataset.id);save();plShut('ptk');render();toastUndo('Task deleted');return}
-else if(a=='nnew'){ndraft={title:'',body:'',mode:'edit'};nedit='new';plOpen('pnt',b);return}
-else if(a=='nedit'){const n=S.notes.find(x=>x.id==+b.dataset.id);if(!n)return;ndraft={title:n.title||'',body:n.body||'',mode:'edit'};nedit=n.id;plOpen('pnt',b);return}
+else if(a=='nnew'){ndraft={title:'',body:'',mode:'edit',fold:plq.nf||0};nedit='new';plOpen('pnt',b);return}
+else if(a=='nedit'){const n=S.notes.find(x=>x.id==+b.dataset.id);if(!n)return;ndraft={title:n.title||'',body:n.body||'',mode:'edit',fold:n.fold||0};nedit=n.id;plOpen('pnt',b);return}
 else if(a=='ncancel'){shTryClose('m','x');return}
 else if(a=='nmode'){ncap();ndraft.mode=b.dataset.v;shRedraw();return}
-else if(a=='nsave'){ncap();const title=(ndraft.title||'').trim(),bodyv=ndraft.body||'';if(nedit=='new')S.notes.push({id:S.nid++,title,body:bodyv,created:Date.now(),updated:Date.now()});else{const n=S.notes.find(x=>x.id==nedit);if(n){n.title=title;n.body=bodyv;n.updated=Date.now()}}save();shClose('done','m');render();toast('Note saved');return}
+else if(a=='nsave'){ncap();const title=(ndraft.title||'').trim(),bodyv=ndraft.body||'';const fo=nfs().some(f=>f.id==ndraft.fold)?+ndraft.fold:0;if(nedit=='new'){const nn={id:S.nid++,title,body:bodyv,created:Date.now(),updated:Date.now()};if(fo)nn.fold=fo;S.notes.push(nn)}else{const n=S.notes.find(x=>x.id==nedit);if(n){n.title=title;n.body=bodyv;n.updated=Date.now();if(fo)n.fold=fo;else delete n.fold}}save();shClose('done','m');render();toast('Note saved');return}
 else if(a=='ndel'){S.notes=S.notes.filter(x=>x.id!=+b.dataset.id);save();plShut('pnt');render();toastUndo('Note deleted');return}
+else if(a=='nfopen'){plq.nf=+b.dataset.id;plq.nsq='';render();return}
+else if(a=='nfback'){const f=nfs().find(x=>x.id==plq.nf);plq.nf=f&&f.parent||0;render();return}
+else if(a=='nfnew'){const f=nfs().find(x=>x.id==plq.nf);nfd={mode:'new',id:0,parent:f&&!f.parent?f.id:0,name:''};plOpen('nfd',b);setTimeout(()=>{const i=$('#nf_name');if(i)i.focus()},50);return}
+else if(a=='nfren'){const f=nfs().find(x=>x.id==plq.nf);if(!f)return;nfd={mode:'ren',id:f.id,parent:0,name:f.name};plOpen('nfd',b);setTimeout(()=>{const i=$('#nf_name');if(i)i.focus()},50);return}
+else if(a=='nfdelask'){const f=nfs().find(x=>x.id==plq.nf);if(!f)return;nfd={mode:'del',id:f.id,parent:0,name:f.name};plOpen('nfd',b);return}
+else if(a=='nfcancel'){shTryClose('m','x');return}
+else if(a=='nfsave'){nfcap();const nm=(nfd.name||'').trim().slice(0,40);if(!nm){toast('Enter a folder name');return}
+if(nfd.mode=='new'){const f={id:S.nid++,name:nm};if(nfd.parent&&nfs().some(x=>x.id==nfd.parent&&!x.parent))f.parent=nfd.parent;S.nfold=nfs();S.nfold.push(f)}else{const f=nfs().find(x=>x.id==nfd.id);if(f)f.name=nm}
+save();shClose('done','m');render();toast('Folder saved');return}
+else if(a=='nfdel'){const f=nfs().find(x=>x.id==nfd.id);if(!f){plShut('nfd');return}const up=f.parent||0;S.notes.forEach(n=>{if(n.fold==f.id){if(up)n.fold=up;else delete n.fold}});nfs().forEach(x=>{if(x.parent==f.id)delete x.parent});S.nfold=nfs().filter(x=>x.id!=f.id);if(!S.nfold.length)delete S.nfold;if(plq.nf==f.id)plq.nf=up;save();plShut('nfd');render();toastUndo('Folder deleted');return}
 else if(a=='hdiff'){hcap();hdraft.diff=b.dataset.v;shRedraw();return}
 else if(a=='hblk'){hcap();const k=b.dataset.v,i=hdraft.blks.indexOf(k);if(i>=0)hdraft.blks.splice(i,1);else if(hdraft.blks.length<8)hdraft.blks.push(k);shRedraw();return}
 else if(a=='hdaytog'){hcap();const k=b.dataset.d,i=hdraft.days.indexOf(k);if(i<0)hdraft.days.push(k);else hdraft.days.splice(i,1);shRedraw();return}
@@ -7236,6 +7268,7 @@ const DXH={"(RIR 0): any rep count, e.g. 6 heavy or 20 light. This is just to es
 const DXP={"My data and goal":"Mis datos y objetivo","Modules":"Módulos","Backup and data":"Respaldo y datos","Appearance and language":"Apariencia e idioma","You":"Tú","Due":"Pendiente","Advanced":"Avanzado","How is it calculated?":"¿Cómo se calcula?","Theme":"Tema"};for(const k in DXP)D[k]=DXP[k];
 const DXW={"Weekly change":"Cambio semanal","Not enough data":"Sin datos suficientes","No weigh-ins yet":"Aún no hay registros de peso","1 month":"1 mes","3 months":"3 meses","Log weight in at least two different weeks to see the chart":"Registra tu peso en al menos dos semanas distintas para ver la gráfica","New measurements":"Nuevas medidas","No measurements yet":"Aún no hay medidas","Measurement (cm)":"Medida (cm)","Skip area":"Saltar","No measurements entered. Nothing was saved":"No se anotó ninguna medida. No se guardó nada"};for(const k in DXW)D[k]=DXW[k];
 const DXPL={"No matches":"Sin resultados","Search notes":"Buscar notas","Search bookmarks":"Buscar marcadores","Day":"Día","Notes sections":"Secciones de notas","Calendar view":"Vista del calendario","Previous week":"Semana anterior","Next week":"Semana siguiente","Month view":"Vista mensual","Week view":"Vista semanal"};for(const k in DXPL)D[k]=DXPL[k];
+const DXNF={"New folder":"Nueva carpeta","Rename folder":"Renombrar carpeta","Delete folder":"Eliminar carpeta","Folder name":"Nombre de la carpeta","Folder":"Carpeta","No folder":"Sin carpeta","Rename":"Renombrar","Back":"Atrás","Folder saved":"Carpeta guardada","Folder deleted":"Carpeta eliminada","Deleted folder":"Carpeta eliminada","This folder is empty":"Esta carpeta está vacía","Enter a folder name":"Escribe un nombre para la carpeta","Notes and subfolders move up one level. No notes are deleted.":"Las notas y subcarpetas suben un nivel. No se borra ninguna nota."};for(const k in DXNF)D[k]=DXNF[k];
 const DXQ={"Strength":"Fuerza","Muscles":"Músculos","No workouts yet":"Aún no hay entrenamientos","Log your first session and your progress shows up here.":"Registra tu primera sesión y tu progreso aparecerá aquí.","Progress by exercise":"Progreso por ejercicio","No sessions yet for this exercise.":"Aún no hay sesiones de este ejercicio.","Log a lift with weight to see its chart.":"Registra un ejercicio con peso para ver su gráfica.","Recent records":"Récords recientes","No records yet":"Aún no hay récords","Log max":"Registrar peso máx.","Copied":"Copiado","Could not copy":"No se pudo copiar","on this exercise.":"en este ejercicio.","Estimate your one-rep max (1RM) from a weight and the reps you did. Uses the Epley formula.":"Calcula tu repetición máxima (1RM) a partir de un peso y las reps que hiciste. Usa la fórmula de Epley.","Enter a weight and the reps you can do":"Escribe un peso y las reps que logras"};for(const k in DXQ)D[k]=DXQ[k];
 /* My routine in levels (forma-v160). */
 const DXL={"Change plan":"Cambiar plan","Reorder":"Ordenar","+ Exercise":"+ Ejercicio","Needs equipment":"Falta equipamiento","Method guide: effort scale, golden rules and more.":"Guía del método: escala de esfuerzo, reglas de oro y más.","No exercises yet":"Aún no hay ejercicios"};for(const k in DXL)D[k]=DXL[k];
