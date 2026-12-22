@@ -11,7 +11,7 @@ const tap = (b, sub, stb) => { const el = { dataset: { sub }, classList: { conta
 const sub = b => b.T.ev('subOf.planner');
 
 t('the bar has 5 tabs in order', () => {
-  assert.deepEqual(tabs(mk('dashboard').main()).map(x => x[0]), ['calendar', 'dashboard', 'tasks', 'habits', 'notes']);
+  assert.deepEqual(tabs(mk('dashboard').main()).map(x => x[0]), ['dashboard', 'tasks', 'habits', 'notes', 'calendar']);
 });
 t('each stored subOf key opens its view with the right tab selected', () => {
   const want = { dashboard: 'dashboard', tasks: 'tasks', notes: 'notes', habits: 'habits', routine: 'calendar', journal: 'notes', bookmarks: 'notes', calendar: 'calendar' };

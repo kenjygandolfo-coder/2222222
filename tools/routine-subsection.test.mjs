@@ -16,7 +16,7 @@ t('Routine shows the timeline with no Show/Hide button; Journal has none of it',
 t('Routine has no tab of its own: it sits under Calendar, with the Calendar | Routine control', () => {
   const m = mk('routine').main();
   const ks = [...m.matchAll(/data-sub="(\w+)"/g)].map(x => x[1]);
-  assert.deepEqual(ks, ['calendar', 'dashboard', 'tasks', 'habits', 'notes', 'calendar', 'routine']);
+  assert.deepEqual(ks, ['dashboard', 'tasks', 'habits', 'notes', 'calendar', 'calendar', 'routine']);
   assert.ok(/class="stb on" role="tab" data-sub="calendar"/.test(m), 'Routine marks the Calendar tab');
 });
 t('Spanish tab label is Rutina', () => {

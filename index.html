@@ -1716,7 +1716,7 @@ const toastUndo=m=>{const t=$('#toast'),es=LANG=='es';UNDO_TT=UNDO_TOK;t.innerHT
 /* ===== Build info: triple tap or long press on the Forma logo shows the last update time =====
    UPDATE BUILD_TS AND BUILD_VER ON EVERY CHANGE, together with the CACHE name in sw.js
    (BUILD_VER must equal sw.js CACHE). BUILD_TS is an ISO-8601 UTC string. */
-const BUILD_TS='2026-12-22T00:06:14Z',BUILD_VER='forma-v230';
+const BUILD_TS='2026-12-22T00:18:45Z',BUILD_VER='forma-v231';
 const buildMsg=(ts,ver,lang,lastMod)=>{const d=new Date(lastMod||ts),ok=!isNaN(d.getTime()),s=ok?d.toLocaleString(lang=='es'?'es':'en-US',{dateStyle:'medium',timeStyle:'short'}):String(ts);return(lang=='es'?'Última actualización: ':'Last updated: ')+s+' ('+ver+')'};
 function buildInfo(){const lg=typeof LANG!='undefined'?LANG:'en',show=lm=>toast(buildMsg(BUILD_TS,BUILD_VER,lg,lm));let done=0;const fin=lm=>{if(!done){done=1;show(lm)}};setTimeout(()=>fin(''),1500);try{fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>fin(r.ok?r.headers.get('Last-Modified'):'')).catch(()=>fin(''))}catch(e){fin('')}}
 (function(){const h=document.querySelector('header h1 .brand');if(!h)return;h.style.cssText+=';user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer';
@@ -3809,36 +3809,27 @@ const tk=today(),dt=dashboardTasks(S.tasks,tk);
 const pchip=p=>`<span class="pl-pr"><span class="dot pl-${p}" aria-hidden="true"></span>${PLBL[p]}</span>`;
 const snb=(t,v,w)=>`<button type="button" class="btn s" data-a="tsnz" data-id="${t.id}" data-v="${v}" aria-label="Move ${esc(t.title)} to ${w}">${v?'Tomorrow':'Today'}</button>`;
 const trow=(t,od)=>`<div class="pl-tw"><label class="li pl-trow"><input type="checkbox" data-a="ttog" data-id="${t.id}" aria-label="Toggle task complete"><span class="pl-t" style="flex:1">${esc(t.title)}${od?`<span class="cap pl-sub st-err"><span>Overdue</span> · ${esc(fmtDs(t.due))}</span>`:''}</span>${pchip(t.prio)}</label><div class="pl-act">${od?snb(t,0,'today'):''}${snb(t,1,'tomorrow')}</div></div>`;
-const pend=dt.overdue.concat(dt.dueToday),np=pend.length,nd=S.tasks.filter(t=>t&&t.done&&t.due==tk).length,nt=np+nd;
+const pend=dt.overdue.concat(dt.dueToday),np=pend.length;
 const pendCard=np?`<div class="card pend"><div class="row pend-hd"><h3 style="margin:0">${ic('pending')}Pending today · ${np}</h3></div>${pend.map(t=>trow(t,t.due<tk)).join('')}</div>`:'';
-const pr=np&&nt?nd/nt:1,cap=np==1?'task left':'tasks left';
-const ring=`<div class="ring" role="img" aria-label="${np?np+' '+cap:'All clear'}"><svg viewBox="0 0 120 120"><circle class="rgt" cx="60" cy="60" r="52" fill="none" stroke-width="10"/><circle class="rga" cx="60" cy="60" r="52" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="${326.7*(1-pr)}" transform="rotate(-90 60 60)"/></svg>${np?`<b>${fmtNum(np)}<span class="mut">${cap}</span></b>`:'<b class="pd-ok">All clear</b>'}</div>`;
-const hdn=h=>!!h.log[tk]||(habitFreq(h)>0&&habitWeek(h.log,habitFreq(h),tk).met),hn=S.habits.length,hd=S.habits.filter(hdn).length,nx=S.habits.slice().filter(h=>!hdn(h)).sort((a,b)=>a.created-b.created)[0];
-const nowM=ttNowMin(new Date()),nowS=ttFmt(nowM),evT=(S.events||[]).filter(e=>e&&e.date==tk),evP=evT.filter(e=>e.time&&e.time<=nowS).length;
-const hero=`<div class="card hero bt-hero tdc"><div class="tdr">${ring}<div class="tdmac">${meter('Tasks',nd,nt,'','')}${meter('Habits',hd,hn,'','c')}${meter('Events',evP,evT.length,'','f')}</div></div></div>`;
+const dsel=dbSel||tk,isT=dsel==tk,evT=(S.events||[]).filter(e=>e&&e.date==dsel);
 const menu=pdq?`<div class="qlo" id="pdmenu"><button class="btn s" data-a="dadd" data-v="habit">${ic('circle-check')}Add habit</button><button class="btn s" data-a="dadd" data-v="event">${ic('plan')}Add event</button><button class="btn s" data-a="dadd" data-v="note">${ic('text')}Add note</button></div>`:'';
 const actions=`<div class="tdlr"><button class="btn p tdlog" data-a="dadd" data-v="task">${ic('plus','ib')}Add task</button><button class="btn s tdlq" data-a="pdq" aria-expanded="${pdq}" aria-controls="pdmenu" aria-label="Add habit, event or note">${ic(pdq?'x':'plus')}</button></div>${menu}`;
 const jm=S.journal[tk],mt=jm&&jm.mood?moodMeta(jm.mood):null;
 const tMood=`<div class="card tdt"><button type="button" class="tdh" data-sub="journal"><span class="tdl">${ic('smile')}Mood</span>${mt?`<span class="pd-t">${ic(mt[2])} ${mt[1]}</span>`:'<span class="pd-t">Log mood</span>'}</button></div>`;
 const tl=[tMood].filter(Boolean),tiles=tl.map((x,i)=>tl.length%2&&i==tl.length-1?x.replace('class="card ','class="card tlast '):x).join('');
-const evL=evT.slice().sort((p,q)=>(p.time||'')<(q.time||'')?-1:1),dayCal=`<h3 style="margin:16px 0 8px">Today's schedule</h3>${evL.map(evRow).join('')}${ttDayPanel(tk,{tasks:false,sel:false})}<div class="row" style="margin:8px 0 0"><button type="button" class="btn s" style="flex:none;min-height:44px" data-a="calopen">Open calendar</button></div>`;
-return`<div class="tdy"><div class="dbg"><div><h2 style="margin:0">Today</h2><div class="cap">${esc(new Date(tk+'T00:00').toLocaleDateString(LOC,{weekday:'long',month:'long',day:'numeric'}))}</div></div></div>${pendCard}${hero}${actions}<div class="tdg">${tiles}</div>${dayCal}</div>`},
+const evL=evT.slice().sort((p,q)=>(p.time||'')<(q.time||'')?-1:1),dayCal=`${weekStrip(dsel,'pd',0)}<h3 style="margin:16px 0 8px">${isT?"Today's schedule":esc(fmtD(dsel))}</h3>${evL.map(evRow).join('')}${ttDayPanel(dsel,isT?{tasks:false,sel:false}:{sel:false})}<div class="row" style="margin:8px 0 0"><button type="button" class="btn s" style="flex:none;min-height:44px" data-a="calopen">View month</button></div>`;
+return`<div class="tdy"><div class="dbg"><div><h2 style="margin:0">Today</h2><div class="cap">${esc(new Date(tk+'T00:00').toLocaleDateString(LOC,{weekday:'long',month:'long',day:'numeric'}))}</div></div></div>${pendCard}${actions}${dayCal}<div class="tdg">${tiles}</div></div>`},
 
 calendar(){
 const tk=today(),ym=calM||tk.slice(0,7),sel=calSel||tk,es=LANG=='es';
 const list=upcomingEvents(S.events,tk);
 const past=pastEvents(S.events,tk);
 const row=evRow;
-const by={},tb={};(S.events||[]).forEach(e=>{if(e&&e.date)by[e.date]=(by[e.date]||0)+1});
-(S.tasks||[]).forEach(t=>{if(t&&!t.done&&t.due)tb[t.due]=(tb[t.due]||0)+1});
-const own=d=>{const o=S.tt.over&&S.tt.over[d];return!!o&&S.tt.templates.some(t=>t.id==o)};
 const dayEv=(S.events||[]).filter(e=>e&&e.date==sel).sort((a,b)=>(a.time||'')<(b.time||'')?-1:1);
-const cell=d=>{const r=own(d);return`<button type="button" class="pl-cald${d==sel?' sel':''}${d==tk?' tod':''}${by[d]?' has':''}${tb[d]?' hast':''}${r?' hasr':''}" data-a="calday" data-d="${d}" aria-pressed="${d==sel}" aria-label="${esc(fmtD(d))}${by[d]?(es?', '+by[d]+(by[d]==1?' evento':' eventos'):', '+by[d]+(by[d]==1?' event':' events')):''}${tb[d]?(es?', '+tb[d]+(tb[d]==1?' tarea pendiente':' tareas pendientes'):', '+tb[d]+(tb[d]==1?' task due':' tasks due')):''}${r?(es?', rutina propia':', own routine'):''}">${fmtNum(+d.slice(8))}${by[d]?'<i aria-hidden="true"></i>':''}${tb[d]?'<i class="pt" aria-hidden="true"></i>':''}${r?'<i class="rr" aria-hidden="true"></i>':''}</button>`};
-const dw=DOW.split('').map(c=>`<span class="pl-calw" aria-hidden="true">${c}</span>`).join('');
+const cell=calCell(sel,'cal'),dw=calDow();
 const sw=`<div class="row" style="margin:8px 0 0;justify-content:center"><button type="button" class="btn s" style="flex:none;min-height:44px" data-a="calmode">${calWk?'Month view':'Week view'}</button></div>`;
 let month;
-if(calWk){const w0=habitMon(sel),wd=[0,1,2,3,4,5,6].map(i=>dayAdd(w0,i)),sd=d=>new Date(d+'T00:00').toLocaleDateString(LOC,{month:'short',day:'numeric'});
-month=`<div class="card pl-cal"><div class="pl-calh"><button type="button" class="btn s ibtn" data-a="calprev" aria-label="Previous week">${ic('chevron-left')}</button><b>${esc(sd(wd[0]))} - ${esc(sd(wd[6]))}</b><button type="button" class="btn s ibtn" data-a="calnext" aria-label="Next week">${ic('chevron-right')}</button></div><div class="pl-calg">${dw}${wd.map(cell).join('')}</div>${sw}</div>`}
+if(calWk)month=weekStrip(sel,'cal',sw);
 else{const y=+ym.slice(0,4),mo=+ym.slice(5,7)-1;
 month=`<div class="card pl-cal"><div class="pl-calh"><button type="button" class="btn s ibtn" data-a="calprev" aria-label="Previous month">${ic('chevron-left')}</button><b>${MN[mo]} ${y}</b><button type="button" class="btn s ibtn" data-a="calnext" aria-label="Next month">${ic('chevron-right')}</button></div><div class="pl-calg">${dw}${monthCells(ym).map(d=>d?cell(d):'<i></i>').join('')}</div>${sw}</div>`}
 const up=list.filter(e=>e.date!=sel),fold=(k,t,l)=>l.length?`<details class="card wd tdfin" data-more="${k}"${moreOpen[k]?' open':''}><summary><span>${t} (${l.length})</span></summary><div class="bt-wk">${l.map(row).join('')}</div></details>`:'';
@@ -5335,7 +5326,7 @@ function urlHost(u){try{return new URL(u).host}catch(e){return''}}
    evedit: null=closed, 'new'=creating, or an event id=editing. */
 let evedit=null,evdraft={title:'',date:'',time:'',desc:''};
 /* Month grid (tanda 6b): calM is the shown month 'YYYY-MM', calSel the selected day. monthCells gives the day keys of a month padded with nulls so Monday is the first column. */
-let calM=null,calSel=null,calWk=true,pdq=false;
+let calM=null,calSel=null,calWk=true,pdq=false,dbSel=null;
 function monthCells(ym){const y=+ym.slice(0,4),m=+ym.slice(5,7)-1,lead=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),c=[];for(let i=0;i<lead;i++)c.push(null);for(let i=1;i<=n;i++)c.push(fmt(new Date(y,m,i)));return c}
 function monthShift(ym,d){return fmt(new Date(+ym.slice(0,4),+ym.slice(5,7)-1+d,1)).slice(0,7)}
 /* Capture whatever is currently typed in the open event editor into evdraft so a
@@ -5439,6 +5430,14 @@ function ttTkRow(x){const t=x.t,on=x.ld||t.done,subs=x.ld?'':(t.subtasks||[]).ma
 return`<div class="rdv-tk"><div class="rdv-tr"><label class="rdv-cb"><input type="checkbox" data-a="ttog" data-id="${t.id}"${on?' checked':''}${x.ld?' disabled':''} aria-label="${esc(t.title)}"></label><button type="button" class="pl-open" data-a="tedit" data-id="${t.id}"><span class="pl-t${on?' done-t':''}">${esc(t.title)}</span></button></div>${subs}</div>`}
 function evRow(ev){const when=esc(fmtDs(ev.date))+(ev.time?' · '+esc(ev.time):'');
 return`<div class="card"><button type="button" class="pl-open" data-a="evedit" data-id="${ev.id}"><b class="pl-t">${esc(ev.title)}</b><span class="mut pl-ot">${when}</span>${ev.desc&&ev.desc.trim()?`<span class="mut pl-ot">${esc(ev.desc)}</span>`:''}</button></div>`}
+/* Week strip shared by Calendar and the planner dashboard. ns is the action prefix (cal or pd); extra is html appended inside the card. */
+function calCell(sel,ns){const tk=today(),es=LANG=='es',by={},tb={};(S.events||[]).forEach(e=>{if(e&&e.date)by[e.date]=(by[e.date]||0)+1});
+(S.tasks||[]).forEach(t=>{if(t&&!t.done&&t.due)tb[t.due]=(tb[t.due]||0)+1});
+const own=d=>{const o=S.tt.over&&S.tt.over[d];return!!o&&S.tt.templates.some(t=>t.id==o)};
+return d=>{const r=own(d);return`<button type="button" class="pl-cald${d==sel?' sel':''}${d==tk?' tod':''}${by[d]?' has':''}${tb[d]?' hast':''}${r?' hasr':''}" data-a="${ns}day" data-d="${d}" aria-pressed="${d==sel}" aria-label="${esc(fmtD(d))}${by[d]?(es?', '+by[d]+(by[d]==1?' evento':' eventos'):', '+by[d]+(by[d]==1?' event':' events')):''}${tb[d]?(es?', '+tb[d]+(tb[d]==1?' tarea pendiente':' tareas pendientes'):', '+tb[d]+(tb[d]==1?' task due':' tasks due')):''}${r?(es?', rutina propia':', own routine'):''}">${fmtNum(+d.slice(8))}${by[d]?'<i aria-hidden="true"></i>':''}${tb[d]?'<i class="pt" aria-hidden="true"></i>':''}${r?'<i class="rr" aria-hidden="true"></i>':''}</button>`}}
+function calDow(){return DOW.split('').map(c=>`<span class="pl-calw" aria-hidden="true">${c}</span>`).join('')}
+function weekStrip(sel,ns,extra){const w0=habitMon(sel),wd=[0,1,2,3,4,5,6].map(i=>dayAdd(w0,i)),sd=d=>new Date(d+'T00:00').toLocaleDateString(LOC,{month:'short',day:'numeric'});
+return`<div class="card pl-cal"><div class="pl-calh"><button type="button" class="btn s ibtn" data-a="${ns}prev" aria-label="Previous week">${ic('chevron-left')}</button><b>${esc(sd(wd[0]))} - ${esc(sd(wd[6]))}</b><button type="button" class="btn s ibtn" data-a="${ns}next" aria-label="Next week">${ic('chevron-right')}</button></div><div class="pl-calg">${calDow()}${wd.map(calCell(sel,ns)).join('')}</div>${extra||''}</div>`}
 function ttDayPanel(ds,opts){const o=opts||{},isT=ds==today(),f=ttFor(S.tt,ds),dt=o.tasks===false?{by:new Map(),oth:[]}:ttDayTasks(ds,f),ohl=ttHabsOther(f),oh=ohl.length?`<div class="card rdv"><div class="rdv-h"><span class="rdv-x"><b>Other habits</b></span></div>${ohl.map(h=>ttHbRow(h,ds)).join('')}</div>`:'',oc=dt.oth.length?`<div class="card rdv"><div class="rdv-h"><span class="rdv-x"><b>Other tasks</b></span></div>${dt.oth.map(ttTkRow).join('')}</div>`:'';
 const head=(o.pre||'')+(o.sel===false?'':ttDayPick(ds,f,o.cal));
 if(!f||!f.blocks.length)return`<div class="card tt">${head}<p class="mut">${f?'No blocks for this day':'No routine for this day'}</p>${o.sel===false?'':`<button class="btn s" style="flex:none" ${o.cal?'data-a="calplan"':'data-a="ttmode" data-v="plan"'}>Go to Plan</button>`}</div>${oc}${oh}`;
@@ -6463,7 +6462,7 @@ const SECTIONS=[
 ['health','Health',ICO.heart,[['today','Dashboard'],['tracking','Tracking'],['gym','Gym'],['stats','Stats']]],
 ['finance','Finance',ICO.wallet,[['accounts','Accounts'],['transactions','Transactions'],['budget','Budget'],['schedules','Schedules'],['rules','Rules'],['reports','Reports'],['forecast','Forecast']]],
 ['study','Study',ICO.book,null],
-['planner','Planner',ICO.list,[['calendar','Calendar'],['dashboard','Dashboard'],['tasks','Tasks'],['habits','Habits'],['notes','Notes']]],
+['planner','Planner',ICO.list,[['dashboard','Dashboard'],['tasks','Tasks'],['habits','Habits'],['notes','Notes'],['calendar','Calendar']]],
 ['profile','Profile',ICO.person,null]];
 const SECMAP=Object.fromEntries(SECTIONS.map(s=>[s[0],{label:s[1],icon:s[2],subs:s[3]}]));
 /* Planner keeps 8 views and 8 stored subOf keys; the tab bar shows 5. PLGRP maps a view to the tab that owns it, PLLAST remembers (memory only) the last view opened in each group. */
@@ -6499,7 +6498,7 @@ window.addEventListener('resize',()=>subtabsFit(document,true,null));
 function renderFail(err,info,sub){console.error('Forma: section render failed',sec,err);const es=LANG=='es';let tabs='';try{if(info&&info.subs&&sec!='profile')tabs=subRow(info.subs,sub)}catch(x){}
 return tabs+`<div class="card rpf" role="alert"><h3>${es?'No se pudo mostrar esta sección':'This section could not be shown'}</h3><p class="mut">${es?'Algo en tus datos guardados no tiene el formato esperado. Reparar datos lo corrige y conserva lo que se pueda.':'Something in your saved data is not in the expected shape. Repair data fixes it and keeps what it can.'}</p><div class="row"><button class="btn p" data-a="repair">${es?'Reparar datos':'Repair data'}</button><button class="btn" data-a="repairhome">${es?'Volver al panel':'Back to dashboard'}</button></div></div>`}
 /* Error boundary for event handlers and section mount: same card as a failed render. */
-const PLVIEWS=['calendar','dashboard','tasks','habits','notes','routine','journal','bookmarks'],plSub=()=>PLVIEWS.includes(subOf.planner)?subOf.planner:'calendar';
+const PLVIEWS=['calendar','dashboard','tasks','habits','notes','routine','journal','bookmarks'],plSub=()=>PLVIEWS.includes(subOf.planner)?subOf.planner:'dashboard';
 const failSub=()=>sec=='planner'?plSub():sec=='finance'?(subOf.finance||'accounts'):sec=='health'?(subOf.health||'today'):'';
 function showFail(err){try{const o=$('#ob');if(o&&!o.hidden){console.error('Forma: handler failed',err);return}const m=$('#main');if(!m){console.error('Forma: handler failed',err);return}m.innerHTML=renderFail(err,SECMAP[sec],failSub());delete m.dataset.lay;const t=$('#toast');if(t)t.className=''}catch(x){console.error(x)}}
 const guarded=f=>function(){try{return f.apply(this,arguments)}catch(err){showFail(err)}};
@@ -6519,9 +6518,9 @@ if(!fail)try{logMount(legacy=='today');finMount(sec=='finance');if(legacy=='plan
 dd();shRedraw(legacy)}
 history.replaceState({modal:0,nav:navCur()},'');
 /* set active section, remember its subtab, re-render + redraw bottom bar */
-function goSection(k){if(!SECMAP[k]||!modsSecOk(k,S))k=modsFirst(S);plqReset();foodsMode=false;pfSub='';gSub='';sec=k;S.sec=k;save();navPush();navBar();render()}
+function goSection(k){if(!SECMAP[k]||!modsSecOk(k,S))k=modsFirst(S);if(k=='planner')dbSel=null;plqReset();foodsMode=false;pfSub='';gSub='';sec=k;S.sec=k;save();navPush();navBar();render()}
 /* switch the Salud subtab */
-function goSub(k){foodsMode=false;gSub='';plqReset();if(sec=='planner'&&PLGRP[k])PLLAST[PLGRP[k]]=k;subOf[sec]=k;S.subOf=subOf;ttEnter=sec=='planner'&&k=='routine';save();navPush();render();ttEnterScroll()}
+function goSub(k){if(k=='dashboard')dbSel=null;foodsMode=false;gSub='';plqReset();if(sec=='planner'&&PLGRP[k])PLLAST[PLGRP[k]]=k;subOf[sec]=k;S.subOf=subOf;ttEnter=sec=='planner'&&k=='routine';save();navPush();render();ttEnterScroll()}
 /* Compatibility wrapper: map a legacy view key to (section, subtab). Keeps every
    existing caller (go(tab), go('today'), the My-foods/back data-t handlers, obr finish)
    working on top of the two-level router. */
@@ -7057,7 +7056,9 @@ else if(a=='bmcancel'){shTryClose('m','x');return}
 else if(a=='bmsave'){bmcap();const url=safeUrl(bmdraft.url);if(!url)return toast('Enter a valid URL');const title=(bmdraft.title||'').trim()||urlHost(url);const fields={url,title,desc:(bmdraft.desc||'').trim(),tag:(bmdraft.tag||'').trim()};if(bmedit=='new')S.bookmarks.push({id:S.nid++,...fields,created:Date.now(),updated:Date.now()});else{const bm=S.bookmarks.find(x=>x.id==bmedit);if(bm){Object.assign(bm,fields);bm.updated=Date.now()}}save();shClose('done','m');render();toast('Bookmark saved');return}
 else if(a=='bmdel'){S.bookmarks=S.bookmarks.filter(x=>x.id!=+b.dataset.id);save();plShut('pbm');render();toastUndo('Bookmark deleted');return}
 else if(a=='calprev'||a=='calnext'){if(calWk){calSel=dayAdd(calSel||today(),a=='calnext'?7:-7);calM=calSel.slice(0,7)}else calM=monthShift(calM||today().slice(0,7),a=='calnext'?1:-1);render();return}
-else if(a=='calopen'){calSel=today();calM=calSel.slice(0,7);calWk=true;scrollTo(0,0);goSub('calendar');return}
+else if(a=='calopen'){calSel=dbSel||today();calM=calSel.slice(0,7);calWk=false;scrollTo(0,0);goSub('calendar');return}
+else if(a=='pdprev'||a=='pdnext'){dbSel=dayAdd(dbSel||today(),a=='pdnext'?7:-7);render();return}
+else if(a=='pdday'){dbSel=b.dataset.d;render();return}
 else if(a=='calmode'){calWk=!calWk;render();return}
 else if(a=='calplan'){ttMode='plan';scrollTo(0,0);goSub('routine');return}
 else if(a=='calday'){calSel=b.dataset.d;calM=calSel.slice(0,7);render();return}
@@ -7222,7 +7223,7 @@ const DXM={"Learn more":"Saber más","Ready-made values apply unless you change 
 const DXR={"Erase all data?":"¿Borrar todos los datos?","This deletes everything on this device: meals, workouts, finances, tasks and settings. It can\u2019t be undone.":"Esto borra todo lo guardado en este dispositivo: comidas, entrenamientos, finanzas, tareas y ajustes. No se puede deshacer.","You have never backed up":"Nunca has hecho un respaldo","Back up first":"Hacer respaldo primero","Share backup":"Compartir respaldo","Type ERASE to confirm":"Escribe BORRAR para confirmar","Erase everything":"Borrar todo"};for(const k in DXR)D[k]=DXR[k];
 const DXT={"Log meal":"Registrar comida","Why today's budget changed":"Por qué cambió el presupuesto de hoy","of 8,000":"de 8,000","of 7\u20139 h":"de 7\u20139 h","day streak":"días seguidos","Add one glass":"Añadir un vaso","Remove one glass":"Quitar un vaso","Add":"Añadir"};for(const k in DXT)D[k]=DXT[k];
 const DXQL={"Quick log":"Registro rápido","Log something else":"Registrar otra cosa","Nap":"Siesta"};for(const k in DXQL)D[k]=DXQL[k];
-const DXPD={"All clear":"Todo al día","task left":"tarea por hacer","tasks left":"tareas por hacer","Events":"Eventos","Add note":"Agregar nota","Add habit, event or note":"Agregar hábito, evento o nota","Mark next":"Marcar siguiente","Next event":"Próximo evento","Open calendar":"Abrir calendario","Today's schedule":"Agenda de hoy"};for(const k in DXPD)D[k]=DXPD[k];
+const DXPD={"All clear":"Todo al día","task left":"tarea por hacer","tasks left":"tareas por hacer","Events":"Eventos","Add note":"Agregar nota","Add habit, event or note":"Agregar hábito, evento o nota","Mark next":"Marcar siguiente","Next event":"Próximo evento","View month":"Ver mes","Today's schedule":"Agenda de hoy"};for(const k in DXPD)D[k]=DXPD[k];
 const DXMS={"Mood & stress":"Ánimo y estrés","Stress":"Estrés","Stress 1":"Estrés 1","Stress 2":"Estrés 2","Stress 3":"Estrés 3","Stress 4":"Estrés 4","Stress 5":"Estrés 5","1 calm · 5 very stressed":"1 calma · 5 muy estresado","Mood, last 7 days":"Ánimo, últimos 7 días","Stress, last 7 days":"Estrés, últimos 7 días","Why it matters":"Por qué importa","Recovery looks at your last 7 days of sleep, stress and mood. Low mood and high stress lower your Recovery, so a quick log here keeps it accurate.":"Recuperación mira tus últimos 7 días de sueño, estrés y ánimo. Un ánimo bajo y mucho estrés bajan tu Recuperación, así que un registro rápido aquí la mantiene precisa.","Write in journal":"Escribir en el diario"};for(const k in DXMS)D[k]=DXMS[k];
 const DXF={"Getting started":"Primeros pasos","Log your first meal":"Registra tu primera comida","Log your weight":"Registra tu peso","Set up your workout routine":"Configura tu rutina","Add an account":"Añade una cuenta","Log an expense":"Registra un gasto","Set a budget":"Define un presupuesto","Add a task":"Añade una tarea","Create a habit":"Crea un hábito","Write a note":"Escribe una nota","Hide getting started":"Ocultar primeros pasos","Show getting started":"Mostrar primeros pasos","All set":"Todo listo"};for(const k in DXF)D[k]=DXF[k];
 const DXH={"(RIR 0): any rep count, e.g. 6 heavy or 20 light. This is just to estimate your strength; your daily sessions still keep heavy compounds 1–2 reps from failure.":"(RIR 0): cualquier número de reps, p. ej. 6 pesadas o 20 ligeras. Es solo para estimar tu fuerza; tus sesiones diarias mantienen los compuestos pesados a 1–2 reps del fallo.","Today's workout":"Hoy te toca","Start workout":"Empezar","Resume workout":"Continuar","Rest day":"Descanso","Create your routine":"Crea tu rutina","Resume or discard your workout in progress first":"Continúa o descarta antes tu entrenamiento en curso","No routine yet. Pick your days per week.":"Aún no tienes rutina. Elige tus días por semana","Progress and records":"Progreso y récords","My routine":"Mi rutina","Train anyway":"Entrenar igual","View or edit":"Ver o editar","Strength tools":"Herramientas de fuerza","Your week":"Tu semana","Gym stats":"Estadísticas del gimnasio","Last workout":"Último entrenamiento"};for(const k in DXH)D[k]=DXH[k];
