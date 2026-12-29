@@ -47,7 +47,7 @@ assert.ok(parts.gsvg.includes('class="ax"') && parts.gsvg.includes('class="gl"')
 assert.ok(parts.gsvg.includes('viewBox="0 0 ${W} ${Ht}"') && /W=288,Ht=160,L=40,R=12,T=12,B=28/.test(parts.gsvg), 'gsvg geometry');
 assert.ok(!parts.gsvg.includes('<polygon') && !parts.gsvg.includes('<defs'), 'gsvg has no area fill');
 assert.ok(/r="\$\{i==pr\?5:3\}"/.test(parts.gsvg) && parts.gsvg.includes("'var(--olv-t)'"), 'PR dot is r=5 in --olv-t');
-assert.ok(parts.gsvg.includes(' to ${x.v} kg') && !parts.gsvg.includes('\u2192'), 'tooltip says "to"');
+assert.ok(parts.gsvg.includes(' to ${x.v} ${GUNIT()}') && !parts.gsvg.includes('\u2192'), 'tooltip says "to"');
 assert.ok(/\.ax,\.axv\{font:500 12px Montserrat/.test(src), '.ax/.axv are 500 12px (forma-v167 type scale)');
 
 /* ICN: every icon referenced by ic('...') exists, and the 8 new gym icons are there */
