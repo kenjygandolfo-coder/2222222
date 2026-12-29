@@ -1,4 +1,4 @@
-/* Dev-only test (forma-v233): Planner Notes folders (S.nfold, note.fold). Normalization, create/rename/delete, one level,
+/* Dev-only test (forma-v234): Planner Notes folders (S.nfold, note.fold). Normalization, create/rename/delete, one level,
    navigation, note sheet folder select, search with path, backup round trip, old backup, ES. Run: node tools/notes-folders.test.mjs */
 import fs from 'node:fs';
 import { assert, boot, base, noErr } from './sheet-harness.mjs';

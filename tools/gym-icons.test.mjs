@@ -47,7 +47,7 @@ assert.ok(parts.gsvg.includes('class="ax"') && parts.gsvg.includes('class="gl"')
 assert.ok(parts.gsvg.includes('viewBox="0 0 ${W} ${Ht}"') && /W=288,Ht=160,L=40,R=12,T=12,B=28/.test(parts.gsvg), 'gsvg geometry');
 assert.ok(!parts.gsvg.includes('<polygon') && !parts.gsvg.includes('<defs'), 'gsvg has no area fill');
 assert.ok(/r="\$\{i==pr\?5:3\}"/.test(parts.gsvg) && parts.gsvg.includes("'var(--olv-t)'"), 'PR dot is r=5 in --olv-t');
-assert.ok(parts.gsvg.includes(' to ${x.v} kg') && !parts.gsvg.includes('\u2192'), 'tooltip says "to"');
+assert.ok(parts.gsvg.includes(' to ${x.v} ${GUNIT()}') && !parts.gsvg.includes('\u2192'), 'tooltip says "to"');
 assert.ok(/\.ax,\.axv\{font:500 12px Montserrat/.test(src), '.ax/.axv are 500 12px (forma-v167 type scale)');
 
 /* ICN: every icon referenced by ic('...') exists, and the 8 new gym icons are there */
@@ -77,7 +77,7 @@ assert.ok(!src.includes('gstimOpen') && !src.includes('data-a="gstim"'), 'no Sti
 assert.ok(!parts.gchart1.includes('gcc') && !parts.gchart1.includes('class="card'), 'main chart is not a nested card');
 const gchg = src.split('\n').find(l => l.includes("t.id=='gpsel'"));
 assert.ok(gchg && !/histPush|navPush|go\(/.test(gchg), 'gpsel change handler does not push history');
-assert.ok(/let gchSel=null,gpTab='str';/.test(src), 'gchSel and gpTab are view state');
+assert.ok(/let gchSel=null,gchPt=null,gpTab='str';/.test(src), 'gchSel, gchPt and gpTab are view state');
 
 /* weekly volume bars are all one colour, the state lives in the pill */
 assert.ok(!parts.gMuscleCard.includes('${fc}') && parts.gMuscleCard.includes('<span class="hst ${cls}">'), 'bars have no state class, the pill carries it');
