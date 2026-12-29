@@ -77,7 +77,7 @@ assert.ok(!src.includes('gstimOpen') && !src.includes('data-a="gstim"'), 'no Sti
 assert.ok(!parts.gchart1.includes('gcc') && !parts.gchart1.includes('class="card'), 'main chart is not a nested card');
 const gchg = src.split('\n').find(l => l.includes("t.id=='gpsel'"));
 assert.ok(gchg && !/histPush|navPush|go\(/.test(gchg), 'gpsel change handler does not push history');
-assert.ok(/let gchSel=null,gpTab='str';/.test(src), 'gchSel and gpTab are view state');
+assert.ok(/let gchSel=null,gchPt=null,gpTab='str';/.test(src), 'gchSel, gchPt and gpTab are view state');
 
 /* weekly volume bars are all one colour, the state lives in the pill */
 assert.ok(!parts.gMuscleCard.includes('${fc}') && parts.gMuscleCard.includes('<span class="hst ${cls}">'), 'bars have no state class, the pill carries it');
