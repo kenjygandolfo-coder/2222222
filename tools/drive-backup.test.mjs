@@ -203,6 +203,20 @@ t('save with an older Drive copy than the last sync does not ask', async () => {
   assert.equal(JSON.parse(p.drive.files[0].body).p.name, 'Ana');
 });
 
+t('Reset all data removes the formaDrive marker, so a later save with a cloud copy asks first', async () => {
+  const p = page();
+  p.view();
+  p.win.localStorage.setItem('formaDrive', JSON.stringify({ sync: '2026-12-30T00:00:00.000Z', cloud: '2026-12-30T00:00:00.000Z' }));
+  p.b.T.ev('rsOk=()=>true');
+  p.b.T.ev('rsErase()');
+  assert.equal(p.lsGet('formaDrive'), null, 'marker removed');
+  assert.equal(p.reloads.n, 1);
+  p.drive.files.push({ id: 'x1', name: 'forma-backup.json', body: cloudBackup(), modifiedTime: '2026-12-29T09:00:00.000Z' });
+  await p.press('dvsave');
+  assert.ok(p.confirmText().open, 'asks before overwriting the cloud copy');
+  assert.equal(p.drive.files[0].body, cloudBackup(), 'cloud copy untouched');
+});
+
 t('restore: shows the copy date, asks to replace, then goes through the import path and replaces local data', async () => {
   const p = page();
   p.view();

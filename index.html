@@ -1791,7 +1791,7 @@ function rsOk(){const i=$('#rsdi');return !!i&&i.value.trim().toUpperCase()==rsW
 function rsPaint(){const m=$('#rsdl');if(!m||m.hidden)return;$('#rsdll').textContent=bkLastTxt();$('#rsdnv').hidden=!(bkHas()&&!S.bkLast);$('#rssh').hidden=!bkCanShare();const g=$('#rsgo');g.disabled=!rsOk()}
 function rsOpen(){const m=$('#rsdl');if(!m)return;$('#rsdi').value='';m.hidden=false;rsPaint();histPush();lockSync();tr(m);const h=$('#rsdt');if(h)h.focus({preventScroll:true})}
 function rsClose(){const m=$('#rsdl');if(m)m.hidden=true;const i=$('#rsdi');if(i)i.value='';lockSync()}
-function rsErase(){if(!rsOk())return;try{localStorage.removeItem(K);localStorage.removeItem(UNDO_KEY)}catch(e){}location.reload()}
+function rsErase(){if(!rsOk())return;try{localStorage.removeItem(K);localStorage.removeItem(UNDO_KEY);localStorage.removeItem(DV_KEY)}catch(e){}location.reload()}
 document.addEventListener('input',e=>{if(e.target.id=='rsdi')rsPaint()});document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='rsdi')e.preventDefault()});
 document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.shiftKey||e.altKey||String(e.key).toLowerCase()!='z')return;const t=e.target,tg=t&&t.tagName;if(tg=='INPUT'||tg=='TEXTAREA'||tg=='SELECT'||(t&&t.isContentEditable))return;if(!UNDO.length)return;e.preventDefault();undoDo(UNDO.length-1)});
 /* Long-press on calendar days to delete workout */
