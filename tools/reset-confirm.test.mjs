@@ -77,7 +77,7 @@ let removed = [], reloads = 0, hist = 0, exports = 0, canShare = false, has = tr
 const ctx = {
   $: s => els[s.slice(1)], LANG: 'en', S: { bkLast: '' }, K: 'forma', UNDO_KEY: 'forma_undo',
   bkLastTxt: () => ctx.S.bkLast ? 'Last backup: today' : 'Never backed up', bkHas: () => has, bkCanShare: () => canShare,
-  bkExport() { exports++; ctx.S.bkLast = new Date().toISOString() }, histPush() { hist++ }, lockSync() {}, tr() {},
+  bkExport() { exports++; ctx.S.bkLast = new Date().toISOString() }, histPush() { hist++ }, lockSync() {}, tr() {}, xrMark() {},
   localStorage: { removeItem: k => removed.push(k) }, location: { reload: () => reloads++ }
 };
 const code = ['rsWord', 'rsOk', 'rsPaint', 'rsOpen', 'rsClose', 'rsErase'].map(fnBody).join('\n');

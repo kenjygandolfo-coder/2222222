@@ -130,7 +130,7 @@ t('Two pages: B imports, A is locked, keeps B data and reloads once; repeated ev
   A.b.T.ev("S.tasks.push({id:9,title:'Stale',desc:'',prio:'med',due:'',done:false,created:2});save()");
   assert.equal(w.shared[KEY], imported, 'A cannot overwrite the copy');
   A.fireStorage({ key: KEY, newValue: imported });
-  A.fireStorage({ key: KEY, newValue: null });
+  A.fireStorage({ key: 'forma1_xr', newValue: 'again' });
   assert.equal(A.reloads.n, 1, 'still one reload');
   const s = JSON.parse(w.shared[KEY]);
   assert.deepEqual(s.tasks.map(x => x.title), ['Imported task']);
@@ -152,16 +152,50 @@ t('Two pages: after every reload both pages settle (no ping-pong)', () => {
   assert.deepEqual(s.log[DAY], [{ i: 7, q: 1 }]);
 });
 
-t('Ordinary saves in two pages settle too (a normal edit reloads the other page once, then it is quiet)', () => {
+t('Ordinary saves in one page do not lock or reload the other page', () => {
   const w = world();
   const A = w.spawn(oldState()), B = w.spawn(oldState());
   w.reloaded.length = 0;
   A.b.T.ev("S.tasks.push({id:9,title:'Edit',desc:'',prio:'med',due:'',done:false,created:2});save()");
-  const before = w.spawns;
-  w.pump();
-  assert.ok(w.spawns - before <= 2, 'settled');
-  assert.ok(JSON.parse(w.shared[KEY]).tasks.some(x => x.title == 'Edit'), 'edit kept');
-  void B;
+  assert.equal(B.reloads.n, 0, 'no reload');
+  assert.equal(B.b.T.ev('saveLock'), false, 'not locked');
+  assert.equal(w.reloaded.length, 0);
+});
+
+t('Open workout in the receiving tab: Import locks it without reloading, and an ordinary save elsewhere leaves the draft saved', () => {
+  const w = world();
+  const A = w.spawn(oldState()), B = w.spawn(oldState());
+  w.reloaded.length = 0;
+  A.b.T.ev("glg=0;glgDirty=true");
+  B.b.T.ev("S.tasks.push({id:9,title:'Edit',desc:'',prio:'med',due:'',done:false,created:2});save()");
+  assert.equal(A.reloads.n, 0);
+  assert.equal(A.b.T.ev('saveLock'), false, 'ordinary save does not lock the workout tab, so pagehide still saves the draft');
+  B.ask(copyJson());
+  B.confirm();
+  assert.equal(A.reloads.n, 0, 'the open workout is not discarded by a reload');
+  assert.equal(A.b.T.ev('saveLock'), true, 'but the tab cannot overwrite the copy');
+  assert.match(A.b.toast().textContent, /another tab/);
+  const imported = w.shared[KEY];
+  A.hide();
+  assert.equal(w.shared[KEY], imported);
+});
+
+t('Import event inside the 5 s breaker window: the tab is still locked', () => {
+  const p = page(oldState());
+  const ss = { v: String(Date.now()), getItem() { return this.v }, setItem(k, v) { this.v = v } };
+  Object.defineProperty(p.b.ctx, 'sessionStorage', { value: ss, configurable: true });
+  p.fireStorage({ key: 'forma1_xr', newValue: '1' });
+  assert.equal(p.reloads.n, 0, 'breaker holds the reload');
+  assert.equal(p.b.T.ev('saveLock'), true, 'but save is locked');
+});
+
+t('sessionStorage unavailable: still locks and reloads once', () => {
+  const p = page(oldState());
+  Object.defineProperty(p.b.ctx, 'sessionStorage', { get() { throw new Error('denied') }, configurable: true });
+  p.fireStorage({ key: 'forma1_xr', newValue: '1' });
+  p.fireStorage({ key: 'forma1_xr', newValue: '2' });
+  assert.equal(p.reloads.n, 1);
+  assert.equal(p.b.T.ev('saveLock'), true);
 });
 
 t('A storage event carrying what this page wrote is ignored', () => {
@@ -174,10 +208,14 @@ t('A storage event carrying what this page wrote is ignored', () => {
   assert.equal(p.b.T.ev('saveLock'), false);
 });
 
-t('A storage event with another value, or a removed state, locks and reloads once', () => {
+t('Only the reload marker (or a clear) locks and reloads; the state key alone does not', () => {
   const p = page(oldState());
   p.fireStorage({ key: KEY, newValue: '{"x":1}' });
   p.fireStorage({ key: KEY, newValue: null });
+  p.fireStorage({ key: 'forma1_xr', newValue: null });
+  assert.equal(p.reloads.n, 0);
+  p.fireStorage({ key: 'forma1_xr', newValue: '1' });
+  p.fireStorage({ key: 'forma1_xr', newValue: '2' });
   assert.equal(p.reloads.n, 1);
   assert.equal(p.b.T.ev('saveLock'), true);
   const q = page(oldState());
@@ -222,6 +260,7 @@ t('File import passes the backup bkLast, else the file lastModified', () => {
 t('Source: only save() and the guarded paths write the state key', () => {
   const writes = js.match(/localStorage\.(setItem|removeItem)\(K\b/g) || [];
   assert.equal(writes.length, 3, 'save, impConfirm, rsErase');
+  assert.equal((js.match(/localStorage\.setItem\(XR_KEY/g) || []).length, 1, 'one marker writer');
   assert.ok(js.indexOf('let saveLock') < js.indexOf('const save=()=>'), 'lock declared before save');
   assert.ok(html.includes('saveLock=true;localStorage.setItem') || /saveLock=true;try\{localStorage\.setItem\(K,s\)/.test(js));
 });
