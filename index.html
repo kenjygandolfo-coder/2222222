@@ -1515,8 +1515,7 @@ if(!S.done)S.p={sex:'',w:'',wu:'',h:'',hu:'',age:'',act:0,goal:'',pct:0,kcal:0,m
 let saveLock=false,lastWritten='',xrDone=false;
 remMigrate(S,fmt(new Date()));supMigrate(S);modsMigrate(S);fsMigrate(S);
 const save=()=>{if(saveLock)return;try{const s=JSON.stringify(S);localStorage.setItem(K,s);lastWritten=s}catch(e){}};
-const XR_KEY='forma1_xr',xrMark=()=>{try{localStorage.setItem(XR_KEY,Date.now()+'.'+Math.random())}catch(e){}};
-window.addEventListener('storage',e=>{if(xrDone||(e.key!==null&&e.key!==XR_KEY)||(e.key===XR_KEY&&e.newValue===null))return;saveLock=true;if(typeof glg!=='undefined'&&glg!=null&&glgDirty){try{toast(LANG=='es'?'Los datos cambiaron en otra pestaña. Recarga para continuar':'Data changed in another tab. Reload to continue')}catch(x){}return}try{const t=+sessionStorage.getItem('formaXr')||0;if(Date.now()-t<5000)return;sessionStorage.setItem('formaXr',String(Date.now()))}catch(x){}xrDone=true;location.reload()});
+window.addEventListener('storage',e=>{if(xrDone||(e.key!==null&&e.key!==K)||(e.key===K&&e.newValue===lastWritten))return;saveLock=true;if(typeof glg!=='undefined'&&glg!=null&&glgDirty){try{toast(LANG=='es'?'Los datos cambiaron en otra pestaña. Recarga para continuar':'Data changed in another tab. Reload to continue')}catch(x){}return}try{const t=+sessionStorage.getItem('formaXr')||0;if(Date.now()-t<5000)return;sessionStorage.setItem('formaXr',String(Date.now()))}catch(x){}xrDone=true;location.reload()});
 /* Migration: exercise logging is gone. Base calories already account for the
    activity level (TDEE), so burned calories no longer top up the day or the
    weekly pot. Drop the old keys from saved state. */
@@ -1794,7 +1793,7 @@ function rsOk(){const i=$('#rsdi');return !!i&&i.value.trim().toUpperCase()==rsW
 function rsPaint(){const m=$('#rsdl');if(!m||m.hidden)return;$('#rsdll').textContent=bkLastTxt();$('#rsdnv').hidden=!(bkHas()&&!S.bkLast);$('#rssh').hidden=!bkCanShare();const g=$('#rsgo');g.disabled=!rsOk()}
 function rsOpen(){const m=$('#rsdl');if(!m)return;$('#rsdi').value='';m.hidden=false;rsPaint();histPush();lockSync();tr(m);const h=$('#rsdt');if(h)h.focus({preventScroll:true})}
 function rsClose(){const m=$('#rsdl');if(m)m.hidden=true;const i=$('#rsdi');if(i)i.value='';lockSync()}
-function rsErase(){if(!rsOk())return;saveLock=true;try{localStorage.removeItem(K);localStorage.removeItem(UNDO_KEY);localStorage.removeItem(DV_KEY)}catch(e){}xrMark();location.reload()}
+function rsErase(){if(!rsOk())return;saveLock=true;try{localStorage.removeItem(K);localStorage.removeItem(UNDO_KEY);localStorage.removeItem(DV_KEY)}catch(e){}location.reload()}
 document.addEventListener('input',e=>{if(e.target.id=='rsdi')rsPaint()});document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='rsdi')e.preventDefault()});
 document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.shiftKey||e.altKey||String(e.key).toLowerCase()!='z')return;const t=e.target,tg=t&&t.tagName;if(tg=='INPUT'||tg=='TEXTAREA'||tg=='SELECT'||(t&&t.isContentEditable))return;if(!UNDO.length)return;e.preventDefault();undoDo(UNDO.length-1)});
 /* Long-press on calendar days to delete workout */
@@ -6406,7 +6405,7 @@ function impFix(o){const p=o.p,u=p&&p.wu;if(!p||p.w===''||p.w==null||wValid(p.w,
 /* Import: ask first, with the counts found in the file, then replace the state and show a summary after the reload. */
 function impParse(t){let o,r,c;try{o=JSON.parse(t);if(!nIsObj(o)||!nIsObj(o.p)||!Array.isArray(o.foods))throw 0;impFix(o);r=normDeep(o);c=impCounts(o)}catch(x){return null}return{o,c,dropped:r.dropped}}
 function impWhen(w){const d=new Date(w);return w==null||w===''||isNaN(d)?'':d.toLocaleString(LANG=='es'?'es':'en-US',{dateStyle:'medium',timeStyle:'short'})}
-function impConfirm(o,c,dropped,when,after,drv){const es=LANG=='es',l=impList(c,es),wh=impWhen(when);cfmCb=()=>{try{const s=JSON.stringify(fsMigrate(modsMigrate(o)));saveLock=true;try{localStorage.setItem(K,s)}catch(w){saveLock=false;throw w}lastWritten=s;xrMark();if(after)after();try{sessionStorage.setItem('formaImp',impSummary(c,dropped,es))}catch(x){}location.reload()}catch(x){toast(es?'No se pudo importar la copia':'Could not import the backup')}};
+function impConfirm(o,c,dropped,when,after,drv){const es=LANG=='es',l=impList(c,es),wh=impWhen(when);cfmCb=()=>{try{const s=JSON.stringify(fsMigrate(modsMigrate(o)));saveLock=true;try{localStorage.setItem(K,s)}catch(w){saveLock=false;throw w}lastWritten=s;if(after)after();try{sessionStorage.setItem('formaImp',impSummary(c,dropped,es))}catch(x){}location.reload()}catch(x){toast(es?'No se pudo importar la copia':'Could not import the backup')}};
 $('#cfmt').textContent=es?'¿Reemplazar tus datos con esta copia?':'Replace your data with this backup?';
 $('#cfmb').textContent=(wh?(drv?(es?'Copia de Google Drive del '+wh+'. ':'Google Drive copy from '+wh+'. '):(es?'Copia del '+wh+'. ':'Backup from '+wh+'. ')):'')+(es?'Tus datos actuales se borrarán en este dispositivo. ':'Your current data will be erased on this device. ')+(l?(es?'La copia tiene: ':'This backup has: ')+l+'.':(es?'La copia no tiene elementos.':'This backup has no items.'))+(dropped>0?(es?' Se omitirán '+dropped+(dropped==1?' elemento no válido.':' elementos no válidos.'):' '+dropped+' invalid '+(dropped==1?'item':'items')+' will be skipped.'):'');
 const x=$('#cfmx');if(x)x.checked=false;const xw=$('#cfmxw');if(xw)xw.style.display='none';cfmBtn(es?'Reemplazar':'Replace',es?'Cancelar':'Cancel');$('#cfm').hidden=false;histPush();tr(document.body)}
