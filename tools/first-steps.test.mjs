@@ -289,7 +289,7 @@ t('(j) S.fs is validated on import and load, kept in backup, removed by reset', 
   assert.deepEqual(F.fsMigrate(fresh({ fs: { steps: ['x'] }, tasks: [{ id: 1 }] })).fs, { skip: true }, 'invalid + data behaves as user with data');
   assert.equal(F.fsMigrate(fresh({ fs: 'junk' })).fs, undefined, 'invalid + no data: dropped, re-decided on first display');
   assert.deepEqual(F.fsMigrate(fresh({ log: { a: [1] } })).fs, { skip: true }, 'absent + data: skip');
-  assert.ok(/localStorage\.setItem\(K,JSON\.stringify\(fsMigrate\(modsMigrate\(o\)\)\)\)/.test(js), 'import runs fsMigrate');
+  assert.ok(/JSON\.stringify\(fsMigrate\(modsMigrate\(o\)\)\);saveLock=true;try\{localStorage\.setItem\(K,s\)/.test(js), 'import runs fsMigrate');
   assert.ok(/modsMigrate\(S\);fsMigrate\(S\);\nconst save=/.test(js), 'load runs fsMigrate before save is defined');
   assert.ok(js.indexOf('const FS_STEPS=') < js.indexOf('\nlet S={'), 'constants declared before S (no TDZ at load)');
   /* export is JSON.stringify(S); reset erases the whole storage key, so S.fs goes with it; undo specs never list fs */
