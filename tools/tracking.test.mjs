@@ -396,7 +396,7 @@ await t('(h) backup import keeps every entry, never feeds the plan or the chart 
   const d = { ...backup, p: { ...backup.p, w: 700 }, wt: { [iso(1)]: 700 } };
   assert.equal(b.T.impFix(d).p.w, '', 'nothing valid: blank, original kept'); assert.equal(d.p.wBad, 700); assert.equal(d.wt[iso(1)], 700);
   const e = { p: { w: 80, wu: 'kg' }, wt: { a: 1 } }; assert.equal(b.T.impFix(e).p.w, 80, 'a valid profile weight is never touched'); assert.ok(!('wBad' in e.p));
-  assert.ok(/impFix\(o\);r=normDeep\(o\)/.test(js) && /localStorage\.setItem\(K,JSON\.stringify\(fsMigrate\(modsMigrate\(o\)\)\)\)/.test(js));
+  assert.ok(/impFix\(o\);r=normDeep\(o\)/.test(js) && /JSON\.stringify\(fsMigrate\(modsMigrate\(o\)\)\);saveLock=true;try\{localStorage\.setItem\(K,s\)/.test(js));
   const f = { p: { w: 700, wu: 'lb' } }; assert.equal(b.T.impFix(f).p.w, '', '700 lb is out of range'); const g = { p: { w: 400, wu: 'lb' } }; assert.equal(b.T.impFix(g).p.w, 400, '400 lb is valid');
 });
 await t('(h) chart, weekly average and weekly summary read only valid weights', () => {
