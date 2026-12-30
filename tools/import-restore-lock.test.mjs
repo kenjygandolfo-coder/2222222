@@ -186,6 +186,30 @@ t('Import event inside the 5 s breaker window: the tab is still locked', () => {
   assert.equal(p.b.T.ev('saveLock'), true, 'but save is locked');
 });
 
+t('A save dropped by a cross-tab lock shows the another-tab toast once; the import lock stays quiet', () => {
+  const p = page(oldState());
+  const ss = { v: String(Date.now()), getItem() { return this.v }, setItem(k, v) { this.v = v } };
+  Object.defineProperty(p.b.ctx, 'sessionStorage', { value: ss, configurable: true });
+  p.fireStorage({ key: KEY, newValue: '{"x":1}' });
+  p.b.toast().textContent = '';
+  p.b.T.ev('save()');
+  assert.match(p.b.toast().textContent, /Data changed in another tab/);
+  p.b.toast().textContent = '';
+  p.b.T.ev('save()');
+  assert.equal(p.b.toast().textContent, '', 'throttled to once');
+  const e = page(oldState(), 'es');
+  e.b.T.ev("setLang('es');glg=0;glgDirty=true");
+  e.fireStorage({ key: KEY, newValue: '{"x":1}' });
+  e.b.toast().textContent = '';
+  e.b.T.ev('save()');
+  assert.match(e.b.toast().textContent, /Los datos cambiaron en otra pestaña/, 'dirty workout: warned again when its save is dropped');
+  const q = page(oldState());
+  q.b.T.ev('saveLock=true');
+  q.b.toast().textContent = '';
+  q.b.T.ev('save()');
+  assert.equal(q.b.toast().textContent, '', 'import/reset lock: no toast');
+});
+
 t('sessionStorage unavailable: still locks and reloads once', () => {
   const p = page(oldState());
   Object.defineProperty(p.b.ctx, 'sessionStorage', { get() { throw new Error('denied') }, configurable: true });
@@ -238,17 +262,16 @@ t('Confirmation shows date and time: file import (backup bkLast) and Drive copy'
   assert.ok(p.text().b.startsWith('Your current data'), 'no date: no prefix');
 });
 
-t('File import passes the backup bkLast, else the file lastModified', () => {
+t('File import passes the backup bkLast, else the file lastModified', async () => {
   const when = '2026-11-02T08:05:00.000Z';
   for (const [bk, lm, want] of [[when, 1700000000000, when], [undefined, 1700000000000, 1700000000000]]) {
     const p = page(oldState());
     const json = copyJson(bk ? { bkLast: bk } : {});
     const el = { id: 'imp', value: 'x', files: [{ lastModified: lm, text: () => Promise.resolve(json) }] };
     for (const f of p.b.listeners.change || []) f({ target: el });
-    return new Promise(r => setImmediate(r)).then(() => {
-      p.b.flush();
-      assert.ok(p.text().b.startsWith('Backup from ' + new Date(want).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })), p.text().b);
-    });
+    await new Promise(r => setImmediate(r));
+    p.b.flush();
+    assert.ok(p.text().b.startsWith('Backup from ' + new Date(want).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })), p.text().b);
   }
 });
 

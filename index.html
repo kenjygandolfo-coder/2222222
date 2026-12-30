@@ -1512,10 +1512,11 @@ foods:[{id:1,name:'Chicken breast (raw)',cat:'Protein',b:'g',k:120,p:23,c:0,f:2.
 log:{},wa:{},rec:[],cats:['Protein','Carbs','Fats','Dairy','Fruit & Veg','Snacks','Drinks'],wt:{},ms:{},gym:{yrs:.5,days:4,min:65},nid:10};
 try{const x=localStorage.getItem(K);if(x)S=Object.assign(S,JSON.parse(x))}catch(e){}
 if(!S.done)S.p={sex:'',w:'',wu:'',h:'',hu:'',age:'',act:0,goal:'',pct:0,kcal:0,mode:'pct'};
-let saveLock=false,lastWritten='',xrDone=false;
+let saveLock=false,lastWritten='',xrDone=false,xrWarn=false,xrShown=false;
 remMigrate(S,fmt(new Date()));supMigrate(S);modsMigrate(S);fsMigrate(S);
-const save=()=>{if(saveLock)return;try{const s=JSON.stringify(S);localStorage.setItem(K,s);lastWritten=s}catch(e){}};
-window.addEventListener('storage',e=>{if(xrDone||(e.key!==null&&e.key!==K)||(e.key===K&&e.newValue===lastWritten))return;saveLock=true;if(typeof glg!=='undefined'&&glg!=null&&glgDirty){try{toast(LANG=='es'?'Los datos cambiaron en otra pestaña. Recarga para continuar':'Data changed in another tab. Reload to continue')}catch(x){}return}try{const t=+sessionStorage.getItem('formaXr')||0;if(Date.now()-t<5000)return;sessionStorage.setItem('formaXr',String(Date.now()))}catch(x){}xrDone=true;location.reload()});
+const save=()=>{if(saveLock){if(xrWarn&&!xrShown){xrShown=true;xrToast()}return}try{const s=JSON.stringify(S);localStorage.setItem(K,s);lastWritten=s}catch(e){}};
+window.addEventListener('storage',e=>{if(xrDone||(e.key!==null&&e.key!==K)||(e.key===K&&e.newValue===lastWritten))return;saveLock=true;xrWarn=true;if(typeof glg!=='undefined'&&glg!=null&&glgDirty){xrToast();return}try{const t=+sessionStorage.getItem('formaXr')||0;if(Date.now()-t<5000)return;sessionStorage.setItem('formaXr',String(Date.now()))}catch(x){}xrDone=true;location.reload()});
+const xrToast=()=>{try{toast(LANG=='es'?'Los datos cambiaron en otra pestaña. Recarga para continuar':'Data changed in another tab. Reload to continue')}catch(x){}};
 /* Migration: exercise logging is gone. Base calories already account for the
    activity level (TDEE), so burned calories no longer top up the day or the
    weekly pot. Drop the old keys from saved state. */
